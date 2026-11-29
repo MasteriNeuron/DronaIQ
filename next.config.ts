@@ -37,6 +37,11 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   reactStrictMode: true,
+  experimental: {
+    cpus: 2,                      // limits build workers (default = detected core count)
+    workerThreads: true,          // use threads instead of child processes
+    webpackBuildWorker: false,    // skip the separate webpack worker process
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
