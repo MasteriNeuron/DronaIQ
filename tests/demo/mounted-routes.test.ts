@@ -13,6 +13,8 @@ import { schoolNext } from "@/lib/auth/routing";
 
 const src = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const NOW = new Date("2026-12-07T06:00:00Z");
+const TA = "11111111-1111-4111-8111-111111111111";
+const TB = "22222222-2222-4222-8222-222222222222";
 const ann = (o: Partial<AnnouncementRow>): AnnouncementRow => ({ id: "a", title: "T", body: "B", category: null, status: "published", audience_roles: ["public"], publish_at: "2026-12-01T00:00:00Z", expires_at: null, ...o });
 const cal = (o: Partial<CalendarRow>): CalendarRow => ({ id: "c", title: "H", event_type: "holiday", starts_on: "2026-12-20", ends_on: "2026-12-20", is_school_closed: true, audience: "all", ...o });
 
@@ -21,6 +23,24 @@ describe("the public microsite reads only what a stranger may see", () => {
     const rows = [ann({ id: "ok" }), ann({ id: "draft", status: "draft" }), ann({ id: "sched", status: "scheduled" }), ann({ id: "future", publish_at: "2026-12-09T00:00:00Z" }), ann({ id: "expired", expires_at: "2026-12-06T00:00:00Z" }),
       ann({ id: "archived", status: "archived" }), ann({ id: "all", audience_roles: ["all"] }), ann({ id: "parents", audience_roles: ["parent", "student"] }), ann({ id: "staff", audience_roles: ["teacher", "admin_staff"] }), ann({ id: "none", audience_roles: null }), ann({ id: "mixed", audience_roles: ["all", "public"] })];
     expect(selectPublicNotices(rows, NOW, 50).map((n) => n.id).sort()).toEqual(["mixed", "ok"]);
+  });
+
+  it("only exposes same-tenant public attachment keys as download URLs", () => {
+    const row = ann({
+      attachments_json: [
+        { name: "Circular 1.pdf", storage_key: `tenants/${TA}/public/circular 1.pdf` },
+        { name: "Private.pdf", storage_key: `tenants/${TA}/private/private.pdf` },
+        { name: "Other school.pdf", storage_key: `tenants/${TB}/public/notice.pdf` },
+      ],
+    });
+    const [notice] = selectPublicNotices([row], NOW, 6, {
+      tenantId: TA,
+      publicStorageBaseUrl: "https://media.example.test",
+    });
+    expect(notice?.attachments).toEqual([{
+      name: "Circular 1.pdf",
+      href: `https://media.example.test/tenants/${TA}/public/circular%201.pdf`,
+    }]);
   });
 
   it("shows only upcoming holidays for everyone, newest first limit applied", () => {
@@ -67,6 +87,7 @@ describe("the public microsite reads only what a stranger may see", () => {
     expect(api).not.toMatch(/d\.tenant|body\.tenant|tenant_id:\s*d\./);
     expect(src("app/sites/[tenantSlug]/aurora/AuroraMicrosite.tsx")).toMatch(/\/api\/public\/\$\{encodeURIComponent\(tenantSlug\)\}\/enquiry/);
     expect(src("app/demo/school/page.tsx")).toMatch(/nalanda-demo/);
+    expect(src("app/demo/school/page.tsx")).toContain('design="nalanda-editorial"');
   });
 });
 

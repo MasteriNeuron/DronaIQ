@@ -51,6 +51,7 @@ export interface PublicActivityItem {
   title: string;
   description?: string | null;
   category?: string | null;
+  imageUrl?: string | null;
 }
 
 export interface PublicActivitiesSectionData {
@@ -67,12 +68,20 @@ export interface PublicLeadershipProfile {
   messageTitle?: string | null;
 }
 
+export interface PublicNoticeAttachment {
+  name: string;
+  href: string;
+}
+
 export interface PublicNoticeItem {
   id: string;
   title: string;
   category?: string | null;
   publishAt: string;
   body?: string | null;
+  priority?: "normal" | "important" | "urgent";
+  isPinned?: boolean;
+  attachments?: readonly PublicNoticeAttachment[];
 }
 
 export interface PublicHolidayItem {
@@ -97,6 +106,7 @@ export interface AdmissionsInquiryPayload {
 export interface AdmissionsInquiryResult {
   referenceId?: string | null;
   message?: string | null;
+  submitted?: boolean;
 }
 
 export interface PublicNavLink {

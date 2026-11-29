@@ -25,8 +25,8 @@ export function SchoolEnquiry() {
     return (
       <div role="status" className="site-card space-y-3 p-8 text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-secondary" />
-        <h3 className="text-xl font-bold text-primary">Thank you. Enquiry received for {done}.</h3>
-        <p className="text-sm text-muted">This is a demonstration form, so nothing was sent to a school and nothing was stored. On a live DronaIQ school site this goes straight to the admissions pipeline.</p>
+        <h3 className="text-xl font-bold text-primary">Preview confirmed for {done}.</h3>
+        <p className="text-sm text-muted">Your sample details passed validation, but nothing was sent or stored. On a live DronaIQ school site, this form can connect to the admissions pipeline.</p>
         <button type="button" onClick={() => setDone(null)} className="site-btn-ghost">Send another demo enquiry</button>
       </div>
     );

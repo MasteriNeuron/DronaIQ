@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUp, ChevronDown, Menu, X } from "lucide-react";
 import type { NavGroup } from "@/lib/site/school/aarohan";
 
@@ -23,21 +23,45 @@ export function ScrollTop() {
 /** Slide-in mobile menu with an accordion per group. Closes on any link. */
 export function SchoolMobileNav({ nav, name, applyHref }: { nav: NavGroup[]; name: string; applyHref: string }) {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      if (wasOpenRef.current) {
+        wasOpenRef.current = false;
+        triggerRef.current?.focus();
+      }
+      return;
+    }
+    wasOpenRef.current = true;
+    closeRef.current?.focus();
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     window.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [open]);
+  const trapFocus = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Tab") return;
+    const focusable = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], summary"));
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  };
   return (
     <div className="lg:hidden">
-      <button type="button" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center rounded-xl border border-line text-primary"><Menu className="h-5 w-5" /></button>
+      <button ref={triggerRef} type="button" aria-label="Open menu" aria-controls="school-mobile-menu" aria-expanded={open} onClick={() => setOpen(true)} className="grid h-11 w-11 place-items-center rounded-xl border border-line text-primary"><Menu className="h-5 w-5" /></button>
       {open ? (
-        <div role="dialog" aria-modal="true" aria-label="Site menu" className="fixed inset-0 z-[80] flex flex-col bg-primary text-on-primary">
+        <div id="school-mobile-menu" role="dialog" aria-modal="true" aria-label="Site menu" onKeyDown={trapFocus} className="fixed inset-0 z-[80] flex flex-col bg-primary text-on-primary">
           <div className="flex items-center justify-between border-b border-white/15 px-4 py-3"><span className="font-bold">{name}</span>
-            <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center rounded-xl hover:bg-white/10"><X className="h-5 w-5" /></button></div>
+            <button ref={closeRef} type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="grid h-11 w-11 place-items-center rounded-xl hover:bg-white/10"><X className="h-5 w-5" /></button></div>
           <div className="flex-1 overflow-y-auto px-4 py-2" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
             {nav.map((g) => g.items?.length ? (
               <details key={g.label} className="border-b border-white/10">

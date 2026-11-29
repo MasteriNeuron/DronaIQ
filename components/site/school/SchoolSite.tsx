@@ -17,9 +17,9 @@ export const resolveSchoolTheme = (v: string | string[] | undefined) => (typeof 
 /** Shared frame: theme wrapper, demo banner, header, footer, theme switcher and scroll-to-top. */
 export function SchoolFrame({ theme, children }: { theme: string; children: ReactNode }) {
   return (
-    <div data-theme={theme} lang="en" className="site-root min-h-dvh">
+    <div data-theme={theme} lang="en" className="site-root site-editorial min-h-dvh">
       <a href="#main" className="skip-link">Skip to content</a>
-      <p className="bg-accent px-4 py-1.5 text-center text-xs font-semibold text-on-accent"><Info className="mr-1.5 inline h-3.5 w-3.5" />Demonstration website for a fictional school. All names, notices, results and images are sample content.</p>
+      <p className="site-demo-banner"><Info aria-hidden="true" />Demonstration website for a fictional school. All names, notices, results and images are sample content.</p>
       <SchoolHeader />
       <main id="main">{children}</main>
       <SchoolFooter />
@@ -35,9 +35,9 @@ export function SchoolSite({ theme }: { theme: string }) {
   return (
     <SchoolFrame theme={theme}>
       <SchoolHero />
-      <section id="notices" className="site-tex-ruled relative">
-        <div className="mx-auto max-w-7xl px-4 py-20">
-          <Head eyebrow="Resources · Notice board" title="School Notice Board" sub="Important announcements, circulars and updates for parents and students." />
+      <section id="notices" className="site-section-notices relative">
+        <div className="mx-auto max-w-[84rem] px-5 py-20 md:py-28">
+          <Head eyebrow="Resources · Notice board" title="School Notice Board" sub="Important announcements, circulars and updates for parents and students." number="02" />
           <div className="mt-10"><NoticeBoard /></div>
         </div>
       </section>
@@ -47,28 +47,29 @@ export function SchoolSite({ theme }: { theme: string }) {
       <Facilities />
       <StudentLife />
       <section id="events" className="bg-surface">
-        <div className="mx-auto max-w-7xl px-4 py-20">
-          <Head eyebrow="Events & calendar" title="What Is Coming Up at Drona" sub={`Academic session ${SCHOOL.session}. All dates are fictional demo entries.`} />
+        <div className="mx-auto max-w-[84rem] px-5 py-20 md:py-28">
+          <Head eyebrow="Events & calendar" title="What Is Coming Up at Drona" sub={`Academic session ${SCHOOL.session}. All dates are fictional demo entries.`} number="08" />
           <div className="mt-10"><EventCalendar photos={eventPhotos} /></div>
         </div>
       </section>
       <Festivals />
       <News />
       <Achievers />
-      <section id="gallery" className="site-tex-grid">
-        <div className="mx-auto max-w-7xl px-4 py-20">
-          <Head eyebrow="Photo gallery" title="Life at Drona, in Pictures" sub="Filter by category and open any photograph to see it larger." />
+      <section id="gallery" className="site-section-gallery">
+        <div className="mx-auto max-w-[84rem] px-5 py-20 md:py-28">
+          <Head eyebrow="Photo gallery" title="Life at Drona, in Pictures" sub="Filter by category and open any photograph to see it larger." number="12" />
           <div className="mt-10"><Gallery photos={galleryPhotos} /></div>
         </div>
       </section>
       <Parents />
       <Admissions />
-      <section id="enquiry" className="site-tex-dots">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-          <div>
-            <p className="site-eyebrow">Enquiry</p>
+      <section id="enquiry" className="site-section-enquiry">
+        <div className="mx-auto grid max-w-[84rem] gap-10 px-5 py-20 md:py-28 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+          <div className="site-enquiry-copy">
+            <p className="site-eyebrow">Enquiry · 15</p>
             <h2 className="site-h2 mt-3 text-primary">Talk to the Admission Office</h2>
             <p className="site-lead mt-4 text-muted">Send a few details and we will get back to you. This demo form shows exactly how the real one behaves, without sending anything.</p>
+            <p className="site-enquiry-note"><Info aria-hidden="true" /> Demo only. Your details are validated in this browser and are not sent or stored.</p>
           </div>
           <SchoolEnquiry />
         </div>

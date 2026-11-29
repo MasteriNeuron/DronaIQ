@@ -7,15 +7,66 @@ import type {
  * The rule for what a stranger may read on a school's public site. Everything shown passes through these selectors,
  * so a row has to be published, current and explicitly marked public; being "for everyone at the school" is not enough.
  */
-export interface AnnouncementRow { id: string; title: string; body: string; category: string | null; status: string; audience_roles: string[] | null; publish_at: string; expires_at: string | null }
+export interface AnnouncementRow {
+  id: string;
+  title: string;
+  body: string;
+  category: string | null;
+  status: string;
+  audience_roles: string[] | null;
+  publish_at: string;
+  expires_at: string | null;
+  priority?: string | null;
+  is_pinned?: boolean;
+  attachments_json?: unknown;
+}
 export interface CalendarRow { id: string; title: string; event_type: string; starts_on: string; ends_on: string; is_school_closed: boolean; audience: string | null }
 
-export function selectPublicNotices(rows: readonly AnnouncementRow[], now: Date, limit = 6): PublicNoticeItem[] {
-  return rows
+interface PublicNoticeOptions {
+  tenantId?: string;
+  publicStorageBaseUrl?: string | null;
+}
+
+function publicAttachmentLinks(raw: unknown, tenantId?: string, publicStorageBaseUrl?: string | null) {
+  if (!tenantId || !publicStorageBaseUrl || !Array.isArray(raw)) return [];
+  let base: URL;
+  try {
+    base = new URL(publicStorageBaseUrl);
+  } catch {
+    return [];
+  }
+  if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash) return [];
+  const prefix = `tenants/${tenantId}/public/`;
+  return raw.flatMap((item) => {
+    if (!item || typeof item !== "object") return [];
+    const attachment = item as { name?: unknown; storage_key?: unknown };
+    if (typeof attachment.name !== "string" || !attachment.name.trim() || typeof attachment.storage_key !== "string") return [];
+    const key = attachment.storage_key;
+    if (!key.startsWith(prefix) || key.includes("..") || key.includes("//") || key.includes("\\")) return [];
+    return [{
+      name: attachment.name.trim().slice(0, 200),
+      href: `${base.toString().replace(/\/+$/, "")}/${key.split("/").map(encodeURIComponent).join("/")}`,
+    }];
+  });
+}
+
+export function selectPublicNotices(rows: readonly AnnouncementRow[], now: Date, limit = 6, options: PublicNoticeOptions = {}): PublicNoticeItem[] {
+  return [...rows]
     .filter((r) => r.status === "published" && new Date(r.publish_at) <= now && (!r.expires_at || new Date(r.expires_at) > now) && (r.audience_roles ?? []).includes("public"))
-    .sort((a, b) => b.publish_at.localeCompare(a.publish_at))
+    .sort((a, b) => Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned))
+      || (b.priority === "urgent" ? 2 : b.priority === "important" ? 1 : 0) - (a.priority === "urgent" ? 2 : a.priority === "important" ? 1 : 0)
+      || b.publish_at.localeCompare(a.publish_at))
     .slice(0, limit)
-    .map((r) => ({ id: r.id, title: r.title, category: r.category, publishAt: r.publish_at, body: r.body }));
+    .map((r) => ({
+      id: r.id,
+      title: r.title,
+      category: r.category,
+      publishAt: r.publish_at,
+      body: r.body,
+      priority: r.priority === "urgent" || r.priority === "important" ? r.priority : "normal",
+      isPinned: r.is_pinned === true,
+      attachments: publicAttachmentLinks(r.attachments_json, options.tenantId, options.publicStorageBaseUrl),
+    }));
 }
 
 const HOLIDAY_TYPES = new Set(["holiday", "restricted_holiday", "vacation"]);

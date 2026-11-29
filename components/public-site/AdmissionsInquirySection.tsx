@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import styles from "./aurora.module.css";
+import editorialStyles from "./nalanda-editorial.module.css";
 import type {
   AdmissionsInquiryPayload,
   AdmissionsInquiryResult,
@@ -14,6 +15,7 @@ export interface AdmissionsInquirySectionProps {
     payload: AdmissionsInquiryPayload
   ) => Promise<AdmissionsInquiryResult | void>;
   enableLegacyEnquiryPost?: boolean;
+  variant?: "standard" | "editorial";
 }
 
 const ADMISSION_STEPS = [
@@ -58,6 +60,7 @@ export function AdmissionsInquirySection({
   profile,
   onSubmitInquiry,
   enableLegacyEnquiryPost = false,
+  variant = "standard",
 }: AdmissionsInquirySectionProps) {
   const [studentName, setStudentName] = useState("");
   const [targetClass, setTargetClass] = useState("");
@@ -126,6 +129,7 @@ export function AdmissionsInquirySection({
           result ?? {
             message:
               "Your admission inquiry has been received. The admissions office will contact you shortly.",
+            submitted: true,
           }
         );
       } else if (enableLegacyEnquiryPost) {
@@ -162,6 +166,7 @@ export function AdmissionsInquirySection({
         setSubmittedResult({
           message:
             "Your admission inquiry has been submitted to the school admissions desk.",
+          submitted: true,
         });
       }
     } catch (error) {
@@ -197,7 +202,7 @@ export function AdmissionsInquirySection({
     <section
       id="admissions"
       aria-labelledby="public-admissions-heading"
-      className={`${styles.heroBackdrop} relative py-16 sm:py-20 lg:py-24`}
+      className={variant === "editorial" ? editorialStyles.editorialAdmissions : `${styles.heroBackdrop} relative py-16 sm:py-20 lg:py-24`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
@@ -296,10 +301,10 @@ export function AdmissionsInquirySection({
                 <div role="status" className="space-y-4 py-4">
                   <div className="inline-flex items-center gap-2 rounded-full border border-[#58C8C4]/60 bg-[#58C8C4]/25 px-3.5 py-1 text-xs font-semibold text-[#202B45]">
                     <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#29365F]" />
-                    Inquiry Received
+                    {submittedResult.submitted === false ? "Preview Only" : "Inquiry Received"}
                   </div>
                   <h3 className="text-2xl font-bold text-[#202B45]">
-                    Thank you for your inquiry
+                    {submittedResult.submitted === false ? "No inquiry has been sent" : "Thank you for your inquiry"}
                   </h3>
                   <p className="text-sm leading-relaxed text-[#64748B]">
                     {submittedResult.message?.trim() ||

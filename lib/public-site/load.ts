@@ -29,7 +29,7 @@ export async function loadPublicSiteOrNull(tenantSlug: string, now: Date = new D
   const today = new Date(now.getTime() + 5.5 * 3600_000).toISOString().slice(0, 10);
   const [ents, ann, cal, sess] = await Promise.all([
     supabaseTenantStore.listEntitlements(tenant.id),
-    db.from("school_announcements").select("id, title, body, category, status, audience_roles, publish_at, expires_at").eq("tenant_id", tenant.id).eq("status", "published").contains("audience_roles", ["public"]).lte("publish_at", now.toISOString()).order("publish_at", { ascending: false }).limit(20),
+    db.from("school_announcements").select("id, title, body, category, status, audience_roles, publish_at, expires_at, priority, is_pinned, attachments_json").eq("tenant_id", tenant.id).eq("status", "published").contains("audience_roles", ["public"]).lte("publish_at", now.toISOString()).order("is_pinned", { ascending: false }).order("publish_at", { ascending: false }).limit(20),
     db.from("school_calendar_events").select("id, title, event_type, starts_on, ends_on, is_school_closed, audience").eq("tenant_id", tenant.id).gte("ends_on", today).order("starts_on", { ascending: true }).limit(30),
     db.from("academic_sessions").select("name").eq("tenant_id", tenant.id).eq("is_active", true).maybeSingle(),
   ]);
@@ -41,7 +41,10 @@ export async function loadPublicSiteOrNull(tenantSlug: string, now: Date = new D
   return {
     ...base,
     // the selectors re-check status, time window and audience, so a bad query could still not publish a draft or a private notice
-    notices: selectPublicNotices((ann.data ?? []) as AnnouncementRow[], now),
+    notices: selectPublicNotices((ann.data ?? []) as AnnouncementRow[], now, 6, {
+      tenantId: tenant.id,
+      publicStorageBaseUrl: process.env.S3_PUBLIC_BASE_URL,
+    }),
     holidays: selectPublicHolidays((cal.data ?? []) as CalendarRow[], today),
   };
 }

@@ -131,8 +131,13 @@ export function buildDemoPlan(now: Date, createdBy: string): DemoPlan {
     { key: "hin", subj: "HIN", title: "Hindi: patra lekhan", ins: "Write a formal letter to the principal asking for a library period each week.", due: 4 },
   ].map((h) => ({ id: I("hw", h.key), academic_session_id: ses, section_id: secId("8A"), subject_id: I("subject", h.subj), assigned_by_staff_id: staffId(0), title: h.title, instructions: h.ins, due_at: at(addDays(today, h.due), "17:00"), status: "published" }));
 
-  const holiday = (key: string, title: string, off: number, len = 0) => ({ id: I("cal", key), academic_year_label: "2026-27", title, event_type: "holiday", starts_on: addDays(today, off), ends_on: addDays(today, off + len), is_school_closed: true, audience: "all" });
-  const calendar = [holiday("h1", "Diwali Break", 22, 4), holiday("h2", "Guru Nanak Jayanti", 40), holiday("h3", "Christmas Day", 58), holiday("h4", "Republic Day", 95)];
+  const holiday = (key: string, title: string, startsOn: string, endsOn = startsOn) => ({ id: I("cal", key), academic_year_label: "2026-27", title, event_type: "holiday", starts_on: startsOn, ends_on: endsOn, is_school_closed: true, audience: "all" });
+  const calendar = [
+    holiday("h1", "Diwali Break", "2026-11-08", "2026-11-12"),
+    holiday("h2", "Guru Nanak Jayanti", "2026-11-24"),
+    holiday("h3", "Christmas Day", "2026-12-25"),
+    holiday("h4", "Republic Day", "2027-01-26"),
+  ];
 
   const ann = (key: string, title: string, body: string, roles: string[], status: string, back: number) => ({ id: I("ann", key), title, body, audience_roles: roles, status, category: "general", publish_at: new Date(now.getTime() - back * 3_600_000).toISOString(), created_by: createdBy });
   const announcements = [
@@ -235,11 +240,11 @@ export function buildDemoPlan(now: Date, createdBy: string): DemoPlan {
     demo: true,
     contact: { address: "Plot 14, Sector C, Gomti Nagar Extension, Lucknow, Uttar Pradesh 226010", phone: "0522-4001234", email: "office@nalanda-demo.dronaiq.in" },
     public_site: {
-      tagline: "Curious minds. Confident futures.", description: "A co-educational CBSE school in Lucknow, Nursery to Class 12, built around strong foundations in language, mathematics and science.",
+      tagline: "Curious minds. Confident futures.", description: "A co-educational CBSE school in Lucknow, Nursery to Class 9, built around strong foundations in language, mathematics and science.",
       affiliationNo: "2132999 (demo)", schoolCode: "60999", gradesOffered: "Nursery to Class 9", admissionsOfficeHours: "Mon to Fri, 9 am to 1 pm",
-      academics: { heading: "Academics", summary: "A balanced CBSE programme with regular assessment, reading time and a hands-on science lab.", gradeBands: ["Foundation (Nursery to 2)", "Primary (3 to 5)", "Middle (6 to 8)", "Secondary (9 to 10)"],
+      academics: { heading: "Academics", summary: "A balanced CBSE programme with regular assessment, reading time and a hands-on science lab.", gradeBands: ["Foundation (Nursery to Class 2)", "Primary (Classes 3 to 5)", "Middle (Classes 6 to 8)", "Secondary (Class 9)"],
         pillars: [{ title: "Strong foundations", description: "Daily reading, number sense and writing practice in the early years." }, { title: "Learning by doing", description: "Weekly lab sessions and project work from Class 6.", badge: "Hands-on" }, { title: "Language fluency", description: "English and Hindi, with Sanskrit and Urdu as options." }] },
-      facilities: { heading: "Campus", summary: "A safe, green campus close to Gomti Nagar.", items: [{ name: "Science and computer labs", description: "Well-equipped labs with trained instructors." }, { name: "Library", description: "Over 6,000 books and a quiet reading room." }, { name: "Playground", description: "Football, cricket and badminton courts." }] },
+      facilities: { heading: "Campus", summary: "A safe, green campus close to Gomti Nagar.", items: [{ name: "Science and computer labs", description: "Well-equipped labs with trained instructors." }, { name: "Library", description: "A quiet reading room for research and independent study." }, { name: "Playground", description: "Space for football, cricket and badminton." }] },
       activities: { heading: "Beyond the classroom", items: [{ title: "Inter-house sports week", category: "Sports" }, { title: "Science exhibition", category: "STEM" }, { title: "Annual cultural evening", category: "Arts" }] },
       leadership: { quote: "We want every child to leave school curious, kind and ready for the world.", leaderName: "Dr. Meenakshi Verma", designation: "Principal", messageTitle: "From the Principal's desk" },
     },

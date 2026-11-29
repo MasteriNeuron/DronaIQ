@@ -64,8 +64,37 @@ describe("demo plan (pure)", () => {
     expect(pub.map((n) => n.title).sort()).toEqual(["Admissions open for the next academic session", "Winter timings from 1 December"]);
     expect(JSON.stringify(pub)).not.toMatch(/Draft|substitution|parent-teacher/i);
     const hol = selectPublicHolidays(plan.school.calendar as unknown as CalendarRow[], plan.today);
-    expect(hol).toHaveLength(4);
+    expect(hol.map((h) => h.title)).toEqual(["Christmas Day", "Republic Day"]);
     expect(hol.every((h) => h.startsOn >= plan.today)).toBe(true);
+  });
+
+  it("uses one verified grade range and fixed season-accurate 2026-27 holiday dates", () => {
+    const publicSite = plan.brandConfig.public_site as {
+      description: string;
+      gradesOffered: string;
+      academics: { gradeBands: string[] };
+    };
+    expect(publicSite.gradesOffered).toBe("Nursery to Class 9");
+    expect(publicSite.description).toContain("Nursery to Class 9");
+    expect(publicSite.description).not.toContain("Class 12");
+    expect(publicSite.academics.gradeBands).toEqual([
+      "Foundation (Nursery to Class 2)",
+      "Primary (Classes 3 to 5)",
+      "Middle (Classes 6 to 8)",
+      "Secondary (Class 9)",
+    ]);
+
+    const dates = plan.school.calendar.map((event) => [
+      String(event.title),
+      String(event.starts_on),
+      String(event.ends_on),
+    ]);
+    expect(dates).toEqual([
+      ["Diwali Break", "2026-11-08", "2026-11-12"],
+      ["Guru Nanak Jayanti", "2026-11-24", "2026-11-24"],
+      ["Christmas Day", "2026-12-25", "2026-12-25"],
+      ["Republic Day", "2027-01-26", "2027-01-26"],
+    ]);
   });
 
   it("has four knowledge documents across all three audiences", () => {
@@ -112,7 +141,7 @@ describe("seeding a real schema", () => {
     expect(rows).toHaveLength(5);
     expect(selectPublicNotices(rows, new Date()).map((n) => n.title).sort()).toEqual(["Admissions open for the next academic session", "Winter timings from 1 December"]);
     const cal = await q<CalendarRow>(db, `select id, title, event_type, starts_on::text starts_on, ends_on::text ends_on, is_school_closed, audience from public.school_calendar_events where tenant_id=$1`, [first.tenantId]);
-    expect(selectPublicHolidays(cal, new Date().toISOString().slice(0, 10))).toHaveLength(4);
+    expect(selectPublicHolidays(cal, "2026-10-01")).toHaveLength(4);
   });
 
   it("answers from the seeded documents through the assistant's retrieval, per audience", async () => {

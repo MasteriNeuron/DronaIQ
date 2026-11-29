@@ -131,16 +131,7 @@
 .site-lead { font-size: 1.125rem; line-height: 1.7; }
 .site-motto { font-family: var(--font-cormorant), Georgia, serif; font-style: italic; font-weight: 500; }
 
-/* Textures: ruled exercise-book lines, doodle dots and a soft paper grain. Colours come from the active theme. */
-.site-tex-ruled { background-color: var(--bg); background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--primary) 7%, transparent) 0 1px, transparent 1px 34px), linear-gradient(90deg, transparent 5.4rem, color-mix(in srgb, var(--secondary) 28%, transparent) 5.4rem 5.5rem, transparent 5.5rem); }
-.site-tex-dots { background-color: var(--tint); background-image: radial-gradient(color-mix(in srgb, var(--primary) 18%, transparent) 1.2px, transparent 1.6px); background-size: 22px 22px; }
-.site-tex-grid { background-color: var(--bg); background-image: linear-gradient(color-mix(in srgb, var(--primary) 6%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--primary) 6%, transparent) 1px, transparent 1px); background-size: 38px 38px; }
-.site-tex-navy { background-color: var(--primary); background-image: radial-gradient(60% 80% at 90% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), radial-gradient(50% 70% at 0% 100%, color-mix(in srgb, var(--secondary) 28%, transparent), transparent 70%); color: var(--on-primary); }
-.site-doodle { position: absolute; inset: 0; pointer-events: none; opacity: 0.18; background: var(--accent); -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M14 22l6 12 12 2-9 8 3 12-12-7-11 7 3-12-9-8 12-2z'/%3E%3Ccircle cx='84' cy='28' r='8'/%3E%3Cpath d='M70 86h28M84 72v28'/%3E%3Cpath d='M20 90q8-14 16 0t16 0'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M14 22l6 12 12 2-9 8 3 12-12-7-11 7 3-12-9-8 12-2z'/%3E%3Ccircle cx='84' cy='28' r='8'/%3E%3Cpath d='M70 86h28M84 72v28'/%3E%3Cpath d='M20 90q8-14 16 0t16 0'/%3E%3C/svg%3E"); -webkit-mask-size: 120px 120px; mask-size: 120px 120px; }
 .site-frame { position: relative; overflow: hidden; border-radius: 2rem; box-shadow: 0 40px 70px -34px color-mix(in srgb, var(--primary) 70%, transparent), 0 0 0 6px var(--surface), 0 0 0 7px color-mix(in srgb, var(--accent) 70%, transparent); }
-.site-note { background: var(--surface); border: 1px solid var(--line); border-radius: 1.25rem; background-image: linear-gradient(180deg, color-mix(in srgb, var(--tint) 70%, transparent), transparent 40%); box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 22px 36px -24px color-mix(in srgb, var(--primary) 50%, transparent); transition: transform 220ms ease; }
-.site-note:hover { transform: translateY(-3px) rotate(-0.4deg); }
-.site-pin { position: absolute; left: 50%; top: -0.55rem; width: 1.1rem; height: 1.1rem; transform: translateX(-50%); border-radius: 9999px; background: radial-gradient(circle at 35% 30%, #ff8a6b, #d12f1d); box-shadow: 0 3px 6px rgb(0 0 0 / 0.3); }
 .site-strip { display: flex; width: max-content; gap: 3rem; animation: dq-ticker 28s linear infinite; }
 
 /* Header menus (CSS only) */
@@ -151,10 +142,10 @@
 
 /* Photo slots: a real photograph when present, otherwise a themed illustration */
 .site-photo { background: var(--primary); }
-.site-photo-a { background: linear-gradient(145deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--secondary))); }
-.site-photo-b { background: linear-gradient(145deg, var(--secondary), color-mix(in srgb, var(--secondary) 55%, var(--primary))); }
+.site-photo-a { background: linear-gradient(145deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--accent))); }
+.site-photo-b { background: linear-gradient(145deg, color-mix(in srgb, var(--primary) 88%, white), color-mix(in srgb, var(--accent) 70%, var(--primary))); }
 .site-photo-c { background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 85%, var(--primary)), var(--accent)); }
-.site-photo-d { background: linear-gradient(145deg, color-mix(in srgb, var(--primary) 70%, var(--accent)), color-mix(in srgb, var(--secondary) 70%, var(--primary))); }
+.site-photo-d { background: linear-gradient(145deg, color-mix(in srgb, var(--primary) 70%, var(--accent)), color-mix(in srgb, var(--primary) 86%, white)); }
 .site-photo-sun { position: absolute; right: 14%; top: 14%; width: 22%; aspect-ratio: 1; border-radius: 9999px; background: color-mix(in srgb, var(--surface) 80%, var(--accent)); opacity: 0.55; filter: blur(0.5px); }
 .site-photo-hill { position: absolute; left: -10%; right: -10%; border-radius: 50% 50% 0 0; background: rgb(255 255 255 / 0.12); }
 .site-photo-hill-1 { bottom: -22%; height: 55%; }

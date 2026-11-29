@@ -15,10 +15,61 @@ const NOBODY = "00000000-0000-4000-8000-000000000000";
  */
 async function demoSite(): Promise<{ site: LoadedPublicSite; sample: boolean }> {
   const live = await loadPublicSiteOrNull(DEMO_SCHOOL_SLUG).catch(() => null);
-  if (live) return { site: live, sample: false };
   const now = new Date(), plan = buildDemoPlan(now, NOBODY);
-  const base = buildPublicSiteProps({ slug: DEMO_SCHOOL_SLUG, name: DEMO_NAME, board: "CBSE", city: "Lucknow", state: "Uttar Pradesh", brandConfig: plan.brandConfig, admissionsOpen: false, academicSession: "2026-27" });
-  return { site: { ...base, notices: selectPublicNotices(plan.school.announcements as unknown as AnnouncementRow[], now), holidays: selectPublicHolidays(plan.school.calendar as unknown as CalendarRow[], plan.today) }, sample: true };
+  const base = buildPublicSiteProps({
+    slug: DEMO_SCHOOL_SLUG,
+    name: DEMO_NAME,
+    board: "CBSE",
+    city: "Lucknow",
+    state: "Uttar Pradesh",
+    brandConfig: plan.brandConfig,
+    admissionsOpen: live?.profile.admissionsOpen ?? false,
+    academicSession: "2026-27",
+  });
+  const canonicalHolidays = selectPublicHolidays(
+    plan.school.calendar as unknown as CalendarRow[],
+    "2026-04-01",
+    20,
+  );
+  const canonicalHolidayById = new Map(canonicalHolidays.map((holiday) => [holiday.id, holiday]));
+  const holidays = (live?.holidays ?? canonicalHolidays)
+    .map((holiday) => canonicalHolidayById.get(holiday.id) ?? holiday)
+    .filter((holiday) => (holiday.endsOn || holiday.startsOn) >= plan.today)
+    .sort((a, b) => a.startsOn.localeCompare(b.startsOn));
+  const site: LoadedPublicSite = {
+    ...base,
+    profile: { ...base.profile, heroImageUrl: "/photos/school/students-campus.webp" },
+    facilities: base.facilities && {
+      ...base.facilities,
+      featuredImageUrl: "/photos/school/science-team.webp",
+      items: base.facilities.items.map((item) => ({
+        ...item,
+        imageUrl: item.name.toLowerCase().includes("lab")
+          ? "/photos/school/robotics.webp"
+          : item.name.toLowerCase().includes("library")
+            ? "/photos/school/library.webp"
+            : item.name.toLowerCase().includes("playground")
+              ? "/photos/school/sports-day.webp"
+              : null,
+      })),
+    },
+    activities: base.activities && {
+      ...base.activities,
+      items: base.activities.items.map((item) => ({
+        ...item,
+        imageUrl: item.category === "Sports"
+          ? "/photos/school/sports-day.webp"
+          : item.category === "STEM"
+            ? "/photos/school/science-fair.webp"
+            : item.category === "Arts"
+              ? "/photos/school/cultural-fest.webp"
+              : null,
+      })),
+    },
+    notices: live?.notices ?? selectPublicNotices(plan.school.announcements as unknown as AnnouncementRow[], now),
+    holidays,
+  };
+  return { site, sample: !live };
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,5 +79,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DemoSchoolPage() {
   const { site, sample } = await demoSite();
-  return <AuroraMicrosite tenantSlug={DEMO_SCHOOL_SLUG} sample={sample} profile={site.profile} academics={site.academics} facilities={site.facilities} activities={site.activities} leadership={site.leadership} notices={site.notices} holidays={site.holidays} />;
+  return <AuroraMicrosite design="nalanda-editorial" tenantSlug={DEMO_SCHOOL_SLUG} sample={sample} profile={site.profile} academics={site.academics} facilities={site.facilities} activities={site.activities} leadership={site.leadership} notices={site.notices} holidays={site.holidays} />;
 }

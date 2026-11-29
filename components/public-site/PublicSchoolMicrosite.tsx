@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SchoolChatbotCompanion, SchoolChatbotWorkspace } from "@/components/chatbot";
 import { AdmissionsInquirySection } from "./AdmissionsInquirySection";
+import { NalandaEditorialMicrosite } from "./NalandaEditorialMicrosite";
 import {
   PublicAcademicsSection,
   PublicActivitiesSection,
@@ -40,6 +41,7 @@ export interface PublicSchoolMicrositeProps {
   ) => Promise<AdmissionsInquiryResult | void>;
   enableLegacyEnquiryPost?: boolean;
   showPublicChatbot?: boolean;
+  design?: "nalanda-editorial";
 }
 
 export function PublicSchoolMicrosite({
@@ -53,6 +55,7 @@ export function PublicSchoolMicrosite({
   onSubmitInquiry,
   enableLegacyEnquiryPost = false,
   showPublicChatbot = true,
+  design,
 }: PublicSchoolMicrositeProps) {
   const [aiWorkspaceOpen, setAiWorkspaceOpen] = useState(false);
 
@@ -107,6 +110,23 @@ export function PublicSchoolMicrosite({
       opener?.focus();
     };
   }, [aiWorkspaceOpen]);
+
+  if (design === "nalanda-editorial") {
+    return (
+      <NalandaEditorialMicrosite
+        profile={profile}
+        academics={academics}
+        facilities={facilities}
+        activities={activities}
+        leadership={leadership}
+        notices={notices}
+        holidays={holidays}
+        onSubmitInquiry={onSubmitInquiry}
+        enableLegacyEnquiryPost={enableLegacyEnquiryPost}
+        showPublicChatbot={showPublicChatbot && canMountChatbot}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F7F8FC] text-[#202B45] antialiased selection:bg-[#F2EEFF] selection:text-[#202B45]">

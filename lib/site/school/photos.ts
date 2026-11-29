@@ -16,7 +16,7 @@ export function photoSrc(key: string): string | null {
 /** Which supplied photograph fills which slot. A file named after the slot itself always wins, so any slot can be overridden. */
 const SLOT_PHOTO: Record<string, string> = {
   "hero-campus": "students-campus", "hero-classroom": "classroom", "hero-sports": "sports-finish", "hero-dance": "dance-function",
-  intro: "festival-collage", principal: "principal-chaudhary", chairman: "chairman",
+  intro: "students-campus", principal: "principal-chaudhary", chairman: "chairman",
   "stage-0": "rakhi", "stage-1": "diwali-lanterns", "stage-2": "robotics", "stage-3": "debate",
   "fac-smart": "classroom", "fac-science": "science-fair", "fac-computer": "robotics", "fac-sports": "football-match", "fac-art": "art-competition", "fac-library": "library", "fac-transport": "school-bus", "fac-medical": "medical-room",
   "act-Morning Assembly": "students-campus", "act-Sports & Athletics": "sports-triumph", "act-Dance & Music": "dance-function", "act-Art & Creativity": "art-competition",

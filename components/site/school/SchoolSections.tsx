@@ -1,5 +1,6 @@
+import { createElement } from "react";
 import Image from "next/image";
-import { ArrowRight, BookOpen, Check, FileDown, FileText, Heart, Quote, ShieldCheck, Sparkles, Star, Trophy, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookOpen, Check, FileDown, FileText, Heart, Quote, ShieldCheck, Sparkles, Trophy, Users, type LucideIcon } from "lucide-react";
 import {
   ACHIEVEMENT_AREAS, ACTIVITIES, FESTIVALS, ADMISSION_STEPS, AGE_CRITERIA, DOCUMENTS, FACILITIES, HIGHLIGHTS, NEWS, PARENT_LINKS, SCHOOL, SLIDES, STAGES, TESTIMONIALS, TOPPERS,
 } from "@/lib/site/school/aarohan";
@@ -7,15 +8,22 @@ import { slotPhoto } from "@/lib/site/school/photos";
 import { PhotoView, sceneIcon } from "./PhotoView";
 import { HeroSlider } from "./HeroSlider";
 import { Reveal } from "@/components/marketing/Reveal";
+import { AcademicJourney } from "./AcademicJourney";
+import { CampusExplorer } from "./CampusExplorer";
+import { StudentLifeExplorer } from "./StudentLifeExplorer";
+import { FestivalTimeline } from "./FestivalTimeline";
 
 const fmt = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
 
-export function Head({ eyebrow, title, sub, light, center }: { eyebrow: string; title: string; sub?: string; light?: boolean; center?: boolean }) {
+export function Head({ eyebrow, title, sub, light, center, number }: { eyebrow: string; title: string; sub?: string; light?: boolean; center?: boolean; number?: string }) {
   return (
-    <Reveal className={center ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
-      <p className={`site-eyebrow ${center ? "justify-center" : ""}`}>{eyebrow}</p>
-      <h2 className={`site-h2 mt-3 ${light ? "text-white" : "text-primary"}`}>{title}</h2>
-      {sub ? <p className={`site-lead mt-4 ${light ? "text-white/80" : "text-muted"}`}>{sub}</p> : null}
+    <Reveal className={`site-editorial-head ${center ? "site-editorial-head--center" : ""} ${light ? "site-editorial-head--light" : ""} ${center ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}`}>
+      {number ? <span className="site-rail-number" aria-hidden="true">{number}</span> : null}
+      <div>
+        <p className={`site-eyebrow ${center ? "justify-center" : ""}`}>{eyebrow}</p>
+        <h2 className={`site-h2 mt-3 ${light ? "text-white" : "text-primary"}`}>{title}</h2>
+        {sub ? <p className={`site-lead mt-4 ${light ? "text-white/80" : "text-muted"}`}>{sub}</p> : null}
+      </div>
     </Reveal>
   );
 }
@@ -24,20 +32,25 @@ export function SchoolHero() {
   const slides = SLIDES.map((s) => ({ ...s, src: slotPhoto(s.key) }));
   const icons: LucideIcon[] = [BookOpen, Heart, Sparkles];
   return (
-    <section id="top" className="site-tex-ruled relative overflow-hidden">
-      <span className="site-orb -right-24 top-0 h-[28rem] w-[28rem]" aria-hidden />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
-        <div>
+    <section id="top" className="site-hero-editorial relative overflow-hidden">
+      <svg className="site-hero-arch" viewBox="0 0 360 520" fill="none" aria-hidden="true">
+        <path d="M22 510V180C22 92 92 22 180 22s158 70 158 158v330" />
+        <path d="M54 510V180c0-70 56-126 126-126s126 56 126 126v330" />
+        <circle cx="22" cy="170" r="4" /><circle cx="338" cy="170" r="4" />
+      </svg>
+      <div className="site-hero-rail" aria-hidden="true"><span>01</span><span>THE SCHOOL</span></div>
+      <div className="relative mx-auto grid max-w-[84rem] items-center gap-12 px-5 py-14 md:py-20 lg:grid-cols-[0.92fr_1.08fr] lg:gap-16">
+        <div className="site-hero-copy">
           <p className="site-eyebrow">{SCHOOL.name} · {SCHOOL.city.split(",")[0]}</p>
-          <h1 className="site-display mt-5 text-primary">A Place Where Young Minds Discover Their <span className="text-accent">Potential.</span></h1>
+          <h1 className="site-display mt-5 text-primary">A Place Where Young Minds Discover Their <span className="site-hero-highlight">Potential.</span></h1>
           <p className="site-lead mt-6 max-w-xl text-fg/80">At {SCHOOL.name}, we nurture curiosity, encourage creativity and build the confidence children need to become thoughtful, capable and responsible individuals.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#about" className="site-btn">Explore Our School<ArrowRight className="h-4 w-4" /></a>
+            <a href="#about" className="site-btn site-btn-arrow">Explore Our School<ArrowRight className="h-4 w-4" /></a>
             <a href="#admissions" className="site-btn-ghost">Admissions {SCHOOL.nextSession}</a>
           </div>
-          <ul className="mt-10 grid gap-3 sm:grid-cols-3">
+          <ul className="site-hero-highlights mt-10" aria-label="School values">
             {HIGHLIGHTS.map((h, i) => { const I = icons[i]!; return (
-              <li key={h} className="site-card flex items-center gap-3 p-3.5"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-tint text-primary"><I className="h-5 w-5 text-accent" /></span><span className="text-sm font-bold text-primary">{h}</span></li>
+              <li key={h}><I aria-hidden="true" /><span>{h}</span></li>
             ); })}
           </ul>
         </div>
@@ -54,27 +67,28 @@ export function Intro() {
     { icon: Heart, t: "Values That Shape Character", d: "Respect, honesty and responsibility, taught every day." },
   ];
   return (
-    <section id="about" className="relative overflow-hidden bg-surface">
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 py-20 lg:grid-cols-[1fr_1.05fr] lg:items-center">
-        <Reveal className="relative">
-          <PhotoView src={slotPhoto("intro")} label="A year of school life: festivals, sports, performances and learning" scene="campus" tone="a" className="aspect-[4/3] rounded-[2rem] shadow-2xl" sizes="(min-width:1024px) 60vw, 100vw" />
-          <div className="site-card absolute -bottom-6 right-4 max-w-[15rem] p-4 sm:-right-4"><p className="dq-sanskrit text-xl text-primary">{SCHOOL.mottoSa}</p><p className="mt-1 text-xs italic text-muted">{SCHOOL.mottoEn}</p></div>
+    <section id="about" className="site-section-ivory relative overflow-hidden">
+      <div className="mx-auto grid max-w-[84rem] gap-14 px-5 py-20 md:py-28 lg:grid-cols-[1.02fr_0.98fr] lg:items-center">
+        <Reveal className="site-editorial-photo relative">
+          <PhotoView src={slotPhoto("intro")} label="Students arriving on the Drona campus" scene="campus" tone="a" className="site-about-photo aspect-[4/3]" sizes="(min-width:1024px) 52vw, 100vw" tag={false} />
+          <div className="site-motto-panel"><p className="dq-sanskrit text-xl text-primary">{SCHOOL.mottoSa}</p><p className="mt-1 text-xs italic text-muted">{SCHOOL.mottoEn}</p></div>
+          <span className="site-photo-corners" aria-hidden="true" />
         </Reveal>
-        <Reveal delay={1}>
-          <p className="site-eyebrow">Our school</p>
+        <Reveal delay={1} className="site-about-copy">
+          <p className="site-eyebrow">Our school · 03</p>
           <h2 className="site-h2 mt-3 text-primary">Welcome to {SCHOOL.name}</h2>
           <p className="site-lead mt-5 text-fg/85">Every child carries a world of possibilities. At {SCHOOL.name}, we provide an environment where curiosity is encouraged, individuality is respected and learning becomes a meaningful journey.</p>
           <p className="site-lead mt-4 text-fg/85">Our approach combines strong academic foundations with sports, creativity, values and opportunities for exploration. We believe that education should prepare children not only for examinations but also for life.</p>
-          <a href="#academics" className="site-btn mt-7">Read More<ArrowRight className="h-4 w-4" /></a>
-          <dl className="mt-8 grid grid-cols-2 gap-4 text-sm">
-            <div className="rounded-xl border border-line p-4"><dt className="font-bold text-secondary">Vision</dt><dd className="mt-1 text-muted">To inspire confident, curious learners who lead with kindness.</dd></div>
-            <div className="rounded-xl border border-line p-4"><dt className="font-bold text-secondary">Mission</dt><dd className="mt-1 text-muted">{SCHOOL.philosophy}</dd></div>
+          <a href="#academics" className="site-text-link mt-7">Explore the learning journey<ArrowRight className="h-4 w-4" /></a>
+          <dl className="site-vision-mission mt-9">
+            <div><dt>Vision</dt><dd>To inspire confident, curious learners who lead with kindness.</dd></div>
+            <div><dt>Mission</dt><dd>{SCHOOL.philosophy}</dd></div>
           </dl>
         </Reveal>
       </div>
-      <ul className="mx-auto grid max-w-7xl gap-5 px-4 pb-20 md:grid-cols-3">
+      <ul className="site-values mx-auto grid max-w-[84rem] gap-6 px-5 pb-20 sm:grid-cols-3 md:pb-28">
         {cards.map(({ icon: I, t, d }, i) => (
-          <Reveal as="li" key={t} delay={((i % 3) + 1) as 1 | 2 | 3} className="site-card flex gap-4 p-6"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary text-on-primary"><I className="h-6 w-6 text-accent" /></span><span><span className="block text-lg font-bold text-primary">{t}</span><span className="mt-1 block text-sm text-muted">{d}</span></span></Reveal>
+          <li key={t}><span className="site-values__index">0{i + 1} · <I aria-hidden="true" /></span><h3>{t}</h3><p>{d}</p></li>
         ))}
       </ul>
     </section>
@@ -96,16 +110,15 @@ export function Messages() {
     { who: SCHOOL.principal, tone: "b" as const, text: "Every child has a unique ability waiting to be discovered. Our aim is to make learning engaging, purposeful and joyful. Through dedicated teaching, thoughtful guidance and a balanced school experience, we strive to help our students become curious learners and compassionate citizens." },
   ];
   return (
-    <section id="messages" className="site-tex-dots">
-      <div className="mx-auto max-w-7xl px-4 py-20">
-        <Head eyebrow="Leadership" title="Messages from Our Leadership" center />
-        <div className="mt-12 grid gap-8 lg:grid-cols-2">
+    <section id="messages" className="site-section-leadership">
+      <div className="mx-auto max-w-[84rem] px-5 py-20 md:py-28">
+        <Head eyebrow="Leadership" title="Messages from Our Leadership" number="04" />
+        <div className="site-leadership-grid mt-12">
           {m.map((x, i) => (
-            <Reveal key={x.who.name} delay={((i % 2) + 1) as 1 | 2} className="site-card relative flex flex-col gap-6 p-7 sm:flex-row sm:p-8">
+            <Reveal key={x.who.name} delay={((i % 2) + 1) as 1 | 2} className={`site-leadership-item ${i === 0 ? "site-leadership-item--chair" : "site-leadership-item--principal"}`}>
               <Portrait name={x.who.name} tone={x.tone} src={slotPhoto(x.who === SCHOOL.principal ? "principal" : "chairman")} />
-              <div><Quote className="h-8 w-8 text-accent" /><p className="mt-2 text-[17px] leading-relaxed">{x.text}</p>
-                <p className="mt-5 font-bold text-primary">{x.who.name}</p><p className="text-sm text-muted">{x.who.title}</p>
-                <a href="#messages" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-accent">Read Full Message<ArrowRight className="h-4 w-4" /></a></div>
+              <div className="site-leadership-copy"><Quote aria-hidden="true" /><blockquote>{x.text}</blockquote>
+                <p className="site-leadership-name">{x.who.name}</p><p className="site-leadership-title">{x.who.title}</p></div>
             </Reveal>
           ))}
         </div>
@@ -116,17 +129,10 @@ export function Messages() {
 
 export function Academics() {
   return (
-    <section id="academics" className="bg-surface">
-      <div className="mx-auto max-w-7xl px-4 py-20">
-        <Head eyebrow="Academic programmes" title="Learning at Every Stage" sub="A CBSE-style academic framework, presented here for demonstration purposes." />
-        <ol className="mt-12 grid gap-5 lg:grid-cols-4">
-          {STAGES.map((s, i) => (
-            <Reveal as="li" key={s.name} delay={((i % 4) + 1) as 1 | 2 | 3 | 4} className={`site-card overflow-hidden ${["lg:mt-12", "lg:mt-8", "lg:mt-4", ""][i]}`}>
-              <PhotoView src={slotPhoto(`stage-${i}`)} label={s.name} scene={s.scene} tone={s.tone} className="aspect-[4/3] w-full" sizes="(min-width:1024px) 40vw, 100vw" />
-              <div className="p-5"><p className="text-xs font-bold uppercase tracking-wide text-accent">{s.classes}</p><h3 className="mt-1 text-lg font-bold text-primary">{s.name}</h3><p className="mt-2 text-sm text-muted">{s.text}</p></div>
-            </Reveal>
-          ))}
-        </ol>
+    <section id="academics" className="site-section-academics">
+      <div className="mx-auto max-w-[84rem] px-5 py-20 md:py-28">
+        <Head eyebrow="Academic programmes" title="Learning at Every Stage" sub="A CBSE-style academic framework, presented here for demonstration purposes." number="05" />
+        <Reveal className="mt-14"><AcademicJourney stages={STAGES} /></Reveal>
       </div>
     </section>
   );
@@ -134,79 +140,85 @@ export function Academics() {
 
 export function Facilities() {
   return (
-    <section id="facilities" className="site-tex-grid">
-      <div className="mx-auto max-w-7xl px-4 py-20">
-        <Head eyebrow="Facilities" title="Spaces Built for Learning" sub="Everything below is illustrative demo content. No dimensions, equipment counts or certifications are implied." />
-        <ul className="mt-12 grid auto-rows-[13rem] gap-4 md:grid-cols-4">
-          {FACILITIES.map((f) => (
-            <Reveal as="li" key={f.key} className={`group relative overflow-hidden rounded-3xl shadow-lg ${f.span}`}>
-              <PhotoView src={slotPhoto(f.key)} label={f.name} scene={f.scene} tone={f.tone} className="h-full w-full transition-transform duration-700 group-hover:scale-105" sizes="(min-width:1024px) 50vw, 100vw" />
-              <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-5 text-white"><h3 className="text-lg font-bold">{f.name}</h3><p className="text-sm text-white/85">{f.text}</p></div>
-            </Reveal>
-          ))}
-        </ul>
+    <section id="facilities" className="site-section-campus">
+      <div className="mx-auto max-w-[84rem] px-5 py-20 md:py-28">
+        <Head eyebrow="Facilities" title="Spaces Built for Learning" sub="Everything below is illustrative demo content. No dimensions, equipment counts or certifications are implied." number="06" />
+        <div className="mt-12">
+          <CampusExplorer items={FACILITIES.map((f) => ({ name: f.name, text: f.text, scene: f.scene, tone: f.tone, src: slotPhoto(f.key) }))} />
+        </div>
       </div>
     </section>
   );
 }
 
 export function StudentLife() {
-  const words = ["Discover", "Participate", "Achieve", "Grow"];
   return (
-    <section id="student-life" className="site-tex-navy relative overflow-hidden">
-      <div className="mx-auto max-w-7xl px-4 py-20">
-        <Head eyebrow="Student life" title="Learning Goes Beyond the Classroom" light sub="Assemblies, matches, performances and experiments: every week at school is full of life." />
-        <ul className="mt-12 grid auto-rows-[11rem] gap-4 md:grid-cols-4">
-          {ACTIVITIES.map((a) => (
-            <Reveal as="li" key={a.name} className={`group relative overflow-hidden rounded-3xl ${a.span}`}>
-              <PhotoView src={slotPhoto(`act-${a.name}`)} label={a.name} scene={a.scene} tone={a.tone} className="h-full w-full transition-transform duration-700 group-hover:scale-105" sizes="(min-width:1024px) 50vw, 100vw" tag={false} />
-              <span className="absolute bottom-3 left-3 z-10 rounded-full bg-black/55 px-3.5 py-1.5 text-sm font-bold text-white backdrop-blur">{a.name}</span>
-            </Reveal>
-          ))}
-        </ul>
+    <section id="student-life" className="site-section-student-life relative overflow-hidden">
+      <div className="mx-auto max-w-[84rem] px-5 py-20 md:py-28">
+        <Head eyebrow="Student life" title="Learning Goes Beyond the Classroom" light sub="Assemblies, matches, performances and experiments: every week at school is full of life." number="07" />
+        <div className="mt-12">
+          <StudentLifeExplorer activities={ACTIVITIES.map((activity) => ({ ...activity, src: slotPhoto(`act-${activity.name}`) }))} />
+        </div>
       </div>
-      <div className="overflow-hidden border-y border-white/15 bg-black/20 py-5" aria-label="Discover. Participate. Achieve. Grow.">
-        <div className="site-strip">{[...words, ...words, ...words, ...words].map((w, i) => (<span key={i} aria-hidden={i >= 4} className="flex items-center gap-12 text-3xl font-extrabold uppercase tracking-wide text-white/90 md:text-5xl">{w}<Star className="h-6 w-6 text-accent" /></span>))}</div>
-      </div>
+      <p className="site-student-life-motto" aria-label="Discover, participate, achieve and grow">Discover <span>·</span> Participate <span>·</span> Achieve <span>·</span> Grow</p>
     </section>
   );
 }
 
 export function News() {
+  const [featured, ...stories] = NEWS;
   return (
-    <section id="news" className="bg-surface">
-      <div className="mx-auto max-w-7xl px-4 py-20">
-        <Head eyebrow="News & achievements" title="Celebrating Every Step Forward" sub="These stories are fictional demonstration content." />
-        <ul className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {NEWS.map((n, i) => (
-            <Reveal as="li" key={n.title} delay={((i % 3) + 1) as 1 | 2 | 3} className={`site-card overflow-hidden ${i === 0 ? "lg:col-span-2 lg:grid lg:grid-cols-2" : ""}`}>
-              <PhotoView src={slotPhoto(`news-${i}`)} label={n.title} scene={n.scene} tone={n.tone} className={`w-full ${i === 0 ? "aspect-[4/3] lg:aspect-auto lg:h-full" : "aspect-[16/10]"}`} sizes="(min-width:1024px) 50vw, 100vw" />
-              <div className="p-6"><div className="flex items-center gap-3 text-xs"><span className="rounded-full bg-secondary px-2.5 py-0.5 font-bold text-on-secondary">{n.category}</span><span className="text-muted">{fmt(n.date)}</span></div>
-                <h3 className={`mt-3 font-bold leading-snug text-primary ${i === 0 ? "text-2xl" : "text-lg"}`}>{n.title}</h3><p className="mt-2 text-sm text-muted">{n.text}</p>
-                <a href="#news" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-accent">Read More<ArrowRight className="h-4 w-4" /></a></div>
+    <section id="news" className="site-section-news">
+      <div className="mx-auto max-w-[84rem] px-5 py-20 md:py-28">
+        <Head eyebrow="News & achievements" title="Celebrating Every Step Forward" sub="These stories are fictional demonstration content." number="10" />
+        {featured ? (
+          <div className="site-news-layout mt-12">
+            <Reveal className="site-news-feature">
+              <PhotoView src={slotPhoto("news-0")} label={featured.title} scene={featured.scene} tone={featured.tone} className="site-news-feature__photo" sizes="(min-width:1024px) 55vw, 100vw" tag={false} />
+              <div className="site-news-feature__copy">
+                <p className="site-news-meta"><span>{featured.category}</span><time dateTime={featured.date}>{fmt(featured.date)}</time></p>
+                <h3>{featured.title}</h3><p>{featured.text}</p>
+                <a href="#achievers" className="site-text-link">Meet our student achievers<ArrowRight aria-hidden="true" /></a>
+              </div>
             </Reveal>
-          ))}
-        </ul>
+            <ol className="site-news-list">
+              {stories.map((story, index) => (
+                <li key={story.title}>
+                  <span className="site-news-list__number">0{index + 2}</span>
+                  <div><p className="site-news-meta"><span>{story.category}</span><time dateTime={story.date}>{fmt(story.date)}</time></p><h3>{story.title}</h3><p>{story.text}</p></div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : null}
       </div>
     </section>
   );
 }
 
 export function Achievers() {
+  const [featured, ...others] = TOPPERS;
+  const FeaturedIcon = featured ? sceneIcon(featured.scene) : Trophy;
   return (
-    <section id="achievers" className="site-tex-dots">
-      <div className="mx-auto max-w-7xl px-4 py-20">
-        <Head eyebrow="Student achievers" title="Inspiring Excellence, Celebrating Effort" center sub="Names and results below are fictional demonstration data, not real examination results." />
-        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {TOPPERS.map((t, i) => { const I = sceneIcon(t.scene); return (
-            <Reveal as="li" key={t.name} delay={((i % 4) + 1) as 1 | 2 | 3 | 4} className="site-card relative overflow-hidden p-6 text-center">
-              <span className="site-doodle" aria-hidden />
-              <span className="relative mx-auto grid h-20 w-20 place-items-center rounded-full bg-primary text-on-primary ring-4 ring-accent/60"><I className="h-9 w-9 text-accent" /></span>
-              <p className="relative mt-4 text-4xl font-extrabold text-secondary">{t.score}</p><p className="relative mt-1 font-bold text-primary">{t.name}</p><p className="relative text-sm text-muted">{t.cls}</p>
+    <section id="achievers" className="site-section-achievers">
+      <div className="mx-auto max-w-[84rem] px-5 py-20 md:py-28">
+        <Head eyebrow="Student achievers" title="Inspiring Excellence, Celebrating Effort" sub="Names and results below are fictional demonstration data, not real examination results." number="11" />
+        <div className="site-achievers-layout mt-12">
+          {featured ? (
+            <Reveal className="site-achiever-feature">
+              <span className="site-achiever-feature__mark">{createElement(FeaturedIcon, { "aria-hidden": true })}</span>
+              <span className="site-achiever-feature__score">{featured.score}</span>
+              <span className="site-achiever-feature__name">{featured.name}</span>
+              <span className="site-achiever-feature__class">{featured.cls} · Sample result</span>
             </Reveal>
-          ); })}
-        </ul>
-        <ul className="mt-8 flex flex-wrap justify-center gap-2.5" aria-label="Areas of achievement">{ACHIEVEMENT_AREAS.map((a) => (<li key={a} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-primary"><Trophy className="h-4 w-4 text-accent" />{a}</li>))}</ul>
+          ) : null}
+          <ol className="site-achiever-list">
+            {others.map((student, index) => (
+              <li key={student.name}><span>0{index + 2}</span><strong>{student.name}</strong><span>{student.cls}</span><b>{student.score}</b></li>
+            ))}
+          </ol>
+        </div>
+        <ul className="site-achievement-areas mt-10" aria-label="Areas of achievement">{ACHIEVEMENT_AREAS.map((area) => (<li key={area}><Trophy aria-hidden="true" />{area}</li>))}</ul>
       </div>
     </section>
   );
@@ -214,12 +226,15 @@ export function Achievers() {
 
 export function Parents() {
   return (
-    <section id="parents" className="bg-surface">
-      <div className="mx-auto max-w-7xl px-4 py-20">
-        <Head eyebrow="Parents' corner" title="Everything Parents Need, in One Place" sub="Every document is a clearly labelled sample." />
-        <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <section id="parents" className="site-section-parents">
+      <div className="mx-auto max-w-[84rem] px-5 py-20 md:py-28">
+        <Head eyebrow="Parents' corner" title="Everything Parents Need, in One Place" sub="Every document is a clearly labelled sample." number="13" />
+        <ul className="site-parent-resources mt-10">
           {PARENT_LINKS.map((p) => (
-            <li key={p.label}><a href={p.href} {...(p.href.endsWith(".pdf") ? { download: true } : {})} className="site-card group flex items-center gap-4 p-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-tint text-primary">{p.href.endsWith(".pdf") ? <FileDown className="h-5 w-5" /> : <FileText className="h-5 w-5" />}</span><span className="min-w-0 flex-1"><span className="block font-semibold text-primary">{p.label}</span><span className="text-xs text-muted">{p.note}</span></span><ArrowRight className="h-4 w-4 text-accent transition-transform group-hover:translate-x-1" /></a></li>
+            <li key={p.label}><a href={p.href} {...(p.href.endsWith(".pdf") ? { download: true } : {})}>
+              <span className="site-parent-resources__icon">{p.href.endsWith(".pdf") ? <FileDown aria-hidden="true" /> : <FileText aria-hidden="true" />}</span>
+              <span><strong>{p.label}</strong><small>{p.note}</small></span><ArrowRight className="site-parent-resources__arrow" aria-hidden="true" />
+            </a></li>
           ))}
         </ul>
       </div>
@@ -229,19 +244,24 @@ export function Parents() {
 
 export function Admissions() {
   return (
-    <section id="admissions" className="site-tex-navy relative overflow-hidden">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 lg:grid-cols-[1.1fr_1fr] lg:items-center">
-        <Reveal>
-          <p className="site-eyebrow">Admissions {SCHOOL.nextSession}</p>
+    <section id="admissions" className="site-section-admissions relative overflow-hidden">
+      <div className="site-admissions-arch" aria-hidden="true" />
+      <div className="relative mx-auto grid max-w-[84rem] gap-12 px-5 py-20 md:py-28 lg:grid-cols-[1.1fr_0.9fr]">
+        <Reveal className="site-admissions-copy">
+          <p className="site-eyebrow">Admissions · {SCHOOL.nextSession}</p>
           <h2 className="site-h2 mt-3 text-white">Give Your Child a Strong Start.</h2>
           <p className="site-lead mt-4 text-white/85">Begin your child&apos;s learning journey with a school that values curiosity, confidence, creativity and character.</p>
-          <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold">Classes open for enquiry: Nursery to IX</p>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2">
-            <div><h3 className="text-sm font-bold uppercase tracking-wide text-accent">Admission process</h3><ol className="mt-3 space-y-2.5 text-sm">{ADMISSION_STEPS.map((s, i) => (<li key={s} className="flex gap-3"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-on-accent">{i + 1}</span><span className="text-white/90">{s}</span></li>))}</ol></div>
-            <div><h3 className="text-sm font-bold uppercase tracking-wide text-accent">Documents required</h3><ul className="mt-3 space-y-2 text-sm">{DOCUMENTS.map((d) => (<li key={d} className="flex gap-2 text-white/90"><Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />{d}</li>))}</ul></div>
-          </div>
-          <div className="mt-8 overflow-hidden rounded-2xl border border-white/20 text-sm"><table className="w-full"><caption className="sr-only">Age criteria (demo)</caption><tbody>{AGE_CRITERIA.map(([c, a]) => (<tr key={c} className="border-b border-white/10 last:border-0"><th scope="row" className="px-4 py-2.5 text-left font-semibold">{c}</th><td className="px-4 py-2.5 text-white/85">{a}</td></tr>))}</tbody></table></div>
-          <p className="mt-4 text-sm text-white/80">Contact the admission office: {SCHOOL.phone} (Demo)</p>
+          <p className="site-admissions-open mt-5">Classes open for enquiry: <strong>Nursery to IX</strong></p>
+          <h3 className="site-admissions-label mt-9">Your admission journey</h3>
+          <ol className="site-admission-steps mt-4">{ADMISSION_STEPS.map((step, index) => (<li key={step}><span>0{index + 1}</span><p>{step}</p></li>))}</ol>
+          <div className="site-age-guide mt-8"><h3>Age criteria · sample guide</h3><table><caption className="sr-only">Age criteria for admission</caption><tbody>{AGE_CRITERIA.map(([grade, age]) => (<tr key={grade}><th scope="row">{grade}</th><td>{age}</td></tr>))}</tbody></table></div>
+        </Reveal>
+        <Reveal delay={1} className="site-admissions-checklist">
+          <p className="site-admissions-label">Prepare for your visit</p>
+          <h3>Documents to bring</h3>
+          <ul>{DOCUMENTS.map((document) => (<li key={document}><Check aria-hidden="true" />{document}</li>))}</ul>
+          <p className="site-admissions-contact">Contact the admission office<br /><strong>{SCHOOL.phone} (Demo)</strong></p>
+          <a href="#enquiry" className="site-btn site-btn-arrow">Start an enquiry<ArrowRight aria-hidden="true" /></a>
         </Reveal>
       </div>
     </section>
@@ -250,14 +270,16 @@ export function Admissions() {
 
 export function Testimonials() {
   return (
-    <section className="bg-surface">
-      <div className="mx-auto max-w-7xl px-4 py-20">
-        <Head eyebrow="Parent voices" title="A Community That Grows Together" center sub="Sample testimonials for demonstration. They are fictional, not verified reviews." />
-        <ul className="mt-12 grid gap-6 md:grid-cols-3">
-          {TESTIMONIALS.map((t, i) => (
-            <Reveal as="li" key={t.who} delay={((i % 3) + 1) as 1 | 2 | 3} className="site-note p-7"><Quote className="h-8 w-8 text-accent" /><p className="mt-3 text-[17px] leading-relaxed">&ldquo;{t.quote}&rdquo;</p><p className="mt-5 text-sm font-bold text-primary">{t.who}</p><p className="mt-1 inline-flex items-center gap-1.5 text-xs text-muted"><Users className="h-3.5 w-3.5" />Demo testimonial</p></Reveal>
+    <section className="site-section-testimonials">
+      <div className="mx-auto max-w-[84rem] px-5 py-20 md:py-28">
+        <Head eyebrow="Parent voices" title="A Community That Grows Together" sub="Sample testimonials for demonstration. They are fictional, not verified reviews." number="16" />
+        <div className="site-testimonials mt-12">
+          {TESTIMONIALS.map((testimonial, index) => (
+            <Reveal key={testimonial.who} className={`site-testimonial ${index === 0 ? "site-testimonial--featured" : ""}`}>
+              <Quote aria-hidden="true" /><blockquote>&ldquo;{testimonial.quote}&rdquo;</blockquote><p>{testimonial.who}</p><span><Users aria-hidden="true" />Demo testimonial</span>
+            </Reveal>
           ))}
-        </ul>
+        </div>
       </div>
     </section>
   );
@@ -270,18 +292,10 @@ export function SectionBand({ id, tone = "bg-surface", children }: { id?: string
 
 export function Festivals() {
   return (
-    <section id="festivals" className="site-tex-dots relative overflow-hidden">
-      <div className="mx-auto max-w-7xl px-4 py-20">
-        <Head eyebrow="Festivals & celebrations" title="Every Festival, Celebrated Together" sub="Our school year is full of colour. Children learn the meaning behind each festival and celebrate with friends from every community." />
-        <ul className="mt-12 grid auto-rows-[12rem] gap-4 md:grid-cols-4">
-          {FESTIVALS.map((f) => (
-            <Reveal as="li" key={f.slot} className={`group relative overflow-hidden rounded-3xl shadow-lg ${f.span}`}>
-              <PhotoView src={slotPhoto(f.slot)} label={f.name} scene={f.scene} tone={f.tone} className="h-full w-full transition-transform duration-700 group-hover:scale-105" sizes="(min-width:1024px) 50vw, 100vw" tag={false} />
-              <span className={`absolute left-3 top-3 z-10 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${f.state === "soon" ? "bg-accent text-on-accent" : "bg-black/55 text-white backdrop-blur"}`}>{f.state === "soon" ? `Coming up · ${f.when}` : `Celebrated · ${f.when}`}</span>
-              <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-4 text-white"><h3 className="text-lg font-bold">{f.name}</h3><p className="text-sm text-white/85">{f.text}</p></div>
-            </Reveal>
-          ))}
-        </ul>
+    <section id="festivals" className="site-section-festivals relative overflow-hidden">
+      <div className="mx-auto max-w-[84rem] px-5 py-20 md:py-28">
+        <Head eyebrow="Festivals & celebrations" title="Every Festival, Celebrated Together" sub="Our school year is full of colour. Children learn the meaning behind each festival and celebrate with friends from every community." number="09" />
+        <div className="mt-12"><FestivalTimeline festivals={FESTIVALS.map((festival) => ({ ...festival, src: slotPhoto(festival.slot) }))} /></div>
         <p className="mt-6 text-xs text-muted">Festival activities and dates are fictional demonstration content.</p>
       </div>
     </section>
