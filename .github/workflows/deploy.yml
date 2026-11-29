@@ -1,0 +1,264 @@
+name: Verify and Deploy to MilesWeb
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  # Keep runner Node major aligned with the Node version on the MilesWeb server.
+  NODE_VERSION: "26"
+
+jobs:
+  verify:
+    name: Verify (typecheck, lint, test)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run test suite
+        run: npm test
+
+  deploy:
+    name: Build and Deploy to MilesWeb
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_PLATFORM_URL: ${{ secrets.NEXT_PUBLIC_PLATFORM_URL }}
+          NEXT_PUBLIC_DEMO_URL: ${{ secrets.NEXT_PUBLIC_DEMO_URL }}
+          NEXT_PUBLIC_MARKETING_WHATSAPP: ${{ secrets.NEXT_PUBLIC_MARKETING_WHATSAPP }}
+          S3_PUBLIC_BASE_URL: ${{ secrets.S3_PUBLIC_BASE_URL }}
+        run: |
+          test -n "$NEXT_PUBLIC_SUPABASE_URL" || { echo "::error::Missing secret NEXT_PUBLIC_SUPABASE_URL"; exit 1; }
+          test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" || { echo "::error::Missing secret NEXT_PUBLIC_SUPABASE_ANON_KEY"; exit 1; }
+          test -n "$NEXT_PUBLIC_PLATFORM_URL" || { echo "::error::Missing secret NEXT_PUBLIC_PLATFORM_URL"; exit 1; }
+          test -n "$NEXT_PUBLIC_DEMO_URL" || { echo "::error::Missing secret NEXT_PUBLIC_DEMO_URL"; exit 1; }
+          test -n "$S3_PUBLIC_BASE_URL" || { echo "::error::Missing secret S3_PUBLIC_BASE_URL"; exit 1; }
+          npm run build
+          test -s .next/BUILD_ID
+
+      - name: Stage production files
+        run: |
+          rm -rf .deploy-stage
+          mkdir -p .deploy-stage/.next
+          # Ship .next without build cache; rewrite any workspace-absolute symlinks in .next to
+          # relative paths so they resolve against server-side node_modules inside MILESWEB_APP_PATH.
+          rsync -a --exclude='cache/' .next/ .deploy-stage/.next/
+          find .deploy-stage/.next -type l | while IFS= read -r link; do
+            target="$(readlink "$link")"
+            case "$target" in
+              "$GITHUB_WORKSPACE"/*)
+                rel_in_repo="${target#"$GITHUB_WORKSPACE"/}"
+                rel="$(realpath -m --relative-to="$(dirname "$link")" "$PWD/.deploy-stage/$rel_in_repo")"
+                ln -sfn "$rel" "$link"
+                ;;
+            esac
+          done
+          cp -a public .deploy-stage/public
+          cp package.json package-lock.json next.config.ts server.cjs .deploy-stage/
+
+      - name: Configure SSH with pinned host key
+        env:
+          MILESWEB_HOST: ${{ secrets.MILESWEB_HOST }}
+          MILESWEB_USER: ${{ secrets.MILESWEB_USER }}
+          MILESWEB_SSH_KEY: ${{ secrets.MILESWEB_SSH_KEY }}
+          MILESWEB_APP_PATH: ${{ secrets.MILESWEB_APP_PATH }}
+          MILESWEB_KNOWN_HOSTS: ${{ secrets.MILESWEB_KNOWN_HOSTS }}
+        run: |
+          test -n "$MILESWEB_HOST" || { echo "::error::Missing secret MILESWEB_HOST"; exit 1; }
+          test -n "$MILESWEB_USER" || { echo "::error::Missing secret MILESWEB_USER"; exit 1; }
+          test -n "$MILESWEB_SSH_KEY" || { echo "::error::Missing secret MILESWEB_SSH_KEY"; exit 1; }
+          test -n "$MILESWEB_APP_PATH" || { echo "::error::Missing secret MILESWEB_APP_PATH"; exit 1; }
+          test -n "$MILESWEB_KNOWN_HOSTS" || { echo "::error::Missing secret MILESWEB_KNOWN_HOSTS"; exit 1; }
+          case "$MILESWEB_APP_PATH" in
+            /*) ;;
+            *) echo "::error::MILESWEB_APP_PATH must be an absolute path (e.g. /var/www/<id>/dronaiq-app)"; exit 1 ;;
+          esac
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$MILESWEB_SSH_KEY" > "$HOME/.ssh/milesweb_deploy"
+          chmod 600 "$HOME/.ssh/milesweb_deploy"
+          printf '%s\n' "$MILESWEB_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 644 "$HOME/.ssh/known_hosts"
+
+      - name: Upload built bundle to MilesWeb via rsync over SSH
+        env:
+          MILESWEB_HOST: ${{ secrets.MILESWEB_HOST }}
+          MILESWEB_USER: ${{ secrets.MILESWEB_USER }}
+          MILESWEB_PORT: ${{ secrets.MILESWEB_PORT }}
+          MILESWEB_APP_PATH: ${{ secrets.MILESWEB_APP_PATH }}
+        run: |
+          SSH_PORT="${MILESWEB_PORT:-22}"
+          APP_PATH="${MILESWEB_APP_PATH%/}"
+          SSH_OPTS=(-i "$HOME/.ssh/milesweb_deploy" -p "$SSH_PORT" -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$HOME/.ssh/known_hosts")
+          SSH_RSH="ssh -i $HOME/.ssh/milesweb_deploy -p $SSH_PORT -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+
+          ssh "${SSH_OPTS[@]}" "$MILESWEB_USER@$MILESWEB_HOST" bash -s -- "$APP_PATH" <<'EOF'
+          set -euo pipefail
+          mkdir -p "$1/.next" "$1/public" "$1/tmp"
+          EOF
+
+          # Keep server-managed files (.htaccess, node_modules, .env*, tmp/) untouched.
+          rsync -az --delete -e "$SSH_RSH" .deploy-stage/.next/ "$MILESWEB_USER@$MILESWEB_HOST:$APP_PATH/.next/"
+          rsync -az --delete -e "$SSH_RSH" .deploy-stage/public/ "$MILESWEB_USER@$MILESWEB_HOST:$APP_PATH/public/"
+          rsync -az -e "$SSH_RSH" \
+            .deploy-stage/package.json \
+            .deploy-stage/package-lock.json \
+            .deploy-stage/next.config.ts \
+            .deploy-stage/server.cjs \
+            "$MILESWEB_USER@$MILESWEB_HOST:$APP_PATH/"
+
+      - name: Install production dependencies & restart app
+        env:
+          MILESWEB_HOST: ${{ secrets.MILESWEB_HOST }}
+          MILESWEB_USER: ${{ secrets.MILESWEB_USER }}
+          MILESWEB_PORT: ${{ secrets.MILESWEB_PORT }}
+          MILESWEB_APP_PATH: ${{ secrets.MILESWEB_APP_PATH }}
+        run: |
+          SSH_PORT="${MILESWEB_PORT:-22}"
+          APP_PATH="${MILESWEB_APP_PATH%/}"
+          SSH_OPTS=(-i "$HOME/.ssh/milesweb_deploy" -p "$SSH_PORT" -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$HOME/.ssh/known_hosts")
+
+          # Never run `next build` on the server.
+          # =====================================================================
+          # RESTART MECHANISM NOTE:
+          # `touch tmp/restart.txt` triggers Passenger to restart on the next
+          # request on standard Passenger setups. If your MilesWeb plan ignores
+          # tmp/restart.txt, restart the app manually from the MilesWeb panel
+          # (Node.js section -> Restart), then compare .next/BUILD_ID on the
+          # server with the one built by this job.
+          # =====================================================================
+          ssh "${SSH_OPTS[@]}" "$MILESWEB_USER@$MILESWEB_HOST" bash -s -- "$APP_PATH" "$NODE_VERSION" <<'EOF'
+          set -euo pipefail
+          APP_PATH="$1"
+          NODE_MAJOR="$2"
+          export UV_THREADPOOL_SIZE=4
+          export RAYON_NUM_THREADS=1
+
+          # Non-interactive SSH sessions do not load nvm, so load it explicitly.
+          export NVM_DIR="$HOME/.nvm"
+          set +u
+          if [ -s "$NVM_DIR/nvm.sh" ]; then
+            # shellcheck disable=SC1091
+            . "$NVM_DIR/nvm.sh"
+            nvm use "$NODE_MAJOR" >/dev/null 2>&1 || true
+          fi
+          set -u
+
+          # CloudLinux nodevenv fallback (used only if nvm did not provide node).
+          if ! command -v node >/dev/null 2>&1; then
+            APP_NAME="$(basename "$APP_PATH")"
+            ACTIVATED=0
+            for pattern in "/$APP_NAME/$NODE_MAJOR/bin/activate" "/$APP_NAME/"; do
+              for act in "$HOME"/nodevenv/*/*/bin/activate "$HOME"/nodevenv/*/*/*/bin/activate; do
+                if [ -f "$act" ] && [[ "$act" == *"$pattern"* ]]; then
+                  set +u
+                  # shellcheck disable=SC1090
+                  source "$act"
+                  set -u
+                  ACTIVATED=1
+                  break
+                fi
+              done
+              [ "$ACTIVATED" -eq 1 ] && break
+            done
+            if [ "$ACTIVATED" -eq 0 ]; then
+              for act in "$HOME"/nodevenv/*/*/bin/activate "$HOME"/nodevenv/*/*/*/bin/activate; do
+                if [ -f "$act" ]; then
+                  set +u
+                  # shellcheck disable=SC1090
+                  source "$act"
+                  set -u
+                  break
+                fi
+              done
+            fi
+          fi
+
+          command -v node >/dev/null 2>&1 || { echo "::error::node not found on server"; exit 1; }
+          echo "Server node: $(node -v)"
+
+          cd "$APP_PATH"
+          test -s .next/BUILD_ID
+          echo "Server BUILD_ID: $(cat .next/BUILD_ID)"
+
+          LOCK_HASH="$(sha256sum package-lock.json | awk '{print $1}')"
+          if [ ! -d node_modules ] || [ "$(cat .deploy-lock.sha256 2>/dev/null || true)" != "$LOCK_HASH" ]; then
+            if [ -L node_modules ]; then
+              # Preserve a nodevenv symlink instead of deleting it with `npm ci`.
+              npm install --omit=dev --no-audit --no-fund
+            else
+              npm ci --omit=dev --no-audit --no-fund
+            fi
+            printf '%s\n' "$LOCK_HASH" > .deploy-lock.sha256
+          else
+            echo "package-lock.json unchanged ($LOCK_HASH); skipping production dependency install."
+          fi
+
+          mkdir -p tmp
+          touch tmp/restart.txt
+          EOF
+
+      - name: Verify /api/health returns HTTP 200
+        env:
+          NEXT_PUBLIC_PLATFORM_URL: ${{ secrets.NEXT_PUBLIC_PLATFORM_URL }}
+        run: |
+          HEALTH_URL="${NEXT_PUBLIC_PLATFORM_URL%/}/api/health"
+          sleep 10
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            status="$(curl -sS -o /tmp/health.out -w '%{http_code}' --max-time 15 "$HEALTH_URL" || true)"
+            echo "Attempt $attempt: HTTP $status $(cat /tmp/health.out 2>/dev/null || true)"
+            if [ "$status" = "200" ]; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Health check failed for $HEALTH_URL"
+          exit 1
+
+      - name: Clean up runner temp files
+        if: always()
+        run: |
+          rm -f "$HOME/.ssh/milesweb_deploy"
+          rm -rf .deploy-stage
