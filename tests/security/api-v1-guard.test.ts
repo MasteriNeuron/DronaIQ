@@ -18,6 +18,7 @@ const PUBLIC = new Set([
   "invitations/accept/route.ts", // the caller has no membership yet; they present a single-use token
   "calendar/export.ics/route.ts", // signed-in members through tenantRoute, or a hashed feed token
   "payments/webhooks/[provider]/route.ts", // gateway callback: authenticated by HMAC signature, never by a cookie
+  "comms/webhooks/[provider]/route.ts", // provider callback: raw-body HMAC verified before tenant-scoped updates
   "chatbot/public/ask/route.ts", // the public website assistant: no login by design, so it is rate limited and can only ever read public-audience material
 ]);
 

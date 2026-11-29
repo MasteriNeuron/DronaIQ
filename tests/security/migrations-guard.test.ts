@@ -28,6 +28,7 @@ describe("migration source guard", () => {
             "chatbot_messages", "chatbot_sessions", "event_participations", "house_memberships", "house_points_ledger", "infirmary_visits", "job_applications", "job_openings", "leave_policies", "library_books", "library_loans", "library_reservations", "payroll_runs", "payroll_slips", "school_clubs", "school_events", "school_houses", "school_knowledge_chunks", "school_knowledge_docs", "staff_leave_balances", "staff_leave_requests", "staff_salary_structures", "student_discipline_records", "student_health_profiles", "student_scholarships",
       "goods_receipt_notes", "goods_receipt_lines", "vendor_invoices", "invoice_matching_results", "cash_flow_forecasts", "financial_scenarios", "financial_anomalies",
       "ai_provider_configs", "ai_tenant_quotas", "ai_usage_logs", "ai_agent_tasks", "ai_action_proposals", "chatbot_feedback",
+      "comms_broadcasts", "comms_channel_configs", "comms_delivery_logs", "comms_guardian_consents", "comms_templates",
       "ops_rule_configurations", "ops_scan_runs", "ops_health_snapshots", "ops_alerts",
       "platform_billing_config", "platform_plans", "platform_plan_prices", "tenant_subscriptions", "platform_subscription_orders", "platform_subscription_invoices", "platform_webhook_events", "platform_billing_audit",
       "gate_visitors", "student_gate_passes", "inventory_items", "inventory_transactions", "inventory_stock_audits", "fixed_assets", "asset_custody_logs", "asset_maintenance_logs",
@@ -50,7 +51,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit"].includes(t.name));
-    expect(scoped.length).toBe(176);
+    expect(scoped.length).toBe(181);
     for (const t of scoped) {
       expect(t.body, t.name).toMatch(/tenant_id\s+uuid\s+not\s+null\s+references\s+public\.tenants\s*\(id\)/i);
       const leadingIndex = new RegExp(`create\\s+(?:unique\\s+)?index\\s+\\w+\\s+on\\s+public\\.${t.name}\\s*\\(\\s*tenant_id\\b`, "i");
@@ -79,6 +80,12 @@ describe("migration source guard", () => {
     for (const t of tables) {
       expect(code, t.name).toMatch(new RegExp(`revoke\\s+all\\s+on[^;]*public\\.${t.name}\\b[^;]*from[^;]*\\banon\\b[^;]*\\bauthenticated\\b`, "i"));
     }
+  });
+
+  it("keeps encrypted channel credentials completely unreadable to client roles", () => {
+    expect(code).toMatch(/revoke\s+all\s+on\s+public\.comms_channel_configs\s+from\s+public,\s*anon,\s*authenticated/i);
+    expect(code).not.toMatch(/grant\s+select[^;]*\bcomms_channel_configs\b[^;]*\bauthenticated\b/i);
+    expect(code).not.toMatch(/create\s+policy\s+\w+\s+on\s+public\.comms_channel_configs/i);
   });
 
   it("every SECURITY DEFINER function pins search_path to '' and revokes EXECUTE from PUBLIC and anon", () => {

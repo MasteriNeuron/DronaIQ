@@ -56,6 +56,7 @@ export interface CommsTemplateButton {
 
 export interface CommsTemplateItem {
   id: string;
+  templateKey?: string;
   name: string;
   channel: CommsChannel;
   category: TemplateCategory;
