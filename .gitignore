@@ -9,3 +9,18 @@ supabase/.temp/
 .claude/
 install.log
 .logo_preview.png
+
+# Unused raw source images & scratch files
+images/
+internalimages/
+one.jpg
+two.jpg
+three.jpg
+4.jpg
+5.jpg
+6.jpg
+7.jpg
+8.jpg
+DronaIQ Intelligence Mission Badge.png
+DronaIQ_logo.png
+demo
