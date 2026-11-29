@@ -1,0 +1,93 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { getAuthenticatedUser } from "@/lib/auth/session";
+import { pickMembership } from "@/lib/auth/rbac";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { supabaseTenantStore } from "@/lib/tenant/store";
+import { TeacherDashboardClient } from "./TeacherDashboardClient";
+import type { TeacherPortalIdentity } from "./types";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Teacher Workspace | DronaIQ",
+  description: "Daily teaching schedule, classes, homework, and parent communication workspace.",
+  robots: { index: false, follow: false },
+};
+
+/**
+ * Safely resolves non-sensitive session identity for the shell and greeting header
+ * without blocking client rendering of 401/403 states.
+ */
+async function readTeacherIdentity(): Promise<TeacherPortalIdentity> {
+  const empty: TeacherPortalIdentity = {
+    schoolName: null,
+    tenantSlug: null,
+    userEmail: null,
+    role: null,
+    academicSessionName: null,
+    teacherName: null,
+  };
+
+  try {
+    const user = await getAuthenticatedUser();
+    if (!user) return empty;
+
+    const db = createAdminClient();
+    const { data: memberships } = await db
+      .from("tenant_memberships")
+      .select("tenant_id, role, status")
+      .eq("user_id", user.id);
+
+    const cookieStore = await cookies();
+    const preferred = cookieStore.get("dq_admin_tenant")?.value ?? null;
+
+    const picked = pickMembership(
+      (memberships ?? []).map((m) => ({
+        tenantId: m.tenant_id as string,
+        role: m.role as string,
+        status: m.status as string,
+      })),
+      preferred,
+    );
+
+    if (!picked) {
+      return {
+        ...empty,
+        userEmail: user.email ?? null,
+      };
+    }
+
+    const [tenant, sessionRes, staffRes] = await Promise.all([
+      supabaseTenantStore.findTenantById(picked.tenantId),
+      db
+        .from("academic_sessions")
+        .select("name")
+        .eq("tenant_id", picked.tenantId)
+        .eq("is_active", true)
+        .maybeSingle(),
+      db
+        .from("staff_profiles")
+        .select("full_name")
+        .eq("tenant_id", picked.tenantId)
+        .eq("user_id", user.id)
+        .maybeSingle(),
+    ]);
+
+    return {
+      schoolName: tenant?.name ?? null,
+      tenantSlug: tenant?.slug ?? null,
+      userEmail: user.email ?? null,
+      role: picked.role,
+      academicSessionName: (sessionRes.data?.name as string | undefined) ?? null,
+      teacherName: (staffRes.data?.full_name as string | undefined) ?? null,
+    };
+  } catch {
+    return empty;
+  }
+}
+
+export default async function TeacherPortalPage() {
+  const identity = await readTeacherIdentity();
+  return <TeacherDashboardClient identity={identity} />;
+}

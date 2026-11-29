@@ -1,0 +1,24 @@
+/* DronaIQ platform brand tokens (used on dronaiq.in marketing routes and the powered-by mark). */
+:root {
+  --drona-navy-950: #061328;
+  --drona-navy-900: #0A2142;
+  --drona-gold-500: #D49B27;
+  --drona-gold-400: #E8BA4A;
+  --drona-neural-500: #0F62FE;
+  --drona-canvas: #F8FAFC;
+  --drona-surface: #FFFFFF;
+  /* Thin compliance / trust accents ONLY (hairlines, small badges). Never large CTAs. */
+  --drona-saffron: #E66C00;
+  --drona-green: #0A7A2A;
+
+  --motion-fast: 80ms;
+  --motion-base: 140ms;
+  --motion-slow: 200ms;
+}
+
+/* Utility classes (no inline styles, so the nonce-only CSP never needs 'unsafe-inline' for styles). */
+.drona-navy { color: var(--drona-navy-900); }
+.drona-navy-on-dark { color: #fff; }
+.drona-gold { color: var(--drona-gold-500); }
+.drona-saffron-rule { background: var(--drona-saffron); }
+.drona-tricolor-rule { background: linear-gradient(90deg, var(--drona-saffron), #fff, var(--drona-green)); }

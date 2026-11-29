@@ -1,0 +1,11 @@
+node_modules
+.next
+.env*.local
+.env
+next-env.d.ts
+*.tsbuildinfo
+supabase/.temp/
+
+.claude/
+install.log
+.logo_preview.png

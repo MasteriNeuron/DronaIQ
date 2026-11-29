@@ -1,0 +1,129 @@
+import { describe, expect, it } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const DIR = join(process.cwd(), "supabase", "migrations");
+const files = readdirSync(DIR).filter((f) => f.endsWith(".sql")).sort();
+const sql = files.map((f) => readFileSync(join(DIR, f), "utf8")).join("\n");
+// Strip comments so commented-out statements never count.
+const code = sql.replace(/--.*$/gm, "");
+
+const tables = [...code.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?public\.(\w+)\s*\(([\s\S]*?)\n\);/gi)]
+  .map((m) => ({ name: m[1]!, body: m[2]! }));
+
+describe("migration source guard", () => {
+  it("finds every table", () => {
+    const expected = [
+      "academic_sessions", "academic_wings", "bulk_import_jobs", "class_subjects", "classes", "guardians", "sections", "staff_profiles", "student_enrollments",
+      "student_guardians", "subjects", "teacher_assignments", "tenant_invitations",
+      "school_calendar_policies", "school_calendar_events", "school_announcements", "announcement_receipts", "certificate_sequences", "certificate_templates",
+      "issued_certificates", "certificate_verification_logs", "bell_schedules", "timetable_slots", "teacher_substitutions", "homework_assignments",
+      "homework_submissions", "grading_scales", "exam_terms", "exam_schedules", "exam_marks", "report_cards", "promotion_batches",
+      "payment_gateway_orders", "payment_refunds", "pt_conversations", "pt_messages", "in_app_notifications",
+      "curriculum_frameworks", "curriculum_chapters", "curriculum_topics", "competencies", "assessment_competency_mappings", "student_competency_evidence",
+      "competency_progress_snapshots", "holistic_observations", "learning_gap_detections", "academic_interventions", "ai_grading_jobs", "ai_grading_suggestions", "teacher_approval_records",
+      "financial_years", "accounting_periods", "chart_of_accounts", "accounting_rule_versions", "journal_entries", "journal_entry_lines", "bank_accounts",
+      "bank_statement_imports", "bank_statement_lines", "reconciliation_matches",
+      "budgets", "budget_lines", "budget_revisions", "budget_commitments", "vendors", "purchase_indents", "purchase_indent_lines", "vendor_quotations", "purchase_orders", "purchase_order_lines",
+            "chatbot_messages", "chatbot_sessions", "event_participations", "house_memberships", "house_points_ledger", "infirmary_visits", "job_applications", "job_openings", "leave_policies", "library_books", "library_loans", "library_reservations", "payroll_runs", "payroll_slips", "school_clubs", "school_events", "school_houses", "school_knowledge_chunks", "school_knowledge_docs", "staff_leave_balances", "staff_leave_requests", "staff_salary_structures", "student_discipline_records", "student_health_profiles", "student_scholarships",
+      "goods_receipt_notes", "goods_receipt_lines", "vendor_invoices", "invoice_matching_results", "cash_flow_forecasts", "financial_scenarios", "financial_anomalies",
+      "ai_provider_configs", "ai_tenant_quotas", "ai_usage_logs", "ai_agent_tasks", "ai_action_proposals", "chatbot_feedback",
+      "ops_rule_configurations", "ops_scan_runs", "ops_health_snapshots", "ops_alerts",
+      "platform_billing_config", "platform_plans", "platform_plan_prices", "tenant_subscriptions", "platform_subscription_orders", "platform_subscription_invoices", "platform_webhook_events", "platform_billing_audit",
+      "gate_visitors", "student_gate_passes", "inventory_items", "inventory_transactions", "inventory_stock_audits", "fixed_assets", "asset_custody_logs", "asset_maintenance_logs",
+      "admission_applications", "attendance_sessions", "student_attendance_records", "staff_attendance_records", "biometric_device_mappings",
+      "admission_leads", "admission_stage_history", "adms_devices", "adms_pin_map", "apaar_records", "attendance_daily", "attendance_punches", "breach_incidents", "campus_media",
+      "cbse_disclosures", "consent_events", "consent_notice_versions", "domain_events", "dpdp_audit_logs", "erasure_requests",
+      "fee_collect_requests", "fee_payment_allocations", "fee_payments", "fee_structures", "message_logs", "notification_preferences",
+      "platform_admins", "plugin_catalog", "pulse_digests", "site_blocks", "site_pages", "student_invoices", "students", "tally_connectors", "tally_ledger_map", "tally_sync_queue", "tenant_entitlements",
+      "tenant_memberships", "tenant_wallets", "tenants",
+      "student_transport_assignments", "transport_boarding_events", "transport_documents", "transport_notices", "transport_partners", "transport_routes", "transport_staff", "transport_stops", "transport_telemetry_daily", "transport_trips", "transport_vehicles", "upi_mandates", "wallet_ledger",
+      "webhook_events", "whatsapp_accounts", "whatsapp_templates",
+    ];
+    expect(tables.map((t) => t.name).sort()).toEqual([...expected].sort());
+  });
+
+  it.each(tables.map((t) => t.name))("%s enables AND forces row level security", (name) => {
+    expect(code).toMatch(new RegExp(`alter\\s+table\\s+public\\.${name}\\s+enable\\s+row\\s+level\\s+security`, "i"));
+    expect(code).toMatch(new RegExp(`alter\\s+table\\s+public\\.${name}\\s+force\\s+row\\s+level\\s+security`, "i"));
+  });
+
+  it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
+    const scoped = tables.filter((t) => !["tenants", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit"].includes(t.name));
+    expect(scoped.length).toBe(176);
+    for (const t of scoped) {
+      expect(t.body, t.name).toMatch(/tenant_id\s+uuid\s+not\s+null\s+references\s+public\.tenants\s*\(id\)/i);
+      const leadingIndex = new RegExp(`create\\s+(?:unique\\s+)?index\\s+\\w+\\s+on\\s+public\\.${t.name}\\s*\\(\\s*tenant_id\\b`, "i");
+      const leadingPk = /primary\s+key\s*\(\s*tenant_id\b/i;
+      const leadingUnique = /unique\s*\(\s*tenant_id\b/i;
+      expect(leadingIndex.test(code) || leadingPk.test(t.body) || leadingUnique.test(t.body), t.name).toBe(true);
+    }
+  });
+
+  it("never grants anything to anon or PUBLIC", () => {
+    const grants = [...code.matchAll(/grant\s+[\s\S]*?;/gi)].map((m) => m[0]!.replace(/\s+/g, " "));
+    for (const g of grants) {
+      expect(g, g).not.toMatch(/\bto\b[^;]*\b(anon|public)\b/i);
+    }
+  });
+
+  it("never grants write/dangerous privileges or ALL to authenticated", () => {
+    const grants = [...code.matchAll(/grant\s+([\s\S]*?)\s+on\s+[\s\S]*?\bto\b([\s\S]*?);/gi)];
+    for (const [full, privs, to] of grants) {
+      if (!/\bauthenticated\b/i.test(to!)) continue;
+      expect(privs, full).not.toMatch(/\b(all|insert|update|delete|truncate|trigger|references)\b/i);
+    }
+  });
+
+  it("revokes all table privileges from anon/authenticated before granting", () => {
+    for (const t of tables) {
+      expect(code, t.name).toMatch(new RegExp(`revoke\\s+all\\s+on[^;]*public\\.${t.name}\\b[^;]*from[^;]*\\banon\\b[^;]*\\bauthenticated\\b`, "i"));
+    }
+  });
+
+  it("every SECURITY DEFINER function pins search_path to '' and revokes EXECUTE from PUBLIC and anon", () => {
+    const fns = [...code.matchAll(/create\s+(?:or\s+replace\s+)?function\s+([\w.]+)\s*\(([\s\S]*?)\)\s*returns[\s\S]*?\$\$[\s\S]*?\$\$;/gi)]
+      .filter((m) => /security\s+definer/i.test(m[0]!));
+    expect(fns.length).toBeGreaterThanOrEqual(80);
+    for (const m of fns) {
+      const name = m[1]!;
+      expect(m[0], name).toMatch(/set\s+search_path\s*=\s*''/i);
+      const revoke = new RegExp(`revoke\\s+all\\s+on\\s+function\\s+${name.replace(".", "\\.")}\\b[^;]*from[^;]*\\bpublic\\b[^;]*\\banon\\b`, "i");
+      expect(code, name).toMatch(revoke);
+    }
+  });
+
+  it("no function sets a non-empty search_path", () => {
+    for (const m of code.matchAll(/set\s+search_path\s*=\s*([^\s]+)/gi)) expect(m[1]).toBe("''");
+  });
+
+  it("auth.uid() is always wrapped as (select auth.uid())", () => {
+    const bad = [...code.matchAll(/auth\.uid\(\)/gi)].filter((m) => {
+      const before = code.slice(Math.max(0, m.index! - 8), m.index!);
+      return !/\(\s*select\s+$/i.test(before);
+    });
+    expect(bad).toHaveLength(0);
+  });
+
+  it("Phase 2 tables are never writable or truncatable by anon/authenticated", () => {
+    const phase2 = ["site_pages", "site_blocks", "cbse_disclosures", "campus_media"];
+    for (const t of phase2) {
+      expect(code, t).not.toMatch(new RegExp(`grant[^;]*\\b(insert|update|delete|truncate|all)\\b[^;]*on[^;]*public\\.${t}\\b[^;]*to[^;]*\\b(anon|authenticated|public)\\b`, "i"));
+    }
+  });
+
+  it("campus_media enforces DPDP consent and tenant-scoped keys in the schema itself", () => {
+    expect(code).toMatch(/campus_media_public_requires_consent[\s\S]*not is_public or not contains_students or parental_consent_verified/i);
+    expect(code).toMatch(/parental_consent_verified\s+boolean\s+not\s+null\s+default\s+false/i);
+    expect(code).toMatch(/is_public\s+boolean\s+not\s+null\s+default\s+false/i);
+    expect(code).toMatch(/campus_media_key_scoped/i);
+  });
+
+  it("audit log revokes writes from every role and uses guard triggers", () => {
+    expect(code).toMatch(/revoke\s+all\s+on\s+public\.dpdp_audit_logs\s+from[^;]*service_role/i);
+    expect(code).not.toMatch(/grant[^;]*\b(update|delete|truncate)\b[^;]*on\s+public\.dpdp_audit_logs/i);
+    expect(code).toMatch(/before\s+update\s+on\s+public\.dpdp_audit_logs/i);
+    expect(code).toMatch(/before\s+delete\s+on\s+public\.dpdp_audit_logs/i);
+    expect(code).toMatch(/before\s+truncate\s+on\s+public\.dpdp_audit_logs/i);
+  });
+});

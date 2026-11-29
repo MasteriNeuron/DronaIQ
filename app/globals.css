@@ -1,0 +1,86 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/themes.css";
+@import "../styles/dq-marketing.css";
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-tint: var(--tint);
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-drona-navy: var(--drona-navy-900);
+  --color-drona-gold: var(--drona-gold-500);
+  --color-adm-navy: #0A2142;
+  --color-adm-navy-2: #12305f;
+  --color-adm-gold: #D49B27;
+  --color-adm-canvas: #F8FAFC;
+  --color-adm-ink: #0f172a;
+  --color-adm-mute: #64748b;
+  --color-adm-line: #e2e8f0;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-brand: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
+  --color-dq-ivory: #FFFAF0;
+  --color-dq-sand: #F3EADB;
+  --color-dq-indigo: #1B2B6B;
+  --color-dq-terracotta: #7A1A2B;
+  --color-dq-forest: #365B49;
+  --color-dq-charcoal: #2A2D3A;
+  --color-dq-surface: #FFFFFF;
+  --color-dq-navy: #1B2B6B;
+  --color-dq-navy-2: #121D4D;
+  --color-dq-saffron: #E8541A;
+  --color-dq-saffron-hover: #C23F0A;
+  --color-dq-saffron-deep: #A93508;
+  --color-dq-midnight: #0B1233;
+  --color-dq-neural: #1B2B6B;
+  --color-dq-green: #365B49;
+  --color-dq-green-soft: #E8F0EA;
+  --color-dq-gold-soft: #FF9B62;
+  --color-dq-glow: rgba(37, 99, 235, 0.24);
+  --color-dq-gold: #C9A24A;
+  --color-dq-maroon: #6E1423;
+  --color-dq-line: rgba(27, 43, 107, 0.13);
+}
+
+html { background: var(--bg); color: var(--fg); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-display); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: 1rem; top: 1rem; z-index: 100; background: var(--primary); color: var(--on-primary); padding: .5rem 1rem; border-radius: .5rem; }
+
+/* ---- DronaIQ product surfaces (marketing + auth): Poppins display, tabular numerals ---- */
+.dq-nums, .dq-surface .tabular { font-variant-numeric: tabular-nums; }
+
+
+
+.dq-ruled-bg { background-color: #FAF7F0; background-image: repeating-linear-gradient(0deg, rgba(18, 63, 70, 0.04) 0 1px, transparent 1px 32px); }
+
+@keyframes dq-pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(54, 91, 73, 0.55); } 70% { box-shadow: 0 0 0 7px rgba(54, 91, 73, 0); } 100% { box-shadow: 0 0 0 0 rgba(54, 91, 73, 0); } }
+@keyframes dq-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes dq-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes dq-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.dq-pulse { animation: dq-pulse-ring 1.8s ease-out infinite; }
+.dq-float { animation: dq-float 9s ease-in-out infinite; }
+.dq-float-slow { animation: dq-float 14s ease-in-out infinite reverse; }
+.dq-caret { animation: dq-blink 1s steps(1) infinite; }
+.dq-rise { animation: dq-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.dq-hover-lift { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease; }
+.dq-hover-lift:hover { transform: translateY(-3px); }
+details.dq-faq > summary { list-style: none; cursor: pointer; }
+details.dq-faq > summary::-webkit-details-marker { display: none; }
+details.dq-faq[open] .dq-faq-icon { transform: rotate(45deg); }
+.dq-faq-icon { transition: transform 180ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .dq-pulse, .dq-float, .dq-float-slow, .dq-caret, .dq-rise { animation: none; }
+  .dq-card-light, .dq-hover-lift, .dq-btn-saffron { transition: none; }
+}

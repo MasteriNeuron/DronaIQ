@@ -1,0 +1,43 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import localFont from "next/font/local";
+import "./globals.css";
+
+const inter = localFont({ src: "./fonts/Inter.woff2", variable: "--font-inter", display: "swap", weight: "100 900" });
+const poppins = localFont({
+  variable: "--font-poppins", display: "swap",
+  src: [
+    { path: "./fonts/Poppins-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Poppins-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/Poppins-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/Poppins-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/Poppins-800.woff2", weight: "800", style: "normal" },
+  ],
+});
+const manrope = localFont({ src: "./fonts/Manrope.woff2", variable: "--font-manrope", display: "swap", weight: "200 800" });
+const cormorant = localFont({
+  variable: "--font-cormorant", display: "swap",
+  src: [
+    { path: "./fonts/Cormorant-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/Cormorant-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/Cormorant-500-italic.woff2", weight: "500", style: "italic" },
+    { path: "./fonts/Cormorant-600-italic.woff2", weight: "600", style: "italic" },
+  ],
+});
+const devanagari = localFont({
+  variable: "--font-devanagari", display: "swap",
+  src: [{ path: "./fonts/NotoSerifDevanagari-500.woff2", weight: "500", style: "normal" }, { path: "./fonts/NotoSerifDevanagari-600.woff2", weight: "600", style: "normal" }],
+});
+const fraunces = localFont({ src: "./fonts/Fraunces.woff2", variable: "--font-fraunces", display: "swap", weight: "100 900" });
+
+export const metadata: Metadata = { title: "DronaIQ", description: "Operating system for Indian schools" };
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Reading headers() opts into dynamic rendering so the per-request CSP nonce is applied.
+  await headers();
+  return (
+    <html lang="en" className={`${inter.variable} ${fraunces.variable} ${poppins.variable} ${manrope.variable} ${cormorant.variable} ${devanagari.variable}`}>
+      <body>{children}</body>
+    </html>
+  );
+}

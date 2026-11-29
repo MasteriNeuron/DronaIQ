@@ -1,0 +1,71 @@
+import "server-only";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getAuthenticatedUser } from "@/lib/auth/session";
+import { supabaseTenantStore } from "@/lib/tenant/store";
+import { assertPermission, can, pickMembership, type Permission, type TenantContext } from "@/lib/auth/rbac";
+import { assertPluginEnabled } from "@/lib/plugins/registry";
+import { createAcademicsService } from "@/lib/modules/academics/service";
+import { createStaffService } from "@/lib/modules/staff/service";
+import { createSisService } from "@/lib/modules/sis/service";
+import { createAdmissionsService } from "@/lib/modules/admissions-enroll/service";
+import { createAttendanceService } from "@/lib/modules/attendance/service";
+import { createPaymentsService } from "@/lib/modules/payments-refunds/service";
+import { createMessagingService } from "@/lib/modules/messaging/service";
+import { createMisService } from "@/lib/modules/mis/service";
+import { createPortalsService } from "@/lib/modules/portals/service";
+import { createAcademicIntelligenceService } from "@/lib/modules/academic-intelligence/service";
+import { createBillingService } from "@/lib/modules/billing/service";
+import { createDuesService } from "@/lib/modules/payments-refunds/dues";
+import { createFinanceService } from "@/lib/modules/finance/service";
+import { createFinanceIntelligenceService } from "@/lib/modules/finance/intelligence-service";
+import { createBulkImportService } from "@/lib/modules/bulk-import/service";
+import { createTransportOperationsService } from "@/lib/modules/transport-operations/service";
+import type { Rpc } from "@/lib/db/rpc";
+import { ApiError, errorResponse, isSameOriginWrite } from "./errors";
+
+export function services() {
+  const db = createAdminClient();
+  const payments = createPaymentsService(db);
+  const academics = createAcademicsService(db), staff = createStaffService(db), sis = createSisService(db);
+  return { academics, staff, sis, admissions: createAdmissionsService(db), attendance: createAttendanceService(db), payments, dues: createDuesService(db, { payments }), billing: createBillingService(db), messaging: createMessagingService(db), mis: createMisService(db), portals: createPortalsService(db), academic: createAcademicIntelligenceService(db), finance: createFinanceService(db), intel: createFinanceIntelligenceService(db), bulk: createBulkImportService({ db, academics, sis, staff }), transport: createTransportOperationsService(db as unknown as Rpc) };
+}
+export type Services = ReturnType<typeof services>;
+
+const WRITES = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+/**
+ * Resolves who is calling and which school they act on, from the server-validated session and an ACTIVE membership.
+ * `x-tenant-id` may only choose between schools the user really belongs to; it can never grant access to another.
+ */
+export async function requireTenantPermission(req: Request, permission: Permission | readonly Permission[], plugin?: string): Promise<TenantContext> {
+  if (WRITES.has(req.method) && !isSameOriginWrite(req.headers)) throw new ApiError(403, "forbidden");
+  const user = await getAuthenticatedUser();
+  if (!user) throw new ApiError(401, "unauthenticated");
+  const { data, error } = await createAdminClient().from("tenant_memberships").select("tenant_id, role, status").eq("user_id", user.id);
+  if (error) throw new ApiError(500, "server_error");
+  const mine = (data ?? []).map((m) => ({ tenantId: m.tenant_id as string, role: m.role as string, status: m.status as string }));
+  const m = pickMembership(mine, req.headers.get("x-tenant-id"));
+  if (!m) throw new ApiError(mine.some((x) => x.status === "active") ? 400 : 403, mine.some((x) => x.status === "active") ? "tenant_required" : "forbidden");
+  const tenant = await supabaseTenantStore.findTenantById(m.tenantId);
+  if (!tenant || tenant.status === "suspended") throw new ApiError(403, "forbidden");
+  const ctx: TenantContext = { userId: user.id, tenantId: m.tenantId, role: m.role as TenantContext["role"] };
+  const wanted = Array.isArray(permission) ? (permission as readonly Permission[]) : [permission as Permission];
+  if (!wanted.some((p) => can(ctx.role, p))) assertPermission(ctx, wanted[0]!);
+  await assertPluginEnabled(ctx.tenantId, plugin ?? "core.rbac");
+  return ctx;
+}
+
+export interface RouteEnv<P> { req: Request; url: URL; ctx: TenantContext; svc: Services; params: P }
+type Next<P> = { params: Promise<P> };
+
+/** Wraps a route handler: permission + plugin check first, uniform error mapping always. */
+export function tenantRoute<P = Record<string, never>>(permission: Permission | readonly Permission[], plugin: string, handler: (env: RouteEnv<P>) => Promise<Response>) {
+  return async (req: Request, next?: Next<P>): Promise<Response> => {
+    try {
+      const ctx = await requireTenantPermission(req, permission, plugin);
+      return await handler({ req, url: new URL(req.url), ctx, svc: services(), params: (next ? await next.params : {}) as P });
+    } catch (e) {
+      return errorResponse(e);
+    }
+  };
+}

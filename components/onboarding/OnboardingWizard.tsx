@@ -1,0 +1,123 @@
+"use client";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
+import { createSchoolAction } from "@/app/onboarding/actions";
+import { BOARDS, STRENGTH_BANDS } from "@/lib/onboarding/input";
+import { slugify } from "@/lib/onboarding/slugs";
+
+const THEMES = [
+  { id: "evergreen-heritage", name: "Evergreen Heritage", blurb: "Olive green, white and charcoal. Calm and established." },
+  { id: "royal-oxford", name: "Royal Ivory", blurb: "Ivory white with fine gold. Elegant and premium." },
+  { id: "gurukul-terracotta", name: "Gurukul Amber", blurb: "Amber yellow on charcoal. Warm and energetic." },
+  { id: "linear-slate", name: "Linear Teal", blurb: "Black and turquoise. Modern and crisp." },
+  { id: "scholar-burgundy", name: "Scholar Royal", blurb: "Royal blue, saffron, green and cream. Lively and trustworthy." },
+] as const;
+
+const input = "mt-1 block w-full rounded-lg border border-adm-line bg-white px-3 py-2.5 text-sm focus:border-adm-navy focus:outline-none focus:ring-2 focus:ring-adm-gold/50";
+type Slug = { state: "idle" | "checking" | "ok" | "taken" | "reserved" | "invalid" };
+
+function Create() {
+  const { pending } = useFormStatus();
+  return <button type="submit" disabled={pending} className="rounded-lg bg-adm-gold px-5 py-2.5 text-sm font-semibold text-adm-navy hover:brightness-95 disabled:opacity-60">{pending ? "Building your school website…" : "Create my school"}</button>;
+}
+
+export function OnboardingWizard({ initialName }: { initialName: string }) {
+  const [step, setStep] = useState(1);
+  const [v, setV] = useState({ schoolName: initialName, city: "", state: "", board: "CBSE", strength: "300-700", slug: slugify(initialName), themeId: "royal-oxford" });
+  const [result, setResult] = useState<{ slug: string; state: Slug["state"] } | null>(null);
+  const [s, run] = useActionState(createSchoolAction, {});
+  const touched = useRef(false);
+  const set = (k: keyof typeof v, val: string) => setV((p) => ({ ...p, [k]: val }));
+
+  useEffect(() => {
+    if (!v.slug) return;
+    const ctl = new AbortController();
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch(`/api/onboarding/slug-check?slug=${encodeURIComponent(v.slug)}`, { signal: ctl.signal });
+        const j = (await r.json()) as { available: boolean; reason: string | null };
+        setResult({ slug: v.slug, state: j.available ? "ok" : j.reason === "reserved" ? "reserved" : j.reason === "taken" ? "taken" : "invalid" });
+      } catch { /* aborted or offline: stays "checking"; the server re-validates on submit */ }
+    }, 350);
+    return () => { clearTimeout(t); ctl.abort(); };
+  }, [v.slug]);
+  // "checking" is derived: no verdict yet for the slug currently typed.
+  const slug: Slug = !v.slug ? { state: "idle" } : result?.slug === v.slug ? { state: result.state } : { state: "checking" };
+
+  const step1Valid = v.schoolName.trim().length >= 3 && v.city.trim().length >= 2 && v.state.trim().length >= 2 && slug.state === "ok";
+  const hint = { idle: "", checking: "Checking…", ok: "Available", taken: "Already taken", reserved: "Reserved, please choose another", invalid: "Use 3–40 letters, numbers or hyphens" }[slug.state];
+
+  return (
+    <form action={run} className="space-y-8">
+      {(Object.keys(v) as (keyof typeof v)[]).map((k) => <input key={k} type="hidden" name={k} value={v[k]} />)}
+      <ol className="flex items-center gap-3 text-sm" aria-label="Progress">
+        {["Your school", "Choose a look", "Launch"].map((l, i) => (
+          <li key={l} aria-current={step === i + 1 || undefined} className={`flex items-center gap-2 ${step === i + 1 ? "font-semibold text-adm-navy" : "text-adm-mute"}`}>
+            <span className={`grid h-6 w-6 place-items-center rounded-full text-xs ${step >= i + 1 ? "bg-adm-navy text-white" : "bg-slate-200"}`}>{i + 1}</span>{l}{i < 2 ? <span aria-hidden className="mx-1 text-adm-line">—</span> : null}
+          </li>
+        ))}
+      </ol>
+
+      {step === 1 && (
+        <section className="space-y-4" aria-labelledby="s1">
+          <h1 id="s1" className="font-display text-3xl font-semibold text-adm-navy">Tell us about your school</h1>
+          <label className="block text-sm font-medium">School name
+            <input value={v.schoolName} onChange={(e) => { set("schoolName", e.target.value); if (!touched.current) set("slug", slugify(e.target.value)); }} className={input} />
+          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm font-medium">City<input value={v.city} onChange={(e) => set("city", e.target.value)} className={input} /></label>
+            <label className="block text-sm font-medium">State<input value={v.state} onChange={(e) => set("state", e.target.value)} className={input} /></label>
+            <label className="block text-sm font-medium">Board
+              <select value={v.board} onChange={(e) => set("board", e.target.value)} className={input}>{BOARDS.map((b) => <option key={b}>{b}</option>)}</select></label>
+            <label className="block text-sm font-medium">Student strength
+              <select value={v.strength} onChange={(e) => set("strength", e.target.value)} className={input}>{STRENGTH_BANDS.map((b) => <option key={b}>{b}</option>)}</select></label>
+          </div>
+          <div>
+            <label className="block text-sm font-medium" htmlFor="sub">Your web address</label>
+            <div className="mt-1 flex items-center gap-1">
+              <input id="sub" value={v.slug} onChange={(e) => { touched.current = true; set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")); }} className={input + " mt-0"} aria-describedby="sub-h" />
+              <span className="shrink-0 text-sm text-adm-mute">.dronaiq.in</span>
+            </div>
+            <p id="sub-h" role="status" className={`mt-1 text-xs ${slug.state === "ok" ? "text-emerald-700" : slug.state === "checking" || slug.state === "idle" ? "text-adm-mute" : "text-red-700"}`}>{hint}</p>
+          </div>
+          <button type="button" disabled={!step1Valid} onClick={() => setStep(2)} className="rounded-lg bg-adm-navy px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">Continue</button>
+        </section>
+      )}
+
+      {step === 2 && (
+        <section aria-labelledby="s2">
+          <h1 id="s2" className="font-display text-3xl font-semibold text-adm-navy">Pick your school&apos;s look</h1>
+          <p className="mt-1 text-sm text-adm-mute">You can change this any time.</p>
+          <div role="radiogroup" aria-label="Theme" className="mt-5 grid gap-4 sm:grid-cols-2">
+            {THEMES.map((t) => (
+              <button key={t.id} type="button" role="radio" aria-checked={v.themeId === t.id} onClick={() => set("themeId", t.id)}
+                className={`overflow-hidden rounded-xl border-2 text-left ${v.themeId === t.id ? "border-adm-gold ring-2 ring-adm-gold/40" : "border-adm-line"}`}>
+                <div data-theme={t.id} className="bg-bg p-3">
+                  <div className="rounded-md bg-primary px-3 py-1.5 text-[11px] text-on-primary">Admissions Open 2027–28</div>
+                  <div className="mt-2 grid grid-cols-[1fr_auto] items-center gap-2"><div><div className="h-2.5 w-24 rounded bg-primary" /><div className="mt-1.5 h-2 w-32 rounded bg-line" /></div><div className="rounded-full bg-accent px-2.5 py-1 text-[10px] font-medium text-on-accent">Apply</div></div>
+                </div>
+                <div className="bg-white p-3"><p className="text-sm font-semibold text-adm-navy">{t.name}</p><p className="text-xs text-adm-mute">{t.blurb}</p></div>
+              </button>
+            ))}
+          </div>
+          <div className="mt-6 flex gap-3"><button type="button" onClick={() => setStep(1)} className="rounded-lg border border-adm-line px-5 py-2.5 text-sm">Back</button><button type="button" onClick={() => setStep(3)} className="rounded-lg bg-adm-navy px-5 py-2.5 text-sm font-semibold text-white">Continue</button></div>
+        </section>
+      )}
+
+      {step === 3 && (
+        <section className="space-y-4" aria-labelledby="s3">
+          <h1 id="s3" className="font-display text-3xl font-semibold text-adm-navy">Ready to launch</h1>
+          <dl className="grid gap-3 rounded-xl border border-adm-line bg-white p-5 text-sm sm:grid-cols-2">
+            <div><dt className="text-adm-mute">School</dt><dd className="font-medium">{v.schoolName}</dd></div>
+            <div><dt className="text-adm-mute">Location</dt><dd className="font-medium">{v.city}, {v.state}</dd></div>
+            <div><dt className="text-adm-mute">Board · strength</dt><dd className="font-medium">{v.board} · {v.strength}</dd></div>
+            <div><dt className="text-adm-mute">Website</dt><dd className="font-medium">{v.slug}.dronaiq.in</dd></div>
+          </dl>
+          <p className="text-sm text-adm-mute">We will build your full school website and start your 14-day free trial. No card needed.</p>
+          {s.message ? <p role="alert" className="text-sm text-red-700">{s.message}</p> : null}
+          <div className="flex gap-3"><button type="button" onClick={() => setStep(2)} className="rounded-lg border border-adm-line px-5 py-2.5 text-sm">Back</button><Create /></div>
+        </section>
+      )}
+    </form>
+  );
+}

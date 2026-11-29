@@ -1,0 +1,235 @@
+import { createHash, randomBytes } from "node:crypto";
+import type { CertificateClearances, CertificateType, RecipientSnapshot } from "./schemas";
+
+const HTML_ESCAPE_MAP: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
+/** Strictly escapes HTML special characters to eliminate stored XSS in rendered certificates. */
+export function escapeHtml(input: string): string {
+  return input.replace(/[&<>"']/g, (ch) => HTML_ESCAPE_MAP[ch] ?? ch);
+}
+
+export interface TemplateVariables {
+  student_name: string;
+  father_name?: string;
+  mother_name?: string;
+  admission_no: string;
+  class_label: string;
+  academic_year: string;
+  issue_date: string;
+  serial_no: string;
+  conduct?: string;
+  reason_for_leaving?: string;
+}
+
+export const DEFAULT_CERTIFICATE_TEMPLATES: Record<CertificateType, string> = {
+  tc:
+    "<p>This is to certify that <strong>{{student_name}}</strong> (Admission No: {{admission_no}}), " +
+    "son/daughter of Shri {{father_name}} and Smt. {{mother_name}}, was a bonafide student of " +
+    "Class {{class_label}} during Academic Year {{academic_year}}.</p>" +
+    "<p>Conduct: {{conduct}}. Reason for leaving: {{reason_for_leaving}}.</p>" +
+    "<p>Serial No: {{serial_no}} | Issued on: {{issue_date}}</p>",
+  bonafide:
+    "<p>This is to certify that <strong>{{student_name}}</strong> (Admission No: {{admission_no}}), " +
+    "son/daughter of Shri {{father_name}} and Smt. {{mother_name}}, is a bonafide student of " +
+    "Class {{class_label}} for the Academic Year {{academic_year}}.</p>" +
+    "<p>Serial No: {{serial_no}} | Issued on: {{issue_date}}</p>",
+  character:
+    "<p>This is to certify that <strong>{{student_name}}</strong> (Admission No: {{admission_no}}), " +
+    "son/daughter of Shri {{father_name}}, studied in Class {{class_label}} during Academic Year {{academic_year}} " +
+    "and bears a <strong>{{conduct}}</strong> moral character.</p>" +
+    "<p>Serial No: {{serial_no}} | Issued on: {{issue_date}}</p>",
+  study:
+    "<p>This is to certify that <strong>{{student_name}}</strong> (Admission No: {{admission_no}}) " +
+    "is studying in Class {{class_label}} during Academic Year {{academic_year}}.</p>" +
+    "<p>Serial No: {{serial_no}} | Issued on: {{issue_date}}</p>",
+  achievement:
+    "<p>Awarded to <strong>{{student_name}}</strong> (Admission No: {{admission_no}}), Class {{class_label}}, " +
+    "for outstanding achievement during Academic Year {{academic_year}}.</p>" +
+    "<p>Serial No: {{serial_no}} | Issued on: {{issue_date}}</p>",
+  migration:
+    "<p>Migration Certificate issued to <strong>{{student_name}}</strong> (Admission No: {{admission_no}}), " +
+    "Class {{class_label}}, Academic Year {{academic_year}}.</p>" +
+    "<p>Serial No: {{serial_no}} | Issued on: {{issue_date}}</p>",
+};
+
+/** Renders a certificate template with strict HTML-escaping of every interpolated value. */
+export function renderCertificateTemplate(template: string, vars: TemplateVariables): string {
+  const dict: Record<string, string> = {
+    student_name: escapeHtml(vars.student_name),
+    father_name: escapeHtml(vars.father_name ?? "N/A"),
+    mother_name: escapeHtml(vars.mother_name ?? "N/A"),
+    admission_no: escapeHtml(vars.admission_no),
+    class_label: escapeHtml(vars.class_label),
+    academic_year: escapeHtml(vars.academic_year),
+    issue_date: escapeHtml(vars.issue_date),
+    serial_no: escapeHtml(vars.serial_no),
+    conduct: escapeHtml(vars.conduct ?? "Good"),
+    reason_for_leaving: escapeHtml(vars.reason_for_leaving ?? "N/A"),
+  };
+
+  return template.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (_, key: string) => dict[key] ?? "");
+}
+
+/** Recursively canonicalizes JSON values with sorted object keys for deterministic hashing. */
+export function canonicalizeJson(value: unknown): string {
+  if (value === null || typeof value !== "object") {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalizeJson(item)).join(",")}]`;
+  }
+  const obj = value as Record<string, unknown>;
+  const keys = Object.keys(obj)
+    .filter((k) => obj[k] !== undefined)
+    .sort();
+  const entries = keys.map((k) => `${JSON.stringify(k)}:${canonicalizeJson(obj[k])}`);
+  return `{${entries.join(",")}}`;
+}
+
+export interface CertificateHashInput {
+  tenant_id: string;
+  serial_no: string;
+  certificate_type: CertificateType;
+  academic_year_label: string;
+  recipient_snapshot_json: RecipientSnapshot;
+}
+
+/** Computes SHA-256 over the canonical certificate payload. */
+export function computeCertificateHash(input: CertificateHashInput): string {
+  const canonical = canonicalizeJson({
+    tenant_id: input.tenant_id,
+    serial_no: input.serial_no,
+    certificate_type: input.certificate_type,
+    academic_year_label: input.academic_year_label,
+    recipient_snapshot_json: input.recipient_snapshot_json,
+  });
+  return createHash("sha256").update(canonical, "utf8").digest("hex");
+}
+
+/** Verifies that the stored payload_sha256 matches the recomputed canonical hash. */
+export function verifyCertificateHash(
+  input: CertificateHashInput & { payload_sha256: string | null | undefined },
+): boolean {
+  if (!input.payload_sha256 || input.payload_sha256.length !== 64) return false;
+  const expected = computeCertificateHash({
+    tenant_id: input.tenant_id,
+    serial_no: input.serial_no,
+    certificate_type: input.certificate_type,
+    academic_year_label: input.academic_year_label,
+    recipient_snapshot_json: input.recipient_snapshot_json,
+  });
+  return expected === input.payload_sha256;
+}
+
+const CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+/** Generates a cryptographically random URL-safe verification code: DQ-XXXX-XXXX-XXXX. */
+export function generateVerificationCode(): string {
+  const bytes = randomBytes(12);
+  let raw = "";
+  for (let i = 0; i < 12; i += 1) {
+    raw += CODE_ALPHABET[(bytes[i] ?? 0) % CODE_ALPHABET.length]!;
+  }
+  return `DQ-${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}`;
+}
+
+/**
+ * Enforces the No-Dues gate for Transfer Certificates (`tc`):
+ * `clearances_json.fee_cleared === true` is required unless a principal/super_admin provides `override_reason`.
+ */
+export function validateTcClearance(
+  certificateType: CertificateType,
+  clearances: CertificateClearances,
+  actorRole: string,
+): { ok: true } | { ok: false; reason: string } {
+  if (certificateType !== "tc") return { ok: true };
+  if (clearances.fee_cleared === true) return { ok: true };
+
+  const isPrincipal = actorRole === "principal" || actorRole === "super_admin";
+  if (isPrincipal && clearances.override_reason && clearances.override_reason.trim().length >= 3) {
+    return { ok: true };
+  }
+
+  return {
+    ok: false,
+    reason: "Transfer Certificate requires fee_cleared=true or a principal override_reason",
+  };
+}
+
+export interface PublicVerificationSource {
+  school_name: string;
+  certificate_type: CertificateType;
+  serial_no: string;
+  academic_year_label: string;
+  is_duplicate_copy: boolean;
+  status: string;
+  issued_at: string | null;
+  revoked_at: string | null;
+  recipient_snapshot_json: RecipientSnapshot;
+}
+
+export interface PublicVerificationResponse {
+  valid: boolean;
+  tamper_free: boolean;
+  school_name: string;
+  certificate_type: CertificateType;
+  serial_no: string;
+  recipient_name: string;
+  class_label: string;
+  academic_year: string;
+  is_duplicate_copy: boolean;
+  status: string;
+  issued_at: string | null;
+  revoked_at: string | null;
+}
+
+/**
+ * Projects an issued/revoked certificate to a strictly non-PII public verification payload.
+ * Never exposes phone numbers, addresses, emails, DOBs, or internal UUIDs.
+ */
+export function toPublicVerificationResponse(
+  source: PublicVerificationSource,
+  tamperFree: boolean,
+): PublicVerificationResponse {
+  return {
+    valid: source.status === "issued" && tamperFree,
+    tamper_free: tamperFree,
+    school_name: source.school_name,
+    certificate_type: source.certificate_type,
+    serial_no: source.serial_no,
+    recipient_name: source.recipient_snapshot_json.full_name,
+    class_label: source.recipient_snapshot_json.class_label,
+    academic_year: source.academic_year_label,
+    is_duplicate_copy: source.is_duplicate_copy,
+    status: source.status,
+    issued_at: source.issued_at,
+    revoked_at: source.revoked_at,
+  };
+}
+
+const ALLOWED_TAGS = new Set(["p", "strong", "em", "b", "i", "u", "br", "h1", "h2", "h3", "h4", "ul", "ol", "li", "div", "span", "hr", "small", "table", "thead", "tbody", "tr", "td", "th"]);
+const KNOWN_PLACEHOLDERS = new Set(["student_name", "father_name", "mother_name", "admission_no", "class_label", "academic_year", "issue_date", "serial_no", "conduct", "reason_for_leaving"]);
+
+/**
+ * A stored template is rendered as HTML, so only a small tag set with NO attributes is accepted (no script, style, event handlers,
+ * links or images), and only known {{placeholders}}. Returns the problems found; an empty list means the template is safe.
+ */
+export function validateCertificateTemplate(body: string): string[] {
+  const problems: string[] = [];
+  for (const m of body.matchAll(/<\/?\s*([a-zA-Z][a-zA-Z0-9-]*)([^>]*)>/g)) {
+    const tag = m[1]!.toLowerCase();
+    if (!ALLOWED_TAGS.has(tag)) problems.push(`tag <${tag}> is not allowed`);
+    else if (m[2]!.trim().replace(/\/$/, "").trim() !== "") problems.push(`attributes are not allowed on <${tag}>`);
+  }
+  if (/<\s*[^a-zA-Z/\s]/.test(body) || /<\s*!/.test(body)) problems.push("comments and malformed tags are not allowed");
+  for (const m of body.matchAll(/\{\{\s*([^}]*?)\s*\}\}/g)) {
+    if (!KNOWN_PLACEHOLDERS.has(m[1]!)) problems.push(`unknown placeholder {{${m[1]}}}`);
+  }
+  return [...new Set(problems)];
+}

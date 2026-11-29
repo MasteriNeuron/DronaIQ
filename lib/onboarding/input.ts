@@ -1,0 +1,30 @@
+import { z } from "zod";
+import { THEME_IDS, type ProvisionInput } from "@/lib/provisioning/provision";
+import { checkSlug } from "./slugs";
+
+export const BOARDS = ["CBSE", "ICSE", "STATE"] as const;
+export const STRENGTH_BANDS = ["Under 300", "300-700", "700-1200", "1200-2000", "2000+"] as const;
+export const TRIAL_DAYS = 14;
+
+export const OnboardingSchema = z.object({
+  schoolName: z.string().trim().min(3, "Enter the school's full name.").max(120),
+  city: z.string().trim().min(2, "Enter the city.").max(60),
+  state: z.string().trim().min(2, "Enter the state.").max(60),
+  board: z.enum(BOARDS),
+  strength: z.enum(STRENGTH_BANDS),
+  slug: z.string().transform((s) => s.trim().toLowerCase()).refine((s) => checkSlug(s).ok, "Choose a valid web address (letters, numbers, hyphens)."),
+  themeId: z.enum(THEME_IDS),
+});
+export type OnboardingInput = z.infer<typeof OnboardingSchema>;
+
+/** Everything a brand-new school starts with: the full flagship site, a 14-day trial, core plugins. CBSE gets Appendix IX. */
+export function onboardingToProvision(i: OnboardingInput, user: { id: string; fullName?: string; phone?: string }): ProvisionInput {
+  const plugins = ["website_core", "dpdp_vault", "admission_crm", ...(i.board === "CBSE" ? ["cbse_disclosure"] : [])] as ProvisionInput["plugins"];
+  return {
+    slug: i.slug, name: i.schoolName, board: i.board, city: i.city, state: i.state, studentBand: i.strength,
+    themeId: i.themeId, status: "trial", planTier: "trial", trialDays: TRIAL_DAYS, plugins,
+    contact: { address: `${i.city}, ${i.state}`, whatsapp: user.phone?.replace(/\D/g, "").slice(-10) || undefined, phone: user.phone },
+    principalName: user.fullName, brandConfig: { onboarded: true },
+    actor: { userId: user.id, role: "principal" },
+  };
+}

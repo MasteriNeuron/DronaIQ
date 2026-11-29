@@ -1,0 +1,42 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 549 >>
+stream
+BT /F2 11 Tf 56 790 Td (SAMPLE DOCUMENT - DEMONSTRATION ONLY) Tj ET
+BT /F1 14 Tf 56 763 Td (Drona Public School \(fictional\)) Tj ET
+BT /F2 22 Tf 56 731 Td (Syllabus and Booklist) Tj ET
+BT /F1 12 Tf 56 689 Td (Sample booklist. Titles and publishers are not listed in this demo.) Tj ET
+BT /F1 12 Tf 56 667 Td (A real school would list books by class here.) Tj ET
+BT /F1 10 Tf 56 629 Td (This file is sample content for the DronaIQ demo school website.) Tj ET
+BT /F1 10 Tf 56 609 Td (It does not describe a real school, real dates or real fees.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000851 00000 n 
+0000000921 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+996
+%%EOF

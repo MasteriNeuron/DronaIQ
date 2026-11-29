@@ -1,0 +1,14 @@
+import { tenantRoute } from "@/lib/api/v1";
+import { ApiError, json, readJson } from "@/lib/api/errors";
+import { uuid } from "@/lib/modules/common";
+
+const idOf = (id: string) => { if (!uuid.safeParse(id).success) throw new ApiError(404, "not_found"); return id; };
+
+export const GET = tenantRoute<{ id: string }>("sis:read", "core.sis", async ({ ctx, svc, params }) => {
+  const row = await svc.sis.getStudent(ctx.tenantId, idOf(params.id), ctx.role === "teacher" ? { assignedToUser: ctx.userId } : {});
+  if (!row) throw new ApiError(404, "not_found");
+  return json(row);
+});
+
+export const PATCH = tenantRoute<{ id: string }>("sis:write", "core.sis", async ({ req, ctx, svc, params }) =>
+  json(await svc.sis.updateStudent({ tenantId: ctx.tenantId, userId: ctx.userId }, idOf(params.id), await readJson(req))));

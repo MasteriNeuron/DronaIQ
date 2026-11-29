@@ -1,0 +1,12 @@
+{
+  "name": "dronaiq-tally-connector",
+  "version": "1.0.0",
+  "description": "Open-auditable Windows agent: polls DronaIQ over HTTPS and posts fee-receipt vouchers to TallyPrime's local XML server (localhost:9000).",
+  "type": "module",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "bin": { "dronaiq-tally-connector": "./agent.mjs" },
+  "scripts": { "start": "node agent.mjs", "once": "node agent.mjs --once", "dry-run": "node agent.mjs --once --dry-run" },
+  "dependencies": {}
+}

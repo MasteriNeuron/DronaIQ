@@ -1,0 +1,58 @@
+import { ZodError } from "zod";
+import { RpcError } from "@/lib/db/rpc";
+import { PermissionError } from "@/lib/auth/rbac";
+import { PluginDisabledError } from "@/lib/plugins/registry";
+import { CsvError } from "@/lib/modules/bulk-import/csv";
+
+export class ApiError extends Error {
+  constructor(readonly status: number, readonly code: string, message?: string) {
+    super(message ?? code);
+    this.name = "ApiError";
+  }
+}
+
+const NO_STORE = { "Cache-Control": "no-store" };
+export const json = (body: unknown, status = 200, headers: Record<string, string> = {}) => Response.json(body, { status, headers: { ...NO_STORE, ...headers } });
+
+const RPC_STATUS: Record<string, [number, string]> = {
+  P0404: [404, "not_found"], P0403: [403, "forbidden"], P0409: [409, "conflict"], P0410: [410, "gone"], P0411: [410, "gone"],
+  P0413: [409, "section_full"], P0414: [409, "session_locked"], P0415: [422, "student_not_enrolled"], P0416: [409, "period_closed"], P0417: [409, "budget_shortfall"], P0418: [503, "billing_not_configured"],
+  "23505": [409, "conflict"], "23503": [409, "conflict"], "23514": [422, "invalid_value"], "22023": [422, "invalid_value"],
+  "22P02": [422, "invalid_value"], "22007": [422, "invalid_value"], "22008": [422, "invalid_value"], "42501": [403, "forbidden"],
+};
+
+/** Maps any thrown value to a safe response. Database messages and stack traces never reach the client. */
+export function errorResponse(e: unknown): Response {
+  if (e instanceof ApiError) return json({ error: e.code, ...(e.message !== e.code ? { message: e.message } : {}) }, e.status);
+  if (e instanceof PermissionError || e instanceof PluginDisabledError) return json({ error: "forbidden" }, 403);
+  if (e instanceof ZodError) return json({ error: "invalid_request", issues: e.issues.map((i) => ({ path: i.path.join("."), message: i.message })) }, 400);
+  if (e instanceof CsvError) return json({ error: "invalid_csv", message: e.message }, 400);
+  if (e instanceof RpcError) {
+    const hit = e.code ? RPC_STATUS[e.code] : undefined;
+    if (hit) return json({ error: hit[1] }, hit[0]);
+  }
+  return json({ error: "server_error" }, 500);
+}
+
+/** Cookie-authenticated writes must come from our own origin; cross-site form posts and fetches are refused. */
+export function isSameOriginWrite(h: { get(n: string): string | null }): boolean {
+  if (h.get("sec-fetch-site") === "cross-site") return false;
+  const origin = h.get("origin"), host = h.get("host");
+  if (!origin) return true;
+  try { return !!host && new URL(origin).host === host; } catch { return false; }
+}
+
+export async function readJson(req: Request): Promise<unknown> {
+  const len = Number(req.headers.get("content-length") ?? 0);
+  if (len > 1_000_000) throw new ApiError(413, "payload_too_large");
+  try { return await req.json(); } catch { throw new ApiError(400, "invalid_json"); }
+}
+
+export const pageFrom = (url: URL) => {
+  const limit = Math.min(200, Math.max(1, Number(url.searchParams.get("limit") ?? 50) || 50));
+  const offset = Math.max(0, Number(url.searchParams.get("offset") ?? 0) || 0);
+  return { limit, offset };
+};
+
+export const filtersFrom = (url: URL, keys: readonly string[]) =>
+  Object.fromEntries(keys.map((k) => [k, url.searchParams.get(k) ?? undefined]).filter(([, v]) => v !== undefined && v !== ""));

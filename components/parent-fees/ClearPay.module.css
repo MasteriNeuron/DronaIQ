@@ -1,0 +1,50 @@
+.balanceHero {
+  background-color: #1648c7;
+  background-image:
+    radial-gradient(60% 85% at 90% 10%, rgba(67, 188, 213, 0.34), transparent 65%),
+    radial-gradient(50% 70% at 10% 90%, rgba(237, 235, 255, 0.22), transparent 60%),
+    linear-gradient(135deg, #1648c7 0%, #2b63dc 50%, #3978ee 82%, #43bcd5 100%);
+}
+
+.atmosphereGlow {
+  background-image:
+    radial-gradient(45% 40% at 8% 0%, rgba(221, 241, 250, 0.75), transparent 65%),
+    radial-gradient(42% 38% at 94% 12%, rgba(237, 235, 255, 0.65), transparent 65%);
+}
+
+.cardEnter {
+  animation: clearpayFadeUp 190ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.drawerSlide {
+  animation: clearpayDrawerSlide 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes clearpayFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes clearpayDrawerSlide {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardEnter,
+  .drawerSlide {
+    animation: none;
+  }
+}

@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/auth/session";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { isPlatformAdminUser } from "@/lib/hq/server";
+import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
+import { BrandWordmark } from "@/components/brand/BrandWordmark";
+
+export const metadata: Metadata = { title: "Set up your school", robots: { index: false, follow: false } };
+export const dynamic = "force-dynamic";
+
+export default async function OnboardingPage() {
+  const user = await requireUser("/onboarding");
+  if (await isPlatformAdminUser(user.id)) redirect("/hq");
+  const { count } = await createAdminClient().from("tenant_memberships").select("tenant_id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "active");
+  if ((count ?? 0) > 0) redirect("/dashboard");
+  const meta = (user.user_metadata ?? {}) as { school_name?: string };
+  return (
+    <div className="min-h-dvh bg-[#FAF9F6]">
+      <header className="border-b border-adm-line bg-white px-5 py-4"><BrandWordmark size="md" /></header>
+      <main id="main" className="mx-auto max-w-3xl px-5 py-10">
+        <OnboardingWizard initialName={meta.school_name ?? ""} />
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,53 @@
+import { PGlite } from "@electric-sql/pglite";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const MIGRATIONS = join(process.cwd(), "supabase", "migrations");
+
+/** Minimal stand-in for the Supabase-provided roles, auth schema and auth.uid(). */
+const BOOTSTRAP = `
+  create role anon nologin;
+  create role authenticated nologin;
+  create role service_role nologin bypassrls;
+  create schema auth;
+  create table auth.users (id uuid primary key);
+  create function auth.uid() returns uuid language sql stable as $$
+    select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  grant usage on schema auth, public to anon, authenticated, service_role;
+  grant execute on function auth.uid() to anon, authenticated, service_role;
+  -- Mirror Supabase's permissive defaults so the migrations must actively revoke them.
+  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+  alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+`;
+
+export type Actor = { role: "anon" | "authenticated" | "service_role"; userId?: string };
+
+export async function createDb() {
+  const db = new PGlite();
+  await db.exec(BOOTSTRAP);
+  for (const f of readdirSync(MIGRATIONS).filter((n) => n.endsWith(".sql")).sort()) {
+    await db.exec(readFileSync(join(MIGRATIONS, f), "utf8"));
+  }
+  return db;
+}
+
+/** Runs `fn` as the given Postgres role with JWT claims, then restores superuser. */
+export async function as<T>(db: PGlite, actor: Actor, fn: () => Promise<T>): Promise<T> {
+  await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [actor.userId ?? ""]);
+  await db.exec(`set role ${actor.role}`);
+  try {
+    return await fn();
+  } finally {
+    await db.exec(`reset role`);
+    await db.query(`select set_config('request.jwt.claim.sub', '', false)`);
+  }
+}
+
+export async function denied(p: Promise<unknown>): Promise<string> {
+  try {
+    await p;
+  } catch (e) {
+    return (e as { code?: string }).code ?? String(e);
+  }
+  throw new Error("expected the statement to be denied, but it succeeded");
+}

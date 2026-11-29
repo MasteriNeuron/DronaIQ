@@ -1,0 +1,222 @@
+/*
+ * DronaIQ marketing + auth surfaces. Direction: Indian heritage x premium technology.
+ * Palette roles: Peacock Teal (nav, key sections) | Royal Indigo (technology) | Antique Gold (hairlines, highlights)
+ *                Ivory + Warm Sand (editorial canvas) | Terracotta (primary CTA only) | Forest (success) | Charcoal (body).
+ * All styling lives here: the nonce-only CSP forbids inline style attributes.
+ */
+
+/* ---------- Type system: Manrope (display/UI), Cormorant Garamond (editorial), Noto Serif Devanagari (Sanskrit), Inter (body) ---------- */
+.dq-surface { font-family: var(--font-inter), system-ui, sans-serif; color: #2A2D3A; }
+.dq-surface h1, .dq-surface h2, .dq-surface h3, .dq-surface h4, .dq-surface .font-brand { font-family: var(--font-manrope), var(--font-inter), system-ui, sans-serif; }
+.dq-display { font-family: var(--font-manrope), system-ui, sans-serif; font-weight: 700; font-size: clamp(2.4rem, 4.6vw, 4.25rem); line-height: 1.06; letter-spacing: -0.03em; text-wrap: balance; }
+.dq-h2 { font-family: var(--font-manrope), system-ui, sans-serif; font-weight: 700; font-size: clamp(1.9rem, 3.2vw, 3rem); line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
+.dq-h3 { font-family: var(--font-manrope), system-ui, sans-serif; font-weight: 700; font-size: 1.2rem; line-height: 1.25; letter-spacing: -0.015em; }
+.dq-lead { font-size: 1.125rem; line-height: 1.7; max-width: 38rem; text-wrap: pretty; }
+.dq-serif { font-family: var(--font-cormorant), Georgia, serif; font-weight: 500; letter-spacing: -0.005em; }
+.dq-serif-i { font-family: var(--font-cormorant), Georgia, serif; font-style: italic; font-weight: 500; }
+.dq-sanskrit { font-family: var(--font-devanagari), "Noto Serif Devanagari", serif; font-weight: 600; line-height: 1.45; }
+.dq-eyebrow { font-family: var(--font-manrope), system-ui, sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+.dq-nums, .dq-surface .tabular { font-variant-numeric: tabular-nums; }
+
+/* ---------- Section canvases ---------- */
+.dq-sec-ivory { background-color: #FFFAF0; }
+.dq-sec-sand { background-color: #F3EADB; background-image: radial-gradient(60% 80% at 100% 0%, rgba(255, 255, 255, 0.45), transparent 70%); }
+.dq-sec-white { background-color: #FFFFFF; }
+.dq-sec-teal { background-color: #1B2B6B; background-image: radial-gradient(55% 70% at 85% 0%, rgba(232, 84, 26, 0.16), transparent 70%), linear-gradient(180deg, #1B2B6B 0%, #121D4D 100%); color: #FFFAF0; }
+.dq-sec-indigo { background-color: #0E1640; background-image: radial-gradient(55% 70% at 10% 0%, rgba(27, 43, 107, 0.6), transparent 70%), linear-gradient(180deg, #16225A 0%, #0B1233 100%); color: #FFFAF0; }
+.dq-hero-bg { background-color: #1B2B6B; background-image: radial-gradient(50% 70% at 80% 20%, rgba(232, 84, 26, 0.2), transparent 70%), radial-gradient(40% 60% at 5% 100%, rgba(232, 84, 26, 0.55), transparent 70%), linear-gradient(180deg, #1B2B6B 0%, #121D4D 100%); }
+.dq-band-bg { background-color: #121D4D; background-image: radial-gradient(50% 70% at 85% 0%, rgba(232, 84, 26, 0.14), transparent 70%), linear-gradient(180deg, #1B2B6B 0%, #121D4D 100%); }
+
+/* Jaali (lattice) texture: fine gold line geometry, used as a quiet background, never as decoration everywhere */
+.dq-jaali { position: absolute; inset: 0; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23C9A24A' stroke-width='1'%3E%3Cpath d='M28 3 53 28 28 53 3 28Z'/%3E%3Cpath d='M28 15 41 28 28 41 15 28Z'/%3E%3Ccircle cx='28' cy='28' r='2.5'/%3E%3C/g%3E%3C/svg%3E"); background-size: 56px 56px; opacity: 0.16; -webkit-mask-image: radial-gradient(75% 75% at 50% 35%, #000 20%, transparent 100%); mask-image: radial-gradient(75% 75% at 50% 35%, #000 20%, transparent 100%); }
+.dq-jaali-light { opacity: 0.35; }
+.dq-grid-overlay { display: none; }
+
+/* ---------- Gold rule (kept as .dq-tricolor so existing markup picks it up) ---------- */
+.dq-tricolor, .dq-tricolor-bar { height: 2px; width: 100%; background: linear-gradient(90deg, transparent, #E8541A 20%, #FF9B62 50%, #E8541A 80%, transparent); }
+.dq-ornament { display: flex; align-items: center; gap: 0.9rem; color: #E8541A; }
+.dq-ornament::before, .dq-ornament::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, currentColor); opacity: 0.7; }
+.dq-ornament::after { background: linear-gradient(270deg, transparent, currentColor); }
+
+/* ---------- Surfaces ---------- */
+.dq-glass-dark { background: rgba(246, 245, 242, 0.07); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%); border: 1px solid rgba(255, 155, 98, 0.22); box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+.dq-glass-light { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(27, 43, 107, 0.1); box-shadow: 0 1px 2px rgba(27, 43, 107, 0.05), 0 16px 36px -20px rgba(27, 43, 107, 0.22); transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease; }
+.dq-glass-light:hover { transform: translateY(-3px); border-color: rgba(232, 84, 26, 0.55); box-shadow: 0 1px 2px rgba(27, 43, 107, 0.06), 0 24px 44px -20px rgba(27, 43, 107, 0.3); }
+.dq-card-light { background: #FFFFFF; border: 1px solid rgba(27, 43, 107, 0.1); box-shadow: 0 1px 2px rgba(27, 43, 107, 0.05), 0 14px 30px -18px rgba(27, 43, 107, 0.2); }
+.dq-paper { background: #FFFFFF; border: 1px solid rgba(27, 43, 107, 0.1); box-shadow: 0 30px 60px -28px rgba(27, 43, 107, 0.35); }
+.dq-sheen { position: relative; overflow: hidden; isolation: isolate; }
+.dq-sheen::after { content: ""; position: absolute; top: -30%; bottom: -30%; left: -70%; width: 40%; pointer-events: none; z-index: 1; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35) 50%, transparent); transform: skewX(-20deg); transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+.dq-sheen:hover::after, .dq-sheen:focus-visible::after { transform: skewX(-20deg) translateX(520%); }
+
+/* ---------- Buttons: Terracotta is reserved for the primary CTA ---------- */
+.dq-btn-saffron { background: linear-gradient(180deg, #F07A2E 0%, #D9500F 100%); color: #FFFFFF; font-weight: 700; letter-spacing: 0.005em; box-shadow: 0 3px 0 #8E3406, 0 14px 28px -14px rgba(232, 84, 26, 0.8); transition: filter 150ms ease, transform 120ms ease, box-shadow 120ms ease; }
+.dq-btn-saffron:hover { filter: brightness(1.06); }
+.dq-btn-saffron:active { transform: translateY(3px); box-shadow: 0 0 0 #C23F0A; }
+.dq-btn-saffron:disabled { opacity: 0.6; cursor: not-allowed; }
+.dq-btn-ghost { color: #FFFAF0; background: rgba(246, 245, 242, 0.06); border: 1px solid rgba(255, 155, 98, 0.55); transition: background-color 150ms ease, border-color 150ms ease; }
+.dq-btn-ghost:hover { background: rgba(246, 245, 242, 0.14); border-color: #FF9B62; }
+.dq-btn-outline { color: #1B2B6B; border: 1px solid rgba(27, 43, 107, 0.35); background: transparent; transition: background-color 150ms ease, border-color 150ms ease; }
+.dq-btn-outline:hover { background: rgba(27, 43, 107, 0.06); border-color: #1B2B6B; }
+
+/* ---------- Ambient light ---------- */
+.dq-orb { position: absolute; border-radius: 9999px; pointer-events: none; filter: blur(70px); will-change: transform, opacity; animation: dq-breathe 14s ease-in-out infinite; }
+.dq-orb-blue { background: radial-gradient(circle, rgba(232, 84, 26, 0.45), transparent 68%); }
+.dq-orb-saffron { background: radial-gradient(circle, rgba(232, 84, 26, 0.35), transparent 68%); animation-duration: 18s; animation-delay: -5s; }
+.dq-orb-green { background: radial-gradient(circle, rgba(232, 84, 26, 0.5), transparent 68%); animation-duration: 16s; animation-delay: -8s; }
+.dq-orb-lg { width: 36rem; height: 36rem; }
+.dq-orb-md { width: 24rem; height: 24rem; }
+.dq-soft-blob { position: absolute; border-radius: 9999px; pointer-events: none; filter: blur(80px); opacity: 0.5; background: radial-gradient(circle, rgba(232, 84, 26, 0.3), transparent 70%); }
+
+/* ---------- Marquee ---------- */
+.dq-marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.dq-marquee-track { display: flex; width: max-content; gap: 0.75rem; animation: dq-marquee 50s linear infinite; }
+.dq-marquee:hover .dq-marquee-track { animation-play-state: paused; }
+
+/* ---------- Reveal (only hidden when scripting is on) ---------- */
+@media (scripting: enabled) {
+  .dq-reveal { opacity: 0; transform: translateY(18px); transition: opacity 800ms cubic-bezier(0.22, 1, 0.36, 1), transform 800ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .dq-reveal[data-visible="true"] { opacity: 1; transform: none; }
+}
+.dq-glass-light[data-visible="true"]:hover { transform: translateY(-3px); }
+.dq-delay-1 { transition-delay: 90ms; } .dq-delay-2 { transition-delay: 180ms; } .dq-delay-3 { transition-delay: 270ms; } .dq-delay-4 { transition-delay: 360ms; }
+
+.dq-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 70; transform-origin: left center; transform: scaleX(var(--p, 0)); background: linear-gradient(90deg, #E8541A, #FFA56E); pointer-events: none; }
+.dq-grow { transform-origin: left center; animation: dq-grow 1200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.dq-swap { animation: dq-swap 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ---------- Header + mega menus ---------- */
+.dq-header { background: rgba(255, 250, 240, 0.92); backdrop-filter: blur(16px) saturate(150%); -webkit-backdrop-filter: blur(16px) saturate(150%); border-bottom: 1px solid rgba(27, 43, 107, 0.12); }
+.dq-menu-panel { position: absolute; left: 50%; top: 100%; z-index: 50; opacity: 0; visibility: hidden; transform: translate(-50%, 10px); transition: opacity 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 200ms; }
+.dq-menu-item:hover > .dq-menu-panel, .dq-menu-item:focus-within > .dq-menu-panel { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.dq-menu-panel.dq-menu-wide { left: 0; width: 100%; transform: translateY(10px); }
+.dq-menu-item:hover > .dq-menu-panel.dq-menu-wide, .dq-menu-item:focus-within > .dq-menu-panel.dq-menu-wide { transform: none; }
+.dq-menu-item:hover > .dq-menu-trigger svg.dq-chev, .dq-menu-item:focus-within > .dq-menu-trigger svg.dq-chev { transform: rotate(180deg); }
+.dq-menu-item:hover > .dq-menu-trigger { color: #C23F0A; }
+.dq-chev { transition: transform 200ms ease; }
+.dq-menu-panel .dq-glass-light { background: #FFFFFF; backdrop-filter: none; box-shadow: 0 30px 70px -24px rgba(8, 30, 34, 0.55), 0 0 0 1px rgba(232, 84, 26, 0.3); }
+.dq-menu-panel .dq-glass-light:hover { transform: none; }
+
+details.dq-mobile-menu > summary { list-style: none; cursor: pointer; }
+details.dq-mobile-menu > summary::-webkit-details-marker { display: none; }
+.dq-drawer { animation: dq-slide-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+details[open] > summary .dq-chev { transform: rotate(180deg); }
+
+/* ---------- Product previews ---------- */
+.dq-theme-stage, .dq-theme-stage * { transition: background-color 420ms ease, color 420ms ease, border-color 420ms ease; }
+.dq-phone { position: relative; border-radius: 2.6rem; background: #0B1F23; padding: 0.7rem; box-shadow: 0 50px 90px -30px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 155, 98, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.06); }
+.dq-phone-screen { border-radius: 2rem; overflow: hidden; background: #EFE7D8; }
+.dq-phone-notch { position: absolute; left: 50%; top: 0.95rem; width: 5.2rem; height: 1.3rem; transform: translateX(-50%); border-radius: 9999px; background: #0B1F23; z-index: 2; }
+.dq-chat-bg { background-color: #EFE7D8; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 6 38 22 22 38 6 22Z' fill='none' stroke='%23C9A24A' stroke-opacity='.22'/%3E%3C/svg%3E"); }
+.dq-bubble { position: relative; border-radius: 0.2rem 1rem 1rem 1rem; background: #FFFFFF; box-shadow: 0 1px 1px rgba(27, 43, 107, 0.12); }
+.dq-strength-bar { transition: background-color 200ms ease; }
+.dq-chip-sample { display: inline-flex; align-items: center; gap: 0.25rem; border-radius: 9999px; border: 1px dashed rgba(255, 155, 98, 0.7); padding: 0.125rem 0.55rem; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; color: #FF9B62; }
+.dq-chip-sample-light { border-color: rgba(143, 107, 42, 0.5); color: #C23F0A; }
+.dq-timeline-line { position: absolute; left: 0; right: 0; top: 1.6rem; height: 1px; background: linear-gradient(90deg, transparent, #E8541A 10%, #E8541A 90%, transparent); }
+.dq-quote-mark { font-family: var(--font-cormorant), Georgia, serif; font-size: 7rem; line-height: 0.6; color: #E8541A; opacity: 0.5; }
+.dq-arch-clip { border-radius: 999px 999px 1.25rem 1.25rem; }
+
+@keyframes dq-breathe { 0%, 100% { transform: scale(1) translate3d(0, 0, 0); opacity: 0.7; } 50% { transform: scale(1.12) translate3d(2%, -3%, 0); opacity: 1; } }
+@keyframes dq-marquee { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 0.375rem)); } }
+@keyframes dq-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes dq-swap { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes dq-slide-in { from { transform: translateX(100%); } to { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dq-orb, .dq-grow, .dq-swap, .dq-marquee-track, .dq-drawer { animation: none; }
+  .dq-marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .dq-reveal { opacity: 1 !important; transform: none !important; transition: none; }
+  .dq-sheen::after, .dq-glass-light, .dq-theme-stage, .dq-theme-stage *, .dq-menu-panel { transition: none; }
+  .dq-progress { display: none; }
+}
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+
+/* ---------- Photography ---------- */
+.dq-scrim-hero { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18, 29, 77, 0.97) 0%, rgba(18, 29, 77, 0.9) 38%, rgba(18, 29, 77, 0.45) 70%, rgba(18, 29, 77, 0.25) 100%), linear-gradient(180deg, rgba(11, 18, 51, 0.55) 0%, transparent 30%, rgba(11, 18, 51, 0.75) 100%); }
+.dq-scrim-cta { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9, 15, 15, 0.92), rgba(18, 29, 77, 0.82)); }
+.dq-photo-frame { position: relative; overflow: hidden; border-radius: 999px 999px 1.5rem 1.5rem; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(232, 84, 26, 0.55), 0 0 0 10px rgba(246, 245, 242, 0.9), 0 0 0 11px rgba(232, 84, 26, 0.45); }
+.dq-photo-warm::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(18, 29, 77, 0.45)); pointer-events: none; }
+/* Gurukul to university: two photographs dissolve into one another along a line of golden light */
+.dq-blend { position: relative; height: 30rem; overflow: hidden; border-radius: 1.75rem; background: #121D4D; box-shadow: 0 50px 90px -40px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(232, 84, 26, 0.4); }
+.dq-blend-left, .dq-blend-right { position: absolute; top: 0; bottom: 0; width: 66%; }
+.dq-blend-left { left: 0; -webkit-mask-image: linear-gradient(90deg, #000 52%, transparent 100%); mask-image: linear-gradient(90deg, #000 52%, transparent 100%); }
+.dq-blend-right { right: 0; -webkit-mask-image: linear-gradient(270deg, #000 52%, transparent 100%); mask-image: linear-gradient(270deg, #000 52%, transparent 100%); }
+.dq-blend-glow { position: absolute; top: -10%; bottom: -10%; left: 50%; width: 14rem; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255, 155, 98, 0.55), transparent); mix-blend-mode: screen; pointer-events: none; }
+.dq-blend-tone { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18, 29, 77, 0.15), rgba(18, 29, 77, 0.55)); pointer-events: none; }
+@media (max-width: 767px) { .dq-blend { height: 20rem; } }
+
+
+/* ---------- Raised disc motif (neumorphic dark circle with an orange half-moon behind it) ---------- */
+.dq-disc { border-radius: 9999px; background: radial-gradient(circle at 30% 25%, #3A3C3E 0%, #232527 45%, #0F1845 100%); box-shadow: 0 28px 50px -14px rgba(0, 0, 0, 0.75), 0 0 0 10px #181A1B, 0 0 0 11px rgba(255, 255, 255, 0.07), inset 0 2px 0 rgba(255, 255, 255, 0.1), inset 0 -10px 22px rgba(0, 0, 0, 0.55); }
+.dq-disc-sm { box-shadow: 0 14px 26px -10px rgba(0, 0, 0, 0.7), 0 0 0 5px #181A1B, 0 0 0 6px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -5px 12px rgba(0, 0, 0, 0.5); }
+.dq-orange-half { position: absolute; border-radius: 9999px; background: linear-gradient(160deg, #F27A2B 0%, #D24E0E 100%); box-shadow: 0 0 60px rgba(232, 84, 26, 0.35), inset 0 -14px 30px rgba(160, 60, 0, 0.35); }
+.dq-bizcard { position: relative; overflow: hidden; border-radius: 1.75rem; color: #FFFAF0; background: radial-gradient(120% 140% at 82% 50%, #232527 0%, #121D4D 55%, #0B1233 100%); box-shadow: 0 50px 90px -40px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.dq-bizcard::before { content: ""; position: absolute; right: -14%; top: -40%; width: 70%; aspect-ratio: 1; border-radius: 9999px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 0 0 28px rgba(255, 255, 255, 0.015); pointer-events: none; }
+
+
+/* ---------- Light interface (ivory canvas, navy type, orange accent), maroon for the values band ---------- */
+.dq-sec-maroon { background-color: #6E1423; background-image: radial-gradient(60% 80% at 90% 0%, rgba(201, 162, 74, 0.2), transparent 70%), linear-gradient(180deg, #7A1A2B 0%, #561020 100%); color: #FFFAF0; }
+.dq-fade-left { -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%); mask-image: linear-gradient(90deg, transparent 0%, #000 38%); }
+.dq-fade-bottom { -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%); }
+.dq-hero-light { background-color: #FFFAF0; background-image: radial-gradient(50% 60% at 15% 10%, rgba(255, 255, 255, 0.9), transparent 70%), radial-gradient(40% 60% at 95% 100%, rgba(232, 84, 26, 0.08), transparent 70%); }
+.dq-step { position: relative; border-radius: 1.25rem 1.25rem 0 0; background: linear-gradient(180deg, rgba(255, 250, 240, 0.1), rgba(255, 250, 240, 0.04)); border: 1px solid rgba(255, 250, 240, 0.16); border-bottom: 0; box-shadow: inset 0 3px 0 #E8541A, 0 -18px 40px -22px rgba(232, 84, 26, 0.55); }
+.dq-medallion { border-radius: 9999px; overflow: hidden; box-shadow: 0 0 0 6px rgba(255, 250, 240, 0.12), 0 0 0 7px rgba(201, 162, 74, 0.7), 0 30px 50px -20px rgba(0, 0, 0, 0.5); }
+
+
+/* ---------- Portrait motion: slow zoom, a breathing halo and a passing light ---------- */
+.dq-kenburns > img { animation: dq-kenburns 22s ease-in-out infinite alternate; transform-origin: 50% 35%; will-change: transform; }
+.dq-glow-ring { background: radial-gradient(closest-side, rgba(232, 84, 26, 0.28), rgba(201, 162, 74, 0.18) 55%, transparent 75%); filter: blur(28px); animation: dq-halo 7s ease-in-out infinite; pointer-events: none; }
+.dq-photo-sheen { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.28) 50%, transparent 62%); transform: translateX(-120%); animation: dq-passing-light 9s ease-in-out infinite; }
+.dq-arch-theme { position: absolute; overflow: hidden; border-radius: 999px 999px 0.75rem 0.75rem; box-shadow: 0 0 0 2px var(--accent), 0 0 0 7px var(--bg), 0 0 0 8px var(--accent), 0 24px 40px -18px rgba(0, 0, 0, 0.45); }
+.dq-photo-frame { position: relative; }
+@keyframes dq-kenburns { from { transform: scale(1); } to { transform: scale(1.08); } }
+@keyframes dq-halo { 0%, 100% { opacity: 0.6; transform: scale(0.97); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes dq-passing-light { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .dq-kenburns > img, .dq-glow-ring, .dq-photo-sheen { animation: none; } }
+
+
+/* ---------- Auth: soft raised surfaces on ivory ---------- */
+.dq-neu-bg { background-color: #F6F1E8; background-image: radial-gradient(70% 60% at 50% 0%, #FFFFFF 0%, transparent 70%), linear-gradient(180deg, #F8F4EC 0%, #EFE8DB 100%); }
+.dq-neu-orb { position: absolute; border-radius: 9999px; pointer-events: none; background: linear-gradient(145deg, #FBF7EF, #E9E1D2); box-shadow: 18px 18px 40px rgba(27, 43, 107, 0.1), -14px -14px 34px rgba(255, 255, 255, 0.9); }
+.dq-neu-orb::after { content: ""; position: absolute; inset: 14%; border-radius: inherit; box-shadow: inset 0 0 0 10px rgba(232, 84, 26, 0.12); }
+.dq-neu-orb-tl { width: 22rem; height: 22rem; left: -9rem; top: -9rem; }
+.dq-neu-orb-r { width: 12rem; height: 12rem; right: -5rem; top: 28%; }
+.dq-neu-orb-bl { width: 18rem; height: 18rem; right: -6rem; bottom: -7rem; }
+.dq-neu-tile { border-radius: 2.2rem; background: linear-gradient(145deg, #FFFFFF, #EFE8DA); box-shadow: 16px 16px 34px rgba(27, 43, 107, 0.14), -12px -12px 28px rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.7); }
+.dq-neu-input { background: #EFE9DC; border: 0; box-shadow: inset 5px 5px 11px rgba(27, 43, 107, 0.11), inset -5px -5px 11px rgba(255, 255, 255, 0.9); }
+.dq-neu-raised { background: #FBF8F1; box-shadow: 4px 4px 10px rgba(27, 43, 107, 0.14), -3px -3px 8px rgba(255, 255, 255, 0.95); }
+.dq-neu-btn { background: linear-gradient(180deg, #F07A2E 0%, #D9500F 100%); box-shadow: 0 16px 30px -12px rgba(217, 80, 15, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35); transition: filter 150ms ease, transform 120ms ease; }
+.dq-neu-btn:hover { filter: brightness(1.05); }
+.dq-neu-btn:active { transform: translateY(2px); }
+.dq-neu-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+@media (max-width: 640px) { .dq-neu-orb-tl { width: 15rem; height: 15rem; left: -7rem; top: -7rem; } .dq-neu-orb-r { display: none; } }
+
+
+/* ---------- Transparent cut-out artwork ---------- */
+.dq-cutout { filter: drop-shadow(0 22px 26px rgba(27, 43, 107, 0.28)); animation: dq-bob 9s ease-in-out infinite; }
+@keyframes dq-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@media (prefers-reduced-motion: reduce) { .dq-cutout { animation: none; } }
+
+
+/* ---------- Rich dark sections: midnight (story), plum sunrise (Pulse), night photo (call to action) ---------- */
+.dq-stars { position: absolute; inset: 0; pointer-events: none; opacity: 0.9; background-image:
+  radial-gradient(1.5px 1.5px at 8% 18%, rgba(255, 255, 255, 0.85), transparent), radial-gradient(1px 1px at 22% 62%, rgba(255, 255, 255, 0.7), transparent),
+  radial-gradient(1.5px 1.5px at 35% 12%, rgba(255, 214, 170, 0.9), transparent), radial-gradient(1px 1px at 47% 40%, rgba(255, 255, 255, 0.6), transparent),
+  radial-gradient(1.5px 1.5px at 61% 22%, rgba(255, 255, 255, 0.8), transparent), radial-gradient(1px 1px at 72% 70%, rgba(255, 214, 170, 0.7), transparent),
+  radial-gradient(1.5px 1.5px at 84% 14%, rgba(255, 255, 255, 0.85), transparent), radial-gradient(1px 1px at 93% 48%, rgba(255, 255, 255, 0.6), transparent),
+  radial-gradient(1px 1px at 14% 86%, rgba(255, 255, 255, 0.55), transparent), radial-gradient(1.5px 1.5px at 56% 88%, rgba(255, 214, 170, 0.7), transparent); }
+.dq-sec-midnight { background-color: #080D2B; background-image: radial-gradient(60% 55% at 12% 100%, rgba(232, 84, 26, 0.38), transparent 70%), radial-gradient(55% 60% at 95% 0%, rgba(58, 92, 214, 0.42), transparent 70%), linear-gradient(180deg, #0C1440 0%, #070B22 100%); color: #FFFAF0; }
+.dq-sec-plum { background-color: #230813; background-image: radial-gradient(70% 60% at 72% 100%, rgba(255, 150, 50, 0.55), rgba(232, 84, 26, 0.22) 38%, transparent 68%), radial-gradient(50% 50% at 0% 0%, rgba(201, 162, 74, 0.14), transparent 70%), linear-gradient(180deg, #3D0F25 0%, #1E0714 100%); color: #FFFAF0; }
+.dq-sec-night { background-color: #070B24; color: #FFFAF0; }
+.dq-scrim-night { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7, 11, 36, 0.93) 0%, rgba(10, 18, 64, 0.8) 55%, rgba(7, 11, 36, 0.95) 100%), radial-gradient(60% 50% at 80% 100%, rgba(232, 84, 26, 0.32), transparent 70%); }
+.dq-sun { position: absolute; border-radius: 9999px; background: radial-gradient(circle at 50% 50%, #FFE2A8 0%, #FFB347 34%, #F2701F 62%, rgba(232, 84, 26, 0) 72%); box-shadow: 0 0 120px 40px rgba(255, 140, 40, 0.35); animation: dq-breathe 12s ease-in-out infinite; pointer-events: none; }
+.dq-sun-ring { position: absolute; border-radius: 9999px; border: 1px solid rgba(255, 190, 120, 0.28); pointer-events: none; }
+.dq-hill { position: absolute; left: -10%; right: -10%; border-radius: 50% 50% 0 0 / 100% 100% 0 0; pointer-events: none; }
+.dq-hill-1 { bottom: -9rem; height: 15rem; background: linear-gradient(180deg, #4A1229, #2A0A18); opacity: 0.9; }
+.dq-hill-2 { bottom: -11rem; left: 20%; right: -25%; height: 15rem; background: linear-gradient(180deg, #36101F, #1E0714); }
+.dq-step-photo { position: relative; height: 9.5rem; overflow: hidden; border-radius: 1.15rem 1.15rem 0 0; }
+.dq-step-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(9, 14, 46, 0.95)); pointer-events: none; }
+.dq-step { padding: 0 !important; }
+.dq-card-photo { position: absolute; inset: 0 0 0 auto; width: 36%; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%); mask-image: linear-gradient(90deg, transparent 0%, #000 45%); }
+@media (prefers-reduced-motion: reduce) { .dq-sun { animation: none; } }

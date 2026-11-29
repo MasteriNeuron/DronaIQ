@@ -1,0 +1,86 @@
+@keyframes auroraEntrance {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes auroraDriftSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6px, -8px, 0) scale(1.02);
+  }
+}
+
+@keyframes auroraDriftAlt {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-7px, 6px, 0);
+  }
+}
+
+.heroBackdrop {
+  background: linear-gradient(135deg, #29365f 0%, #5867d9 56%, #947ce8 100%);
+}
+
+.auroraWarmGradient {
+  background: linear-gradient(120deg, #f18d83 0%, #ffb36f 55%, #f3d77c 100%);
+}
+
+.auroraAquaGradient {
+  background: linear-gradient(135deg, #58c8c4 0%, #42bde8 52%, #f2eeff 100%);
+}
+
+.heroEnterPrimary {
+  animation: auroraEntrance 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.heroEnterSecondary {
+  animation: auroraEntrance 640ms 90ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ambientOrbA {
+  animation: auroraDriftSlow 14s ease-in-out infinite;
+}
+
+.ambientOrbB {
+  animation: auroraDriftAlt 18s ease-in-out infinite;
+}
+
+.hoverLift {
+  transition:
+    transform 190ms ease,
+    box-shadow 190ms ease,
+    border-color 190ms ease;
+}
+
+.hoverLift:hover {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroEnterPrimary,
+  .heroEnterSecondary,
+  .ambientOrbA,
+  .ambientOrbB {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hoverLift,
+  .hoverLift:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+}

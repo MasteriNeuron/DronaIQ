@@ -1,0 +1,116 @@
+import "server-only";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import type { BlockEnv } from "@/components/site/types";
+import { selectRenderableBlocks, type RenderableBlock } from "./blocks";
+import { parseLang, requireSiteContext, resolveTheme, type SiteContext } from "./context";
+import { supabaseTenantStore } from "@/lib/tenant/store";
+import { isEntitlementActive } from "@/lib/tenant/resolver";
+import { supabaseSiteRepository, type SiteRepository, type PageRecord } from "./repository";
+import { buildJsonLd, canonicalOrigin, pagePath } from "@/lib/seo/site";
+
+export type SearchParams = Record<string, string | string[] | undefined>;
+
+export interface LoadedSite {
+  ctx: SiteContext;
+  theme: string;
+  env: BlockEnv;
+  header: RenderableBlock | undefined;
+  footer: RenderableBlock | undefined;
+  blocks: RenderableBlock[];
+  page: PageRecord | null;
+  origin: string;
+  jsonLd: unknown[];
+  previewEnabled: boolean;
+}
+
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+export const DEMO_TENANT_SLUG = "demo-cbse";
+export interface Mount { prefix: "" | "/demo"; demo: boolean }
+const OWN_HOST: Mount = { prefix: "", demo: false };
+
+export async function loadSite(
+  tenantSlug: string,
+  pageSlug: string | "disclosure",
+  sp: SearchParams,
+  repo: SiteRepository = supabaseSiteRepository,
+): Promise<LoadedSite> {
+  return assembleSite(await requireSiteContext(tenantSlug), pageSlug, sp, repo, OWN_HOST);
+}
+
+/**
+ * The public sandbox on the platform host (/demo). The tenant is fixed to demo-cbse by slug, never by Host or URL,
+ * and only a tenant flagged brand_config.demo may be served this way.
+ */
+export async function loadDemoSite(
+  pageSlug: string | "disclosure",
+  sp: SearchParams,
+  repo: SiteRepository = supabaseSiteRepository,
+): Promise<LoadedSite> {
+  const tenant = await supabaseTenantStore.findTenantBySlug(DEMO_TENANT_SLUG);
+  if (!tenant || tenant.status === "suspended" || (tenant.brandConfig as { demo?: boolean }).demo !== true) notFound();
+  const rows = await supabaseTenantStore.listEntitlements(tenant.id);
+  const entitlements = Object.fromEntries(rows.map((e) => [e.pluginKey, e]));
+  const now = new Date();
+  const ctx: SiteContext = { tenant, themeId: tenant.themeId, entitlements, isActive: (k) => isEntitlementActive(entitlements[k], now) };
+  return assembleSite(ctx, pageSlug, sp, repo, { prefix: "/demo", demo: true });
+}
+
+async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", sp: SearchParams, repo: SiteRepository, mount: Mount): Promise<LoadedSite> {
+  const tenantId = ctx.tenant.id;
+  const lang = parseLang(sp.lang);
+  const theme = resolveTheme(ctx, sp.theme);
+
+  const isDisclosure = pageSlug === "disclosure";
+  if (isDisclosure && !ctx.isActive("cbse_disclosure")) notFound();
+
+  const [globalRows, pages, pageData] = await Promise.all([
+    repo.getGlobalBlocks(tenantId),
+    repo.listPublishedPages(tenantId),
+    isDisclosure ? Promise.resolve(null) : repo.getPublishedPage(tenantId, pageSlug),
+  ]);
+  if (!isDisclosure && !pageData) notFound();
+
+  const globals = selectRenderableBlocks(globalRows, ctx.isActive);
+  const blocks = pageData ? selectRenderableBlocks(pageData.blocks, ctx.isActive) : [];
+  const needsMedia = blocks.some((b) => b.type === "gallery");
+  const [disclosures, media] = await Promise.all([
+    isDisclosure || blocks.some((b) => b.type === "cbse_disclosure") ? repo.getPublicDisclosures(tenantId) : Promise.resolve([]),
+    needsMedia ? repo.getPublicMedia(tenantId) : Promise.resolve([]),
+  ]);
+
+  const brand = ctx.tenant.brandConfig as { contact?: { whatsapp?: string } };
+  const query: Record<string, string | undefined> = {};
+  for (const k of ["lang", "stage", "category", "class", "theme"]) query[k] = first(sp[k]);
+  const origin = canonicalOrigin(ctx.tenant, process.env.PLATFORM_ROOT_DOMAIN ?? "dronaiq.in");
+  const innerPath = isDisclosure ? "/mandatory-public-disclosure" : pagePath(pageSlug);
+  const path = mount.prefix ? (innerPath === "/" ? mount.prefix : `${mount.prefix}${innerPath}`) : innerPath;
+  const title = isDisclosure ? "Mandatory Public Disclosure" : pageData!.page.title;
+
+  return {
+    ctx, theme, page: pageData?.page ?? null, origin,
+    header: globals.find((b) => b.type === "header"),
+    footer: globals.find((b) => b.type === "footer"),
+    blocks,
+    previewEnabled: (ctx.tenant.brandConfig as { allowThemePreview?: boolean }).allowThemePreview === true,
+    env: {
+      tenantId, tenantName: ctx.tenant.name, lang, query, basePath: path,
+      canEnquire: !mount.demo && ctx.isActive("admission_crm"), sitePrefix: mount.prefix, demo: mount.demo, disclosures, media,
+      navPages: pages.filter((p) => p.showInNav).map((p) => ({ slug: p.slug, title: p.title })),
+      whatsappNumber: brand.contact?.whatsapp, enquiryStatus: first(sp.enquiry),
+    },
+    jsonLd: buildJsonLd(ctx.tenant, origin, [{ name: ctx.tenant.name, path: "/" }, ...(innerPath === "/" ? [] : [{ name: title, path: innerPath }])]),
+  };
+}
+
+export function metadataFor(site: LoadedSite, path: string, title: string, description?: string): Metadata {
+  const t = site.page?.seo.title ?? `${title} | ${site.ctx.tenant.name}`;
+  const d = site.page?.seo.description ?? description ?? `${site.ctx.tenant.name}, ${site.ctx.tenant.city ?? "India"}`;
+  const url = site.origin + path;
+  return {
+    title: t, description: d, alternates: { canonical: url },
+    openGraph: { title: t, description: d, url, siteName: site.ctx.tenant.name, type: "website", locale: site.env.lang === "hi" ? "hi_IN" : "en_IN" },
+    robots: { index: true, follow: true },
+  };
+}

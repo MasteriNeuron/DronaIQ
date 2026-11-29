@@ -1,0 +1,66 @@
+.auroraHero {
+  background-color: #101b36;
+  background-image:
+    radial-gradient(62% 85% at 88% 14%, rgba(88, 103, 217, 0.34), transparent 68%),
+    radial-gradient(50% 70% at 14% 90%, rgba(53, 189, 208, 0.2), transparent 66%),
+    linear-gradient(135deg, #101b36 0%, #172442 54%, #1e2d56 100%);
+}
+
+.auroraDarkPanel {
+  background-color: #172442;
+  background-image:
+    radial-gradient(55% 75% at 92% 10%, rgba(146, 120, 232, 0.22), transparent 65%),
+    linear-gradient(145deg, #172442 0%, #202f58 100%);
+}
+
+.cardEnter {
+  animation: opsFadeUp 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.drawerPanelEnter {
+  animation: opsDrawerSlide 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.scanPulseBar {
+  animation: opsScanShimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes opsFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes opsDrawerSlide {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes opsScanShimmer {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardEnter,
+  .drawerPanelEnter,
+  .scanPulseBar {
+    animation: none;
+  }
+}

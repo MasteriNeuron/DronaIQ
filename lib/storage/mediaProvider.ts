@@ -1,0 +1,125 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+
+export type Visibility = "public" | "private";
+
+export interface MediaConfig {
+  endpoint: string;
+  region: string;
+  bucket: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+  /** Public CDN/bucket base URL for `public/` objects, e.g. https://media.dronaiq.in */
+  publicBaseUrl?: string;
+}
+
+export function mediaConfigFromEnv(env: Record<string, string | undefined> = process.env): MediaConfig {
+  const need = (k: string) => {
+    const v = env[k];
+    if (!v) throw new Error(`${k} is not configured`);
+    return v;
+  };
+  return {
+    endpoint: need("S3_ENDPOINT"), region: need("S3_REGION"), bucket: need("S3_BUCKET_NAME"),
+    accessKeyId: need("S3_ACCESS_KEY_ID"), secretAccessKey: need("S3_SECRET_ACCESS_KEY"),
+    publicBaseUrl: env.S3_PUBLIC_BASE_URL,
+  };
+}
+
+export const UPLOAD_RULES: Record<string, { ext: string; maxBytes: number }> = {
+  "image/jpeg": { ext: "jpg", maxBytes: 8 * 1024 * 1024 },
+  "image/png": { ext: "png", maxBytes: 8 * 1024 * 1024 },
+  "image/webp": { ext: "webp", maxBytes: 8 * 1024 * 1024 },
+  "image/avif": { ext: "avif", maxBytes: 8 * 1024 * 1024 },
+  "application/pdf": { ext: "pdf", maxBytes: 15 * 1024 * 1024 },
+  "video/mp4": { ext: "mp4", maxBytes: 100 * 1024 * 1024 },
+};
+
+export const PUBLIC_CACHE_CONTROL = "public, max-age=31536000, immutable";
+export const MAX_READ_URL_SECONDS = 900;
+
+export class MediaPolicyError extends Error {
+  constructor(message: string) { super(message); this.name = "MediaPolicyError"; }
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function createMediaProvider(config: MediaConfig, client?: S3Client) {
+  const s3 =
+    client ??
+    new S3Client({
+      endpoint: config.endpoint,
+      region: config.region,
+      credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
+      forcePathStyle: true, // B2 and R2 both accept path-style
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
+    });
+
+  const prefix = (tenantId: string, v: Visibility) => `tenants/${tenantId}/${v}/`;
+
+  /** Keys are always tenants/<tenantId>/<public|private>/<uuid>.<ext>; the client never picks the path. */
+  function assertTenantKey(tenantId: string, key: string, visibility?: Visibility) {
+    if (!UUID_RE.test(tenantId)) throw new MediaPolicyError("invalid tenant");
+    const ok = visibility
+      ? key.startsWith(prefix(tenantId, visibility))
+      : key.startsWith(prefix(tenantId, "public")) || key.startsWith(prefix(tenantId, "private"));
+    if (!ok || key.includes("..") || key.includes("//") || key.includes("\\")) {
+      throw new MediaPolicyError("object key is outside the tenant's storage prefix");
+    }
+  }
+
+  return {
+    keyFor(tenantId: string, visibility: Visibility, contentType: string): string {
+      const rule = UPLOAD_RULES[contentType];
+      if (!rule) throw new MediaPolicyError("unsupported content type");
+      if (!UUID_RE.test(tenantId)) throw new MediaPolicyError("invalid tenant");
+      return `${prefix(tenantId, visibility)}${randomUUID()}.${rule.ext}`;
+    },
+
+    assertTenantKey,
+
+    async presignUpload(input: {
+      tenantId: string; visibility: Visibility; contentType: string; size: number; expiresIn?: number;
+    }) {
+      const rule = UPLOAD_RULES[input.contentType];
+      if (!rule) throw new MediaPolicyError("unsupported content type");
+      if (!Number.isInteger(input.size) || input.size <= 0 || input.size > rule.maxBytes) {
+        throw new MediaPolicyError("file size is not allowed");
+      }
+      const key = this.keyFor(input.tenantId, input.visibility, input.contentType);
+      const cache = input.visibility === "public" ? PUBLIC_CACHE_CONTROL : "private, no-store";
+      const url = await getSignedUrl(
+        s3,
+        new PutObjectCommand({
+          Bucket: config.bucket, Key: key, ContentType: input.contentType, ContentLength: input.size, CacheControl: cache,
+        }),
+        { expiresIn: Math.min(input.expiresIn ?? 300, 600) },
+      );
+      // The client MUST send exactly these headers; they are part of the signature.
+      return { key, url, method: "PUT" as const, headers: { "Content-Type": input.contentType, "Cache-Control": cache } };
+    },
+
+    /** Short-lived read URL for private records (never longer than 15 minutes). */
+    async presignRead(input: { tenantId: string; key: string; expiresIn?: number }) {
+      assertTenantKey(input.tenantId, input.key);
+      return getSignedUrl(s3, new GetObjectCommand({ Bucket: config.bucket, Key: input.key }), {
+        expiresIn: Math.min(Math.max(input.expiresIn ?? 300, 30), MAX_READ_URL_SECONDS),
+      });
+    },
+
+    /** Stable cacheable URL, only for objects under the tenant's public/ prefix. */
+    publicUrl(tenantId: string, key: string): string {
+      assertTenantKey(tenantId, key, "public");
+      if (!config.publicBaseUrl) throw new Error("S3_PUBLIC_BASE_URL is not configured");
+      return `${config.publicBaseUrl.replace(/\/$/, "")}/${key}`;
+    },
+  };
+}
+
+let singleton: ReturnType<typeof createMediaProvider> | null = null;
+export function getMediaProvider() {
+  return (singleton ??= createMediaProvider(mediaConfigFromEnv()));
+}

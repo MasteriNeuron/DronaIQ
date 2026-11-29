@@ -1,0 +1,6 @@
+{
+  "serverUrl": "https://dronaiq.in",
+  "tallyUrl": "http://localhost:9000",
+  "company": "Your School Trust (as named in TallyPrime)",
+  "pollSeconds": 60
+}

@@ -1,0 +1,37 @@
+.sheet {
+  width: min(100%, 210mm);
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 18mm;
+  background: white;
+  color: #172033;
+}
+
+.money {
+  font-variant-numeric: tabular-nums;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0;
+    padding: 18mm;
+  }
+
+}
+
+.printButton {
+  display: inline-flex;
+}
+
+@media print {
+  .printButton {
+    display: none;
+  }
+}

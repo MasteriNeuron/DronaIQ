@@ -1,0 +1,182 @@
+# DronaIQ production deployment: MilesWeb + Supabase (Mumbai)
+
+Target: `https://dronaiq.in` (platform, marketing, `/admin`) and `https://<slug>.dronaiq.in` (school sites), one Node.js app.
+Work top to bottom. Every step has a check; do not continue past a failed check.
+
+> **Assumptions to confirm with MilesWeb before you start** (their plans differ): the plan includes cPanel **Setup Node.js App** (CloudLinux + Passenger) with Node.js 20 or newer; it allows a **wildcard subdomain** (`*.dronaiq.in`) pointing at the same app; and you can get a **wildcard SSL certificate**. If any answer is no, use a MilesWeb VPS (nginx + `node server.cjs` under pm2/systemd) and the nginx variants below.
+
+---
+
+## 0. What you run, and where
+
+| Task | Where | Command |
+|---|---|---|
+| Migrations, demo seed, smoke test | **Your PC** (project folder, `.env.local`) | `npm run db:migrate`, `npm run seed:demo`, `npm run seed:demo:admin`, `npm run smoke:live` |
+| The web app | **MilesWeb** Node.js app | `server.cjs` (the startup file) |
+| Cron jobs | **MilesWeb** cPanel → Cron Jobs | `curl` with the cron secret |
+
+`DATABASE_URL` and `DEMO_ADMIN_PASSWORD` live only in your PC's `.env.local`. **Never** put them in the MilesWeb app.
+
+`AI_KEY_ENCRYPTION_KEY` (required only if a school adds its own AI provider key) is 32 random bytes, base64 encoded (generate with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`). It encrypts the schools' saved API keys, so keep a copy somewhere safe: if it is lost or changed, those keys must be entered again. Set it in the MilesWeb app environment, never in the repository.
+
+`DEMO_SEED_PASSWORD` (optional, local only) sets one password for the four users the demo-school seeder creates (`npm run seed:demo:school -- --confirm-demo-seed`). Without it each new user gets a random password, printed once at the end of the run. Never put it in the MilesWeb app.
+
+## 1. Pre-flight on your PC
+
+```bash
+npm install            # picks up the new "pg" dependency
+npm run typecheck && npm run lint && npm test && npm run build
+```
+Expected: all green (387+ tests).
+
+## 2. Supabase (Mumbai, `ap-south-1`)
+
+1. **Keys.** Project Settings → API: copy the project URL, the anon key and the service-role key into `.env.local` (service-role is server-only; it is the only key that can bypass RLS).
+2. **`DATABASE_URL`.** Project Settings → Database → Connection string. Use the **direct** connection (port 5432) or the **session pooler** (5432). Do **not** use the transaction pooler (6543): migrations need session features. Put it in `.env.local` as `DATABASE_URL=postgresql://postgres:<password>@<host>:5432/postgres`.
+3. **Auth settings** (Authentication → Providers/URL Configuration):
+   - Site URL: `https://dronaiq.in`
+   - Redirect URLs: `https://dronaiq.in/auth/callback`
+   - Turn **off** "Allow new users to sign up" (schools are provisioned by you; the admin login already refuses to create users).
+   - Email templates: paste `supabase/templates/otp.html` into Magic link (and Confirm signup). Set the OTP length to 6.
+   - SMTP: configure custom SMTP (sender `no-reply@dronaiq.in`) and add SPF, DKIM, DMARC for `dronaiq.in`. The built-in Supabase mailer is rate-limited and not for production.
+4. **Run the migrations**:
+   ```bash
+   npm run db:migrate -- --dry-run      # shows what would run, in order
+   npm run db:migrate
+   ```
+   - Runs `001`–`019` in strict numeric order (`017` before `018`, then `019`), each in its own transaction, recorded in `dronaiq_ops.schema_migrations` with a checksum. Safe to re-run: it applies only what is pending.
+   - **If some migrations were already applied by hand** (for example `001`–`010` through the SQL editor), the runner stops and asks for a baseline instead of guessing. Run once: `npm run db:migrate -- --baseline-through 10`, then `npm run db:migrate`.
+   - If you edit an already-applied migration the runner refuses to continue. Add a new migration instead.
+   - TLS is on; the server certificate is not verified unless you set `DATABASE_SSL_CA=<path to Supabase CA .pem>` (download it from the same Database settings page).
+5. **Seed the demo school and its principal**:
+   ```bash
+   # .env.local must contain DEMO_ADMIN_PASSWORD (12+ characters)
+   npm run seed:demo
+   npm run seed:demo:admin
+   ```
+   Demo login: `principal@demo-cbse.dronaiq.in` with the password you set. The UPI VPA `demoschool@upi` / payee `Demo CBSE Academy` are stored on the demo school's `fee_recovery` entitlement. Re-running only resets that password and keeps everything else.
+   **Before real schools use the platform, change the demo password or disable the account.**
+
+## 3. DNS and SSL
+
+| Record | Name | Value |
+|---|---|---|
+| A | `@` | MilesWeb server IP |
+| A | `www` | same IP |
+| A | `*` | same IP (wildcard for `<slug>.dronaiq.in`) |
+
+SSL must cover `dronaiq.in` **and** `*.dronaiq.in`. AutoSSL on shared cPanel usually cannot issue wildcards; buy a wildcard certificate from MilesWeb, or put the domain behind Cloudflare (free wildcard edge certificate). If Cloudflare proxies **all** traffic, set `TRUST_CLOUDFLARE_IP=true` instead of relying on `TRUSTED_PROXY_HOPS` (see section 5).
+
+## 4. Create the Node.js app (cPanel → Setup Node.js App)
+
+1. **Create Application**: Node.js 20 or newer · Mode **Production** · Application root `dronaiq` · Application URL `dronaiq.in` · Startup file **`server.cjs`**.
+2. Upload the project (zip it **without** `node_modules`, `.next`, `.env*`, `.git`) to the application root and extract.
+3. Add every variable from section 5 in the app's **Environment variables** panel. `NEXT_PUBLIC_*` values are baked in at **build** time, so they must be present *before* step 4.
+4. Click **Run NPM Install**, then run the `build` script (**Run JS Script → build**) or, over SSH in the app's virtual environment: `npm ci && npm run build`. Shared plans sometimes kill `next build` for memory. If so, build on a Linux machine with the same Node major version, upload `.next/`, and still run `npm ci` on the server.
+5. **Restart** the app.
+6. **Wildcard subdomain**: cPanel → Domains → create subdomain `*` whose document root is the same as the app so that `<slug>.dronaiq.in` reaches the same Node process. (A community report describes wildcard hosts on Passenger apps going dark after many hours while the main host kept working; the smoke test's demo-school check will catch this, so run it daily for the first week.)
+7. **Check**: `curl -i https://dronaiq.in/api/health` returns `200` with `{"status":"ok","timestamp":...}`.
+
+## 5. Production environment variables
+
+Required:
+
+| Variable | Value / note |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | project URL (build time) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon key (build time) |
+| `SUPABASE_SERVICE_ROLE_KEY` | service-role key. Server only. |
+| `PLATFORM_ROOT_DOMAIN` | `dronaiq.in` |
+| `NEXT_PUBLIC_PLATFORM_URL` | `https://dronaiq.in` (build time) |
+| `NEXT_PUBLIC_DEMO_URL` | `https://demo-cbse.dronaiq.in` (build time) |
+| `TRUSTED_PROXY_HOPS` | `1`. Requires that a proxy in front of Node **appends** the real client IP to `X-Forwarded-For`. If none does, rate limits and audit IP hashes fall into one shared "unknown" bucket (safe but coarse). Never set it higher than the number of proxies you really have. |
+| `TRUST_CLOUDFLARE_IP` | `false`. `true` only if **all** traffic comes through Cloudflare. |
+| `AUDIT_IP_HASH_SECRET` | 32+ random characters. Do not rotate casually: old hashes stop matching. |
+| `CRON_SECRET` | 32+ random characters (the cron bearer token) |
+| `INTEGRATION_KEY_SECRET` | 32+ random characters. Master secret for Tally, ADMS and GPS credentials; **changing it invalidates every issued device credential**. |
+| `WHATSAPP_TOKEN_KEYS` | `1:<base64 of 32 random bytes>`. **Back this up offline**: losing it makes stored WhatsApp tokens unrecoverable. Add `,2:<new key>` to rotate. |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_NAME`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_BASE_URL` | Backblaze B2 media |
+| `PAYMENT_WEBHOOK_SECRET` | shared secret with the payment gateway |
+| `WHATSAPP_APP_SECRET`, `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | from your Meta app |
+
+School parent-fee gateway (only when online fee payment is switched on): `RAZORPAY_WEBHOOK_SECRET` and `CASHFREE_WEBHOOK_SECRET` (the secret configured on each provider webhook; callbacks are accepted only with a valid raw-body HMAC), plus `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` and `CASHFREE_APP_ID` / `CASHFREE_SECRET_KEY` / `CASHFREE_ENV` (`production` or leave unset for sandbox) so the server can create school-fee orders. Webhook URLs: `https://<your-domain>/api/v1/payments/webhooks/razorpay` and `.../cashfree`.
+
+DronaIQ platform subscription billing uses its own Razorpay merchant credentials: `PLATFORM_RAZORPAY_KEY_ID`, `PLATFORM_RAZORPAY_KEY_SECRET`, and `PLATFORM_RAZORPAY_WEBHOOK_SECRET`. Set all three to the platform merchant's values; do not use a school's gateway configuration. The platform API credentials fall back to the shared `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` only when both platform API variables are unset; a partial key pair does not fall back. The webhook secret falls back to `RAZORPAY_WEBHOOK_SECRET` only when `PLATFORM_RAZORPAY_WEBHOOK_SECRET` is unset. Any shared fallback emits a non-secret warning in production. Configure the platform webhook at the Razorpay webhook URL, using the platform merchant's webhook secret. Keep all secrets server-side and never put them in `NEXT_PUBLIC_*` variables.
+
+Optional: `EMAIL_FROM` (default `DronaIQ <no-reply@dronaiq.in>`), `NOTIFICATION_HASH_SECRET` (defaults to `AUDIT_IP_HASH_SECRET`), `WHATSAPP_RATES_JSON`, `NEXT_PUBLIC_MARKETING_WHATSAPP`, `PLATFORM_EXTRA_HOSTS`.
+
+Generate secrets: `openssl rand -base64 36` (secrets) and `openssl rand -base64 32` (the WhatsApp key bytes).
+
+## 6. ADMS (eSSL / ZKTeco) push: `/iclock/cdata`
+
+Devices call fixed paths (`/iclock/cdata`, `/iclock/getrequest`, `/iclock/devicecmd`) with their serial in `?SN=`. DronaIQ's handlers live at `/api/integrations/adms/<slug>/<op>`, so the web server must translate, taking `<slug>` from the school's host name (point each device at `https://<slug>.dronaiq.in`, port 443).
+
+**Apache / LiteSpeed (cPanel), `.htaccess` in the app's document root**
+```apache
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^([a-z0-9-]+)\.dronaiq\.in$ [NC]
+RewriteRule ^iclock/(cdata|getrequest|devicecmd)$ /api/integrations/adms/%1/$1 [L,QSA,NC]
+```
+
+**nginx (VPS)**
+```nginx
+server_name  ~^(?<slug>[a-z0-9-]+)\.dronaiq\.in$;
+location ~ ^/iclock/(cdata|getrequest|devicecmd)$ {
+    proxy_pass http://127.0.0.1:3000/api/integrations/adms/$slug/$1$is_args$args;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+```
+
+**Verify** (must be `401`, not `404`): `curl -i "https://demo-cbse.dronaiq.in/iclock/cdata?SN=TEST12345"`. A `404` means the rewrite is not reaching Node (under Passenger the original URL can bypass `.htaccess`); ask MilesWeb support, or use a VPS with nginx.
+
+**Authentication caveat.** Every request must carry the device credential (`?token=`, `X-Device-Token`, `Authorization: Bearer`, or a signed body). Stock eSSL/ZKTeco firmware cannot add these itself. Either (a) your proxy injects the token per serial number (nginx `map $arg_SN $dq_token { ... }` plus `proxy_set_header X-Device-Token $dq_token;`, with the map file generated when you register each device in `/admin/integrations`), or (b) use the Phase 5 local bridge, which signs requests. Plain shared hosting can do neither (a) nor reliably the rewrite, so use a VPS if you plan to connect devices directly.
+
+## 7. Cron jobs (cPanel → Cron Jobs)
+
+The routes accept `GET` with `Authorization: Bearer <CRON_SECRET>` and answer `401` otherwise. cPanel cron does not see the app's environment, so keep the secret in a private file:
+
+```bash
+printf '%s' 'PASTE_THE_SAME_CRON_SECRET' > ~/.dronaiq_cron && chmod 600 ~/.dronaiq_cron
+date    # note the server time zone: cron times below are server time
+```
+
+| Job | Schedule (server time = UTC) | Command |
+|---|---|---|
+| Daily: late fees, DPDP age-18 and erasure, transport, Principal Pulse | `30 0 * * *` (06:00 IST) | `curl -fsS -m 120 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/daily >/dev/null` |
+| Certificate expiry events (60/30/7 days, expiry) | `45 0 * * *` (06:15 IST) | `curl -fsS -m 60 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/certificate-expiry >/dev/null` |
+| Event outbox (lead capture, reminders, alerts) | `*/5 * * * *` | `curl -fsS -m 60 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/domain-events >/dev/null` |
+
+If the server time zone is IST, use `0 6 * * *` and `15 6 * * *` instead. `-f` makes `curl` fail on 4xx/5xx so cPanel can email you the error. All three jobs are idempotent; a missed run is caught up by the next one. **Check**: run each command once by hand and expect JSON, not `Unauthorized`.
+
+## 8. Post-deploy smoke test (from your PC)
+
+```bash
+PLATFORM_URL=https://dronaiq.in DEMO_URL=https://demo-cbse.dronaiq.in npm run smoke:live
+```
+It is read-only and sends no secrets. It checks `200` on `/`, `/pricing`, `/dpdp-readiness-check`, `/api/health`, the demo school's home and `/mandatory-public-disclosure`; that `/admin` redirects (302/307) to `/admin/login` on your own host; and that the three cron routes and both webhooks answer `401` to anonymous callers. Exit code `1` means something failed.
+
+## 9. First-login check
+
+1. Open `https://dronaiq.in/admin/login`, sign in as the demo principal, confirm the Command Centre loads.
+2. `/admin/fees`: on an invoice click **QR / AutoPay** → **Generate UPI QR**; the QR is for `demoschool@upi` / Demo CBSE Academy.
+3. Sign out. Confirm `/admin` returns to the login page.
+
+## 10. Uptime monitoring and operations
+
+- Monitor `https://dronaiq.in/api/health` (expect `200`, every 1–5 minutes) and the demo school's home page (catches wildcard routing failures).
+- Restart: Setup Node.js App → Restart. Logs: the app's Passenger log, plus cPanel Errors.
+- Deploying an update: upload, `npm ci`, `npm run build`, **then** `npm run db:migrate` from your PC, restart, run the smoke test.
+- Rollback: restore the previous build folder and restart. Migrations are forward-only; never edit an applied one.
+- Keep offline copies of `WHATSAPP_TOKEN_KEYS`, `INTEGRATION_KEY_SECRET`, `AUDIT_IP_HASH_SECRET` and the Supabase service-role key.
+
+## Go-live checklist
+
+- [ ] `npm run typecheck && npm run lint && npm test && npm run build` green
+- [ ] `npm run db:migrate` shows 19 applied; `--dry-run` shows 0 pending
+- [ ] Auth: Site URL, redirect URL, signups off, OTP template, SMTP + SPF/DKIM/DMARC
+- [ ] DNS `@`, `www`, `*` and a wildcard certificate; `https://anything.dronaiq.in` has no certificate warning
+- [ ] All section 5 variables set; `NEXT_PUBLIC_*` set **before** the build
+- [ ] `/api/health` returns 200; cron commands run by hand return JSON
+- [ ] `npm run smoke:live` passes
+- [ ] Demo password changed or account disabled before onboarding real schools
