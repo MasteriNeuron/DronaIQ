@@ -102,13 +102,13 @@ jobs:
         env:
           MILESWEB_HOST: ${{ secrets.MILESWEB_HOST }}
           MILESWEB_USER: ${{ secrets.MILESWEB_USER }}
-          MILESWEB_SSH_KEY: ${{ secrets.MILESWEB_SSH_KEY }}
+          MILESWEB_SSH_KEY_B64: ${{ secrets.MILESWEB_SSH_KEY_B64 }}
           MILESWEB_APP_PATH: ${{ secrets.MILESWEB_APP_PATH }}
           MILESWEB_KNOWN_HOSTS: ${{ secrets.MILESWEB_KNOWN_HOSTS }}
         run: |
           test -n "$MILESWEB_HOST" || { echo "::error::Missing secret MILESWEB_HOST"; exit 1; }
           test -n "$MILESWEB_USER" || { echo "::error::Missing secret MILESWEB_USER"; exit 1; }
-          test -n "$MILESWEB_SSH_KEY" || { echo "::error::Missing secret MILESWEB_SSH_KEY"; exit 1; }
+          test -n "$MILESWEB_SSH_KEY_B64" || { echo "::error::Missing secret MILESWEB_SSH_KEY_B64"; exit 1; }
           test -n "$MILESWEB_APP_PATH" || { echo "::error::Missing secret MILESWEB_APP_PATH"; exit 1; }
           test -n "$MILESWEB_KNOWN_HOSTS" || { echo "::error::Missing secret MILESWEB_KNOWN_HOSTS"; exit 1; }
           case "$MILESWEB_APP_PATH" in
@@ -117,8 +117,10 @@ jobs:
           esac
           mkdir -p "$HOME/.ssh"
           chmod 700 "$HOME/.ssh"
-          printf '%s\n' "$MILESWEB_SSH_KEY" > "$HOME/.ssh/milesweb_deploy"
+          printf '%s' "$MILESWEB_SSH_KEY_B64" | base64 -d | tr -d '\r' > "$HOME/.ssh/milesweb_deploy"
+          [ -z "$(tail -c1 "$HOME/.ssh/milesweb_deploy")" ] || printf '\n' >> "$HOME/.ssh/milesweb_deploy"
           chmod 600 "$HOME/.ssh/milesweb_deploy"
+          ssh-keygen -y -f "$HOME/.ssh/milesweb_deploy" > /dev/null || { echo "::error::MILESWEB_SSH_KEY_B64 does not decode to a valid private key"; exit 1; }
           printf '%s\n' "$MILESWEB_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 644 "$HOME/.ssh/known_hosts"
 
