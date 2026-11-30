@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import { Badge, Card, PageHeader, inputCls, btnGhost } from "@/components/admin/ui";
 import { HqSchoolControls } from "@/components/admin/HqSchoolControls";
 import { requirePlatformAdmin } from "@/lib/hq/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Schools · Founder HQ", robots: { index: false, follow: false } };
 interface Row { id: string; slug: string; name: string; city: string | null; state: string | null; board: string; status: string; students: number; trial_ends: string | null; plugins: string[]; wa_balance: number }
 const TONE = { trial: "gold", active: "ok", suspended: "bad" } as const;
 

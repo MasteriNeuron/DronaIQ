@@ -3,6 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { SOLUTIONS, moduleBySlug, solutionBySlug } from "@/lib/marketing/catalog";
+import { buildMarketingMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbListSchema } from "@/lib/seo/schema";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { icon } from "@/components/marketing/icons";
 import { StatusBadge } from "@/components/marketing/StatusBadge";
 import { Hero, Section, WalkthroughCta } from "@/components/marketing/PageParts";
@@ -13,7 +16,14 @@ type P = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const s = solutionBySlug((await params).slug);
-  return s ? { title: `DronaIQ for ${s.name}`, description: s.tagline, alternates: { canonical: `/solutions/${s.slug}` } } : {};
+  return s
+    ? buildMarketingMetadata({
+        path: `/solutions/${s.slug}`,
+        title: `DronaIQ for ${s.name}`,
+        description: `${s.tagline} Role-tailored workspace for ${s.name.toLowerCase()} in Indian K-12 schools.`,
+        image: "platform",
+      })
+    : {};
 }
 
 export default async function SolutionPage({ params }: P) {
@@ -22,6 +32,12 @@ export default async function SolutionPage({ params }: P) {
   const mods = s.modules.map((x) => moduleBySlug(x)).filter((x): x is NonNullable<typeof x> => Boolean(x));
   return (
     <>
+      <JsonLdScript
+        data={buildBreadcrumbListSchema([
+          { name: "Home", path: "/" },
+          { name: `DronaIQ for ${s.name}`, path: `/solutions/${s.slug}` },
+        ])}
+      />
       <Hero trail={[{ label: "Solutions" }, { label: s.name }]} title={`DronaIQ for ${s.name}`} tagline={s.tagline} iconKey={s.icon}
         actions={<><Link href="/signup" className="dq-btn-saffron dq-sheen inline-flex items-center gap-2 rounded-lg px-6 py-3">Start Free Trial<ArrowRight className="h-4 w-4" /></Link><Link href="/demo" className="dq-btn-ghost inline-flex items-center rounded-lg px-6 py-3 font-semibold">Explore Live Demo</Link></>} />
       <Section eyebrow="01 · Value" title="What DronaIQ does for you"><p className="max-w-3xl text-lg text-dq-navy/75">{s.value}</p></Section>

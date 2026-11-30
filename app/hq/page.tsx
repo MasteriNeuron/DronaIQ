@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import { Card, PageHeader, Stat } from "@/components/admin/ui";
 import Link from "next/link";
 import { requirePlatformAdmin } from "@/lib/hq/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Overview · Founder HQ", robots: { index: false, follow: false } };
 
 export default async function HqOverview() {
   await requirePlatformAdmin();

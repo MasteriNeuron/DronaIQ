@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getAdminData } from "@/core/wiring";
 import { Badge, Card, Empty, Notice, PageHeader, Stat } from "@/components/admin/ui";
@@ -6,6 +7,7 @@ import { requireAdmin } from "@/lib/admin/server";
 import { can } from "@/lib/admin/roles";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "School Command Centre", robots: { index: false, follow: false } };
 const BUCKETS: [string, string][] = [["not_due", "Not yet due"], ["d1_7", "1–7 days"], ["d8_30", "8–30 days"], ["d31_60", "31–60 days"], ["d60_plus", "60+ days"]];
 const STAGES: [string, string][] = [["new_enquiry", "New"], ["whatsapp_qualified", "Qualified"], ["campus_visit", "Visit"], ["documents", "Documents"], ["enrolled", "Enrolled"]];
 

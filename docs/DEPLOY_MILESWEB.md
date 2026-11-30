@@ -103,7 +103,7 @@ School parent-fee gateway (only when online fee payment is switched on): `RAZORP
 
 DronaIQ platform subscription billing uses its own Razorpay merchant credentials: `PLATFORM_RAZORPAY_KEY_ID`, `PLATFORM_RAZORPAY_KEY_SECRET`, and `PLATFORM_RAZORPAY_WEBHOOK_SECRET`. Set all three to the platform merchant's values; do not use a school's gateway configuration. The platform API credentials fall back to the shared `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` only when both platform API variables are unset; a partial key pair does not fall back. The webhook secret falls back to `RAZORPAY_WEBHOOK_SECRET` only when `PLATFORM_RAZORPAY_WEBHOOK_SECRET` is unset. Any shared fallback emits a non-secret warning in production. Configure the platform webhook at the Razorpay webhook URL, using the platform merchant's webhook secret. Keep all secrets server-side and never put them in `NEXT_PUBLIC_*` variables.
 
-Optional: `EMAIL_FROM` (default `DronaIQ <no-reply@dronaiq.in>`), `NOTIFICATION_HASH_SECRET` (defaults to `AUDIT_IP_HASH_SECRET`), `COMMS_DLT_WEBHOOK_SECRET` (HMAC secret for the DLT provider callback), `WHATSAPP_RATES_JSON`, `NEXT_PUBLIC_MARKETING_WHATSAPP`, `PLATFORM_EXTRA_HOSTS`.
+Optional: `EMAIL_FROM` (default `DronaIQ <no-reply@dronaiq.in>`), `NOTIFICATION_HASH_SECRET` (defaults to `AUDIT_IP_HASH_SECRET`), `COMMS_DLT_WEBHOOK_SECRET` (HMAC secret for the DLT provider callback), `WHATSAPP_RATES_JSON`, `NEXT_PUBLIC_MARKETING_WHATSAPP`, `PLATFORM_EXTRA_HOSTS`, `INDEXNOW_KEY` (public IndexNow verification key matching `[A-Za-z0-9-]{8,128}`, served automatically at `https://dronaiq.in/<INDEXNOW_KEY>.txt`).
 
 Generate secrets: `openssl rand -base64 36` (secrets) and `openssl rand -base64 32` (the WhatsApp key bytes).
 
@@ -178,5 +178,6 @@ It is read-only and sends no secrets. It checks `200` on `/`, `/pricing`, `/dpdp
 - [ ] DNS `@`, `www`, `*` and a wildcard certificate; `https://anything.dronaiq.in` has no certificate warning
 - [ ] All section 5 variables set; `NEXT_PUBLIC_*` set **before** the build
 - [ ] `/api/health` returns 200; cron commands run by hand return JSON
+- [ ] `https://dronaiq.in/robots.txt`, `https://dronaiq.in/sitemap.xml`, and (if configured) `https://dronaiq.in/<INDEXNOW_KEY>.txt` return 200 on the canonical HTTPS non-www origin
 - [ ] `npm run smoke:live` passes
 - [ ] Demo password changed or account disabled before onboarding real schools

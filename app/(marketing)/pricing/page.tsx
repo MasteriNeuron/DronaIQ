@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { getPublicBillingCatalogue } from "@/lib/modules/billing/public";
 import { getServerPortalSession, sessionCan } from "@/lib/portal/serverSession";
+import { buildMarketingMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbListSchema } from "@/lib/seo/schema";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
 
-export const metadata: Metadata = {
-  title: "Pricing",
-  description: "Explore DronaIQ school platform subscription plans and billing options.",
-  alternates: { canonical: "/pricing" },
-};
+export const metadata: Metadata = buildMarketingMetadata({
+  path: "/pricing",
+  title: "School Platform Pricing & 14-Day Free Trial",
+  description: "Explore DronaIQ Indian K-12 school platform subscription plans and GST billing when published, or start with a 14-day guided school trial.",
+  image: "default",
+});
 
 const inr = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(paise / 100);
 
@@ -17,9 +22,28 @@ export default async function PricingPage() {
   const plans = catalogue.plans;
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
+      <JsonLdScript
+        data={buildBreadcrumbListSchema([
+          { name: "Home", path: "/" },
+          { name: "Pricing", path: "/pricing" },
+        ])}
+      />
+      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-dq-charcoal/65">
+        <ol className="flex items-center gap-1.5">
+          <li><Link href="/" className="hover:text-dq-navy hover:underline">Home</Link></li>
+          <li className="flex items-center gap-1.5"><ChevronRight className="h-3 w-3" aria-hidden /><span className="font-semibold text-dq-navy" aria-current="page">Pricing</span></li>
+        </ol>
+      </nav>
       <h1 className="font-display drona-navy text-4xl font-semibold">Pricing that scales with your school</h1>
       {!catalogue.billing_ready || plans.length === 0 ? (
-        <p className="mt-6 max-w-2xl rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-950">Contact sales / Billing setup in progress. DronaIQ will publish plan prices and checkout when supplier and billing configuration are complete.</p>
+        <div className="mt-6 space-y-6">
+          <p className="max-w-2xl rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-950">Contact sales / Billing setup in progress. DronaIQ will publish plan prices and checkout when supplier and billing configuration are complete.</p>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Link href="/signup" className="dq-glass-light rounded-2xl p-5 hover:shadow-md"><h2 className="font-bold text-dq-navy">Start 14-day free trial</h2><p className="mt-1 text-sm text-dq-navy/70">Create your school account and try the Aurora site and portals.</p></Link>
+            <Link href="/company/contact" className="dq-glass-light rounded-2xl p-5 hover:shadow-md"><h2 className="font-bold text-dq-navy">Request institutional quote</h2><p className="mt-1 text-sm text-dq-navy/70">Speak with our team in English or Hindi for school-size pricing.</p></Link>
+            <Link href="/resources/product-tour" className="dq-glass-light rounded-2xl p-5 hover:shadow-md"><h2 className="font-bold text-dq-navy">Review platform scope</h2><p className="mt-1 text-sm text-dq-navy/70">Inspect what is included across portals, ClearPay fees, and AI.</p></Link>
+          </div>
+        </div>
       ) : (
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           {plans.map((plan) => (

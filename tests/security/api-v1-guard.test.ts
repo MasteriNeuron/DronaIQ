@@ -29,6 +29,7 @@ const PLATFORM = new Set([
   "hq/billing/plans/route.ts",
   "hq/billing/plans/[planKey]/route.ts",
   "hq/billing/trials/route.ts",
+  "hq/seo/indexnow/route.ts",
 ]);
 
 describe("every /api/v1 route is behind the canonical wrapper", () => {

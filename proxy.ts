@@ -1,10 +1,28 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { buildCsp, generateNonce } from "@/lib/security/csp";
 import { decideHostRoute, tenantRewritePath } from "@/lib/tenant/routing";
+import { normalizeHost } from "@/lib/tenant/resolver";
 import { tenantResolver } from "@/lib/tenant";
 import { platformAlias } from "@/lib/tenant/aliases";
+import { canonicalUrl, normalizePlatformPath } from "@/lib/seo/platform";
+import { isKnownCaseCanonicalizablePath } from "@/lib/seo/registry";
+import { isMatchingIndexNowKeyFile } from "@/lib/seo/indexnow";
 
 const UNKNOWN = "/__unknown_host"; // intentionally has no route -> clean 404
+const NON_K12_PATH = `/${"colleges"}`;
+
+function xRobotsTagForPath(pathname: string, isApi: boolean): string | null {
+  if (isApi) return "noindex, nofollow";
+  const p = normalizePlatformPath(pathname).toLowerCase();
+  if (p === "/demo" || p.startsWith("/demo/")) return "noindex, follow";
+  const noindexPrefixes = ["/portal", "/hq", "/dashboard", "/admin", "/onboarding", "/auth"];
+  if (noindexPrefixes.some((prefix) => p === prefix || p.startsWith(`${prefix}/`))) {
+    return "noindex, nofollow";
+  }
+  const exactNoindex = [NON_K12_PATH, "/login", "/signup", "/forgot-password", "/reset-password"];
+  if (exactNoindex.includes(p)) return "noindex, nofollow";
+  return null;
+}
 
 export async function proxy(request: NextRequest) {
   const nonce = generateNonce();
@@ -19,29 +37,34 @@ export async function proxy(request: NextRequest) {
   headers.set("content-security-policy", csp);
   headers.delete("x-dq-tenant-slug");
 
+  const { pathname, search } = request.nextUrl;
+  const isApi = pathname === "/api" || pathname.startsWith("/api/");
+
   const finish = (res: NextResponse) => {
     res.headers.set("Content-Security-Policy", csp);
+    const robotsTag = xRobotsTagForPath(pathname, isApi);
+    if (robotsTag) res.headers.set("X-Robots-Tag", robotsTag);
     return res;
   };
-  const rewrite = (path: string, search = "") => {
+  const rewrite = (path: string, s = "") => {
     const url = request.nextUrl.clone();
     url.pathname = path;
-    url.search = search;
+    url.search = s;
     return finish(NextResponse.rewrite(url, { request: { headers } }));
   };
 
-  const { pathname, search } = request.nextUrl;
   // The internal tree is never reachable by URL: only the host decides the tenant.
   if (pathname === "/sites" || pathname.startsWith("/sites/")) return rewrite(UNKNOWN);
 
   // Liveness probe: answers on any Host (monitors often hit the origin directly) and never touches the tenant resolver.
   if (pathname === "/api/health") return finish(NextResponse.next({ request: { headers } }));
 
+  const platformRoot = (process.env.PLATFORM_ROOT_DOMAIN ?? "dronaiq.in").toLowerCase();
   let route;
   try {
     route = await decideHostRoute(request.headers.get("host"), {
       resolve: (h) => tenantResolver.resolve(h),
-      platformRoot: process.env.PLATFORM_ROOT_DOMAIN,
+      platformRoot,
       extraPlatformHosts: process.env.PLATFORM_EXTRA_HOSTS?.split(",").map((s) => s.trim()).filter(Boolean),
     });
   } catch {
@@ -49,6 +72,40 @@ export async function proxy(request: NextRequest) {
   }
 
   if (route.kind === "platform") {
+    const reqHost = normalizeHost(request.headers.get("host"));
+    const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+
+    // Enforce single canonical HTTPS non-www origin and lowercase registered paths on web requests.
+    if (!isApi && reqHost && reqHost !== "localhost") {
+      if (reqHost === `www.${platformRoot}` || (forwardedProto === "http" && reqHost === platformRoot)) {
+        const targetPath =
+          pathname !== pathname.toLowerCase() && isKnownCaseCanonicalizablePath(pathname.toLowerCase())
+            ? normalizePlatformPath(pathname.toLowerCase())
+            : pathname;
+        const target = new URL(`${targetPath}${search}`, canonicalUrl("/"));
+        return finish(NextResponse.redirect(target, 308));
+      }
+      if (pathname !== pathname.toLowerCase() && isKnownCaseCanonicalizablePath(pathname.toLowerCase())) {
+        const target = new URL(`${normalizePlatformPath(pathname.toLowerCase())}${search}`, canonicalUrl("/"));
+        return finish(NextResponse.redirect(target, 308));
+      }
+    }
+
+    // Serve IndexNow verification key file strictly on the canonical platform host root.
+    const indexNowKey = isMatchingIndexNowKeyFile(pathname, process.env.INDEXNOW_KEY);
+    if (indexNowKey) {
+      return finish(
+        new NextResponse(indexNowKey, {
+          status: 200,
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "Cache-Control": "public, max-age=3600",
+            "X-Content-Type-Options": "nosniff",
+          },
+        }),
+      );
+    }
+
     const alias = platformAlias(pathname, search);
     if (alias?.kind === "redirect") {
       const to = new URL(alias.to, request.url);

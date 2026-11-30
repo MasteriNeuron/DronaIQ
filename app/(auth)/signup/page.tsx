@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { SignupPanel } from "@/components/auth/AuthForms";
+import { canonicalUrl } from "@/lib/seo/platform";
 
-export const metadata: Metadata = { title: "Start your free trial" };
+export const metadata: Metadata = {
+  title: "Start your free trial",
+  alternates: { canonical: canonicalUrl("/signup") },
+  robots: { index: false, follow: false },
+};
 
 export default function SignupPage() {
   return (

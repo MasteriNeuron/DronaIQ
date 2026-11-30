@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import localFont from "next/font/local";
+import { SITE_URL } from "@/lib/seo/platform";
 import "./globals.css";
 
 const inter = localFont({ src: "./fonts/Inter.woff2", variable: "--font-inter", display: "swap", weight: "100 900" });
@@ -30,7 +31,11 @@ const devanagari = localFont({
 });
 const fraunces = localFont({ src: "./fonts/Fraunces.woff2", variable: "--font-fraunces", display: "swap", weight: "100 900" });
 
-export const metadata: Metadata = { title: "DronaIQ", description: "Operating system for Indian schools" };
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: { default: "DronaIQ — School Operating System for Indian K-12 Schools", template: "%s | DronaIQ" },
+  description: "Operating system, role portals, fee management, and CBSE public disclosure website platform for Indian K-12 schools.",
+};
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Reading headers() opts into dynamic rendering so the per-request CSP nonce is applied.

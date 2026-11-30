@@ -3,8 +3,13 @@ import Link from "next/link";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { LoginPanel } from "@/components/auth/AuthForms";
 import { schoolNext } from "@/lib/auth/routing";
+import { canonicalUrl } from "@/lib/seo/platform";
 
-export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Sign in",
+  alternates: { canonical: canonicalUrl("/login") },
+  robots: { index: false, follow: false },
+};
 const MESSAGES: Record<string, string> = { no_access: "This account has no school workspace yet. Create one to continue.", auth: "That link has expired or was opened on a different device. Please sign in, or request a new link." };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {

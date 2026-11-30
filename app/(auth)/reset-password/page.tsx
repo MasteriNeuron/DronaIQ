@@ -3,8 +3,13 @@ import Link from "next/link";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { ResetForm } from "@/components/auth/AuthForms";
 import { getAuthenticatedUser } from "@/lib/auth/session";
+import { canonicalUrl } from "@/lib/seo/platform";
 
-export const metadata: Metadata = { title: "Choose a new password", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Choose a new password",
+  alternates: { canonical: canonicalUrl("/reset-password") },
+  robots: { index: false, follow: false },
+};
 
 export default async function ResetPage() {
   const user = await getAuthenticatedUser();

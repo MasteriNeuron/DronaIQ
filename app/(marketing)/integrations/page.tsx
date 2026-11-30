@@ -2,11 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { INTEGRATIONS, INTEGRATION_FLOW, type Status } from "@/lib/marketing/catalog";
+import { buildMarketingMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbListSchema } from "@/lib/seo/schema";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { icon } from "@/components/marketing/icons";
 import { StatusBadge } from "@/components/marketing/StatusBadge";
 import { Hero, Section, WalkthroughCta } from "@/components/marketing/PageParts";
 
-export const metadata: Metadata = { title: "Integrations marketplace", description: "Optional add-ons that connect DronaIQ to WhatsApp, TallyPrime, payment gateways, biometric devices and GPS.", alternates: { canonical: "/integrations" } };
+export const metadata: Metadata = buildMarketingMetadata({
+  path: "/integrations",
+  title: "School Integrations — WhatsApp, UPI, TallyPrime & Biometrics",
+  description: "Optional add-ons connecting DronaIQ to WhatsApp Business, TallyPrime, Razorpay & Cashfree gateways, biometric terminals, and GPS.",
+  image: "platform",
+});
 
 const GROUPS: { title: string; blurb: string; statuses: Status[] }[] = [
   { title: "Available add-ons", blurb: "Optional, billed separately. Each needs your own third-party account.", statuses: ["addon", "available"] },
@@ -16,6 +24,12 @@ const GROUPS: { title: string; blurb: string; statuses: Status[] }[] = [
 export default function IntegrationsIndex() {
   return (
     <>
+      <JsonLdScript
+        data={buildBreadcrumbListSchema([
+          { name: "Home", path: "/" },
+          { name: "Integrations", path: "/integrations" },
+        ])}
+      />
       <Hero trail={[{ label: "Integrations" }]} title="Integrations marketplace" tagline="Connect DronaIQ to the tools your school already uses. Every integration lists its account requirements and third-party fees up front." iconKey="Network"
         aside={<ol className="dq-glass-dark space-y-2 rounded-2xl p-5 text-sm text-white">{INTEGRATION_FLOW.map((s, k) => (<li key={s} className="flex items-center gap-3"><span className="tabular grid h-6 w-6 place-items-center rounded-full bg-dq-saffron text-xs font-bold text-dq-navy">{k + 1}</span>{s}</li>))}</ol>} />
       {GROUPS.map((g, gi) => (

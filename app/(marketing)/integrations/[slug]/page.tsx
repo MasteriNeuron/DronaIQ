@@ -3,6 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Coins, UserCog } from "lucide-react";
 import { INTEGRATIONS, INTEGRATION_FLOW, STATUS_LABEL, integrationBySlug } from "@/lib/marketing/catalog";
+import { buildMarketingMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbListSchema } from "@/lib/seo/schema";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { Grid, Hero, SampleCard, Section, StatusNotice, WalkthroughCta } from "@/components/marketing/PageParts";
 
 export const dynamicParams = false;
@@ -11,7 +14,14 @@ type P = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const i = integrationBySlug((await params).slug);
-  return i ? { title: `${i.name} integration`, description: `${i.tagline} Status: ${STATUS_LABEL[i.status]}.`, alternates: { canonical: `/integrations/${i.slug}` } } : {};
+  return i
+    ? buildMarketingMetadata({
+        path: `/integrations/${i.slug}`,
+        title: `${i.name} Integration`,
+        description: `${i.tagline} Availability: ${STATUS_LABEL[i.status]}.`,
+        image: "platform",
+      })
+    : {};
 }
 
 export default async function IntegrationPage({ params }: P) {
@@ -20,6 +30,13 @@ export default async function IntegrationPage({ params }: P) {
   const live = i.status === "addon" || i.status === "available";
   return (
     <>
+      <JsonLdScript
+        data={buildBreadcrumbListSchema([
+          { name: "Home", path: "/" },
+          { name: "Integrations", path: "/integrations" },
+          { name: i.name, path: `/integrations/${i.slug}` },
+        ])}
+      />
       <Hero trail={[{ label: "Integrations", href: "/integrations" }, { label: i.name }]} title={i.name} tagline={i.tagline} iconKey={i.icon} status={i.status}
         aside={live ? <SampleCard title={`${i.name} connection`} kpis={[["Linked", "Status"], ["Scoped", "Key"], ["Logged", "Events"]]} status={i.status} /> : undefined}
         actions={<Link href="/signup" className="dq-btn-saffron dq-sheen inline-flex items-center gap-2 rounded-lg px-6 py-3">Start Free Trial<ArrowRight className="h-4 w-4" /></Link>} />

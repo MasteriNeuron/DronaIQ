@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { MODULES, CATEGORIES, STATUS_LABEL, integrationBySlug, moduleBySlug, type Status } from "@/lib/marketing/catalog";
+import { MODULES, STATUS_LABEL, integrationBySlug, moduleBySlug, type Status } from "@/lib/marketing/catalog";
+import { buildMarketingMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbListSchema, buildFaqPageSchema, buildSoftwareApplicationSchema } from "@/lib/seo/schema";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { icon } from "@/components/marketing/icons";
 import { StatusBadge } from "@/components/marketing/StatusBadge";
 import { FaqList, Grid, Hero, SampleCard, Section, StatusNotice, Steps, WalkthroughCta } from "@/components/marketing/PageParts";
@@ -15,7 +18,12 @@ type P = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const m = moduleBySlug((await params).slug);
   if (!m) return {};
-  return { title: m.name, description: `${m.tagline} Status: ${STATUS_LABEL[m.status]}.`, alternates: { canonical: `/platform/${m.slug}` } };
+  return buildMarketingMetadata({
+    path: `/platform/${m.slug}`,
+    title: m.name,
+    description: `${m.tagline} Availability: ${STATUS_LABEL[m.status]}.`,
+    image: m.category === "intelligence-governance" ? "governance" : "platform",
+  });
 }
 
 const availability = (name: string, s: Status) =>
@@ -27,16 +35,35 @@ const availability = (name: string, s: Status) =>
 export default async function ModulePage({ params }: P) {
   const m = moduleBySlug((await params).slug);
   if (!m) notFound();
-  const cat = CATEGORIES.find((c) => c.id === m.category)!;
   const live = m.status === "available" || m.status === "addon";
   const related = m.related.flatMap((s) => {
     const mod = moduleBySlug(s); if (mod) return [{ ...mod, href: `/platform/${mod.slug}` }];
     const int = integrationBySlug(s); return int ? [{ slug: int.slug, name: int.name, icon: int.icon, status: int.status, tagline: int.tagline, href: `/integrations/${int.slug}` }] : [];
   });
   const faqs = [m.faq, { q: `Is ${m.name} available today?`, a: availability(m.name, m.status) }, { q: "Who can see this data?", a: m.access }];
+  const path = `/platform/${m.slug}`;
+  const schemas: unknown[] = [
+    buildBreadcrumbListSchema([
+      { name: "Home", path: "/" },
+      { name: "Platform", path: "/platform" },
+      { name: m.name, path },
+    ]),
+    buildFaqPageSchema(path, faqs),
+    ...(live
+      ? [
+          buildSoftwareApplicationSchema({
+            name: `DronaIQ — ${m.name}`,
+            description: m.tagline,
+            path,
+            featureList: m.caps.map(([title]) => title),
+          }),
+        ]
+      : []),
+  ];
   return (
     <>
-      <Hero trail={[{ label: "Platform", href: "/platform" }, { label: cat.name, href: "/platform" }, { label: m.name }]} title={m.name} tagline={m.tagline} iconKey={m.icon} status={m.status}
+      <JsonLdScript data={schemas} />
+      <Hero trail={[{ label: "Platform", href: "/platform" }, { label: m.name }]} title={m.name} tagline={m.tagline} iconKey={m.icon} status={m.status}
         aside={<SampleCard title={m.name} kpis={m.sample.slice(0, 3)} status={m.status} />}
         actions={<><Link href="/signup" className="dq-btn-saffron dq-sheen inline-flex items-center gap-2 rounded-lg px-6 py-3">Start Free Trial<ArrowRight className="h-4 w-4" /></Link><Link href="/demo" className="dq-btn-ghost inline-flex items-center rounded-lg px-6 py-3 font-semibold">Explore Live Demo</Link></>} />
       <StatusNotice status={m.status} />

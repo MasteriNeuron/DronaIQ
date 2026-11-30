@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getAdminData } from "@/core/wiring";
 import { LeadBoard, type LeadCard } from "@/components/admin/LeadBoard";
 import { Empty, Locked, PageHeader, Card } from "@/components/admin/ui";
@@ -8,6 +9,7 @@ import { requireAdmin } from "@/lib/admin/server";
 import type { LeadStage } from "@/modules/admission-crm/service";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Admissions CRM", robots: { index: false, follow: false } };
 const ago = (iso: string) => { const d = Math.floor((minutesSince(iso) ?? 0) / 1440); return d <= 0 ? "today" : d === 1 ? "1 day ago" : `${d} days ago`; };
 
 export default async function AdmissionsPage() {

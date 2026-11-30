@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getAdminData } from "@/core/wiring";
 import { ActionForm } from "@/components/admin/ActionForm";
@@ -11,6 +12,7 @@ import type { DisclosureRow, DpdpOverview } from "@/modules/admin/data";
 import { notifyBoardAction, openBreachAction, publishNoticeAction, recordApaarAction, recordConsentAction, revokeConsentAction, saveDisclosureAction } from "../actions";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "CBSE & DPDP Compliance", robots: { index: false, follow: false } };
 const SECTION_TITLE: Record<string, string> = { general_information: "General information", documents_and_information: "Documents and information", results_and_academics: "Results and academics", staff_teaching: "Staff (teaching)", school_infrastructure: "School infrastructure" };
 const PURPOSE_LABEL: Record<string, string> = { educational_safety: "Educational / safety", website_media: "Website photos", promotional_comms: "Promotional" };
 const dueTone = (d: number | null) => (d === null ? "neutral" : d < 0 || d <= 7 ? "bad" : d <= 30 ? "warn" : d <= 60 ? "gold" : "ok") as "neutral" | "bad" | "warn" | "gold" | "ok";
