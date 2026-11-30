@@ -17,9 +17,7 @@ const browser = await chromium.launch();
 const views = { desktop: { width: 1366, height: 900 }, mobile: { width: 390, height: 844, isMobile: true, hasTouch: true } };
 const report = [];
 const internal = new Set();
-for (const [vname, vp] of Object.entries(views)) {
-  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
-  for (const p of paths) {
+async function visit(ctx, vname, p) {
     const page = await ctx.newPage();
     const errors = [], failed = [];
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 300)); });
@@ -27,9 +25,9 @@ for (const [vname, vp] of Object.entries(views)) {
     page.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(BASE) && !r.url().includes("/_next/webpack-hmr")) failed.push(`${r.status()} ${r.url().replace(BASE, "")}`); });
     let status = 0, finalUrl = "";
     try {
-      const res = await page.goto(BASE + p, { waitUntil: "networkidle", timeout: 45000 });
+      const res = await page.goto(BASE + p, { waitUntil: "load", timeout: 25000 });
       status = res?.status() ?? 0; finalUrl = page.url().replace(BASE, "");
-      await page.waitForTimeout(400);
+      await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
       const info = await page.evaluate(() => {
         const sw = document.documentElement.scrollWidth, iw = window.innerWidth;
         const wide = [...document.querySelectorAll("body *")].filter((el) => { const r = el.getBoundingClientRect(); return r.right > iw + 2 && r.width > 0 && getComputedStyle(el).position !== "fixed"; }).slice(0, 5).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(" ").slice(0, 3).join(".")} right=${Math.round(el.getBoundingClientRect().right)}`);
@@ -46,7 +44,12 @@ for (const [vname, vp] of Object.entries(views)) {
       report.push({ view: vname, path: p, status, error: String(e).slice(0, 300), errors, failed });
     }
     await page.close();
-  }
+    console.log(`[${vname}] ${p} ${status}`);
+}
+for (const [vname, vp] of Object.entries(views)) {
+  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+  const queue = [...paths];
+  await Promise.all(Array.from({ length: 4 }, async () => { for (let p = queue.shift(); p; p = queue.shift()) await visit(ctx, vname, p); }));
   await ctx.close();
 }
 const linkStatus = {};
