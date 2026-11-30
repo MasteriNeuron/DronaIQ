@@ -105,6 +105,8 @@ DronaIQ platform subscription billing uses its own Razorpay merchant credentials
 
 Optional: `EMAIL_FROM` (default `DronaIQ <no-reply@dronaiq.in>`), `NOTIFICATION_HASH_SECRET` (defaults to `AUDIT_IP_HASH_SECRET`), `COMMS_DLT_WEBHOOK_SECRET` (HMAC secret for the DLT provider callback), `WHATSAPP_RATES_JSON`, `NEXT_PUBLIC_MARKETING_WHATSAPP`, `PLATFORM_EXTRA_HOSTS`, `INDEXNOW_KEY` (public IndexNow verification key matching `[A-Za-z0-9-]{8,128}`, served automatically at `https://dronaiq.in/<INDEXNOW_KEY>.txt`).
 
+Eklavya (DronaIQ's support assistant, `/api/eklavya/*`): `DEEPSEEK_API_KEY` (required for AI answers; without it Eklavya answers from the FAQ only), `DEEPSEEK_MODEL` (default `deepseek-chat`), `DEEPSEEK_BASE_URL` (default `https://api.deepseek.com`), `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ADMIN_CHAT_ID` (new-ticket, live-chat and abuse alerts to the team; optional), `EKLAVYA_TELEGRAM_BOT` (the bot's username without `@`, for the "Talk to a person" Telegram link; optional, WhatsApp is always offered via `NEXT_PUBLIC_MARKETING_WHATSAPP`), `NEXT_PUBLIC_SUPPORT_EMAIL` (default `support@dronaiq.in`). Tickets are stored in Supabase (migration 044) and listed at `/hq/support`.
+
 Generate secrets: `openssl rand -base64 36` (secrets) and `openssl rand -base64 32` (the WhatsApp key bytes).
 
 ## 6. ADMS (eSSL / ZKTeco) push: `/iclock/cdata`
