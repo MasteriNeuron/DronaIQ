@@ -126,14 +126,14 @@ describe("runner: roles and live entitlement", () => {
     expect(r.ok, JSON.stringify(r)).toBe(true);
     await db.exec(`update public.tenant_entitlements set enabled=true where tenant_id='${TA}' and plugin_key='dpdp_vault'`);
   });
-  it("membership resolution refuses a parent and a tenant the user does not belong to", async () => {
+  it("membership resolution sends a parent to the parent portal and refuses a tenant the user does not belong to", async () => {
     const deps = (uid: string) => ({
       getUser: async () => ({ id: uid, email: null }), preferredTenantId: TB,
       listMemberships: async (u: string) => (await q<{ tenant_id: string; role: string; status: string }>(`select tenant_id, role::text role, status::text status from public.tenant_memberships where user_id=$1`, [u])).map((m) => ({ tenantId: m.tenant_id, role: m.role, status: m.status })),
       getTenant: async (id: string) => (await q<{ id: string; name: string; slug: string; status: string }>(`select id, name, slug, status::text status from public.tenants where id=$1`, [id]))[0] ?? null,
       activePlugins: async (t: string) => (await q<{ plugin_key: PluginKey }>(`select plugin_key from public.tenant_entitlements where tenant_id=$1 and enabled`, [t])).map((r) => r.plugin_key),
     });
-    expect(await resolveAdminAccess(deps(U.parent), "/admin")).toEqual({ kind: "redirect", to: "/admin/login?error=no_access" });
+    expect(await resolveAdminAccess(deps(U.parent), "/admin")).toEqual({ kind: "redirect", to: "/portal/parent" }); // never the staff console
     const r = await resolveAdminAccess(deps(U.principal), "/admin"); // cookie points at school B, but the user only belongs to A
     expect(r.kind === "ok" && r.ctx.tenantId).toBe(TA);
     const b = await resolveAdminAccess(deps(U.bPrincipal), "/admin");

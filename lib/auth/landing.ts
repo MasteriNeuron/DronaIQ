@@ -7,8 +7,9 @@ import { SITE_URL } from "@/lib/seo/platform";
 /** Where a freshly signed-in user lands (HQ, school workspace or onboarding). Never trusts a client-supplied role. */
 export async function landingFor(userId: string, next: unknown): Promise<string> {
   const isPlatformAdmin = await isPlatformAdminUser(userId);
-  const { count } = await createAdminClient().from("tenant_memberships").select("tenant_id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "active");
-  return postLoginDestination({ isPlatformAdmin, hasSchool: (count ?? 0) > 0 }, next);
+  const { data } = await createAdminClient().from("tenant_memberships").select("role").eq("user_id", userId).eq("status", "active");
+  const roles = (data ?? []).map((m) => String((m as { role: unknown }).role));
+  return postLoginDestination({ isPlatformAdmin, hasSchool: roles.length > 0, roles }, next);
 }
 
 type HeaderReader = { get(name: string): string | null };

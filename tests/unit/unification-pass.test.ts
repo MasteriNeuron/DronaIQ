@@ -101,3 +101,17 @@ describe("audit IP hashing", () => {
     expect(h("1.2.3.4")).toMatch(/^[0-9a-f]{64}$/);
   });
 });
+
+describe("landing by role (families never reach the staff console)", () => {
+  it("parents go to the parent portal, students to the student portal, whatever next says", () => {
+    expect(postLoginDestination({ isPlatformAdmin: false, hasSchool: true, roles: ["parent"] })).toBe("/portal/parent");
+    expect(postLoginDestination({ isPlatformAdmin: false, hasSchool: true, roles: ["parent"] }, "/dashboard/fees")).toBe("/portal/parent");
+    expect(postLoginDestination({ isPlatformAdmin: false, hasSchool: true, roles: ["parent"] }, "/portal/parent/fees")).toBe("/portal/parent/fees");
+    expect(postLoginDestination({ isPlatformAdmin: false, hasSchool: true, roles: ["student"] }, "/portal/parent")).toBe("/portal/student");
+  });
+  it("staff (including the accountant) go to the console, a super_admin to the principal portal; a staff role wins over parent", () => {
+    expect(postLoginDestination({ isPlatformAdmin: false, hasSchool: true, roles: ["super_admin"] })).toBe("/portal/principal");
+    for (const r of ["principal", "trustee", "admin_staff", "accountant", "teacher"]) expect(postLoginDestination({ isPlatformAdmin: false, hasSchool: true, roles: [r] })).toBe("/dashboard");
+    expect(postLoginDestination({ isPlatformAdmin: false, hasSchool: true, roles: ["parent", "teacher"] }, "/dashboard/fees")).toBe("/dashboard/fees");
+  });
+});

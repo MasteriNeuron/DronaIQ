@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Badge } from "@/components/admin/ui";
 import { NavLinks } from "@/components/admin/NavLinks";
 import { peekAdmin } from "@/lib/admin/server";
-import { navFor, ROLE_LABEL } from "@/lib/admin/roles";
+import Link from "next/link";
+import { navFor, portalLinkFor, ROLE_LABEL } from "@/lib/admin/roles";
 import { signOutAction } from "./actions";
 
 export const metadata: Metadata = { title: "School admin", robots: { index: false, follow: false } };
@@ -15,6 +16,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
   const ctx = await peekAdmin();
   if (!ctx) return <>{children}</>;
   const items = navFor(ctx.role).map((n) => ({ href: n.href.replace(/^\/admin/, "/dashboard"), label: n.label, icon: n.icon, locked: n.plugins.length > 0 && !n.plugins.some((p) => ctx.active.has(p)) }));
+  const portal = portalLinkFor(ctx.role);
   return (
     <div className="min-h-dvh bg-adm-canvas text-adm-ink lg:grid lg:grid-cols-[15rem_1fr]">
       <a href="#main" className="skip-link">Skip to content</a>
@@ -30,6 +32,13 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
           </div>
         </div>
         <NavLinks items={items} />
+        {portal ? (
+          <div className="border-t border-white/10 px-4 py-3">
+            <Link href={portal.href} className="flex items-center justify-between rounded-md px-2 py-2 text-sm text-slate-200 transition-colors hover:bg-white/10 hover:text-white">
+              {portal.label}<span aria-hidden className="text-adm-gold">→</span>
+            </Link>
+          </div>
+        ) : null}
       </aside>
       <main id="main" className="min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-8">{children}</main>
     </div>

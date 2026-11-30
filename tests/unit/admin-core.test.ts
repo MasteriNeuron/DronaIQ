@@ -39,7 +39,12 @@ describe("admin access decision", () => {
       const r = await resolveAdminAccess(deps({ memberships: [{ tenantId: T1, role, status: "active" }] }), "/admin");
       expect(r.kind, role).toBe("ok");
     }
-    for (const m of [{ role: "parent", status: "active" }, { role: "super_admin", status: "active" }, { role: "principal", status: "invited" }, { role: "principal", status: "suspended" }]) {
+    // families and a super_admin membership are sent to their own portal instead of a dead end
+    expect(await resolveAdminAccess(deps({ memberships: [{ tenantId: T1, role: "parent", status: "active" }] }), "/admin")).toEqual({ kind: "redirect", to: "/portal/parent" });
+    expect(await resolveAdminAccess(deps({ memberships: [{ tenantId: T1, role: "student", status: "active" }] }), "/admin")).toEqual({ kind: "redirect", to: "/portal/student" });
+    expect(await resolveAdminAccess(deps({ memberships: [{ tenantId: T1, role: "super_admin", status: "active" }] }), "/admin")).toEqual({ kind: "redirect", to: "/portal/principal" });
+    expect((await resolveAdminAccess(deps({ memberships: [{ tenantId: T1, role: "accountant", status: "active" }] }), "/admin")).kind).toBe("ok");
+    for (const m of [{ role: "parent", status: "invited" }, { role: "principal", status: "invited" }, { role: "principal", status: "suspended" }]) {
       expect(await resolveAdminAccess(deps({ memberships: [{ tenantId: T1, ...m }] }), "/admin"), JSON.stringify(m)).toEqual({ kind: "redirect", to: "/admin/login?error=no_access" });
     }
   });
@@ -64,6 +69,7 @@ describe("admin access decision", () => {
 describe("role capabilities", () => {
   const matrix: Record<AdminRole, { allowed: string[]; denied: string[] }> = {
     principal: { allowed: [...CAPABILITIES], denied: [] },
+    accountant: { allowed: ["fees.view", "fees.write", "integrations.view", "attendance.view"], denied: ["crm.view", "cbse.view", "dpdp.view", "dpdp.breach", "integrations.manage", "transport.manage"] },
     trustee: { allowed: ["pulse.view", "fees.view", "crm.view", "cbse.view", "dpdp.view", "integrations.view", "attendance.view"], denied: ["fees.write", "crm.write", "cbse.write", "dpdp.write", "dpdp.breach", "integrations.manage", "transport.manage"] },
     admin_staff: { allowed: ["fees.write", "crm.write", "cbse.write", "dpdp.write", "transport.manage", "integrations.view"], denied: ["dpdp.breach", "integrations.manage"] },
     teacher: { allowed: ["attendance.view"], denied: ["pulse.view", "fees.view", "fees.write", "crm.view", "cbse.view", "dpdp.view", "integrations.view", "integrations.manage"] },

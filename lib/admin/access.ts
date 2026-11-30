@@ -47,13 +47,20 @@ export const loginUrl = (next?: string, error?: string) => {
 export async function resolveAdminAccess(deps: AccessDeps, path: string): Promise<AccessDecision> {
   const user = await deps.getUser();
   if (!user) return { kind: "redirect", to: loginUrl(path) };
-  const mine = (await deps.listMemberships(user.id)).filter((m) => m.status === "active" && isAdminRole(m.role));
-  if (mine.length === 0) return { kind: "redirect", to: loginUrl(undefined, "no_access") };
+  const active = (await deps.listMemberships(user.id)).filter((m) => m.status === "active");
+  const mine = active.filter((m) => isAdminRole(m.role));
+  if (mine.length === 0) {
+    // A parent, student or super_admin membership opening the staff console is sent to its own portal, not to a dead end.
+    if (active.some((m) => m.role === "parent")) return { kind: "redirect", to: "/portal/parent" };
+    if (active.some((m) => m.role === "student")) return { kind: "redirect", to: "/portal/student" };
+    if (active.some((m) => m.role === "super_admin")) return { kind: "redirect", to: "/portal/principal" };
+    return { kind: "redirect", to: loginUrl(undefined, "no_access") };
+  }
   const pick = mine.find((m) => m.tenantId === deps.preferredTenantId) ?? mine[0]!;
   const tenant = await deps.getTenant(pick.tenantId);
   if (!tenant || tenant.status === "suspended") return { kind: "redirect", to: loginUrl(undefined, "no_access") };
-  const active = new Set(await deps.activePlugins(tenant.id));
-  return { kind: "ok", ctx: { userId: user.id, email: user.email ?? null, tenantId: tenant.id, tenantName: tenant.name, tenantSlug: tenant.slug, role: pick.role as AdminRole, active } };
+  const plugins = new Set(await deps.activePlugins(tenant.id));
+  return { kind: "ok", ctx: { userId: user.id, email: user.email ?? null, tenantId: tenant.id, tenantName: tenant.name, tenantSlug: tenant.slug, role: pick.role as AdminRole, active: plugins } };
 }
 
 export type ActionDenial = "forbidden_role" | "plugin_locked";

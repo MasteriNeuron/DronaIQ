@@ -1,11 +1,11 @@
 import type { PluginKey } from "@/lib/plugins/keys";
 
-/** Roles allowed into the school admin. `parent` and platform `super_admin` never use /admin. */
-export const ADMIN_ROLES = ["trustee", "principal", "admin_staff", "teacher"] as const;
+/** Roles allowed into the school admin. Parents and students use their own portals; a `super_admin` membership uses the principal portal. */
+export const ADMIN_ROLES = ["trustee", "principal", "admin_staff", "accountant", "teacher"] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
 export const isAdminRole = (v: unknown): v is AdminRole => (ADMIN_ROLES as readonly unknown[]).includes(v);
 
-export const ROLE_LABEL: Record<AdminRole, string> = { trustee: "Trustee", principal: "Principal", admin_staff: "Admin staff", teacher: "Teacher" };
+export const ROLE_LABEL: Record<AdminRole, string> = { trustee: "Trustee", principal: "Principal", admin_staff: "Admin staff", accountant: "Accountant", teacher: "Teacher" };
 
 export const CAPABILITIES = [
   "pulse.view", "attendance.view",
@@ -24,6 +24,8 @@ const GRANTS: Record<AdminRole, readonly Capability[]> = {
   trustee: ALL_VIEW,
   // Front office: money, enquiries, disclosures and consents; but not breach handling, credentials or WhatsApp tokens.
   admin_staff: ["pulse.view", "attendance.view", "fees.view", "fees.write", "crm.view", "crm.write", "cbse.view", "cbse.write", "dpdp.view", "dpdp.write", "integrations.view", "transport.manage"],
+  // Accounts office: fees and TallyPrime; no admissions, consents, disclosures or credentials.
+  accountant: ["pulse.view", "attendance.view", "fees.view", "fees.write", "integrations.view"],
   // Teachers see attendance exceptions only: no fees, no consents, no admissions.
   teacher: ["attendance.view"],
 };
@@ -41,6 +43,13 @@ export const NAV: readonly NavItem[] = [
   { href: "/admin/billing", label: "Plan & Billing", icon: "▤", needs: "integrations.view", plugins: [], blurb: "Trial, add-ons and WhatsApp wallet" },
   { href: "/admin/integrations", label: "Integrations", icon: "⚙", needs: "integrations.view", plugins: ["whatsapp_hub", "tally_connector", "attendance_adms", "transport_compliance"], blurb: "WhatsApp, TallyPrime, biometrics and transport" },
 ];
+
+/** The role portal a console user can switch to (the portal re-checks access itself), or null when the role has none. */
+export function portalLinkFor(role: AdminRole): { href: "/portal/principal" | "/portal/teacher"; label: string } | null {
+  if (role === "principal" || role === "admin_staff") return { href: "/portal/principal", label: "Principal portal" };
+  if (role === "teacher") return { href: "/portal/teacher", label: "Teacher workspace" };
+  return null;
+}
 
 /** A module is visible in the nav when the role may view at least one of its areas (compliance has two). */
 export function navFor(role: AdminRole): NavItem[] {

@@ -1,6 +1,10 @@
 import { isSafeInternalPath } from "@/lib/security/safePath";
 
-export interface RoleFacts { isPlatformAdmin: boolean; hasSchool: boolean }
+/** `roles`: the user's ACTIVE school membership roles (from the database, never from the client). */
+export interface RoleFacts { isPlatformAdmin: boolean; hasSchool: boolean; roles?: readonly string[] }
+
+const STAFF_ROLES = new Set(["trustee", "principal", "admin_staff", "accountant", "teacher"]);
+const portalOnly = (next: string | null, base: "/portal/parent" | "/portal/student") => (next && (next === base || next.startsWith(`${base}/`) || next.startsWith(`${base}?`)) ? next : base);
 
 /** Canonical public prefix for the school workspace (internally served from /admin). */
 const toDashboard = (p: string) => (p === "/admin" ? "/dashboard" : p.replace(/^\/admin\//, "/dashboard/"));
@@ -26,6 +30,13 @@ export function schoolNext(next: unknown): string | null {
  */
 export function postLoginDestination(f: RoleFacts, next?: unknown): string {
   if (f.isPlatformAdmin) return "/hq";
-  if (f.hasSchool) return schoolNext(next) ?? "/dashboard";
-  return "/onboarding";
+  if (!f.hasSchool) return "/onboarding";
+  const safe = schoolNext(next);
+  // Staff (or no role facts given): the school workspace, or any safe school page they asked for.
+  if (!f.roles || f.roles.some((r) => STAFF_ROLES.has(r))) return safe ?? "/dashboard";
+  // Families never land on the staff console: a parent goes to the parent portal, a student to theirs.
+  if (f.roles.includes("parent")) return portalOnly(safe, "/portal/parent");
+  if (f.roles.includes("student")) return portalOnly(safe, "/portal/student");
+  if (f.roles.includes("super_admin")) return safe?.startsWith("/portal/") ? safe : "/portal/principal";
+  return safe ?? "/dashboard";
 }
