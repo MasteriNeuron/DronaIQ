@@ -80,13 +80,13 @@
         <tr>
           <td align="center" class="px" style="padding:24px 28px 10px;">
             <!--[if mso]>
-            <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ .ConfirmationURL }}" style="height:50px;v-text-anchor:middle;width:260px;" arcsize="20%" stroke="f" fillcolor="#FF9933">
+            <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=signup" style="height:50px;v-text-anchor:middle;width:260px;" arcsize="20%" stroke="f" fillcolor="#FF9933">
               <w:anchorlock/>
               <center style="color:#14234F;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;">Confirm email address</center>
             </v:roundrect>
             <![endif]-->
             <!--[if !mso]><!-->
-            <a href="{{ .ConfirmationURL }}" target="_blank"
+            <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=signup" target="_blank"
                style="display:inline-block;background-color:#FF9933;color:#14234F;font-family:'Poppins','Segoe UI',-apple-system,Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;line-height:50px;height:50px;padding:0 36px;border-radius:10px;text-decoration:none;box-shadow:0 2px 0 #D97706;">
               Confirm email address
             </a>
@@ -98,7 +98,7 @@
         <tr>
           <td class="px" style="padding:14px 28px 6px;font-family:'Poppins','Segoe UI',-apple-system,Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:#6B7280;">
             Button not working? Copy and paste this link into your browser:<br>
-            <a href="{{ .ConfirmationURL }}" target="_blank" style="color:#B45309;word-break:break-all;text-decoration:underline;">{{ .ConfirmationURL }}</a>
+            <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=signup" target="_blank" style="color:#B45309;word-break:break-all;text-decoration:underline;">{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=signup</a>
           </td>
         </tr>
 

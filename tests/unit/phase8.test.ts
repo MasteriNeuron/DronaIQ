@@ -180,8 +180,12 @@ describe("marketing and auth surfaces", () => {
 
 describe("Supabase email templates match the auth flows", () => {
   const t = (n: string) => readFileSync(`supabase/templates/${n}.html`, "utf8");
-  it("link templates carry the confirmation URL, code templates carry the token", () => {
-    for (const n of ["signup", "reset_pass", "invite", "change_email"]) expect(t(n), n).toContain("{{ .ConfirmationURL }}");
+  it("link templates verify a token hash on our own callback (works on any device), code templates carry the token", () => {
+    const types: Record<string, string> = { signup: "signup", reset_pass: "recovery", invite: "invite", change_email: "email_change" };
+    for (const [n, type] of Object.entries(types)) {
+      expect(t(n), n).toContain(`{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=${type}`);
+      expect(t(n), n).not.toContain("{{ .ConfirmationURL }}");
+    }
     for (const n of ["otp", "reauth"]) expect(t(n), n).toContain("{{ .Token }}");
   });
   it("signup is link-based (no code step)", () => {

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: canonicalUrl("/login") },
   robots: { index: false, follow: false },
 };
-const MESSAGES: Record<string, string> = { no_access: "This account has no school workspace yet. Create one to continue.", auth: "That link has expired or was opened on a different device. Please sign in, or request a new link." };
+const MESSAGES: Record<string, string> = { no_access: "This account has no school workspace yet. Create one to continue.", auth: "That link has expired or was already used. Please sign in, or request a new link.", google: "Google sign-in could not start. Please try again, or sign in with your email.", cancelled: "Google sign-in was cancelled." };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const sp = await searchParams;
