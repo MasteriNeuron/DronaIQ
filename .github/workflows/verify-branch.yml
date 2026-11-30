@@ -45,10 +45,10 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
-          NEXT_PUBLIC_PLATFORM_URL: https://dronaiq.example
-          NEXT_PUBLIC_APP_URL: https://dronaiq.example
-          NEXT_PUBLIC_DEMO_URL: https://demo.dronaiq.example
-          S3_PUBLIC_BASE_URL: https://cdn.dronaiq.example
+          NEXT_PUBLIC_PLATFORM_URL: https://dronaiq.in
+          NEXT_PUBLIC_APP_URL: https://dronaiq.in
+          NEXT_PUBLIC_DEMO_URL: https://demo-cbse.dronaiq.in
+          S3_PUBLIC_BASE_URL: https://media.dronaiq.in
         run: npm run build
       - name: Summary
         run: |
