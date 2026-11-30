@@ -1613,10 +1613,10 @@ export const RESOURCES: Editorial[] = [
     sections: [
       {
         h: "Reach our onboarding team",
-        p: ["Browse common questions below or speak with our team in Hindi or English during school setup."],
+        p: ["Find quick answers in our FAQ, ask Eklavya (our support assistant) from the chat button on any page, or speak with our team in Hindi or English during school setup."],
       },
     ],
-    cta: { label: "Contact support", href: "/company/contact" },
+    cta: { label: "Read the FAQ", href: "/faq" },
   },
   {
     slug: "faqs",

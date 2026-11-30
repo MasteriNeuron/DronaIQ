@@ -40,7 +40,7 @@ export const INDEXABLE_ROUTES: readonly IndexableRouteEntry[] = (() => {
     ...WEBSITES.map((w) => ({ path: `/websites/${w.slug}`, section: "websites" as const, changeFrequency: "monthly" as const, priority: 0.8 })),
     ...PHILOSOPHY.map((p) => ({ path: `/philosophy/${p.slug}`, section: "philosophy" as const, changeFrequency: "monthly" as const, priority: 0.7 })),
     { path: "/resources/product-tour", section: "resources", changeFrequency: "monthly", priority: 0.9 },
-    ...RESOURCES.filter((r) => r.slug !== "product-tour").map((r) => ({
+    ...RESOURCES.filter((r) => r.slug !== "product-tour" && r.slug !== "faqs").map((r) => ({
       path: `/resources/${r.slug}`,
       section: "resources" as const,
       changeFrequency: "monthly" as const,
@@ -48,6 +48,7 @@ export const INDEXABLE_ROUTES: readonly IndexableRouteEntry[] = (() => {
     })),
     ...COMPANY.map((c) => ({ path: `/company/${c.slug}`, section: "company" as const, changeFrequency: "monthly" as const, priority: 0.7 })),
     { path: "/pricing", section: "pricing", changeFrequency: "weekly", priority: 0.9 },
+    { path: "/faq", section: "resources", changeFrequency: "monthly", priority: 0.8 },
     { path: "/dpdp-readiness-check", section: "compliance", changeFrequency: "monthly", priority: 0.8 },
   ];
 

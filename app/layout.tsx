@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import localFont from "next/font/local";
 import { SITE_URL } from "@/lib/seo/platform";
+import EklavyaLauncher from "@/components/eklavya/EklavyaLauncher";
 import "./globals.css";
 
 const inter = localFont({ src: "./fonts/Inter.woff2", variable: "--font-inter", display: "swap", weight: "100 900" });
@@ -39,10 +40,12 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Reading headers() opts into dynamic rendering so the per-request CSP nonce is applied.
-  await headers();
+  const h = await headers();
+  // Eklavya is DronaIQ's own assistant: never shown on a school's website (tenant hosts carry x-dq-tenant-slug from the proxy)
+  const onSchoolSite = Boolean(h.get("x-dq-tenant-slug"));
   return (
     <html lang="en" className={`${inter.variable} ${fraunces.variable} ${poppins.variable} ${manrope.variable} ${cormorant.variable} ${devanagari.variable}`}>
-      <body>{children}</body>
+      <body>{children}{onSchoolSite ? null : <EklavyaLauncher />}</body>
     </html>
   );
 }

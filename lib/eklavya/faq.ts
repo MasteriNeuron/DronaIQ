@@ -1,0 +1,228 @@
+import {
+  BASE_MONTHLY_RUPEES, EXTENSIONS, GST_PERCENT, INCLUDED_IN_BASE, MAX_STUDENTS, MIN_STUDENTS, PER_STUDENT_MONTHLY_RUPEES, SWITCH_CREDIT_MAX_MONTHS, pricingLabel,
+} from "@/lib/pricing/config";
+import { TRIAL_DAYS } from "@/lib/marketing/catalog";
+import { SUPPORT_EMAIL } from "./config";
+
+/**
+ * The approved FAQ: one source for the public /faq page, Eklavya's quick questions and Eklavya's knowledge base.
+ * Prices are computed from lib/pricing/config, never typed here, so the FAQ can never drift from the pricing page.
+ * Links point only to pages that exist on dronaiq.in.
+ */
+export interface FaqEntry { id: string; q: string; a: string }
+export interface FaqGroup { id: string; title: string; blurb: string; items: FaqEntry[] }
+
+const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+const example = 500;
+const exampleMonthly = BASE_MONTHLY_RUPEES + example * PER_STUDENT_MONTHLY_RUPEES;
+
+export const FAQ_GROUPS: FaqGroup[] = [
+  {
+    id: "getting-started",
+    title: "Getting started",
+    blurb: "What DronaIQ is, who it is for, and how a school goes live.",
+    items: [
+      {
+        id: "what-is-dronaiq",
+        q: "What is DronaIQ?",
+        a: "DronaIQ is an AI-native School Operating System and website platform for Indian K-12 schools. One account gives your school a website, a staff admin console, and four role portals (Principal, Teacher, Student and Parent), with modules for admissions, attendance, timetable, homework, exams and report cards, fees, accounting, HR and payroll, campus operations, compliance and AI. [See the platform](/platform)",
+      },
+      {
+        id: "who-is-it-for",
+        q: "Which schools is DronaIQ built for?",
+        a: "Indian K-12 schools: CBSE, ICSE, State board and IB. CBSE schools also get the Appendix IX mandatory disclosure page set up automatically. DronaIQ is not built for colleges today. [See how it helps each team](/solutions/principals)",
+      },
+      {
+        id: "start-trial",
+        q: "How do I start the free trial?",
+        a: `Choose [Start free trial](/signup), sign up with Google or your work email, then set up your school in three short steps: your school (name, city, board, size and your web address), choose a look for your website, and launch. Your school gets its own website at your-school.dronaiq.in and a ${TRIAL_DAYS}-day free trial. No card is needed to start.`,
+      },
+      {
+        id: "trial-includes",
+        q: "What is included in the trial?",
+        a: `The trial lasts ${TRIAL_DAYS} days and starts with your full school website, the DPDP consent vault and the Admission CRM. CBSE schools also get the CBSE Appendix IX disclosure. You can add more modules from Plan & Billing in your dashboard at any time.`,
+      },
+      {
+        id: "see-demo",
+        q: "Can I see DronaIQ before signing up?",
+        a: "Yes. Open the [live demo](/demo) to explore a sample school, take the [product tour](/resources/product-tour), or [contact us](/company/contact) to book a guided demo for your team.",
+      },
+      {
+        id: "hindi",
+        q: "Does DronaIQ support Hindi?",
+        a: "Yes. School websites, the DPDP privacy check, the School AI Companion and plain-language leadership questions work in English and हिन्दी.",
+      },
+    ],
+  },
+  {
+    id: "pricing",
+    title: "Plans and pricing",
+    blurb: "One simple rate card, priced by school size.",
+    items: [
+      {
+        id: "how-priced",
+        q: "How much does DronaIQ cost?",
+        a: `DronaIQ is ${inr(BASE_MONTHLY_RUPEES)} a month for the platform plus ${inr(PER_STUDENT_MONTHLY_RUPEES)} per student a month (${MIN_STUDENTS} to ${MAX_STUDENTS.toLocaleString("en-IN")} students). For example, a school of ${example} students pays ${inr(exampleMonthly)} a month. All prices exclude GST; ${GST_PERCENT}% GST is added at checkout. [Build your exact quote](/pricing)`,
+      },
+      {
+        id: "base-includes",
+        q: "What does the base price include?",
+        a: `The base plan includes: ${INCLUDED_IN_BASE.join("; ")}.`,
+      },
+      {
+        id: "add-ons",
+        q: "Which add-ons are available, and what do they cost?",
+        a: `Optional extensions, priced for your school size: ${EXTENSIONS.map((e) => `${e.label} (${pricingLabel(e.pricing, example)}${e.pricing.kind === "banded" ? ` for ${example} students` : ""})`).join("; ")}. [Compare on the pricing page](/pricing)`,
+      },
+      {
+        id: "whatsapp-cost",
+        q: "How is WhatsApp messaging charged?",
+        a: "WhatsApp messages are metered at 1.25x Meta's INR Cloud API rates through a prepaid wallet. Messages are paid for before they are sent, so there are no surprise bills and the balance can never go negative. Parent AI replies on WhatsApp are metered the same way; in-app use is unlimited.",
+      },
+      {
+        id: "switch-credit",
+        q: "We have already paid our current vendor for the year. Do we pay twice?",
+        a: `No. Show us the invoice and we credit the months you have prepaid, up to ${SWITCH_CREDIT_MAX_MONTHS} months, so you don't pay twice while you switch. This is subject to invoice verification.`,
+      },
+      {
+        id: "gst-invoice",
+        q: "Do you give GST invoices?",
+        a: "Yes. Every subscription payment has an invoice in Plan & Billing in your dashboard, with GST shown separately.",
+      },
+    ],
+  },
+  {
+    id: "modules",
+    title: "Modules and plugins",
+    blurb: "How modules work, and how to switch one on.",
+    items: [
+      {
+        id: "what-modules",
+        q: "Which modules does DronaIQ have?",
+        a: "Modules are grouped into four areas: Student, Portals & Academics; Finance, Accounting & HR; Campus Operations & Student Life; and AI, Campus Intelligence & Governance. Each module page shows whether it is available today, an optional add-on, or on the roadmap. [Browse every module](/platform)",
+      },
+      {
+        id: "switch-on-module",
+        q: "How do I switch on a module?",
+        a: "Sign in and open Plan & Billing in your dashboard. A module your plan does not include shows as \"Available in Marketplace\" in the menu; choose it there to add it. A module that is switched on appears in your menu straight away for the roles allowed to use it.",
+      },
+      {
+        id: "roles-access",
+        q: "Who in my school can see what?",
+        a: "Access follows each person's role. Principals see everything; trustees can view but not change; admin staff handle fees, admissions, disclosures and consents; accountants handle fees and TallyPrime; teachers see their own classes and attendance. Parents and students only use their own portal.",
+      },
+      {
+        id: "portals",
+        q: "What are the four portals?",
+        a: "Principal Command Centre (school KPIs, approvals, communication and governance), Teacher Workspace (timetable, classes, homework and parent notes), Student Learning Workspace (classes, homework, attendance and results) and Parent Portal (attendance, fees, report cards and circulars). Each person is taken to the right one when they sign in.",
+      },
+      {
+        id: "ai-safety",
+        q: "How does DronaIQ keep AI safe around children's data?",
+        a: "Website visitors can only search documents and calendars marked public. Signed-in portals answer strictly within verified family or class links, personal identifiers are removed before any model call, answers cite school circulars, and drafts always need human approval.",
+      },
+    ],
+  },
+  {
+    id: "websites",
+    title: "School websites and compliance",
+    blurb: "Your school's website, CBSE disclosure and DPDP.",
+    items: [
+      {
+        id: "website-address",
+        q: "What will my school website's address be?",
+        a: "You choose it during set-up: your-school.dronaiq.in. Your own domain (for example www.yourschool.edu.in) can be connected later; [contact us](/company/contact) and we will help you verify it.",
+      },
+      {
+        id: "themes",
+        q: "Can I choose how the website looks?",
+        a: "Yes. Pick one of five classic themes when you set up, or see the flagship Aurora design in the [demo](/demo/school). [Compare themes](/websites/themes)",
+      },
+      {
+        id: "cbse-disclosure",
+        q: "Does DronaIQ handle CBSE Appendix IX mandatory disclosure?",
+        a: "Yes. CBSE schools get the mandatory public disclosure page with document expiry reminders, so it stays current. [CBSE disclosure guide](/resources/cbse-disclosure-guide)",
+      },
+      {
+        id: "dpdp",
+        q: "Is DronaIQ ready for India's DPDP Act?",
+        a: "The DPDP Consent Vault is part of the base plan: parental consent, notices, consent withdrawal, erasure requests and breach handling. Try the free [DPDP readiness check](/dpdp-readiness-check).",
+      },
+    ],
+  },
+  {
+    id: "integrations",
+    title: "Integrations and payments",
+    blurb: "WhatsApp, TallyPrime, biometrics and online fees.",
+    items: [
+      {
+        id: "integrations-list",
+        q: "Which tools does DronaIQ connect with?",
+        a: "WhatsApp Business (on your own number), TallyPrime, biometric attendance devices (ADMS), online payments and transport compliance. [See the integrations](/integrations)",
+      },
+      {
+        id: "online-fees",
+        q: "Can parents pay fees online?",
+        a: "Yes. Parents pay from the Parent Portal by UPI and other online methods, and payments are matched to their child's dues automatically. The Fee Recovery add-on adds reminders and UPI AutoPay.",
+      },
+    ],
+  },
+  {
+    id: "account",
+    title: "Account and sign-in",
+    blurb: "Signing in, passwords and your data.",
+    items: [
+      {
+        id: "sign-in-ways",
+        q: "How can I sign in?",
+        a: "With Google, with your email and password, or with a 6-digit code sent to your email. [Sign in](/login)",
+      },
+      {
+        id: "forgot-password",
+        q: "I forgot my password. What do I do?",
+        a: "Open [Forgot password](/forgot-password), enter your email, and we send a secure reset link. The link works on any device. If you signed up with Google, you can simply use Continue with Google.",
+      },
+      {
+        id: "data-safety",
+        q: "Is my school's data kept separate and safe?",
+        a: "Yes. Every school's data is isolated at the database level, so one school can never see another's. Sign-in is verified on the server for every request. [Security & privacy](/company/security)",
+      },
+    ],
+  },
+  {
+    id: "support",
+    title: "Help and support",
+    blurb: "How to reach a person.",
+    items: [
+      {
+        id: "contact-support",
+        q: "How do I reach the DronaIQ team?",
+        a: `Ask Eklavya, our support assistant, from the chat button on any page. Eklavya can create a support ticket or connect you with a person. You can also write to ${SUPPORT_EMAIL} or use the [contact page](/company/contact).`,
+      },
+      {
+        id: "talk-to-person",
+        q: "Can I talk to a person?",
+        a: "Yes. In the Eklavya chat, tap Talk to a person. You get a short reference code and can continue with our team on WhatsApp or Telegram.",
+      },
+    ],
+  },
+];
+
+export const ALL_FAQS: FaqEntry[] = FAQ_GROUPS.flatMap((g) => g.items);
+export const faqById = (id: unknown): FaqEntry | undefined => (typeof id === "string" ? ALL_FAQS.find((f) => f.id === id) : undefined);
+
+/** The quick questions shown when a chat starts, chosen for where the visitor is. */
+export function suggestedFaqs(context: string): FaqEntry[] {
+  const ids: Record<string, string[]> = {
+    website: ["what-is-dronaiq", "how-priced", "start-trial", "see-demo"],
+    pricing: ["how-priced", "add-ons", "switch-credit", "whatsapp-cost"],
+    onboarding: ["start-trial", "trial-includes", "website-address", "themes"],
+    workspace: ["switch-on-module", "roles-access", "gst-invoice", "contact-support"],
+    portal: ["portals", "forgot-password", "online-fees", "contact-support"],
+    hq: ["contact-support"],
+  };
+  return (ids[context] ?? ids.website!).map((id) => faqById(id)).filter((f): f is FaqEntry => Boolean(f));
+}
+
+/** Plain text of an answer (links shown as their label), for search snippets and structured data. */
+export const plainAnswer = (a: string) => a.replace(/\[([^\]]+)\]\((\/[^)]*)\)/g, "$1").replace(/\*\*/g, "");

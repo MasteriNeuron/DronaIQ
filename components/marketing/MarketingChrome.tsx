@@ -87,7 +87,7 @@ const FOOT: { title: string; links: [string, string][] }[] = [
       ["Guides", "/resources/guides"],
       ["CBSE Disclosure Guide", "/resources/cbse-disclosure-guide"],
       ["Privacy Guide", "/resources/dpdp-privacy-guide"],
-      ["FAQs", "/resources/faqs"],
+      ["FAQs", "/faq"],
       ["Readiness check", "/dpdp-readiness-check"],
       ["Pricing", "/pricing"],
     ],

@@ -55,6 +55,6 @@ export const RESOURCES_NAV: NavItem[] = [
   { href: "/resources/guides", label: "Guides", desc: "Practical guides for school leaders.", icon: BookOpen },
   { href: "/resources/cbse-disclosure-guide", label: "CBSE Disclosure Guide", desc: "Keep Appendix IX current.", icon: FileCheck },
   { href: "/resources/dpdp-privacy-guide", label: "Privacy Guide", desc: "Children's data and consent.", icon: Lock },
-  { href: "/resources/faqs", label: "FAQs", desc: "Answers to common questions.", icon: HelpCircle },
+  { href: "/faq", label: "FAQs", desc: "Answers to common questions.", icon: HelpCircle },
   { href: "/resources/help-centre", label: "Help Centre", desc: "How to reach us.", icon: LifeBuoy },
 ];
