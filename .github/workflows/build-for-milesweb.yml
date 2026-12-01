@@ -14,9 +14,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      # public values only (Settings -> Secrets and variables -> Actions -> Variables); they are baked into the browser bundle
-      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      # public values only, baked into the browser bundle. The defaults are DronaIQ's own project URL and publishable key (public by design,
+      # the same as in verify-branch.yml); a repository variable of the same name overrides them.
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://xqyzctohmtlvsaklcdfv.supabase.co' }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_JhGw4_qdDSs3CeWj820xmg_jSaTN-nH' }}
       NEXT_PUBLIC_PLATFORM_URL: ${{ vars.NEXT_PUBLIC_PLATFORM_URL || 'https://dronaiq.in' }}
       NEXT_PUBLIC_DEMO_URL: ${{ vars.NEXT_PUBLIC_DEMO_URL || 'https://demo-cbse.dronaiq.in' }}
       NEXT_PUBLIC_MARKETING_WHATSAPP: ${{ vars.NEXT_PUBLIC_MARKETING_WHATSAPP }}
