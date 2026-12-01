@@ -175,7 +175,7 @@ describe("marketing and auth surfaces", () => {
     const s = readFileSync("components/marketing/MarketingChrome.tsx", "utf8");
     for (const l of ["Platform", "Solutions", "School Websites", "Our Philosophy", "Resources", "Pricing", 'href="/login"', 'href="/signup"', "Start Free Trial"]) expect(s, l).toContain(l);
   });
-  it("auth pages share one centred neumorphic shell", () => expect(readFileSync("components/auth/AuthShell.tsx", "utf8")).toMatch(/dq-neu-bg[\s\S]*dq-neu-tile/));
+  it("auth pages share one glass shell with a gold frame", () => expect(readFileSync("components/auth/AuthShell.tsx", "utf8")).toMatch(/dq-auth-bg[\s\S]*dq-auth-frame[\s\S]*dq-auth-card/));
 });
 
 describe("Supabase email templates match the auth flows", () => {

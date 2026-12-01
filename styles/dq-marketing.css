@@ -186,8 +186,9 @@ html { scroll-behavior: smooth; }
 .dq-neu-orb-r { width: 12rem; height: 12rem; right: -5rem; top: 28%; }
 .dq-neu-orb-bl { width: 18rem; height: 18rem; right: -6rem; bottom: -7rem; }
 .dq-neu-tile { border-radius: 2.2rem; background: linear-gradient(145deg, #FFFFFF, #EFE8DA); box-shadow: 16px 16px 34px rgba(27, 43, 107, 0.14), -12px -12px 28px rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.7); }
-.dq-neu-input { background: #EFE9DC; border: 0; box-shadow: inset 5px 5px 11px rgba(27, 43, 107, 0.11), inset -5px -5px 11px rgba(255, 255, 255, 0.9); }
-.dq-neu-raised { background: #FBF8F1; box-shadow: 4px 4px 10px rgba(27, 43, 107, 0.14), -3px -3px 8px rgba(255, 255, 255, 0.95); }
+.dq-neu-input { background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(201, 162, 74, 0.35); box-shadow: inset 0 1px 2px rgba(27, 43, 107, 0.06); transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease; }
+.dq-neu-input:focus { background: #FFFFFF; border-color: #E8541A; box-shadow: 0 0 0 4px rgba(232, 84, 26, 0.14); }
+.dq-neu-raised { background: #FFFFFF; border: 1px solid rgba(201, 162, 74, 0.3); box-shadow: 0 8px 20px -12px rgba(27, 43, 107, 0.35); }
 .dq-neu-btn { background: linear-gradient(180deg, #F07A2E 0%, #D9500F 100%); box-shadow: 0 16px 30px -12px rgba(217, 80, 15, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35); transition: filter 150ms ease, transform 120ms ease; }
 .dq-neu-btn:hover { filter: brightness(1.05); }
 .dq-neu-btn:active { transform: translateY(2px); }
@@ -298,3 +299,22 @@ html { scroll-behavior: smooth; }
 .dq-tl-dot { transition: transform 300ms ease, box-shadow 300ms ease; }
 .dq-tl-item:hover .dq-tl-dot { transform: scale(1.08); box-shadow: 0 0 0 8px rgba(232, 84, 26, 0.25); }
 @media (prefers-reduced-motion: reduce) { .dq-spin-slow { animation: none; } .dq-tl::after { transition: none; transform: none; } }
+
+/* ---------- sign in, sign up and password pages (components/auth/AuthShell.tsx) ---------- */
+.dq-auth-bg { background-color: #FBF3EE; background-image: radial-gradient(60% 50% at 10% 0%, #FDE4EA 0%, transparent 70%), radial-gradient(55% 55% at 100% 100%, #FFE2CC 0%, transparent 70%), linear-gradient(160deg, #FFF8F3 0%, #F9ECE6 55%, #F5E6DA 100%); }
+.dq-auth-blob { position: absolute; border-radius: 9999px; filter: blur(60px); opacity: 0.55; pointer-events: none; animation: dq-auth-drift 22s ease-in-out infinite alternate; }
+.dq-auth-blob-1 { width: 30rem; height: 30rem; left: -10rem; top: -8rem; background: radial-gradient(circle, #F7B6C8 0%, transparent 70%); }
+.dq-auth-blob-2 { width: 26rem; height: 26rem; right: -8rem; top: 30%; background: radial-gradient(circle, #FFC59B 0%, transparent 70%); animation-duration: 26s; animation-delay: -6s; }
+.dq-auth-blob-3 { width: 24rem; height: 24rem; left: 35%; bottom: -10rem; background: radial-gradient(circle, #C9D2FF 0%, transparent 70%); animation-duration: 30s; animation-delay: -12s; }
+@keyframes dq-auth-drift { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(3rem, 2rem) scale(1.08); } 100% { transform: translate(-2rem, 3rem) scale(0.96); } }
+.dq-auth-grid { position: absolute; inset: 0; pointer-events: none; opacity: 0.35; background-image: radial-gradient(rgba(201, 162, 74, 0.35) 1px, transparent 1px); background-size: 26px 26px; -webkit-mask-image: radial-gradient(70% 60% at 50% 50%, #000 0%, transparent 100%); mask-image: radial-gradient(70% 60% at 50% 50%, #000 0%, transparent 100%); }
+/* the gold border: a moving gradient behind a 1.5px gap */
+.dq-auth-frame { background: linear-gradient(120deg, #C9A24A, #F6E3B0, #B8862B, #F2D58C, #C9A24A); background-size: 300% 300%; animation: dq-auth-gold 8s ease-in-out infinite; box-shadow: 0 40px 80px -36px rgba(120, 40, 60, 0.45), 0 18px 40px -24px rgba(27, 43, 107, 0.35); }
+@keyframes dq-auth-gold { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.dq-auth-card { background: linear-gradient(160deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 244, 246, 0.8) 55%, rgba(255, 240, 230, 0.82) 100%); backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%); }
+.dq-auth-logo { box-shadow: 0 0 0 1px rgba(201, 162, 74, 0.45), 0 10px 22px -12px rgba(27, 43, 107, 0.5); }
+.dq-auth-rule { height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 162, 74, 0.7), transparent); }
+.dq-auth-panel { background: radial-gradient(70% 60% at 0% 100%, rgba(232, 84, 26, 0.35), transparent 70%), linear-gradient(160deg, #1B2B6B 0%, #121D4D 60%, #0B1336 100%); box-shadow: 0 40px 80px -40px rgba(18, 29, 77, 0.7), inset 0 0 0 1px rgba(201, 162, 74, 0.35); }
+@media (prefers-reduced-motion: reduce) { .dq-auth-blob, .dq-auth-frame { animation: none; } }
+/* fades a decorative picture to a soft circle, so its rectangular edge never shows */
+.dq-mask-round { -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); }

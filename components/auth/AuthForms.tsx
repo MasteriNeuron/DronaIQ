@@ -9,14 +9,14 @@ import {
 } from "@/app/(auth)/actions";
 
 type Icon = ComponentType<LucideProps>;
-const inputCls = "dq-neu-input block w-full rounded-full py-3.5 pl-12 pr-4 text-[15px] text-dq-navy placeholder:text-dq-charcoal/45 focus:outline-none focus:ring-2 focus:ring-dq-saffron/50";
+const inputCls = "dq-neu-input block w-full rounded-full py-3 pl-12 pr-4 text-[15px] text-dq-navy placeholder:text-dq-charcoal/45 focus:outline-none focus:ring-2 focus:ring-dq-saffron/50";
 
 function Submit({ children }: { children: ReactNode }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className="dq-neu-btn dq-sheen relative flex w-full items-center justify-center rounded-full py-4 pl-6 pr-16 text-lg font-bold text-white">
+    <button type="submit" disabled={pending} className="dq-neu-btn dq-sheen relative flex w-full items-center justify-center rounded-full py-3.5 pl-6 pr-14 text-base font-bold text-white">
       {pending ? "Please wait…" : children}
-      <span className="absolute right-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/20"><ArrowRight className="h-5 w-5" /></span>
+      <span className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/20"><ArrowRight className="h-5 w-5" /></span>
     </button>
   );
 }
@@ -85,7 +85,7 @@ function Msg({ s }: { s: AuthState }) {
 function CodeForm({ action, email, next, label }: { action: (p: AuthState, f: FormData) => Promise<AuthState>; email: string; next?: string; label: string }) {
   const [s, run] = useActionState(action, { email });
   return (
-    <form action={run} className="space-y-5">
+    <form action={run} className="space-y-4">
       <input type="hidden" name="email" value={email} />
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <Field label="6-digit code" icon={KeyRound} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required hint={`Sent to ${email}`} />
@@ -99,7 +99,7 @@ function CodeForm({ action, email, next, label }: { action: (p: AuthState, f: Fo
 function GoogleButton({ next, label }: { next?: string; label: string }) {
   const href = next ? `/auth/google?next=${encodeURIComponent(next)}` : "/auth/google";
   return (
-    <a href={href} className="dq-neu-raised flex w-full items-center justify-center gap-3 rounded-full px-6 py-3.5 text-[15px] font-semibold text-dq-navy transition-transform hover:-translate-y-px focus:outline-none focus-visible:ring-2 focus-visible:ring-dq-saffron/50">
+    <a href={href} className="dq-neu-raised flex w-full items-center justify-center gap-3 rounded-full px-6 py-3 text-[15px] font-semibold text-dq-navy transition-transform hover:-translate-y-px focus:outline-none focus-visible:ring-2 focus-visible:ring-dq-saffron/50">
       <svg viewBox="0 0 48 48" className="h-5 w-5 shrink-0" aria-hidden>
         <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
         <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
@@ -128,12 +128,12 @@ export function LoginPanel({ next }: { next?: string }) {
       className={`flex-1 rounded-full px-3 py-2.5 text-sm font-semibold transition-all ${mode === m ? "dq-neu-raised text-dq-navy" : "text-dq-charcoal/60 hover:text-dq-navy"}`}>{text}</button>
   );
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <GoogleButton next={next} label="Continue with Google" />
       <OrDivider text="or with email" />
       <div role="tablist" aria-label="Sign-in method" className="dq-neu-input flex gap-1 rounded-full p-1.5">{tab("password", "Password")}{tab("otp", "Email code")}</div>
       {mode === "password" ? (
-        <form action={runPw} className="space-y-5">
+        <form action={runPw} className="space-y-4">
           {next ? <input type="hidden" name="next" value={next} /> : null}
           <Field label="Work email" icon={Mail} name="email" type="email" required autoComplete="username" placeholder="you@school.edu.in" />
           <PasswordField label="Password" autoComplete="current-password" capsHint />
@@ -144,7 +144,7 @@ export function LoginPanel({ next }: { next?: string }) {
       ) : otp.step === "code" && otp.email ? (
         <CodeForm action={verifyLoginOtpAction} email={otp.email} next={next} label="Verify and sign in" />
       ) : (
-        <form action={runOtp} className="space-y-5">
+        <form action={runOtp} className="space-y-4">
           <Field label="Work email" icon={Mail} name="email" type="email" required autoComplete="email" placeholder="you@school.edu.in" />
           <Msg s={otp} />
           <Submit>Email me a 6-digit code</Submit>
@@ -167,11 +167,11 @@ export function SignupPanel() {
     );
   }
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
     <GoogleButton label="Sign up with Google" />
     <OrDivider text="or with email" />
-    <form action={run} className="space-y-5">
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form action={run} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
       <Field label="Full name" icon={User} name="fullName" required autoComplete="name" />
       <Field label="Work email" icon={Mail} name="email" type="email" required autoComplete="email" placeholder="you@school.edu.in" />
       <Field label="Mobile / WhatsApp" icon={Phone} name="phone" type="tel" required autoComplete="tel" inputMode="tel" placeholder="98765 43210" />
@@ -188,7 +188,7 @@ export function SignupPanel() {
 export function ForgotForm() {
   const [s, run] = useActionState(forgotPasswordAction, {});
   return (
-    <form action={run} className="space-y-5">
+    <form action={run} className="space-y-4">
       <Field label="Work email" icon={Mail} name="email" type="email" required autoComplete="email" placeholder="you@school.edu.in" />
       <Msg s={s} />
       <Submit>Email me a reset link</Submit>
@@ -199,7 +199,7 @@ export function ForgotForm() {
 export function ResetForm() {
   const [s, run] = useActionState(resetPasswordAction, {});
   return (
-    <form action={run} className="space-y-5">
+    <form action={run} className="space-y-4">
       <PasswordField label="New password" autoComplete="new-password" meter />
       <PasswordField label="Confirm new password" name="confirm" autoComplete="new-password" />
       <Msg s={s} />

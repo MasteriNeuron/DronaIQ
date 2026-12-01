@@ -24,16 +24,16 @@ export const COMPANY_FACTS = {
 } as const;
 
 /**
- * The service providers that process data for DronaIQ, by what they do. Listed in the Privacy Policy. Keep it true: add a provider
- * here before using it.
+ * The kinds of service providers that process data for DronaIQ, by what they do, as listed in the Privacy Policy. Vendors are
+ * described by role, not named, so the public pages do not advertise our infrastructure. Keep it true: add a role here before
+ * using a new kind of provider. Schools can ask for the current vendor list under a confidentiality agreement.
  */
 export const SUB_PROCESSORS: readonly { name: string; purpose: string; location: string }[] = [
-  { name: "Supabase", purpose: "Database, sign-in and file storage for school records", location: "Mumbai, India (AWS ap-south-1)" },
-  { name: "MilesWeb", purpose: "Application hosting and email delivery", location: "India" },
-  { name: "Google", purpose: "\"Continue with Google\" sign-in (only if you choose it)", location: "Global" },
-  { name: "DeepSeek", purpose: "AI answers for the school AI and Eklavya (personal identifiers removed from school records before sending)", location: "Outside India" },
-  { name: "Meta (WhatsApp Business)", purpose: "WhatsApp messages a school chooses to send", location: "Global" },
-  { name: "Razorpay / Cashfree", purpose: "Online payments (fees and subscriptions)", location: "India" },
-  { name: "S3-compatible object storage", purpose: "School website images and documents", location: "As configured for the school" },
-  { name: "Telegram", purpose: "Alerts to the DronaIQ support team about new support tickets", location: "Global" },
+  { name: "Cloud database and storage provider", purpose: "Database, sign-in and file storage for school records", location: "India (Mumbai)" },
+  { name: "Hosting provider", purpose: "Runs the DronaIQ application and delivers email", location: "India" },
+  { name: "Sign-in provider", purpose: "Signing in with an existing account, only if you choose it", location: "Global" },
+  { name: "AI model provider", purpose: "Answers for the School AI and Eklavya; personal identifiers are removed from school records before sending", location: "Outside India" },
+  { name: "Messaging providers", purpose: "WhatsApp messages a school chooses to send, and alerts to our support team about new tickets", location: "Global" },
+  { name: "RBI-authorised payment gateways", purpose: "Online payments for fees and subscriptions", location: "India" },
+  { name: "Object storage provider", purpose: "School website images and documents", location: "As configured for the school" },
 ];
