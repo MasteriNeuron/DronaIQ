@@ -169,7 +169,7 @@ export function MarketingFooter() {
       </div>
       <div className="relative border-t border-white/10 bg-black/10">
         <div className="mx-auto flex max-w-[84rem] flex-wrap items-center justify-between gap-3 px-5 py-4 text-xs text-white/60">
-          <p>© DronaIQ. All rights reserved.</p>
+          <p>© DronaIQ. All rights reserved. · <Link href="/site-map" className="underline-offset-2 hover:underline">Site map</Link> · <Link href="/faq" className="underline-offset-2 hover:underline">FAQ</Link></p>
           <p className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-white/80">
             <span className="dq-pulse h-2 w-2 rounded-full bg-emerald-400" />
             All systems operational

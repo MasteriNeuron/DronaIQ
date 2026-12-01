@@ -49,6 +49,7 @@ export const INDEXABLE_ROUTES: readonly IndexableRouteEntry[] = (() => {
     ...COMPANY.map((c) => ({ path: `/company/${c.slug}`, section: "company" as const, changeFrequency: "monthly" as const, priority: 0.7 })),
     { path: "/pricing", section: "pricing", changeFrequency: "weekly", priority: 0.9 },
     { path: "/faq", section: "resources", changeFrequency: "monthly", priority: 0.8 },
+    { path: "/site-map", section: "resources", changeFrequency: "monthly", priority: 0.3 },
     { path: "/dpdp-readiness-check", section: "compliance", changeFrequency: "monthly", priority: 0.8 },
   ];
 

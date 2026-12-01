@@ -34,6 +34,7 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     description: "Answers about DronaIQ school ERP: pricing, the free trial, modules and portals, school websites, CBSE disclosure, DPDP, integrations, sign-in and support.",
     keywords: ["school ERP FAQ", "school management software questions", "DronaIQ help", "school ERP support"],
   },
+  "/site-map": { title: "DronaIQ Site Map", keywords: ["DronaIQ site map", "school ERP pages"] },
   "/integrations": {
     title: "School ERP Integrations: WhatsApp, UPI, Tally, Biometric",
     description: "Connect your school ERP to WhatsApp Business, UPI and Razorpay payments, TallyPrime, eSSL/ZKTeco biometric attendance and vehicle GPS. Optional add-ons.",
