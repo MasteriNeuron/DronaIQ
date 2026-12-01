@@ -41,6 +41,8 @@ describe("company, resource and legal pages", () => {
   it("the privacy policy names every service provider, says where data is stored, and covers children and AI", () => {
     const privacy = JSON.stringify(POLICIES.find((p) => p.slug === "privacy-policy"));
     for (const s of SUB_PROCESSORS) expect(privacy).toContain(s.name);
+    // providers are described by role; the public policies never advertise the infrastructure vendors
+    expect(privacy).not.toMatch(/Supabase|MilesWeb|DeepSeek|Telegram|AWS|ap-south/i);
     expect(privacy).toMatch(/Mumbai/);
     for (const id of ["children", "ai", "rights", "storage"]) expect(privacy).toContain(`"id":"${id}"`);
   });

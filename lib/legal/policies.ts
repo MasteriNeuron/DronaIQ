@@ -78,7 +78,8 @@ const PRIVACY: Policy = {
     ] },
     { id: "sharing", h: "Who we share it with", blocks: [
       "We share personal data only with service providers that help us run DronaIQ, under contracts that require them to protect it and use it only for that purpose:",
-      { table: { cols: ["Provider", "What they do", "Where"], rows: SUB_PROCESSORS.map((s) => [s.name, s.purpose, s.location]) } },
+      { table: { cols: ["Type of provider", "What they do", "Where"], rows: SUB_PROCESSORS.map((s) => [s.name, s.purpose, s.location]) } },
+      "Schools that need the names of our current providers for their own records can ask us; we share them under a confidentiality agreement.",
       "We may also disclose data when the law requires it, for example to comply with a court order, and we will tell the affected school unless the law forbids it. We never sell personal data.",
     ] },
     { id: "storage", h: "Where it is stored and for how long", blocks: [
