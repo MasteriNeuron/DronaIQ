@@ -56,7 +56,7 @@ export function PhilosophyPage({ page }: { page: Editorial }) {
     <>
       <section className="dq-sec-midnight relative overflow-hidden">
         <div className="dq-stars" aria-hidden />
-        <Image src="/photos/mandala-gold.jpg" alt="" width={1000} height={2000} className="dq-spin-slow pointer-events-none absolute -right-48 -top-40 hidden w-[44rem] opacity-[0.07] mix-blend-screen lg:block" aria-hidden />
+        <Image src="/photos/mandala-gold.jpg" alt="" width={1000} height={2000} className="dq-spin-slow dq-mask-round pointer-events-none absolute -right-48 -top-40 hidden w-[44rem] opacity-[0.1] mix-blend-screen lg:block" aria-hidden />
         <div className="relative mx-auto grid max-w-[84rem] items-center gap-14 px-5 pb-20 pt-14 md:pt-20 lg:grid-cols-[1.15fr_0.85fr]">
           <div className="dq-rise">
             <Breadcrumbs trail={[{ label: "Our Philosophy" }, { label: page.name }]} />

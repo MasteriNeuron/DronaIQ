@@ -316,3 +316,5 @@ html { scroll-behavior: smooth; }
 .dq-auth-rule { height: 1px; background: linear-gradient(90deg, transparent, rgba(201, 162, 74, 0.7), transparent); }
 .dq-auth-panel { background: radial-gradient(70% 60% at 0% 100%, rgba(232, 84, 26, 0.35), transparent 70%), linear-gradient(160deg, #1B2B6B 0%, #121D4D 60%, #0B1336 100%); box-shadow: 0 40px 80px -40px rgba(18, 29, 77, 0.7), inset 0 0 0 1px rgba(201, 162, 74, 0.35); }
 @media (prefers-reduced-motion: reduce) { .dq-auth-blob, .dq-auth-frame { animation: none; } }
+/* fades a decorative picture to a soft circle, so its rectangular edge never shows */
+.dq-mask-round { -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); }

@@ -25,7 +25,7 @@ export function AuthShell({ title, subtitle, children, footer, wide }: { title: 
 
       <div className={`relative mx-auto grid min-h-dvh w-full items-center gap-10 px-5 py-8 md:py-10 ${wide ? "max-w-[76rem] lg:grid-cols-[0.8fr_1.2fr]" : "max-w-[68rem] lg:grid-cols-[1fr_1fr]"}`}>
         <aside className="dq-auth-panel relative hidden overflow-hidden rounded-[2rem] p-10 text-white lg:flex lg:min-h-[34rem] lg:flex-col">
-          <Image src="/photos/mandala-gold.jpg" alt="" width={1000} height={2000} className="dq-spin-slow pointer-events-none absolute -bottom-72 -right-56 w-[34rem] opacity-[0.12] mix-blend-screen" aria-hidden />
+          <Image src="/photos/mandala-gold.jpg" alt="" width={1000} height={2000} className="dq-spin-slow dq-mask-round pointer-events-none absolute -bottom-72 -right-56 w-[34rem] opacity-[0.14] mix-blend-screen" aria-hidden />
           <Link href="/" aria-label="DronaIQ home" className="relative inline-flex items-center gap-3">
             <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white/95 shadow-lg"><Image src="/brand/dronaiq-badge.webp" alt="" width={44} height={44} className="rounded-full" /></span>
             <span className="font-brand text-2xl font-bold tracking-tight">Drona<span className="text-dq-saffron">IQ</span></span>
