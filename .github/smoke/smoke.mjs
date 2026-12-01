@@ -30,6 +30,9 @@ async function visit(ctx, vname, p) {
       const res = await page.goto(BASE + p, { waitUntil: "load", timeout: 25000 });
       status = res?.status() ?? 0; finalUrl = page.url().replace(BASE, "");
       await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+      // scroll through the page so scroll-triggered sections reveal before the full-page screenshot
+      await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } window.scrollTo(0, 0); });
+      await page.waitForTimeout(500);
       const info = await page.evaluate(() => {
         const sw = document.documentElement.scrollWidth, iw = window.innerWidth;
         const wide = [...document.querySelectorAll("body *")].filter((el) => { const r = el.getBoundingClientRect(); return r.right > iw + 2 && r.width > 0 && getComputedStyle(el).position !== "fixed"; }).slice(0, 5).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(" ").slice(0, 3).join(".")} right=${Math.round(el.getBoundingClientRect().right)}`);

@@ -177,7 +177,7 @@ export function MarketingFooter() {
         </div>
       </div>
       <div className="dq-tricolor" />
-      <div className="dq-glass-dark fixed bottom-4 right-4 z-40 flex items-center gap-1 rounded-full bg-dq-navy/80 p-1 text-sm font-semibold text-white shadow-2xl">
+      <div className="fixed bottom-4 right-4 z-40 flex items-center gap-1 rounded-full bg-dq-navy/95 p-1 text-sm font-semibold text-white shadow-2xl ring-1 ring-white/10 backdrop-blur">
         <a
           href={waLink("Hello DronaIQ, I'd like to know more.")}
           aria-label="Chat on WhatsApp"

@@ -57,13 +57,13 @@ export default function EklavyaLauncher() {
           onTouchStart={preload}
           aria-label={`Open ${EKLAVYA_NAME}, DronaIQ support chat`}
           aria-expanded={open}
-          className="group flex items-center gap-2 rounded-full border border-white/70 bg-white py-1.5 pl-1.5 pr-4 shadow-[0_12px_30px_-10px_rgba(27,43,107,0.45)] ring-1 ring-dq-line transition hover:-translate-y-0.5"
+          className="group flex items-center gap-2 rounded-full border border-white/70 bg-white p-1 shadow-[0_12px_30px_-10px_rgba(27,43,107,0.45)] ring-1 ring-dq-line transition hover:-translate-y-0.5 sm:py-1.5 sm:pl-1.5 sm:pr-4"
         >
           <span className="relative">
             <Image src={AVATAR_SRC} alt="" width={44} height={44} className="h-11 w-11 rounded-full" />
             <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" aria-hidden />
           </span>
-          <span className="text-left leading-tight">
+          <span className="hidden text-left leading-tight sm:block">
             <span className="block text-[13.5px] font-bold text-dq-navy">Ask {EKLAVYA_NAME}</span>
             <span className="hidden text-[11px] text-dq-charcoal/60 sm:block">Support · Sales · Help</span>
           </span>
