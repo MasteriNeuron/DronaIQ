@@ -262,7 +262,8 @@ export function buildDemoPlan(now: Date, createdBy: string): DemoPlan {
   };
 }
 
-export const DEMO_PLUGINS = ["website_core", "admission_crm", "fee_recovery", "parent_ai", "principal_pulse", "cbse_disclosure"] as const;
+/** The demo school shows everything: the Scholar Pro bundle (see lib/plans/catalog.ts). */
+export const DEMO_PLUGINS = ["website_core", "admission_crm", "fee_recovery", "parent_ai", "principal_pulse", "cbse_disclosure", "dpdp_vault", "school_erp", "whatsapp_hub", "ops_intelligence", "transport_compliance", "ai_suite", "academic_intelligence", "finance_intelligence", "tally_connector", "attendance_adms"] as const;
 export const STUDENT_KEYS = { aarav: sid("aarav"), diya: sid("diya") };
 export const TEACHER_STAFF_ID = staffId(0);
 export const GUARDIAN_OF_PARENT_USER = I("guardian", "Rakesh Sharma");

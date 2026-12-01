@@ -1,13 +1,26 @@
 import type { Metadata } from "next";
 import { loadPublicSite } from "@/lib/public-site/load";
+import { requireSiteContext } from "@/lib/site/context";
+import { canonicalOrigin } from "@/lib/seo/site";
 import { AuroraMicrosite } from "./AuroraMicrosite";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ tenantSlug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const site = await loadPublicSite((await params).tenantSlug);
-  return { title: `${site.profile.schoolName} | ${site.profile.board ?? "CBSE"} school`, description: site.profile.tagline ?? site.profile.description ?? `${site.profile.schoolName}, ${site.profile.campusCity ?? ""}`.trim() };
+  const { tenantSlug } = await params;
+  const [ctx, site] = await Promise.all([requireSiteContext(tenantSlug), loadPublicSite(tenantSlug)]);
+  const origin = canonicalOrigin(ctx.tenant, process.env.PLATFORM_ROOT_DOMAIN ?? "dronaiq.in");
+  const url = `${origin}/aurora`;
+  const title = `${site.profile.schoolName} | ${site.profile.board ?? "CBSE"} school`;
+  const description = site.profile.tagline ?? site.profile.description ?? `${site.profile.schoolName}, ${site.profile.campusCity ?? ""}`.trim();
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, siteName: site.profile.schoolName, type: "website" },
+    robots: { index: true, follow: true },
+  };
 }
 
 export default async function AuroraSchoolPage({ params }: Props) {

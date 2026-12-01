@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { THEME_IDS, type ProvisionInput } from "@/lib/provisioning/provision";
 import { checkSlug } from "./slugs";
+import { TRIAL_PLAN, pluginsFor } from "@/lib/plans/catalog";
 
 export const BOARDS = ["CBSE", "ICSE", "STATE"] as const;
 export const STRENGTH_BANDS = ["Under 300", "300-700", "700-1200", "1200-2000", "2000+"] as const;
@@ -17,9 +18,9 @@ export const OnboardingSchema = z.object({
 });
 export type OnboardingInput = z.infer<typeof OnboardingSchema>;
 
-/** Everything a brand-new school starts with: the full flagship site, a 14-day trial, core plugins. CBSE gets Appendix IX. */
+/** Everything a brand-new school starts with: the full flagship site and a 14-day trial of the Growth plan (ERP + intelligence). CBSE gets Appendix IX. */
 export function onboardingToProvision(i: OnboardingInput, user: { id: string; fullName?: string; phone?: string }): ProvisionInput {
-  const plugins = ["website_core", "dpdp_vault", "admission_crm", ...(i.board === "CBSE" ? ["cbse_disclosure"] : [])] as ProvisionInput["plugins"];
+  const plugins = pluginsFor(TRIAL_PLAN, i.board) as ProvisionInput["plugins"];
   return {
     slug: i.slug, name: i.schoolName, board: i.board, city: i.city, state: i.state, studentBand: i.strength,
     themeId: i.themeId, status: "trial", planTier: "trial", trialDays: TRIAL_DAYS, plugins,

@@ -1,3 +1,13 @@
+/**
+ * The only inline style attributes allowed: the two that next/image writes on every image ("color:transparent", and the
+ * absolute-fill box for `fill` images). Without them production blocks those styles and `fill` images lose their
+ * layout. Matched by exact hash ('unsafe-hashes'), so no other inline style can run.
+ */
+export const NEXT_IMAGE_STYLE_HASHES = [
+  "'sha256-zlqnbDt84zf1iSefLU/ImC54isoprH/MRiVZGskwexk='", // color:transparent
+  "'sha256-ZDrxqUOB4m/L0JWL/+gS52g1CRH0l/qwMhjTw5Z/Fsc='", // position:absolute;height:100%;width:100%;left:0;top:0;right:0;bottom:0;color:transparent
+] as const;
+
 /** Builds the per-request, nonce-based Content-Security-Policy. */
 export function buildCsp(nonce: string, opts: { isDev?: boolean; supabaseUrl?: string } = {}): string {
   const connect = ["'self'"];
@@ -12,7 +22,8 @@ export function buildCsp(nonce: string, opts: { isDev?: boolean; supabaseUrl?: s
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     "script-src": ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(opts.isDev ? ["'unsafe-eval'"] : [])],
-    "style-src": ["'self'", ...(opts.isDev ? ["'unsafe-inline'"] : [`'nonce-${nonce}'`])],
+    "style-src": ["'self'", ...(opts.isDev ? ["'unsafe-inline'"] : [`'nonce-${nonce}'`, "'unsafe-hashes'", ...NEXT_IMAGE_STYLE_HASHES])],
+    ...(opts.isDev ? {} : { "style-src-attr": ["'unsafe-hashes'", ...NEXT_IMAGE_STYLE_HASHES] }),
     "img-src": ["'self'", "data:", "blob:", "https://res.cloudinary.com"],
     "font-src": ["'self'", "data:"],
     "connect-src": [...connect, "https://api.razorpay.com", "https://lumberjack.razorpay.com"],

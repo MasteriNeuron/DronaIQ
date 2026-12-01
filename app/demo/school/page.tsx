@@ -3,6 +3,7 @@ import { AuroraMicrosite } from "@/app/sites/[tenantSlug]/aurora/AuroraMicrosite
 import { buildDemoPlan, DEMO_NAME } from "@/lib/demo/nalanda";
 import { buildPublicSiteProps, selectPublicHolidays, selectPublicNotices, type AnnouncementRow, type CalendarRow } from "@/lib/public-site/data";
 import { loadPublicSiteOrNull, type LoadedPublicSite } from "@/lib/public-site/load";
+import { canonicalUrl } from "@/lib/seo/platform";
 
 export const dynamic = "force-dynamic";
 /** The demo school's public microsite on the platform host. Only a tenant flagged demo can be served here, never a real school. */
@@ -74,7 +75,12 @@ async function demoSite(): Promise<{ site: LoadedPublicSite; sample: boolean }> 
 
 export async function generateMetadata(): Promise<Metadata> {
   const { site } = await demoSite();
-  return { title: `${site.profile.schoolName} | CBSE school`, description: site.profile.tagline ?? undefined, robots: { index: false, follow: true } };
+  return {
+    title: `${site.profile.schoolName} | CBSE school`,
+    description: site.profile.tagline ?? undefined,
+    alternates: { canonical: canonicalUrl("/demo/school") },
+    robots: { index: false, follow: true },
+  };
 }
 
 export default async function DemoSchoolPage() {

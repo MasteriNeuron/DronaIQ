@@ -2,16 +2,39 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CATEGORIES, MODULES, STATUS_LABEL, modulesIn, type Status } from "@/lib/marketing/catalog";
+import { buildMarketingMetadata } from "@/lib/seo/metadata";
+import { buildBreadcrumbListSchema, buildSoftwareApplicationSchema } from "@/lib/seo/schema";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { icon } from "@/components/marketing/icons";
 import { StatusBadge } from "@/components/marketing/StatusBadge";
 import { Hero, Section, WalkthroughCta } from "@/components/marketing/PageParts";
 
-export const metadata: Metadata = { title: "Platform modules", description: "Every DronaIQ module, with its availability status: available, optional add-on, in development or planned.", alternates: { canonical: "/platform" } };
+export const metadata: Metadata = buildMarketingMetadata({
+  path: "/platform",
+  title: "School ERP Modules & Platform Overview",
+  description: "Explore every DronaIQ school module across portals, academics, ClearPay fees, accounting, HR payroll, campus ops, AI, and compliance—each labelled honestly.",
+  image: "platform",
+});
 
 export default function PlatformIndex() {
   const count = (s: Status) => MODULES.filter((m) => m.status === s).length;
   return (
     <>
+      <JsonLdScript
+        data={[
+          buildBreadcrumbListSchema([
+            { name: "Home", path: "/" },
+            { name: "Platform", path: "/platform" },
+          ]),
+          buildSoftwareApplicationSchema({
+            name: "DronaIQ Platform",
+            description:
+              "Modular Indian K-12 school operating system covering student portals, admissions, academics, finance, HR payroll, campus operations, and governed school AI.",
+            path: "/platform",
+            featureList: MODULES.filter((m) => m.status === "available" || m.status === "addon").map((m) => m.name),
+          }),
+        ]}
+      />
       <Hero trail={[{ label: "Platform" }]} title="The complete DronaIQ platform" tagline="Four categories, one school workspace. Every module is labelled honestly so you know what you can use today." iconKey="Layers"
         aside={<ul className="dq-glass-dark grid grid-cols-2 gap-3 rounded-2xl p-5 text-white">{(["available", "addon", "in_development", "planned"] as Status[]).map((s) => (<li key={s} className="rounded-xl border border-white/10 bg-white/5 p-3"><p className="tabular font-brand text-2xl font-bold">{count(s)}</p><p className="text-[11px] text-white/65">{STATUS_LABEL[s]}</p></li>))}</ul>} />
       {CATEGORIES.map((c, i) => (

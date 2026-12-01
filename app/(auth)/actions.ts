@@ -3,12 +3,9 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { createRateLimiter, getClientIp } from "@/lib/security/rateLimiter";
-import { isPlatformAdminUser } from "@/lib/hq/server";
-import { postLoginDestination } from "@/lib/auth/routing";
+import { landingFor, authOrigin } from "@/lib/auth/landing";
 import { passwordProblem } from "@/lib/auth/password";
-import { SITE_URL } from "@/lib/marketing/site";
 
 export interface AuthState { ok?: boolean; message?: string; step?: "code" | "sent"; email?: string }
 
@@ -29,9 +26,7 @@ async function routeAfterLogin(next: unknown): Promise<never> {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect("/login");
-  const isPlatformAdmin = await isPlatformAdminUser(data.user.id);
-  const { count } = await createAdminClient().from("tenant_memberships").select("tenant_id", { count: "exact", head: true }).eq("user_id", data.user.id).eq("status", "active");
-  redirect(postLoginDestination({ isPlatformAdmin, hasSchool: (count ?? 0) > 0 }, next));
+  redirect(await landingFor(data.user.id, next));
 }
 
 export async function passwordLoginAction(_: AuthState, f: FormData): Promise<AuthState> {
@@ -82,7 +77,7 @@ export async function signupAction(_: AuthState, f: FormData): Promise<AuthState
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signUp({
     email: d.email, password: d.password,
-    options: { data: { full_name: d.fullName, phone: `+91${d.phone.replace(/^(\+91|91|0)/, "")}`, school_name: d.schoolName }, emailRedirectTo: `${SITE_URL}/auth/callback?next=/onboarding` },
+    options: { data: { full_name: d.fullName, phone: `+91${d.phone.replace(/^(\+91|91|0)/, "")}`, school_name: d.schoolName }, emailRedirectTo: `${authOrigin(await headers())}/auth/callback?next=/onboarding` },
   });
   if (error && !/registered|exists/i.test(error.message)) return { ok: false, message: "We could not create the account. Please try again." };
   return { ok: true, step: "sent", email: d.email, message: "We emailed you a confirmation link." };
@@ -94,7 +89,7 @@ export async function forgotPasswordAction(_: AuthState, f: FormData): Promise<A
   if (!e.success) return sent;
   if (await limited("forgot", e.data)) return BUSY;
   const supabase = await createSupabaseServerClient();
-  await supabase.auth.resetPasswordForEmail(e.data, { redirectTo: `${SITE_URL}/auth/callback?next=${encodeURIComponent("/reset-password")}` });
+  await supabase.auth.resetPasswordForEmail(e.data, { redirectTo: `${authOrigin(await headers())}/auth/callback?next=${encodeURIComponent("/reset-password")}` });
   return sent;
 }
 

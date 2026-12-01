@@ -1,9 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { buildMarketingMetadata } from "@/lib/seo/metadata";
 import { waLink } from "@/lib/marketing/site";
 
 // Isolated from the schools funnel: not linked from the homepage, not in the sitemap, not indexed.
-export const metadata: Metadata = { title: "Colleges", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  ...buildMarketingMetadata({
+    path: "/colleges",
+    title: "Colleges",
+    description: "DronaIQ is currently built for Indian K-12 schools. Higher-education support is planned separately.",
+    indexable: false,
+    followLinks: false,
+  }),
+  robots: { index: false, follow: false },
+};
 
 export default function Colleges() {
   return (

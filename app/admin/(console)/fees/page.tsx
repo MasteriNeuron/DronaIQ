@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getAdminData } from "@/core/wiring";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { FilterTabs } from "@/components/admin/FilterTabs";
@@ -10,6 +11,7 @@ import { requireAdmin } from "@/lib/admin/server";
 import { retryTallyAction } from "../actions";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Fee Recovery", robots: { index: false, follow: false } };
 const FILTERS = ["all", "overdue", "partial", "promised"] as const;
 const rupeesInput = (paise: number) => (paise % 100 === 0 ? String(paise / 100) : (paise / 100).toFixed(2));
 

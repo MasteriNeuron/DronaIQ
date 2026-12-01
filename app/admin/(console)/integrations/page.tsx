@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getAdminData } from "@/core/wiring";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { BridgeManager } from "@/components/admin/BridgeManager";
@@ -9,6 +10,7 @@ import { requireAdmin } from "@/lib/admin/server";
 import { saveWhatsAppAction, setPreferenceAction, staffAction, transportDocAction, vehicleAction } from "../actions";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "School Integrations & Operations", robots: { index: false, follow: false } };
 const PREFS: { event: string; audience: "parent" | "principal"; label: string }[] = [
   { event: "fee.payment.received", audience: "parent", label: "Fee receipt to parent" },
   { event: "fee.overdue", audience: "parent", label: "Overdue fee reminder to parent" },

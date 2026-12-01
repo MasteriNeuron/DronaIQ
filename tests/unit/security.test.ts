@@ -161,3 +161,14 @@ describe("source guards", () => {
     }
   });
 });
+
+describe("CSP lets next/image work in production", () => {
+  it("allows exactly next/image's inline styles by hash, nothing broader", async () => {
+    const { NEXT_IMAGE_STYLE_HASHES } = await import("@/lib/security/csp");
+    const csp = buildCsp("n");
+    expect(csp).toContain("style-src-attr 'unsafe-hashes'");
+    for (const h of NEXT_IMAGE_STYLE_HASHES) expect(csp).toContain(h);
+    expect(csp).not.toMatch(/unsafe-inline/);
+    expect(buildCsp("n", { isDev: true })).not.toContain("style-src-attr");
+  });
+});

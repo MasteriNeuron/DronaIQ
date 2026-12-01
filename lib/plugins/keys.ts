@@ -10,6 +10,12 @@ export const PLUGIN_KEYS = [
   "tally_connector",
   "transport_compliance",
   "parent_ai",
+  // sold in plans since migration 045: the school ERP, and the intelligence layer
+  "school_erp",
+  "ai_suite",
+  "ops_intelligence",
+  "finance_intelligence",
+  "academic_intelligence",
 ] as const;
 
 export type PluginKey = (typeof PLUGIN_KEYS)[number];

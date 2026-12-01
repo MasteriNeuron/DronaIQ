@@ -67,8 +67,21 @@ describe("plugin registry", () => {
     expect(reg.get("core.academics")!.emitsEvents).toContain("academic_session.activated");
     expect(reg.get("core.rbac")!.emitsEvents).toEqual(expect.arrayContaining(["invite.created", "staff.created"]));
   });
-  it("always enables core plugins, with no entitlement row", async () => {
-    for (const p of CORE_PLUGINS) await expect(reg.assertPluginEnabled("tenant-x", p.key)).resolves.toBeUndefined();
+  it("opens a core plugin with no entitlement row unless it is sold in a plan (then its add-on decides, through dependencies too)", async () => {
+    // a core plugin is free when neither it nor anything it depends on (all the way down) is sold in a plan
+    const byKey = new Map(CORE_PLUGINS.map((p) => [p.key, p]));
+    const sold = (k: string): boolean => { const p = byKey.get(k)!; return Boolean(p.requires) || p.dependencies.some(sold); };
+    const free = CORE_PLUGINS.filter((p) => !sold(p.key));
+    expect(free.map((p) => p.key)).toEqual(expect.arrayContaining(["core.rbac", "core.billing"]));
+    for (const p of free) await expect(reg.assertPluginEnabled("tenant-x", p.key)).resolves.toBeUndefined();
+    await expect(reg.assertPluginEnabled("tenant-x", "core.rbac")).resolves.toBeUndefined();
+    await expect(reg.assertPluginEnabled("tenant-x", "core.billing")).resolves.toBeUndefined();
+    await expect(reg.assertPluginEnabled("tenant-x", "core.sis")).rejects.toBeInstanceOf(PluginDisabledError);
+    entitled.add("tenant-x:school_erp");
+    await expect(reg.assertPluginEnabled("tenant-x", "core.sis")).resolves.toBeUndefined();
+    await expect(reg.assertPluginEnabled("tenant-x", "core.ai_orchestrator")).rejects.toBeInstanceOf(PluginDisabledError);
+    entitled.add("tenant-x:ai_suite");
+    await expect(reg.assertPluginEnabled("tenant-x", "core.ai_orchestrator")).resolves.toBeUndefined();
   });
   it("checks add-ons against entitlements and denies unknown plugins", async () => {
     await expect(reg.assertPluginEnabled("t1", "fee_recovery")).rejects.toBeInstanceOf(PluginDisabledError);

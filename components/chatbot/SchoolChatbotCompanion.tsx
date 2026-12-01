@@ -147,6 +147,14 @@ export function SchoolChatbotCompanion({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen, inline, mode]);
 
+  // the phone dock's "Ask the school AI" opens the companion (its floating button is hidden on phones, where the dock is)
+  useEffect(() => {
+    if (inline) return;
+    const openIt = () => setIsOpen(true);
+    window.addEventListener("school-ai:open", openIt);
+    return () => window.removeEventListener("school-ai:open", openIt);
+  }, [inline]);
+
   const loadSessionsList = useCallback(async () => {
     if (scope !== "authenticated") return;
     historyAbortRef.current?.abort();
@@ -377,7 +385,7 @@ export function SchoolChatbotCompanion({
 
   if (!isOpen && !inline) {
     return (
-      <div className={`fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6 ${className}`}>
+      <div className={`fixed right-4 bottom-4 z-40 max-lg:hidden sm:right-6 sm:bottom-6 ${className}`}>
         <button
           ref={launcherRef}
           type="button"

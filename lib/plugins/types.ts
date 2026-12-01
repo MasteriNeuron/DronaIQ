@@ -13,4 +13,6 @@ export interface DronaPluginManifest {
   permissions: string[];
   /** Domain-event types this plugin writes to the outbox. */
   emitsEvents: string[];
+  /** A core plugin that is sold as part of a plan: the add-on entitlement the school must hold (see lib/plans/catalog.ts). */
+  requires?: string;
 }

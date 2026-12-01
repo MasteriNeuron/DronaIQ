@@ -1,9 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import {
-  Award,
   BookOpen,
   CalendarDays,
   CheckSquare,
@@ -305,7 +303,7 @@ export function StudentDashboardClient({ identity }: StudentDashboardClientProps
         <SchoolChatbotCompanion schoolName={identity.schoolName} role={identity.role}  />
       }
     >
-      <div className="space-y-6 rounded-[26px] bg-[#FAF7F2] p-4 pb-20 sm:p-6 md:pb-6">
+      <div className="space-y-6 rounded-[26px] bg-[#FAF7F2] p-4 sm:p-6">
         {isStale && error ? (
           <PortalErrorState
             compact
@@ -349,28 +347,6 @@ export function StudentDashboardClient({ identity }: StudentDashboardClientProps
           calendarUnavailableReason={secondary?.calendarUnavailableReason ?? null}
         />
 
-        {/* Mobile bottom quick-jump navigation bar */}
-        <nav
-          aria-label="Student quick sections"
-          className="fixed inset-x-3 bottom-3 z-20 flex items-center justify-around rounded-2xl border border-[#EAE4DA] bg-[#1E293B] px-2 py-2 text-[11px] font-medium text-slate-200 shadow-lg md:hidden"
-        >
-          <Link href="#timetable" className="flex flex-col items-center gap-0.5 px-2 py-1 hover:text-white">
-            <BookOpen className="h-4 w-4 text-[#FBBF24]" aria-hidden="true" />
-            <span>Classes</span>
-          </Link>
-          <Link href="#homework" className="flex flex-col items-center gap-0.5 px-2 py-1 hover:text-white">
-            <CheckSquare className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
-            <span>Tasks</span>
-          </Link>
-          <Link href="#results" className="flex flex-col items-center gap-0.5 px-2 py-1 hover:text-white">
-            <Award className="h-4 w-4 text-[#A5B4FC]" aria-hidden="true" />
-            <span>Results</span>
-          </Link>
-          <Link href="#notices" className="flex flex-col items-center gap-0.5 px-2 py-1 hover:text-white">
-            <Megaphone className="h-4 w-4 text-[#FDBA74]" aria-hidden="true" />
-            <span>Notices</span>
-          </Link>
-        </nav>
       </div>
     </PortalShell>
   );

@@ -1,0 +1,111 @@
+name: Verify branch
+
+# Checks every pushed branch except main (main has its own verify + deploy workflow).
+# Never deploys and never uses repository secrets.
+on:
+  push:
+    branches-ignore:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write  # only to publish smoke screenshots to the ci-smoke-shots branch
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, lint, test, build
+    runs-on: ubuntu-24.04  # Playwright has no Chromium build for ubuntu-26.04 yet
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: "npm"
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+        continue-on-error: true
+        id: typecheck
+      - name: Lint
+        run: npm run lint
+        continue-on-error: true
+        id: lint
+      - name: Test
+        run: npm test
+        continue-on-error: true
+        id: test
+      - name: Build
+        id: build
+        continue-on-error: true
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+          NEXT_PUBLIC_PLATFORM_URL: https://dronaiq.in
+          NEXT_PUBLIC_APP_URL: https://dronaiq.in
+          NEXT_PUBLIC_DEMO_URL: https://demo-cbse.dronaiq.in
+          S3_PUBLIC_BASE_URL: https://media.dronaiq.in
+        run: npm run build
+      - name: Install browser for the smoke audit
+        id: browser
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          # the runner image already has Google Chrome: install only the Playwright library, no browser download
+          # the registry sometimes answers 404 for a moment: try three times
+          for n in 1 2 3; do
+            PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --no-save --no-package-lock --legacy-peer-deps playwright@1.56.1 2>&1 | tail -3
+            node -e "require.resolve('playwright')" 2>/dev/null && break
+            sleep 15
+          done
+          node -e "require.resolve('playwright')"
+          google-chrome --version
+      - name: Smoke and visual audit (public pages, desktop and phone)
+        id: smoke
+        if: steps.browser.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          NODE_ENV: production
+          NEXT_PUBLIC_SUPABASE_URL: https://xqyzctohmtlvsaklcdfv.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_JhGw4_qdDSs3CeWj820xmg_jSaTN-nH
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_JhGw4_qdDSs3CeWj820xmg_jSaTN-nH
+          NEXT_PUBLIC_PLATFORM_URL: https://dronaiq.in
+          NEXT_PUBLIC_DEMO_URL: https://demo-cbse.dronaiq.in
+          S3_PUBLIC_BASE_URL: https://media.dronaiq.in
+        run: |
+          # the same start script the server uses (pinned cores, capped threads and memory)
+          DQ_UI_FIXTURES=1 PORT=3000 nohup npm start > next-start.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null --max-time 5 http://localhost:3000/api/health && echo "server up after ${i}s" && break; sleep 1; done
+          timeout 780 node .github/smoke/smoke.mjs || echo "smoke exited with $?"
+          # footprint after the whole audit: threads (the shared plan allows 200 for GateIQ and DronaIQ together) and resident memory
+          echo "--- server footprint after the audit ---"
+          for p in $(pgrep -f "next start|next-server"); do ps -o pid=,nlwp=,rss=,args= -p "$p" | awk '{printf "pid %s threads %s rss %d MB %s %s %s\n", $1, $2, $3/1024, $4, $5, $6}'; done
+          mkdir -p smoke-out && cp next-start.log smoke-out/ || true
+          tail -40 next-start.log
+      - name: Publish screenshots to the ci-smoke-shots branch
+        if: steps.smoke.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          cd smoke-out
+          git init -q -b ci-smoke-shots
+          git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -q -m "smoke screenshots for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-smoke-shots
+      - name: Upload smoke report
+        if: always() && steps.smoke.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report
+          path: smoke-out
+          retention-days: 7
+      - name: Summary
+        run: |
+          echo "typecheck=${{ steps.typecheck.outcome }} lint=${{ steps.lint.outcome }} test=${{ steps.test.outcome }} build=${{ steps.build.outcome }}"
+          test "${{ steps.typecheck.outcome }}${{ steps.lint.outcome }}${{ steps.test.outcome }}${{ steps.build.outcome }}" = "successsuccesssuccesssuccess"

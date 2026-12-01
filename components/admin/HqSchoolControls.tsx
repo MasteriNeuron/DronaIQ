@@ -1,11 +1,10 @@
 "use client";
 import { ActionForm } from "./ActionForm";
 import { btnGhost, btnPrimary, Field, inputCls } from "./ui";
-import { creditWalletAction, extendTrialAction, setPluginAction, setStatusAction } from "@/app/hq/actions";
+import { applyPlanAction, creditWalletAction, extendTrialAction, setPluginAction, setStatusAction } from "@/app/hq/actions";
+import { ADDON_LABEL, PLAN_IDS, PLANS, SELLABLE_ADDONS, rupees, type PlanId } from "@/lib/plans/catalog";
 
-const PAID = [["fee_recovery", "Fee Recovery"], ["principal_pulse", "Principal Pulse"], ["admission_crm", "Admission CRM"], ["parent_ai", "Parent AI"], ["whatsapp_hub", "WhatsApp Hub"]] as const;
-
-export function HqSchoolControls({ id, status, plugins }: { id: string; status: string; plugins: string[] }) {
+export function HqSchoolControls({ id, status, plugins, plan, board }: { id: string; status: string; plugins: string[]; plan?: string | null; board?: string }) {
   return (
     <div className="grid gap-5 border-t border-adm-line pt-4 md:grid-cols-2">
       <ActionForm action={setStatusAction} submitLabel="Set status" resetOnSuccess={false} className="space-y-2" buttonClassName={btnPrimary}>
@@ -16,10 +15,18 @@ export function HqSchoolControls({ id, status, plugins }: { id: string; status: 
         <input type="hidden" name="tenantId" value={id} />
         <Field label="Extend by (days)"><input name="days" type="number" min={1} max={365} defaultValue={14} className={inputCls} /></Field>
       </ActionForm>
+      <ActionForm action={applyPlanAction} submitLabel="Apply plan" resetOnSuccess={false} className="space-y-2 md:col-span-2" buttonClassName={btnPrimary}>
+        <input type="hidden" name="tenantId" value={id} /><input type="hidden" name="board" value={board ?? ""} />
+        <Field label="Plan" hint="Switches on exactly this plan's add-ons (no end date) and switches off the other paid ones. Re-enable any extra add-on afterwards.">
+          <select name="plan" defaultValue={(plan as PlanId | null) ?? "foundation"} className={inputCls}>
+            {PLAN_IDS.map((p) => <option key={p} value={p}>{PLANS[p].name}{PLANS[p].offerYearly ? ` · ${rupees(PLANS[p].offerYearly!)}/yr` : " · quoted"}</option>)}
+          </select>
+        </Field>
+      </ActionForm>
       <div className="md:col-span-2">
-        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-adm-mute">Paid add-ons</p>
+        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-adm-mute">Add-ons (one at a time)</p>
         <ul className="flex flex-wrap gap-2">
-          {PAID.map(([key, label]) => {
+          {SELLABLE_ADDONS.map((key) => { const label = ADDON_LABEL[key];
             const on = plugins.includes(key);
             return (
               <li key={key}>

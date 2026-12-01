@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -5,12 +6,22 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { QUOTES } from "@/lib/marketing/catalog";
+import { buildMarketingMetadata } from "@/lib/seo/metadata";
+import { buildOrganizationSchema, buildSoftwareApplicationSchema, buildWebsiteSchema } from "@/lib/seo/schema";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { Reveal } from "@/components/marketing/Reveal";
 import { OrnamentDivider } from "@/components/marketing/HeritageArt";
 import { PlatformBento } from "@/components/marketing/PlatformBento";
 import { InteractiveThemeStage } from "@/components/marketing/InteractiveThemeStage";
 import { PulsePhone } from "@/components/marketing/PulsePhone";
 import { ContactCard } from "@/components/marketing/ContactCard";
+
+export const metadata: Metadata = buildMarketingMetadata({
+  path: "/",
+  title: { absolute: "DronaIQ — School Operating System & Websites for Indian K-12 Schools" },
+  description: "Unite your school website, CBSE Appendix IX disclosure, admissions, ClearPay fees, 4 role portals, HR payroll, and bilingual School AI on one platform.",
+  image: "default",
+});
 
 const RIBBON = [
   "4 Role Portals",
@@ -61,6 +72,25 @@ function HeroComposition() {
 export default function Home() {
   return (
     <main id="main">
+      <JsonLdScript
+        data={[
+          buildOrganizationSchema(),
+          buildWebsiteSchema(),
+          buildSoftwareApplicationSchema({
+            name: "DronaIQ School Operating System",
+            description:
+              "School operating system uniting Aurora campus websites, CBSE Appendix IX public disclosure, admissions, 4 role portals, ClearPay fee collection, double-entry accounting, HR payroll, and bilingual School AI.",
+            path: "/",
+            featureList: [
+              "4 Role Portals (Principal, Teacher, Student, Parent)",
+              "Aurora School Website & CBSE Appendix IX Disclosure",
+              "Admissions & One-Click Enrolment",
+              "ClearPay UPI Fee Collection & TallyPrime Sync",
+              "Bilingual School AI Companion & 7-Area Campus Scans",
+            ],
+          }),
+        ]}
+      />
       {/* 02 Hero */}
       <section className="dq-hero-light relative overflow-hidden">
         <div className="dq-jaali dq-jaali-light" aria-hidden />

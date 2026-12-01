@@ -19,6 +19,8 @@ export function platformAlias(pathname: string, search: string): PlatformAlias {
     const q = out.toString();
     return { kind: "redirect", to: q ? `/login?${q}` : "/login" };
   }
+  // the full FAQ lives at /faq; the older resources page points there
+  if (p === "/resources/faqs") return { kind: "redirect", to: "/faq" };
   if (p === "/admin" || p.startsWith("/admin/")) return { kind: "redirect", to: `/dashboard${p.slice("/admin".length)}${search}` };
   if (p === "/dashboard" || p.startsWith("/dashboard/")) return { kind: "rewrite", to: `/admin${p.slice("/dashboard".length)}` };
   return null;

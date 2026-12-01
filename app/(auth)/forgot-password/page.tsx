@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { ForgotForm } from "@/components/auth/AuthForms";
+import { canonicalUrl } from "@/lib/seo/platform";
 
-export const metadata: Metadata = { title: "Forgot password", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Forgot password",
+  alternates: { canonical: canonicalUrl("/forgot-password") },
+  robots: { index: false, follow: false },
+};
 
 export default function ForgotPage() {
   return (

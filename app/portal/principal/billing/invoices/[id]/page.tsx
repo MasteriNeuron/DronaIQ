@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { call, RpcError } from "@/lib/db/rpc";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -7,6 +8,11 @@ import { isPlatformAdminUser } from "@/lib/hq/server";
 import { formatIstDateTime } from "@/lib/portal/format";
 import styles from "./SubscriptionInvoice.module.css";
 import { PrintInvoiceButton } from "./PrintInvoiceButton";
+
+export const metadata: Metadata = {
+  title: "Subscription Invoice",
+  robots: { index: false, follow: false },
+};
 
 type Invoice = {
   invoice_no: string;

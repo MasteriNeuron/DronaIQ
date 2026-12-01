@@ -87,7 +87,7 @@ const FOOT: { title: string; links: [string, string][] }[] = [
       ["Guides", "/resources/guides"],
       ["CBSE Disclosure Guide", "/resources/cbse-disclosure-guide"],
       ["Privacy Guide", "/resources/dpdp-privacy-guide"],
-      ["FAQs", "/resources/faqs"],
+      ["FAQs", "/faq"],
       ["Readiness check", "/dpdp-readiness-check"],
       ["Pricing", "/pricing"],
     ],
@@ -169,7 +169,7 @@ export function MarketingFooter() {
       </div>
       <div className="relative border-t border-white/10 bg-black/10">
         <div className="mx-auto flex max-w-[84rem] flex-wrap items-center justify-between gap-3 px-5 py-4 text-xs text-white/60">
-          <p>© DronaIQ. All rights reserved.</p>
+          <p>© DronaIQ. All rights reserved. · <Link href="/site-map" className="underline-offset-2 hover:underline">Site map</Link> · <Link href="/faq" className="underline-offset-2 hover:underline">FAQ</Link></p>
           <p className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-white/80">
             <span className="dq-pulse h-2 w-2 rounded-full bg-emerald-400" />
             All systems operational
@@ -177,7 +177,7 @@ export function MarketingFooter() {
         </div>
       </div>
       <div className="dq-tricolor" />
-      <div className="dq-glass-dark fixed bottom-4 right-4 z-40 flex items-center gap-1 rounded-full bg-dq-navy/80 p-1 text-sm font-semibold text-white shadow-2xl">
+      <div className="fixed bottom-4 right-4 z-40 flex items-center gap-1 rounded-full bg-dq-navy/95 p-1 text-sm font-semibold text-white shadow-2xl ring-1 ring-white/10 backdrop-blur">
         <a
           href={waLink("Hello DronaIQ, I'd like to know more.")}
           aria-label="Chat on WhatsApp"

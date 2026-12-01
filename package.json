@@ -5,7 +5,7 @@
     "test": "vitest run",
     "dev": "next dev",
     "build": "node scripts/build.cjs",
-    "start": "next start",
+    "start": "node scripts/start-server.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "provision": "tsx --env-file=.env.local scripts/provision-tenant.ts",

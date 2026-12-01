@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import { DisclosureTable } from "@/components/site/blocks/DisclosureBlock";
 import { SchoolFrame, resolveSchoolTheme } from "@/components/site/school/SchoolSite";
 import { loadDemoSite, type SearchParams } from "@/lib/site/load";
+import { canonicalUrl } from "@/lib/seo/platform";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Sample CBSE Mandatory Public Disclosure",
+  description: "Sample CBSE Appendix IX public disclosure page for the DronaIQ demo school.",
+  alternates: { canonical: canonicalUrl("/demo/mandatory-public-disclosure") },
+  robots: { index: false, follow: true },
+};
 
 export default async function DemoDisclosure({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;

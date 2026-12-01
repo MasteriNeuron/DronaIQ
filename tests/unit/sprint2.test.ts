@@ -39,7 +39,8 @@ describe("plugin manifests", () => {
     const keys = CORE_PLUGINS.map((p) => p.key);
     expect(keys).toContain("core.admissions_enroll");
     expect(keys).toContain("core.attendance");
-    const reg = createPluginRegistry({ requireEntitlement: async () => { throw new Error("must not be consulted for core plugins"); } });
+    // the ERP is sold in plans: only the school_erp entitlement is consulted for these core modules
+    const reg = createPluginRegistry({ requireEntitlement: async (_t, k) => { if (k !== "school_erp") throw new Error(`unexpected entitlement ${k}`); } });
     await expect(reg.assertPluginEnabled("t", "core.admissions_enroll")).resolves.toBeUndefined();
     await expect(reg.assertPluginEnabled("t", "core.attendance")).resolves.toBeUndefined();
     expect(reg.get("core.attendance")!.emitsEvents).toContain("attendance.absent_marked");

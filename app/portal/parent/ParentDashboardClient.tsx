@@ -1,14 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import {
-  BookOpen,
-  CalendarCheck2,
-  GraduationCap,
-  Megaphone,
-  Users,
-} from "lucide-react";
+import { Users } from "lucide-react";
 import { AccessDeniedState } from "@/components/portal/AccessDeniedState";
 import { PortalEmptyState } from "@/components/portal/PortalEmptyState";
 import { PortalErrorState } from "@/components/portal/PortalErrorState";
@@ -349,7 +342,7 @@ export function ParentDashboardClient({ identity }: ParentDashboardClientProps) 
         <SchoolChatbotCompanion schoolName={identity.schoolName} role={identity.role} activeChild={selectedChild ? { studentId: selectedChild.student_id, name: selectedChild.full_name, classLabel: selectedChild.class, section: selectedChild.section } : null} />
       }
     >
-      <div className="space-y-6 rounded-[24px] bg-[#F5F6FA] p-4 pb-20 sm:p-6 md:pb-6">
+      <div className="space-y-6 rounded-[24px] bg-[#F5F6FA] p-4 sm:p-6">
         {isStale && error ? (
           <PortalErrorState
             compact
@@ -421,28 +414,6 @@ export function ParentDashboardClient({ identity }: ParentDashboardClientProps) 
           onAcknowledge={handleAcknowledgeAnnouncement}
         />
 
-        {/* Mobile bottom quick navigation for one-hand thumb ergonomics */}
-        <nav
-          aria-label="Parent quick sections"
-          className="fixed inset-x-3 bottom-3 z-20 flex items-center justify-around rounded-2xl border border-[#D8E3FB] bg-[#1648C7] px-2 py-2 text-[11px] font-medium text-white shadow-lg md:hidden"
-        >
-          <Link href="#attendance-fees" className="flex flex-col items-center gap-0.5 px-2 py-1 text-[#EEF3FF] hover:text-white">
-            <CalendarCheck2 className="h-4 w-4 text-[#42BDE8]" aria-hidden="true" />
-            <span>Fees &amp; Att</span>
-          </Link>
-          <Link href="#academics" className="flex flex-col items-center gap-0.5 px-2 py-1 text-[#EEF3FF] hover:text-white">
-            <GraduationCap className="h-4 w-4 text-[#F3C84B]" aria-hidden="true" />
-            <span>Results</span>
-          </Link>
-          <Link href="#homework-exams" className="flex flex-col items-center gap-0.5 px-2 py-1 text-[#EEF3FF] hover:text-white">
-            <BookOpen className="h-4 w-4 text-[#42BDE8]" aria-hidden="true" />
-            <span>Tasks</span>
-          </Link>
-          <Link href="#circulars" className="flex flex-col items-center gap-0.5 px-2 py-1 text-[#EEF3FF] hover:text-white">
-            <Megaphone className="h-4 w-4 text-[#F59A3A]" aria-hidden="true" />
-            <span>Circulars</span>
-          </Link>
-        </nav>
       </div>
     </PortalShell>
   );

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { INVITE_COOKIE, isInviteToken } from "@/lib/auth/invite";
 import { requireUser } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isPlatformAdminUser } from "@/lib/hq/server";
@@ -12,6 +14,8 @@ export const dynamic = "force-dynamic";
 export default async function OnboardingPage() {
   const user = await requireUser("/onboarding");
   if (await isPlatformAdminUser(user.id)) redirect("/hq");
+  // an invited teacher or parent joins their school instead of creating a new one
+  if (isInviteToken((await cookies()).get(INVITE_COOKIE)?.value)) redirect("/invite");
   const { count } = await createAdminClient().from("tenant_memberships").select("tenant_id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "active");
   if ((count ?? 0) > 0) redirect("/dashboard");
   const meta = (user.user_metadata ?? {}) as { school_name?: string };

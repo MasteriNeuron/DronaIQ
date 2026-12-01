@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requirePlatformAdmin } from "@/lib/hq/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { FormState } from "@/components/admin/ActionForm";
+import { PLAN_IDS, PLANS, SELLABLE_ADDONS, ADDON_LABEL, pluginsFor } from "@/lib/plans/catalog";
 
 const Id = z.string().uuid();
 const fail = (message: string): FormState => ({ ok: false, message });
@@ -28,11 +29,22 @@ export async function extendTrialAction(_: FormState, f: FormData): Promise<Form
 
 export async function setPluginAction(_: FormState, f: FormData): Promise<FormState> {
   const admin = await requirePlatformAdmin();
-  const p = z.object({ tenantId: Id, plugin: z.enum(["fee_recovery", "principal_pulse", "admission_crm", "parent_ai", "whatsapp_hub"]), enabled: z.enum(["true", "false"]) })
+  const p = z.object({ tenantId: Id, plugin: z.enum(SELLABLE_ADDONS as unknown as [string, ...string[]]), enabled: z.enum(["true", "false"]) })
     .safeParse({ tenantId: f.get("tenantId"), plugin: f.get("plugin"), enabled: f.get("enabled") });
   if (!p.success) return fail("Invalid add-on.");
   const { error } = await createAdminClient().rpc("hq_set_plugin", { p_actor: admin.id, p_tenant_id: p.data.tenantId, p_plugin: p.data.plugin, p_enabled: p.data.enabled === "true" });
-  return clean(error) ? fail(clean(error)!) : done(`${p.data.plugin} ${p.data.enabled === "true" ? "enabled" : "disabled"}.`);
+  return clean(error) ? fail(clean(error)!) : done(`${ADDON_LABEL[p.data.plugin as keyof typeof ADDON_LABEL] ?? p.data.plugin} ${p.data.enabled === "true" ? "switched on" : "switched off"}.`);
+}
+
+/** Puts a school on a plan: exactly that plan's add-ons are switched on (no end date), the other sellable ones off. */
+export async function applyPlanAction(_: FormState, f: FormData): Promise<FormState> {
+  const admin = await requirePlatformAdmin();
+  const p = z.object({ tenantId: Id, plan: z.enum(PLAN_IDS), board: z.string().max(20).optional() })
+    .safeParse({ tenantId: f.get("tenantId"), plan: f.get("plan"), board: f.get("board") ?? undefined });
+  if (!p.success) return fail("Choose a plan.");
+  const plugins = pluginsFor(p.data.plan, p.data.board);
+  const { error } = await createAdminClient().rpc("hq_apply_plan", { p_actor: admin.id, p_tenant_id: p.data.tenantId, p_plan: p.data.plan, p_plugins: plugins });
+  return clean(error) ? fail(clean(error)!) : done(`Plan set to ${PLANS[p.data.plan].name}: ${plugins.length} add-ons on.`);
 }
 
 export async function creditWalletAction(_: FormState, f: FormData): Promise<FormState> {

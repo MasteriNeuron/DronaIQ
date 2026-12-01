@@ -1,0 +1,280 @@
+/*
+ * The phone dock of every DronaIQ workspace (role portals and the school console).
+ * Colours are the DronaIQ home page combination: royal navy, saffron, ivory and gold. Change them here, in one place.
+ */
+.dock,
+.sheet {
+  --dd-navy: var(--color-dq-navy, #1b2b6b);
+  --dd-saffron: var(--color-dq-saffron, #e8541a);
+  --dd-gold: var(--color-dq-gold, #c9a24a);
+  --dd-surface: var(--color-dq-ivory, #fffaf0);
+  --dd-line: rgba(27, 43, 107, 0.14);
+  --dd-ink: #5d6178;
+  --dd-text: #1b2b6b;
+}
+
+/* ------------------------------------------------------------------ the dock */
+.spacer {
+  height: calc(5.5rem + env(safe-area-inset-bottom));
+}
+.dock {
+  position: fixed;
+  z-index: 40;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(0.6rem + env(safe-area-inset-bottom));
+  margin-inline: auto;
+  max-width: 28.75rem;
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--dd-surface) 92%, var(--dd-navy) 8%);
+  border: 1px solid var(--dd-line);
+  box-shadow: 0 18px 36px -16px rgba(27, 43, 107, 0.55), 0 4px 14px -6px rgba(0, 0, 0, 0.16);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  transition: transform 0.22s ease, opacity 0.18s ease;
+}
+/* a thin saffron-to-gold line along the top edge, the same accent as the home page header */
+.dock::before {
+  content: "";
+  position: absolute;
+  inset: 0 1.4rem auto;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--dd-saffron), var(--dd-gold), transparent);
+  opacity: 0.7;
+}
+.away {
+  transform: translateY(150%);
+  opacity: 0;
+  pointer-events: none;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.15rem;
+}
+.list > li {
+  min-width: 0;
+}
+.item,
+.itemOn {
+  width: 100%;
+  min-height: 3.5rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.2rem 0.1rem;
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  color: var(--dd-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 1.1rem;
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.18s ease;
+}
+.item > span:last-child,
+.itemOn > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.itemOn {
+  color: var(--dd-navy);
+  font-weight: 700;
+}
+.ic {
+  width: 3.1rem;
+  height: 1.9rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  transition: background 0.2s ease, transform 0.18s ease;
+}
+.itemOn .ic {
+  color: var(--dd-saffron);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--dd-navy) 13%, transparent), color-mix(in srgb, var(--dd-saffron) 20%, transparent));
+}
+.item:active .ic,
+.itemOn:active .ic {
+  transform: scale(0.92);
+}
+.item:focus-visible,
+.itemOn:focus-visible,
+.sheetLink:focus-visible,
+.sheetLinkOn:focus-visible {
+  outline: 3px solid var(--dd-saffron);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ the More sheet */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(18, 29, 77, 0.42);
+}
+.sheet {
+  position: fixed;
+  z-index: 45;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(5.4rem + env(safe-area-inset-bottom));
+  margin-inline: auto;
+  max-width: 28.75rem;
+  max-height: min(34rem, calc(100dvh - 9.5rem - env(safe-area-inset-bottom)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem;
+  border-radius: 1.4rem;
+  background: var(--dd-surface);
+  border: 1px solid var(--dd-line);
+  box-shadow: 0 24px 50px -20px rgba(18, 29, 77, 0.5);
+  animation: sheet-in 0.18s ease-out;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.1rem 0.1rem 0.4rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 1rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--dd-navy), #121d4d);
+}
+.headText {
+  min-width: 0;
+}
+.lock {
+  margin-left: auto;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+.brand {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.brand span {
+  color: var(--dd-saffron);
+}
+.headSub {
+  margin-top: 0.1rem;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.72);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.badge {
+  flex-shrink: 0;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  color: #121d4d;
+  background: var(--dd-gold);
+}
+.slot {
+  padding: 0.25rem 0.1rem 0.5rem;
+}
+.group {
+  padding: 0.15rem 0;
+}
+.group + .group {
+  border-top: 1px solid var(--dd-line);
+}
+.groupTitle {
+  margin: 0.5rem 0.8rem 0.15rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dd-saffron);
+}
+.sheetLink,
+.sheetLinkOn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.9rem;
+  padding: 0.55rem 0.8rem;
+  border: 0;
+  border-radius: 0.9rem;
+  box-sizing: border-box;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--dd-text);
+  cursor: pointer;
+}
+.sheetLink > svg,
+.sheetLinkOn > svg {
+  flex-shrink: 0;
+  color: var(--dd-ink);
+}
+.sheetLink:hover {
+  background: color-mix(in srgb, var(--dd-navy) 6%, transparent);
+}
+.sheetLinkOn {
+  color: var(--dd-navy);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--dd-navy) 10%, transparent), color-mix(in srgb, var(--dd-saffron) 15%, transparent));
+}
+.sheetLinkOn > svg {
+  color: var(--dd-saffron);
+}
+.signOut {
+  color: var(--color-dq-saffron-hover, #c23f0a);
+}
+.signOut > svg {
+  color: inherit !important;
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+/* from 1024px the desktop sidebar takes over */
+@media (min-width: 1024px) {
+  .phoneOnly {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock,
+  .ic,
+  .item,
+  .itemOn {
+    transition: none;
+  }
+  .sheet {
+    animation: none;
+  }
+}
+@media print {
+  .dock,
+  .spacer,
+  .sheet,
+  .backdrop {
+    display: none;
+  }
+}
