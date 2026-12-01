@@ -57,7 +57,13 @@ jobs:
         timeout-minutes: 8
         run: |
           # the runner image already has Google Chrome: install only the Playwright library, no browser download
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --no-save --no-package-lock --legacy-peer-deps playwright@1.56.1 2>&1 | tail -3
+          # the registry sometimes answers 404 for a moment: try three times
+          for n in 1 2 3; do
+            PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --no-save --no-package-lock --legacy-peer-deps playwright@1.56.1 2>&1 | tail -3
+            node -e "require.resolve('playwright')" 2>/dev/null && break
+            sleep 15
+          done
+          node -e "require.resolve('playwright')"
           google-chrome --version
       - name: Smoke and visual audit (public pages, desktop and phone)
         id: smoke
