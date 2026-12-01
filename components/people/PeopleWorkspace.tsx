@@ -234,6 +234,13 @@ function StudentsTab({ api, perms, invite }: { api: Api; perms: Perms; invite: I
 }
 
 function StaffTab({ api, perms, invite }: { api: Api; perms: Perms; invite: InviteFn }) {
+  const acad = useSections(api);
+  const [subjects, setSubjects] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void api<{ items: { id: string; name: string }[] }>("/api/v1/academics/subjects?limit=200").then((r) => { if (alive && r.ok) setSubjects(r.data.items); });
+    return () => { alive = false; };
+  }, [api]);
   const [rows, setRows] = useState<Staff[] | null>(null);
   const [err, setErr] = useState("");
   const [ok, setOk] = useState("");
@@ -275,15 +282,15 @@ function StaffTab({ api, perms, invite }: { api: Api; perms: Perms; invite: Invi
         </form>
       ) : null}
       {rows === null ? <p className="text-sm text-adm-mute">Loading…</p> : rows.length === 0 ? <Empty>No staff yet. Add your teachers and office staff here.</Empty> : (
-        <Table head={["Code", "Name", "Role", "Contact", "Sign-in"]}>
-          {rows.map((s) => <StaffRow key={s.id} s={s} canInvite={perms.invite} invite={invite} onError={setErr} />)}
+        <Table head={["Code", "Name", "Role", "Contact", "Sign-in", "Classes"]}>
+          {rows.map((s) => <StaffRow key={s.id} s={s} canInvite={perms.invite} invite={invite} onError={setErr} api={api} canAssign={perms.setupClasses} sessionId={acad.sessionId} sections={acad.sections} subjects={subjects} />)}
         </Table>
       )}
     </Card>
   );
 }
 
-function StaffRow({ s, canInvite, invite, onError }: { s: Staff; canInvite: boolean; invite: InviteFn; onError: (e: string) => void }) {
+function StaffRow({ s, canInvite, invite, onError, api, canAssign, sessionId, sections, subjects }: { s: Staff; canInvite: boolean; invite: InviteFn; onError: (e: string) => void; api: Api; canAssign: boolean; sessionId: string | null; sections: Section[]; subjects: { id: string; name: string }[] }) {
   const [role, setRole] = useState(s.staff_category === "teaching" ? "teacher" : "admin_staff");
   const [busy, setBusy] = useState(false);
   return (
@@ -303,7 +310,61 @@ function StaffRow({ s, canInvite, invite, onError }: { s: Staff; canInvite: bool
           </div>
         ) : <span className="text-xs text-adm-mute">{canInvite ? "Add an email or mobile to invite" : "—"}</span>}
       </Td>
+      <Td>{s.staff_category === "teaching" ? <Assignments staffId={s.id} api={api} canAssign={canAssign} sessionId={sessionId} sections={sections} subjects={subjects} onError={onError} /> : <span className="text-xs text-adm-mute">—</span>}</Td>
     </tr>
+  );
+}
+
+type Assignment = { id: string; section_id: string; subject_id: string | null; is_class_teacher: boolean };
+
+/** A teacher's classes for the current session: which section, which subject (or class teacher). Teachers see only these classes. */
+function Assignments({ staffId, api, canAssign, sessionId, sections, subjects, onError }: { staffId: string; api: Api; canAssign: boolean; sessionId: string | null; sections: Section[]; subjects: { id: string; name: string }[]; onError: (e: string) => void }) {
+  const [items, setItems] = useState<Assignment[] | null>(null);
+  const [open, setOpen] = useState(false);
+  const label = useMemo(() => new Map(sections.map((x) => [x.id, x.label])), [sections]);
+  const subj = useMemo(() => new Map(subjects.map((x) => [x.id, x.name])), [subjects]);
+  const load = useCallback(async () => {
+    if (!sessionId) { setItems([]); return; }
+    const r = await api<{ items: Assignment[] }>(`/api/v1/academics/teacher-assignments?staff_id=${staffId}&academic_session_id=${sessionId}&limit=100`);
+    setItems(r.ok ? r.data.items : []);
+  }, [api, staffId, sessionId]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- loads from the API on mount
+  useEffect(() => { void load(); }, [load]);
+
+  async function add(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const section = String(f.get("section") ?? ""), what = String(f.get("subject") ?? "");
+    if (!section || !what || !sessionId) return;
+    const body = { academic_session_id: sessionId, section_id: section, subject_id: what === "class_teacher" ? null : what, is_class_teacher: what === "class_teacher" };
+    const r = await api(`/api/v1/staff/${staffId}/assignments`, { method: "POST", body: JSON.stringify(body) });
+    if (!r.ok) onError(r.error); else { setOpen(false); void load(); }
+  }
+
+  if (items === null) return <span className="text-xs text-adm-mute">…</span>;
+  return (
+    <div className="space-y-1.5">
+      {items.length === 0 ? <span className="text-xs text-adm-mute">No classes yet</span> : (
+        <ul className="space-y-1 text-xs">
+          {items.map((a) => (
+            <li key={a.id} className="flex items-center gap-2">
+              <span>{label.get(a.section_id) ?? "Section"} · {a.is_class_teacher ? "Class teacher" : subj.get(a.subject_id ?? "") ?? "Subject"}</span>
+              {canAssign ? <button type="button" className="text-adm-mute underline hover:text-red-700" onClick={async () => { const r = await api(`/api/v1/staff/${staffId}/assignments/${a.id}`, { method: "DELETE" }); if (!r.ok) onError(r.error); void load(); }} aria-label="Remove this class">remove</button> : null}
+            </li>
+          ))}
+        </ul>
+      )}
+      {canAssign && sessionId && sections.length ? (open ? (
+        <form onSubmit={add} className="flex flex-wrap items-center gap-1.5">
+          <label className="sr-only" htmlFor={`sec-${staffId}`}>Section</label>
+          <select id={`sec-${staffId}`} name="section" required className={`${inputCls} w-auto py-1 text-xs`} defaultValue=""><option value="" disabled>Section</option>{sections.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select>
+          <label className="sr-only" htmlFor={`sub-${staffId}`}>Subject</label>
+          <select id={`sub-${staffId}`} name="subject" required className={`${inputCls} w-auto py-1 text-xs`} defaultValue=""><option value="" disabled>Subject</option><option value="class_teacher">Class teacher</option>{subjects.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+          <button type="submit" className={btnGhost}>Add</button>
+          <button type="button" className="text-xs text-adm-mute underline" onClick={() => setOpen(false)}>Cancel</button>
+        </form>
+      ) : <button type="button" className="text-xs font-medium text-adm-navy underline" onClick={() => setOpen(true)}>+ Assign a class</button>) : null}
+    </div>
   );
 }
 
