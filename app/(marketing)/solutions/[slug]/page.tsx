@@ -19,7 +19,7 @@ export const generateStaticParams = () => SOLUTIONS.map((s) => ({ slug: s.slug }
 type P = { params: Promise<{ slug: string }> };
 const DAY_ICONS = ["Sunrise", "Users", "ClipboardCheck", "BarChart3", "BellRing"];
 /** the first sentence of the value line, set large; the rest as a quieter paragraph */
-const splitLead = (text: string) => { const i = text.search(/[.!?](\s|$)/); return i > 0 && i < text.length - 1 ? [text.slice(0, i + 1), text.slice(i + 2)] : [text, ""]; };
+const splitLead = (text: string): [string, string] => { const i = text.search(/[.!?](\s|$)/); return i > 0 && i < text.length - 1 ? [text.slice(0, i + 1), text.slice(i + 2)] : [text, ""]; };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const s = solutionBySlug((await params).slug);
@@ -53,7 +53,7 @@ export default async function SolutionPage({ params }: P) {
         <div className={`mx-auto grid max-w-[84rem] items-center gap-12 px-5 py-16 md:py-24 ${visual ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : ""}`}>
           <Reveal>
             <p className="dq-eyebrow text-dq-saffron-hover">01 · What DronaIQ does for you</p>
-            <p className="dq-serif mt-5 text-3xl leading-snug text-dq-navy md:text-[2.4rem]">{lead}</p>
+            <p className={`dq-serif mt-5 leading-snug text-dq-navy ${lead.length > 160 ? "text-2xl md:text-[1.95rem]" : "text-3xl md:text-[2.4rem]"}`}>{lead}</p>
             {rest ? <p className="dq-callout mt-6 pl-5 text-[17px] leading-relaxed text-dq-charcoal/80">{rest}</p> : null}
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/signup" className="dq-btn-saffron dq-sheen inline-flex items-center gap-2 rounded-lg px-6 py-3">Try it free for 14 days<ArrowRight className="h-4 w-4" /></Link>
