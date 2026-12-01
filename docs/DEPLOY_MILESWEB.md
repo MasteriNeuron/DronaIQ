@@ -33,11 +33,12 @@ Expected: all green (387+ tests).
 
 1. **Keys.** Project Settings → API: copy the project URL, the anon key and the service-role key into `.env.local` (service-role is server-only; it is the only key that can bypass RLS).
 2. **`DATABASE_URL`.** Project Settings → Database → Connection string. Use the **direct** connection (port 5432) or the **session pooler** (5432). Do **not** use the transaction pooler (6543): migrations need session features. Put it in `.env.local` as `DATABASE_URL=postgresql://postgres:<password>@<host>:5432/postgres`.
-3. **Auth settings** (Authentication → Providers/URL Configuration):
+3. **Auth settings** (Authentication → Sign In / Providers, URL Configuration, Emails):
    - Site URL: `https://dronaiq.in`
-   - Redirect URLs: `https://dronaiq.in/auth/callback`
-   - Turn **off** "Allow new users to sign up" (schools are provisioned by you; the admin login already refuses to create users).
-   - Email templates: paste `supabase/templates/otp.html` into Magic link (and Confirm signup). Set the OTP length to 6.
+   - Redirect URLs: `https://dronaiq.in/auth/callback` and, for local testing, `http://localhost:3000/auth/callback`
+   - Keep **"Allow new users to sign up" on** and **"Confirm email" on**: schools start their free trial from `/signup` (email or Google), and invited teachers and parents create their login from the invite link. The console sign-in (`/admin/login`) still never creates users.
+   - Google: turn on the Google provider and paste the Client ID and Client secret from section 2a.
+   - Email templates (subject → file in `supabase/templates/`): Confirm signup → `signup.html`, Invite user → `invite.html`, Magic link → `otp.html`, Change email address → `change_email.html`, Reset password → `reset_pass.html`, Reauthentication → `reauth.html`. Set the email OTP length to 6.
    - SMTP: configure custom SMTP (sender `no-reply@dronaiq.in`) and add SPF, DKIM, DMARC for `dronaiq.in`. The built-in Supabase mailer is rate-limited and not for production.
 4. **Run the migrations**:
    ```bash
@@ -56,6 +57,16 @@ Expected: all green (387+ tests).
    ```
    Demo login: `principal@demo-cbse.dronaiq.in` with the password you set. The UPI VPA `demoschool@upi` / payee `Demo CBSE Academy` are stored on the demo school's `fee_recovery` entitlement. Re-running only resets that password and keeps everything else.
    **Before real schools use the platform, change the demo password or disable the account.**
+
+## 2a. Google sign-in (Google Cloud Console)
+
+1. Create a project "DronaIQ" at console.cloud.google.com.
+2. **OAuth consent screen** (Google Auth Platform → Branding): app name DronaIQ, support email `support@dronaiq.in`, logo, home page `https://dronaiq.in`, privacy page `https://dronaiq.in/company/security`, authorised domain `dronaiq.in`. Audience: External. Scopes: only `openid`, `email`, `profile` (no verification needed for these). Publish the app (Testing mode lets only listed test users sign in).
+3. **Clients → Create client → Web application**:
+   - Authorised JavaScript origins: `https://dronaiq.in` (and `http://localhost:3000` for local testing)
+   - Authorised redirect URI: `https://xqyzctohmtlvsaklcdfv.supabase.co/auth/v1/callback` (Google returns to Supabase, which then returns to `https://dronaiq.in/auth/callback`)
+4. Copy the Client ID and Client secret into Supabase → Authentication → Providers → Google.
+5. **Check**: on `/login`, "Continue with Google" shows the account picker and lands you in your workspace.
 
 ## 3. DNS and SSL
 
@@ -178,7 +189,7 @@ It is read-only and sends no secrets. It checks `200` on `/`, `/pricing`, `/dpdp
 
 - [ ] `npm run typecheck && npm run lint && npm test && npm run build` green
 - [ ] `npm run db:migrate` shows 19 applied; `--dry-run` shows 0 pending
-- [ ] Auth: Site URL, redirect URL, signups off, OTP template, SMTP + SPF/DKIM/DMARC
+- [ ] Auth: Site URL, redirect URLs, signups on with email confirmation, Google provider, the six templates, SMTP + SPF/DKIM/DMARC
 - [ ] DNS `@`, `www`, `*` and a wildcard certificate; `https://anything.dronaiq.in` has no certificate warning
 - [ ] All section 5 variables set; `NEXT_PUBLIC_*` set **before** the build
 - [ ] `/api/health` returns 200; cron commands run by hand return JSON
