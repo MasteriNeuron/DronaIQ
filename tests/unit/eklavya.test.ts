@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { contextForPath, eklavyaHiddenOn, guessCategory, launcherOffset, priorityFor } from "@/lib/eklavya/config";
+import { contextForPath, eklavyaHiddenOn, eklavyaInDock, guessCategory, launcherOffset, priorityFor } from "@/lib/eklavya/config";
 import { ALL_FAQS, FAQ_GROUPS, faqById, plainAnswer, suggestedFaqs } from "@/lib/eklavya/faq";
 import { KNOWLEDGE, buildSystemPrompt, fallbackAnswer, parseReply, retrieve } from "@/lib/eklavya/knowledge";
 import { contactHash, fingerprintOf, hashSecret, newSession, parseCookie, secretMatches } from "@/lib/eklavya/session";
@@ -75,6 +75,11 @@ describe("Eklavya behaviour rules", () => {
   it("stays off print views, school sites and the demo school, and clears other floating buttons", () => {
     for (const p of ["/portal/print/report-card/1", "/sites/x", "/demo", "/demo/school", "/api/eklavya/chat"]) expect(eklavyaHiddenOn(p)).toBe(true);
     for (const p of ["/", "/pricing", "/dashboard", "/portal/parent", "/faq"]) expect(eklavyaHiddenOn(p)).toBe(false);
+    expect(eklavyaInDock("/portal/parent/fees")).toBe(true);
+    expect(eklavyaInDock("/dashboard/people")).toBe(true);
+    expect(eklavyaInDock("/admin/login")).toBe(false);
+    expect(eklavyaInDock("/portal/print/report-card")).toBe(false);
+    expect(eklavyaInDock("/pricing")).toBe(false);
     expect(launcherOffset("/")).toBe("bottom-20");
     expect(launcherOffset("/portal/teacher")).toBe("bottom-24");
     expect(launcherOffset("/dashboard")).toBe("bottom-5");

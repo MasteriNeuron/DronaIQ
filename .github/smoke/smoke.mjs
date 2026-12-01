@@ -12,7 +12,9 @@ console.log("fetching sitemap");
 const sm = await (await fetch(`${BASE}/sitemap.xml`, { signal: AbortSignal.timeout(30000) })).text();
 console.log("sitemap bytes", sm.length);
 const fromSitemap = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-const extra = ["/login", "/signup", "/forgot-password", "/reset-password", "/demo", "/faq", "/onboarding", "/dashboard", "/hq", "/portal/principal", "/this-page-does-not-exist"];
+const extra = ["/login", "/signup", "/forgot-password", "/reset-password", "/demo", "/faq", "/onboarding", "/dashboard", "/hq", "/portal/principal", "/this-page-does-not-exist",
+  // phone dock fixtures (served only when the server has DQ_UI_FIXTURES=1); "-more" opens the More sheet before the screenshot
+  "/dev/dock/principal", "/dev/dock/principal-more", "/dev/dock/parent-more", "/dev/dock/console", "/dev/dock/console-more"];
 const paths = [...new Set([...fromSitemap, ...extra])];
 
 const browser = await chromium.launch({ channel: "chrome" });
@@ -33,6 +35,7 @@ async function visit(ctx, vname, p) {
       // scroll through the page so scroll-triggered sections reveal before the full-page screenshot
       await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } window.scrollTo(0, 0); });
       await page.waitForTimeout(500);
+      if (p.endsWith("-more")) { await page.click('button[aria-controls="drona-dock-sheet"]', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(400); }
       const info = await page.evaluate(() => {
         const sw = document.documentElement.scrollWidth, iw = window.innerWidth;
         const wide = [...document.querySelectorAll("body *")].filter((el) => { const r = el.getBoundingClientRect(); return r.right > iw + 2 && r.width > 0 && getComputedStyle(el).position !== "fixed"; }).slice(0, 5).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(" ").slice(0, 3).join(".")} right=${Math.round(el.getBoundingClientRect().right)}`);

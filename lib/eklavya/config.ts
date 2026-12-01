@@ -42,6 +42,16 @@ export function eklavyaHiddenOn(raw: string | null | undefined): boolean {
   return under(path, "/portal/print") || under(path, "/api") || under(path, "/sites") || under(path, "/demo");
 }
 
+/**
+ * Pages with the phone dock (the role portals and the school console): there the dock's More sheet opens Eklavya, so the floating
+ * launcher is hidden on phones and never sits on top of the dock. The console sign-in page has no dock.
+ */
+export function eklavyaInDock(raw: string | null | undefined): boolean {
+  const path = (raw ?? "").split(/[?#]/)[0]!.toLowerCase();
+  if (under(path, "/admin/login")) return false;
+  return (under(path, "/portal") && !under(path, "/portal/print")) || under(path, "/dashboard") || under(path, "/admin");
+}
+
 /** Where the launcher sits: above the marketing WhatsApp bar, above the school AI companion in portals, else in the corner. */
 export function launcherOffset(raw: string | null | undefined): "bottom-5" | "bottom-20" | "bottom-24" {
   const path = (raw ?? "").split(/[?#]/)[0]!.toLowerCase();

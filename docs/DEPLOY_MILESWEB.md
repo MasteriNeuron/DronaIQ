@@ -107,6 +107,8 @@ Optional: `EMAIL_FROM` (default `DronaIQ <no-reply@dronaiq.in>`), `NOTIFICATION_
 
 Eklavya (DronaIQ's support assistant, `/api/eklavya/*`): `DEEPSEEK_API_KEY` (required for AI answers; without it Eklavya answers from the FAQ only), `DEEPSEEK_MODEL` (default `deepseek-chat`), `DEEPSEEK_BASE_URL` (default `https://api.deepseek.com`), `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ADMIN_CHAT_ID` (new-ticket, live-chat and abuse alerts to the team; optional), `EKLAVYA_TELEGRAM_BOT` (the bot's username without `@`, for the "Talk to a person" Telegram link; optional, WhatsApp is always offered via `NEXT_PUBLIC_MARKETING_WHATSAPP`), `NEXT_PUBLIC_SUPPORT_EMAIL` (default `support@dronaiq.in`). Tickets are stored in Supabase (migration 044) and listed at `/hq/support`.
 
+CI only: `DQ_UI_FIXTURES=1` turns on the phone-dock screenshot fixtures at `/dev/dock/*`. **Never set it in production**; without it those pages are a 404.
+
 Generate secrets: `openssl rand -base64 36` (secrets) and `openssl rand -base64 32` (the WhatsApp key bytes).
 
 ## 6. ADMS (eSSL / ZKTeco) push: `/iclock/cdata`

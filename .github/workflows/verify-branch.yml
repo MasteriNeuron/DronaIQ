@@ -79,7 +79,7 @@ jobs:
           NEXT_PUBLIC_DEMO_URL: https://demo-cbse.dronaiq.in
           S3_PUBLIC_BASE_URL: https://media.dronaiq.in
         run: |
-          nohup npx next start -p 3000 > next-start.log 2>&1 &
+          DQ_UI_FIXTURES=1 nohup npx next start -p 3000 > next-start.log 2>&1 &
           for i in $(seq 1 60); do curl -sf -o /dev/null --max-time 5 http://localhost:3000/api/health && echo "server up after ${i}s" && break; sleep 1; done
           timeout 780 node .github/smoke/smoke.mjs || echo "smoke exited with $?"
           mkdir -p smoke-out && cp next-start.log smoke-out/ || true

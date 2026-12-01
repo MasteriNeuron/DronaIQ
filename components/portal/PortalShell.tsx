@@ -8,10 +8,10 @@ import {
   CheckCheck,
   ChevronLeft,
   ChevronRight,
-  Menu,
   RefreshCw,
-  X,
 } from "lucide-react";
+import { DronaDock } from "@/components/nav/DronaDock";
+import { PORTAL_DOCK } from "@/components/portal-nav/dock";
 import { formatIstDateTime } from "@/lib/portal/format";
 import type { PortalNotificationItem } from "@/lib/portal/types";
 
@@ -42,7 +42,7 @@ export interface PortalShellProps {
   homeHref?: string;
   /** Compact workspace switcher shown in the header from tablet width up. */
   headerSlot?: ReactNode;
-  /** Workspace switcher shown inside the mobile navigation drawer. */
+  /** Workspace switcher shown inside the phone dock's More sheet. */
   drawerSlot?: ReactNode;
   /** Floating assistant, rendered once outside the page flow. */
   companion?: ReactNode;
@@ -69,31 +69,8 @@ export function PortalShell({
 }: PortalShellProps) {
   const pathname = usePathname();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const closeDrawerRef = useRef<HTMLButtonElement>(null);
-  const openDrawerRef = useRef<HTMLButtonElement>(null);
   const notifContainerRef = useRef<HTMLDivElement>(null);
-
-  // Prevent background scrolling when mobile drawer is open and support Escape close
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeDrawerRef.current?.focus();
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    const opener = openDrawerRef.current;
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-      // hand focus back to the button that opened the drawer
-      opener?.focus();
-    };
-  }, [mobileOpen]);
 
   // Close notification popover on outside click or Escape
   useEffect(() => {
@@ -220,66 +197,11 @@ export function PortalShell({
         ) : null}
       </aside>
 
-      {/* Mobile slide-in navigation drawer */}
-      {mobileOpen ? (
-        <div
-          className="fixed inset-0 z-50 flex lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Portal navigation drawer"
-        >
-          <button
-            type="button"
-            className="fixed inset-0 bg-[#14283F]/50 backdrop-blur-[1px]"
-            aria-label="Close navigation menu"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col bg-[#14283F] text-white shadow-xl">
-            <div className="flex h-16 items-center justify-between border-b border-white/10 px-4">
-              <div className="min-w-0">
-                <div className="font-sans text-lg font-bold tracking-tight">
-                  Drona<span className="text-[#5EEAD4]">IQ</span>
-                </div>
-                {schoolName ? (
-                  <p className="truncate text-[11px] text-slate-300">{schoolName}</p>
-                ) : null}
-              </div>
-              <button
-                ref={closeDrawerRef}
-                type="button"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Close navigation menu"
-                className="rounded-md p-2 text-slate-300 hover:bg-white/10 hover:text-white"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
-            {drawerSlot ? <div className="border-b border-white/10 p-3">{drawerSlot}</div> : null}
-            {renderNavContent(false, () => setMobileOpen(false))}
-            <div className="border-t border-white/10 px-4 py-3 text-xs text-slate-300">
-              <span>{roleLabel}</span>
-              {userLabel ? <p className="mt-0.5 truncate text-slate-400">{userLabel}</p> : null}
-            </div>
-          </aside>
-        </div>
-      ) : null}
-
       {/* Main application column */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-xs">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
-              <button
-                ref={openDrawerRef}
-                type="button"
-                onClick={() => setMobileOpen(true)}
-                aria-label="Open navigation menu"
-                aria-expanded={mobileOpen}
-                className="inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] p-2 text-[#14283F] hover:bg-[#F5F7F8] lg:hidden"
-              >
-                <Menu className="h-5 w-5" aria-hidden="true" />
-              </button>
-
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-sans text-sm font-semibold text-[#14283F] sm:text-base">
@@ -403,6 +325,13 @@ export function PortalShell({
           {children}
         </main>
       </div>
+      {(() => {
+        // the phone dock: this portal's four tabs, and everything else in its navigation under More
+        const tabs = PORTAL_DOCK[homeHref] ?? [];
+        const inTabs = new Set(tabs.map((t) => t.href));
+        const groups = navGroups.map((g) => ({ title: g.group, items: g.items.filter((i) => !inTabs.has(i.href)) }));
+        return tabs.length ? <DronaDock items={tabs} home={homeHref} groups={groups} title={schoolName} subtitle={userLabel} badge={roleLabel} slot={drawerSlot} schoolAi={Boolean(companion)} /> : null;
+      })()}
       {companion}
     </div>
   );

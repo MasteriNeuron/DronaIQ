@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { AVATAR_SRC, EKLAVYA_NAME, eklavyaHiddenOn, launcherOffset } from "@/lib/eklavya/config";
+import { AVATAR_SRC, EKLAVYA_NAME, eklavyaHiddenOn, eklavyaInDock, launcherOffset } from "@/lib/eklavya/config";
 
 /**
  * The only part of Eklavya that loads with a page: a small floating button. The chat window is downloaded the first
@@ -44,7 +44,7 @@ export default function EklavyaLauncher() {
   return (
     <>
       {mounted && <EklavyaWindow open={open} path={path} onMinimize={() => setOpen(false)} onClose={() => { setOpen(false); setMounted(false); }} />}
-      <div className={`fixed right-4 z-50 flex-col items-end gap-2 print:hidden ${formPage ? "hidden sm:flex" : "flex"} ${launcherOffset(path)} ${open ? "pointer-events-none opacity-0" : ""}`}>
+      <div className={`fixed right-4 z-50 flex-col items-end gap-2 print:hidden ${eklavyaInDock(path) ? "hidden lg:flex" : formPage ? "hidden sm:flex" : "flex"} ${launcherOffset(path)} ${open ? "pointer-events-none opacity-0" : ""}`}>
         {nudge && !open && (
           <div role="status" className="flex items-center gap-2 rounded-2xl border border-dq-line bg-white px-3.5 py-2 text-sm font-medium text-dq-navy shadow-lg">
             <span>Questions about DronaIQ? Ask {EKLAVYA_NAME} 👋</span>
