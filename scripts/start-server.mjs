@@ -12,7 +12,27 @@
  * DronaIQ is mostly static marketing pages and light database reads.
  */
 import { spawn, spawnSync } from "node:child_process";
+import { existsSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+/*
+ * 3. SETTINGS FILE. Hosts that deploy each release into a new folder (MilesWeb: ~/deploys/<commit>, ~/deploys/current) would lose a
+ *    .env file kept in the app folder on every deploy. So the server also reads ~/.dronaiq.env (or DQ_ENV_FILE): one KEY=value per line,
+ *    kept in the account's home folder, outside every release. Values set by the host's own environment panel win over the file.
+ *    The file holds secrets: keep it chmod 600; it is never part of the repository.
+ */
+const envFile = process.env.DQ_ENV_FILE || join(homedir(), ".dronaiq.env");
+if (existsSync(envFile)) {
+  const before = new Set(Object.keys(process.env));
+  const saved = { ...process.env };
+  process.loadEnvFile(envFile);
+  for (const k of before) process.env[k] = saved[k]; // the host's own settings win
+  const added = Object.keys(process.env).filter((k) => !before.has(k)).length;
+  const mode = statSync(envFile).mode & 0o077;
+  console.log(`[start-server] read ${added} settings from ${envFile}${mode ? " (warning: readable by others, run chmod 600)" : ""}`);
+}
 
 const require = createRequire(import.meta.url);
 const next = require.resolve("next/dist/bin/next");

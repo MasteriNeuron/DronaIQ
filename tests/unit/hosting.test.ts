@@ -18,6 +18,13 @@ describe("shared-hosting limits", () => {
     for (const v of ["TOKIO_WORKER_THREADS", "UV_THREADPOOL_SIZE", "MALLOC_ARENA_MAX"]) expect(s).toContain(v);
   });
 
+  it("reads a settings file kept outside every release (~/.dronaiq.env), and the host's own settings win", () => {
+    const s = read("scripts/start-server.mjs");
+    expect(s).toContain('process.env.DQ_ENV_FILE || join(homedir(), ".dronaiq.env")');
+    expect(s).toContain("process.loadEnvFile(envFile)");
+    expect(s).toMatch(/for \(const k of before\) process\.env\[k\] = saved\[k\]/);
+  });
+
   it("never builds on the server: the build runs on GitHub and is published to prod-build by hand", () => {
     expect(existsSync(join(ROOT, ".github/workflows/deploy.yml"))).toBe(false);
     const w = read(".github/workflows/build-for-milesweb.yml");
