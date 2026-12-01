@@ -7,6 +7,7 @@ import { requirePlugin } from "@/lib/entitlements";
 import { entitlementErrorResponse } from "@/lib/entitlements/guard";
 import { createRateLimiter, getClientIp, rateLimitHeaders } from "@/lib/security/rateLimiter";
 import { tenantResolver } from "@/lib/tenant";
+import { redirectToPath } from "@/lib/http/redirect";
 
 const limiter = createRateLimiter({ limit: 5, windowMs: 10 * 60_000 });
 
@@ -19,7 +20,8 @@ const Enquiry = z.object({
 });
 
 function back(request: NextRequest, status: "sent" | "invalid") {
-  return NextResponse.redirect(new URL(`/?enquiry=${status}#admissions`, request.url), 303);
+  void request;
+  return redirectToPath(`/?enquiry=${status}#admissions`);
 }
 
 export async function POST(request: NextRequest) {

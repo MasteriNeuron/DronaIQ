@@ -3,6 +3,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createRateLimiter, getClientIp, rateLimitHeaders } from "@/lib/security/rateLimiter";
 import { schoolNext } from "@/lib/auth/routing";
 import { authOrigin } from "@/lib/auth/landing";
+import { redirectToPath } from "@/lib/http/redirect";
 
 const limiter = createRateLimiter({ limit: 20, windowMs: 10 * 60_000 });
 
@@ -24,6 +25,6 @@ export async function GET(request: NextRequest) {
     provider: "google",
     options: { redirectTo: callback.toString(), skipBrowserRedirect: true, queryParams: { prompt: "select_account" } },
   });
-  if (error || !data?.url) return NextResponse.redirect(new URL("/login?error=google", request.url), 303);
+  if (error || !data?.url) return redirectToPath("/login?error=google");
   return NextResponse.redirect(data.url, 303);
 }

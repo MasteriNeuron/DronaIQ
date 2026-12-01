@@ -3,6 +3,7 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createRateLimiter, getClientIp, rateLimitHeaders } from "@/lib/security/rateLimiter";
 import { landingFor } from "@/lib/auth/landing";
+import { redirectToPath } from "@/lib/http/redirect";
 
 const limiter = createRateLimiter({ limit: 20, windowMs: 60_000 });
 const OTP_TYPES = new Set<EmailOtpType>(["signup", "invite", "magiclink", "recovery", "email_change", "email"]);
@@ -19,7 +20,7 @@ export async function GET(request: NextRequest) {
   if (!rl.allowed) return new NextResponse("Too Many Requests", { status: 429, headers: rateLimitHeaders(rl) });
 
   const sp = request.nextUrl.searchParams;
-  const fail = (reason = "auth") => NextResponse.redirect(new URL(`/login?error=${reason}`, request.url), 303);
+  const fail = (reason = "auth") => redirectToPath(`/login?error=${reason}`);
   if (sp.get("error")) return fail(sp.get("error") === "access_denied" ? "cancelled" : "auth");
 
   const next = sp.get("next");
@@ -40,8 +41,8 @@ export async function GET(request: NextRequest) {
     return fail();
   }
 
-  if (recovery || next === "/reset-password") return NextResponse.redirect(new URL("/reset-password", request.url), 303);
+  if (recovery || next === "/reset-password") return redirectToPath("/reset-password");
   const { data } = await supabase.auth.getUser();
   if (!data.user) return fail();
-  return NextResponse.redirect(new URL(await landingFor(data.user.id, next), request.url), 303);
+  return redirectToPath(await landingFor(data.user.id, next));
 }
