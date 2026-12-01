@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAuthenticatedUser } from "@/lib/auth/session";
-import { supabaseTenantStore } from "@/lib/tenant/store";
+import { tenantById } from "@/lib/tenant/memo";
 import { assertPermission, can, pickMembership, type Permission, type TenantContext } from "@/lib/auth/rbac";
 import { assertPluginEnabled } from "@/lib/plugins/registry";
 import { createAcademicsService } from "@/lib/modules/academics/service";
@@ -47,12 +47,14 @@ export async function requireTenantPermission(req: Request, permission: Permissi
   const mine = (data ?? []).map((m) => ({ tenantId: m.tenant_id as string, role: m.role as string, status: m.status as string }));
   const m = pickMembership(mine, req.headers.get("x-tenant-id"));
   if (!m) throw new ApiError(mine.some((x) => x.status === "active") ? 400 : 403, mine.some((x) => x.status === "active") ? "tenant_required" : "forbidden");
-  const tenant = await supabaseTenantStore.findTenantById(m.tenantId);
-  if (!tenant || tenant.status === "suspended") throw new ApiError(403, "forbidden");
   const ctx: TenantContext = { userId: user.id, tenantId: m.tenantId, role: m.role as TenantContext["role"] };
   const wanted = Array.isArray(permission) ? (permission as readonly Permission[]) : [permission as Permission];
   if (!wanted.some((p) => can(ctx.role, p))) assertPermission(ctx, wanted[0]!);
-  await assertPluginEnabled(ctx.tenantId, plugin ?? "core.rbac");
+  // the school check and the plugin check are independent reads: run them together, then apply both
+  const [tenant, plugin_] = await Promise.allSettled([tenantById(m.tenantId), assertPluginEnabled(ctx.tenantId, plugin ?? "core.rbac")]);
+  if (tenant.status === "rejected") throw tenant.reason;
+  if (!tenant.value || tenant.value.status === "suspended") throw new ApiError(403, "forbidden");
+  if (plugin_.status === "rejected") throw plugin_.reason;
   return ctx;
 }
 
