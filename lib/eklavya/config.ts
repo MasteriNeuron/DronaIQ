@@ -49,7 +49,7 @@ export function eklavyaHiddenOn(raw: string | null | undefined): boolean {
 export function eklavyaInDock(raw: string | null | undefined): boolean {
   const path = (raw ?? "").split(/[?#]/)[0]!.toLowerCase();
   if (under(path, "/admin/login")) return false;
-  return (under(path, "/portal") && !under(path, "/portal/print")) || under(path, "/dashboard") || under(path, "/admin");
+  return (under(path, "/portal") && !under(path, "/portal/print")) || under(path, "/dashboard") || under(path, "/admin") || under(path, "/dev/dock");
 }
 
 /** Where the launcher sits: above the marketing WhatsApp bar, above the school AI companion in portals, else in the corner. */

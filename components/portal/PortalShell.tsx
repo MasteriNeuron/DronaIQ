@@ -42,7 +42,7 @@ export interface PortalShellProps {
   homeHref?: string;
   /** Compact workspace switcher shown in the header from tablet width up. */
   headerSlot?: ReactNode;
-  /** Workspace switcher shown inside the phone dock's More sheet. */
+  /** @deprecated no longer shown: the phone dock's More sheet already names the school and role, and each role has one workspace. */
   drawerSlot?: ReactNode;
   /** Floating assistant, rendered once outside the page flow. */
   companion?: ReactNode;
@@ -63,7 +63,6 @@ export function PortalShell({
   isRefreshing = false,
   homeHref = "/portal/principal",
   headerSlot,
-  drawerSlot,
   companion,
   children,
 }: PortalShellProps) {
@@ -330,7 +329,7 @@ export function PortalShell({
         const tabs = PORTAL_DOCK[homeHref] ?? [];
         const inTabs = new Set(tabs.map((t) => t.href));
         const groups = navGroups.map((g) => ({ title: g.group, items: g.items.filter((i) => !inTabs.has(i.href)) }));
-        return tabs.length ? <DronaDock items={tabs} home={homeHref} groups={groups} title={schoolName} subtitle={userLabel} badge={roleLabel} slot={drawerSlot} schoolAi={Boolean(companion)} /> : null;
+        return tabs.length ? <DronaDock items={tabs} home={homeHref} groups={groups} title={schoolName} subtitle={userLabel} badge={roleLabel} schoolAi={Boolean(companion)} /> : null;
       })()}
       {companion}
     </div>
