@@ -44,10 +44,10 @@ export const WEBSITES_NAV: NavItem[] = [
 ];
 
 export const PHILOSOPHY_NAV: NavItem[] = [
-  { href: "/philosophy/indian-educational-heritage", label: "Indian Educational Heritage", desc: "Learning as a way of life.", icon: BookOpen },
+  { href: "/philosophy/indian-educational-heritage", label: "Indian Educational Heritage", desc: "Three thousand years of learning.", icon: BookOpen },
   { href: "/philosophy/guru-shishya-tradition", label: "Guru-Shishya Tradition", desc: "The teacher at the centre.", icon: Users },
   { href: "/company/our-approach", label: "Our Approach", desc: "How we build, and what we promise.", icon: Compass },
-  { href: "/philosophy/the-future-of-education", label: "The Future of Education", desc: "Well-run, well-connected schools.", icon: Sparkles },
+  { href: "/philosophy/the-future-of-education", label: "The Future of Education", desc: "AI that serves the teacher.", icon: Sparkles },
 ];
 
 export const RESOURCES_NAV: NavItem[] = [

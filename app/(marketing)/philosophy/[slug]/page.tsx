@@ -4,7 +4,7 @@ import { PHILOSOPHY, editorialBySlug } from "@/lib/marketing/catalog";
 import { buildMarketingMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbListSchema } from "@/lib/seo/schema";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
-import { EditorialPage } from "@/components/marketing/EditorialPage";
+import { PhilosophyPage } from "@/components/marketing/PhilosophyPage";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => PHILOSOPHY.map((p) => ({ slug: p.slug }));
@@ -33,7 +33,7 @@ export default async function Page({ params }: P) {
           { name: p.name, path: `/philosophy/${p.slug}` },
         ])}
       />
-      <EditorialPage kind="philosophy" page={p} />
+      <PhilosophyPage page={p} />
     </>
   );
 }

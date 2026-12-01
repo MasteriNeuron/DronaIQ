@@ -2117,21 +2117,74 @@ export const PHILOSOPHY: Editorial[] = [
     slug: "indian-educational-heritage",
     name: "Indian Educational Heritage",
     icon: "BookOpen",
-    tagline: "A tradition of learning that is thousands of years old.",
-    embed: "quotes",
+    eyebrow: "Our philosophy",
+    tagline: "More than three thousand years of teaching and learning, from the gurukul to today's classroom, and what it still teaches us about running a good school.",
+    facts: [
+      { value: "3,000+", label: "years of a living tradition of learning" },
+      { value: "700+", label: "years Nalanda taught scholars from across Asia" },
+      { value: "628 CE", label: "Brahmagupta sets out rules for zero" },
+      { value: "2016", label: "Nalanda named a UNESCO World Heritage Site" },
+    ],
     sections: [
       {
         h: "Learning as a way of life",
+        icon: "BookOpen",
         p: [
-          "Indian education has long treated knowledge as more than information. Vidya builds understanding, discipline, and character.",
+          "In the gurukul, a student lived with the teacher's family. Lessons did not stop when the recitation ended: tending the fire, caring for the cattle and talking at the evening meal were all part of learning.",
+          "The aim was never only to pass on facts. It was to shape a person who could think clearly, act rightly and serve others. Knowledge and character were taught together, because one without the other was thought incomplete.",
         ],
+        bullets: ["Learning by listening, repeating and questioning", "Character taught alongside knowledge", "The teacher as a guide, not only a lecturer", "Knowledge as a gift that grows when it is shared"],
+      },
+      {
+        h: "Universities the world travelled to",
+        icon: "Landmark",
+        p: [
+          "Long before universities appeared in Europe, India had great centres of higher learning. Students crossed mountains and seas to reach them, and travellers wrote that newcomers were questioned by scholars at the gate before they could enter.",
+          "These were full campuses, with lecture halls, hostels, libraries and endowments, and teachers who were famous across Asia. They studied grammar, logic, medicine, mathematics, astronomy, philosophy and the arts.",
+        ],
+        bullets: ["Takshashila, in the north-west", "Nalanda, in today's Bihar", "Vikramashila, founded by the Pala kings", "Valabhi, in today's Gujarat"],
+      },
+      {
+        h: "Ideas that changed the world",
+        icon: "Lightbulb",
+        p: [
+          "Indian scholars gave the world the decimal place-value system and rules for working with zero. Aryabhata calculated with remarkable accuracy, Panini described a whole language in rules, and the Sushruta Samhita set out surgical methods centuries ahead of their time.",
+          "Every one of these came from a culture that valued careful observation, honest record-keeping and patient teaching from one generation to the next.",
+        ],
+        bullets: ["Place value and zero", "Aryabhata's astronomy", "Panini's grammar", "Charaka and Sushruta in medicine"],
+      },
+      {
+        h: "A tradition that keeps renewing itself",
+        icon: "Sunrise",
+        p: [
+          "The tradition never stood still. Savitribai and Jyotirao Phule opened schools for girls when society said no. Rabindranath Tagore took classrooms outdoors. The National Education Policy 2020 asks schools to teach the whole child, in the languages children speak at home where possible.",
+          "Each renewal kept the core: a caring teacher, a curious student, and learning that builds character as well as skill.",
+        ],
+        bullets: ["Education for every girl and boy", "Learning that follows curiosity", "Teaching in the mother tongue", "Holistic, experiential learning"],
       },
       {
         h: "Why it shapes DronaIQ",
+        icon: "Sparkles",
         p: [
-          "We design school software for calm clarity—supporting teachers, empowering students, reassuring parents, and keeping school governance grounded in truth.",
+          "We believe a well-run school still looks like the gurukul at its best: the teacher's time is protected, every child is known, families are kept close, and the records are true.",
+          "So we build software that stays quiet and takes work away. Registers, fee receipts, report cards and disclosures run themselves, and the people in the school get back to what matters: teaching and learning.",
         ],
       },
+    ],
+    flow: {
+      title: "The four quarters of learning",
+      intro: "A traditional verse says a student learns a quarter from the teacher, a quarter alone, a quarter from classmates and a quarter with time. DronaIQ supports all four.",
+      steps: [
+        { icon: "UserCheck", title: "From the teacher", text: "The Teacher Workspace keeps lessons, homework and marks in one calm place." },
+        { icon: "Lightbulb", title: "By one's own effort", text: "Students see their own homework, results and progress, and can ask the School AI." },
+        { icon: "Users", title: "From classmates", text: "Houses, clubs and co-curricular life are part of the record, not an afterthought." },
+        { icon: "Clock", title: "With time", text: "Progress is kept term after term, so growth over years is visible." },
+      ],
+    },
+    faqs: [
+      { q: "Is DronaIQ a religious product?", a: "No. DronaIQ draws on India's educational heritage as culture and history. The verses on our site are shown with their traditional sources, and the platform works for every school, of any board and any faith." },
+      { q: "Do schools have to use a heritage design?", a: "No. Your school website can use any of our themes, from heritage styles like Gurukul Amber to modern ones like Linear Teal, and your content stays the same when you switch." },
+      { q: "Where does the name DronaIQ come from?", a: "It honours Dronacharya, the great teacher of the Mahabharata. Our AI assistant is named Eklavya, after the student who learned through devotion and practice." },
     ],
     cta: { label: "Explore the platform", href: "/platform" },
   },
@@ -2139,36 +2192,152 @@ export const PHILOSOPHY: Editorial[] = [
     slug: "guru-shishya-tradition",
     name: "The Guru-Shishya Tradition",
     icon: "Users",
-    tagline: "Protecting the teacher's time and the student's growth at the heart of every school.",
+    eyebrow: "Our philosophy",
+    tagline: "The teacher at the centre, the student at heart. An ancient bond between teacher and learner, and why every DronaIQ screen is built to protect it.",
+    facts: [
+      { value: "Guru", label: "the one who removes darkness" },
+      { value: "Shishya", label: "the one who is ready to learn" },
+      { value: "Parampara", label: "knowledge passed on, unbroken" },
+      { value: "Saha", label: "teacher and student, together" },
+    ],
     sections: [
       {
-        h: "Tools that serve the classroom, never complicate it",
+        h: "What the word guru means",
+        icon: "Lightbulb",
         p: [
-          "Teachers belong with students, not trapped inside manual registers or mark-collation sheets.",
+          "In the traditional meaning, 'gu' is darkness and 'ru' is what removes it. A guru is not simply someone who knows more. A guru is someone who leads another person out of confusion and into understanding.",
+          "That is why Indian families still touch a teacher's feet, and why Guru Purnima is celebrated across the country. The respect is for the work of lighting another mind.",
         ],
+        bullets: ["A guide, not only an instructor", "Respect earned through care", "Teaching by example", "Responsibility for the whole student"],
       },
       {
-        h: "Where DronaIQ fits",
+        h: "A bond that runs both ways",
+        icon: "HeartHandshake",
         p: [
-          "DronaIQ unifies the Teacher, Student, Parent, and Principal workspaces alongside complete school operations so every role works calmly from shared truth.",
+          "The Bhagavad Gita says a student learns through humility, sincere questions and service. The teacher, in turn, gives time, patience and honest correction. Neither side works alone.",
+          "Before a lesson, teacher and student traditionally recite the Saha Navavatu together, asking that both be protected, both be nourished and both work with energy. It is a promise of partnership.",
+        ],
+        bullets: ["The student brings humility and questions", "The teacher brings patience and example", "Both are responsible for learning", "Correction is given with care"],
+      },
+      {
+        h: "Teachers and students India remembers",
+        icon: "Users",
+        p: [
+          "Dronacharya taught the princes of Hastinapura, and Arjuna became the finest archer of his age through his teacher's discipline. Eklavya, turned away, learned by practising every day before a clay image of Drona. His story is about devotion, and also a reminder that no willing student should be shut out.",
+          "Sandipani taught Krishna and Sudama side by side, prince and poor boy as equals. Chanakya shaped Chandragupta into an emperor. Ramakrishna's teaching gave the world Swami Vivekananda.",
+        ],
+        bullets: ["Drona and Arjuna", "Eklavya, the self-taught archer", "Sandipani with Krishna and Sudama", "Chanakya and Chandragupta"],
+      },
+      {
+        h: "What takes teachers away from students today",
+        icon: "Clock",
+        p: [
+          "Ask any teacher where the day goes. Much of it is spent away from students: filling attendance registers, collating marks, writing report cards, answering parents' calls about fees and notices, and preparing the same circular twice.",
+          "None of this is teaching, and all of it can be lighter. Every hour spent on paperwork is an hour taken from the Guru-Shishya bond.",
+        ],
+        bullets: ["Attendance registers and roll-call", "Marks collation and report cards", "Parents' calls about fees and notices", "Circulars, forms and approvals"],
+      },
+      {
+        h: "How DronaIQ gives the time back",
+        icon: "Sparkles",
+        p: [
+          "The Teacher Workspace opens on today's classes. Roll-call takes seconds. Homework and marks are entered once, and report cards build themselves. Parents see attendance, fees and notices on their own phones, so fewer calls come in.",
+          "The School AI drafts circulars and replies in English or Hindi, and a person approves them before anything is sent. The teacher stays in charge; the busywork does not.",
         ],
       },
     ],
-    cta: { label: "See Teacher Solution", href: "/solutions/teachers" },
+    flow: {
+      title: "A teacher's day with DronaIQ",
+      intro: "From the first bell to the last report card, the busywork moves out of the way.",
+      steps: [
+        { icon: "CalendarCheck", title: "Morning roll-call", text: "Mark the class present in seconds; parents can see it the same day." },
+        { icon: "BookOpen", title: "Teach", text: "Today's timetable and sections are on one screen, nothing else." },
+        { icon: "ClipboardCheck", title: "Homework and marks", text: "Enter them once; progress for each child updates on its own." },
+        { icon: "MessageCircle", title: "Parents informed", text: "Notices and results reach families without extra calls." },
+        { icon: "Award", title: "Report cards", text: "Published report cards and A4 printouts are ready at term end." },
+      ],
+    },
+    faqs: [
+      { q: "Will DronaIQ replace teachers?", a: "No. DronaIQ removes paperwork so teachers have more time with students. The School AI only drafts; a person reads and approves everything before it is sent." },
+      { q: "Why is the AI assistant called Eklavya?", a: "Eklavya is remembered for learning through devotion and steady practice. Our assistant is there to help anyone learn how DronaIQ works, at any hour." },
+      { q: "Does DronaIQ work for teachers who are not comfortable with computers?", a: "Yes. The Teacher Workspace shows only what a teacher needs today, works on a phone, and is available in English and Hindi. Our team trains staff during onboarding." },
+    ],
+    cta: { label: "See DronaIQ for teachers", href: "/solutions/teachers" },
   },
   {
     slug: "the-future-of-education",
     name: "The Future of Education",
     icon: "Sparkles",
-    tagline: "Connected Indian campuses powered by grounded intelligence and transparent trust.",
+    eyebrow: "Our philosophy",
+    tagline: "Intelligence that serves the teacher, technology that stays quiet, and every child known by name. Our view of where Indian schools are going.",
+    facts: [
+      { value: "NEP 2020", label: "holistic, multilingual learning" },
+      { value: "2", label: "languages today: English and Hindi" },
+      { value: "AI drafts", label: "people decide" },
+      { value: "India", label: "school records stored in Mumbai" },
+    ],
     sections: [
       {
-        h: "AI built responsibly for schools",
+        h: "What will not change",
+        icon: "HeartHandshake",
         p: [
-          "From bilingual School AI Companions grounded in your own verified circulars to campus health scans that never guess 100% when records are missing, intelligence should always serve human school leadership.",
+          "Children learn best from people who care about them. No screen replaces a teacher who notices a quiet child, a coach who believes in a nervous runner, or a principal who knows every family by name.",
+          "The future of education is not less human. It is a school where people have more time for each other, because the paperwork no longer needs them.",
         ],
+        bullets: ["The teacher-student relationship", "Values taught alongside skills", "Families as partners", "Schools as communities"],
+      },
+      {
+        h: "What is changing fast",
+        icon: "Zap",
+        p: [
+          "Almost every parent now carries a smartphone. UPI made school payments instant. AI can now read and write in Indian languages. And regulators ask more of schools, from CBSE's public disclosure rules to the Digital Personal Data Protection Act, 2023.",
+          "Schools that still run on paper registers and scattered spreadsheets feel this pressure every day. The ones that connect their records feel it far less.",
+        ],
+        bullets: ["Parents expect answers on their phones", "Instant digital payments", "AI in Indian languages", "Stricter disclosure and privacy rules"],
+      },
+      {
+        h: "Our principles for AI in schools",
+        icon: "Brain",
+        p: [
+          "AI in a school must earn trust. DronaIQ's School AI answers only from the school's own records and approved circulars, and says when it does not know. Anything it writes waits for a person's approval.",
+          "Names and other identifiers are removed before a record reaches any AI model, and school data is never used to train one.",
+        ],
+        bullets: ["Grounded in your school's own records", "Says 'I don't know' rather than guess", "Drafts wait for human approval", "Never trained on children's data"],
+      },
+      {
+        h: "Connected campuses",
+        icon: "Network",
+        p: [
+          "In the school of the near future, the website, admissions desk, fee counter, classroom, staff room and parent's phone all share one set of records. Nothing is typed twice, and nothing falls between the cracks.",
+          "Leaders see what needs attention before the day begins: a class with low attendance, a certificate about to expire, an enquiry no one has called back. That is the idea behind the Principal's 9 AM Pulse.",
+        ],
+        bullets: ["One set of records for the whole school", "Early warnings, not late surprises", "Public disclosure kept current", "Accounts that always reconcile"],
+      },
+      {
+        h: "Every child known by name",
+        icon: "Users",
+        p: [
+          "Good data is not about watching children. It is about noticing them. When attendance, homework and marks for each child sit together, a teacher can see the moment a child starts slipping and step in early, kindly.",
+          "That is the oldest promise of the Guru-Shishya tradition, made easier for a school of a thousand children.",
+        ],
+        bullets: ["Attendance, homework and marks together", "Patterns noticed early", "Conversations, not punishments", "Parents kept in the loop"],
       },
     ],
-    cta: { label: "Take the Product Tour", href: "/resources/product-tour" },
+    flow: {
+      title: "How we decide what to build next",
+      intro: "We build with schools, not just for them. Every feature goes through the same four steps.",
+      steps: [
+        { icon: "Headphones", title: "Listen", text: "Principals, teachers, accountants and parents tell us where the day goes wrong." },
+        { icon: "Lightbulb", title: "Design with teachers", text: "We sketch the simplest way to fix it, and test it with real school staff." },
+        { icon: "ShieldCheck", title: "Build and check", text: "Every change is tested for accuracy, privacy and speed before release." },
+        { icon: "BadgeCheck", title: "Ship honestly", text: "Each module carries a clear status: available, add-on, in development or planned." },
+      ],
+    },
+    faqs: [
+      { q: "Will AI replace teachers?", a: "No. In DronaIQ, AI drafts and people decide. It takes paperwork off teachers' desks so they can spend more time with students." },
+      { q: "Is student data used to train AI?", a: "No. Names and identifiers are removed before a record reaches an AI model, and school data is never used to train one." },
+      { q: "What is coming next in DronaIQ?", a: "Modules that are not ready yet are marked 'In development' or 'Planned' on the platform page, such as hostel management, multi-campus roll-up and online examinations. We do not promise dates we cannot keep." },
+    ],
+    cta: { label: "Take the product tour", href: "/resources/product-tour" },
   },
 ];
