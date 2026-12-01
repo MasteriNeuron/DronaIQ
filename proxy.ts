@@ -119,8 +119,7 @@ export async function proxy(request: NextRequest) {
 
     const alias = platformAlias(pathname, search);
     if (alias?.kind === "redirect") {
-      const to = new URL(alias.to, request.url);
-      return finish(NextResponse.redirect(to, 308));
+      return finish(NextResponse.redirect(new URL(alias.to, canonicalUrl("/")), 308));
     }
     if (alias?.kind === "rewrite") return rewrite(alias.to, search);
     return finish(NextResponse.next({ request: { headers } }));
