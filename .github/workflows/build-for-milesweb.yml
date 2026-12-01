@@ -15,14 +15,14 @@ jobs:
     timeout-minutes: 30
     env:
       # public values only, baked into the browser bundle. The defaults are DronaIQ's own project URL and publishable key (public by design,
-      # the same as in verify-branch.yml); a repository variable of the same name overrides them.
-      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://xqyzctohmtlvsaklcdfv.supabase.co' }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_JhGw4_qdDSs3CeWj820xmg_jSaTN-nH' }}
-      NEXT_PUBLIC_PLATFORM_URL: ${{ vars.NEXT_PUBLIC_PLATFORM_URL || 'https://dronaiq.in' }}
-      NEXT_PUBLIC_DEMO_URL: ${{ vars.NEXT_PUBLIC_DEMO_URL || 'https://demo-cbse.dronaiq.in' }}
-      NEXT_PUBLIC_MARKETING_WHATSAPP: ${{ vars.NEXT_PUBLIC_MARKETING_WHATSAPP }}
-      NEXT_PUBLIC_SUPPORT_EMAIL: ${{ vars.NEXT_PUBLIC_SUPPORT_EMAIL || 'support@dronaiq.in' }}
-      S3_PUBLIC_BASE_URL: ${{ vars.S3_PUBLIC_BASE_URL || 'https://media.dronaiq.in' }}
+      # the same as in verify-branch.yml); a repository variable, or a repository secret, of the same name overrides them.
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://xqyzctohmtlvsaklcdfv.supabase.co' }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_JhGw4_qdDSs3CeWj820xmg_jSaTN-nH' }}
+      NEXT_PUBLIC_PLATFORM_URL: ${{ vars.NEXT_PUBLIC_PLATFORM_URL || secrets.NEXT_PUBLIC_PLATFORM_URL || 'https://dronaiq.in' }}
+      NEXT_PUBLIC_DEMO_URL: ${{ vars.NEXT_PUBLIC_DEMO_URL || secrets.NEXT_PUBLIC_DEMO_URL || 'https://demo-cbse.dronaiq.in' }}
+      NEXT_PUBLIC_MARKETING_WHATSAPP: ${{ vars.NEXT_PUBLIC_MARKETING_WHATSAPP || secrets.NEXT_PUBLIC_MARKETING_WHATSAPP }}
+      NEXT_PUBLIC_SUPPORT_EMAIL: ${{ vars.NEXT_PUBLIC_SUPPORT_EMAIL || secrets.NEXT_PUBLIC_SUPPORT_EMAIL || 'support@dronaiq.in' }}
+      S3_PUBLIC_BASE_URL: ${{ vars.S3_PUBLIC_BASE_URL || secrets.S3_PUBLIC_BASE_URL || 'https://media.dronaiq.in' }}
       PLATFORM_ROOT_DOMAIN: dronaiq.in
     steps:
       - uses: actions/checkout@v4
@@ -30,6 +30,7 @@ jobs:
         run: |
           case "$NEXT_PUBLIC_SUPABASE_URL" in *xqyzctohmtlvsaklcdfv*) ;; *) echo "::error::Set the repository variable NEXT_PUBLIC_SUPABASE_URL to the DronaIQ project URL"; exit 1;; esac
           test -n "$NEXT_PUBLIC_SUPABASE_ANON_KEY" || { echo "::error::Set the repository variable NEXT_PUBLIC_SUPABASE_ANON_KEY (the publishable key)"; exit 1; }
+          test -n "$NEXT_PUBLIC_MARKETING_WHATSAPP" || echo "::warning::NEXT_PUBLIC_MARKETING_WHATSAPP is not set: the WhatsApp buttons on dronaiq.in will not work"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
