@@ -64,5 +64,16 @@ const brokenLinks = Object.entries(linkStatus).filter(([, s]) => s >= 400 || s =
 writeFileSync(`${out}/report.json`, JSON.stringify({ base: BASE, pages: report, brokenLinks, linkCount: Object.keys(linkStatus).length }, null, 1));
 const bad = report.filter((r) => r.error || r.status >= 500 || r.errors?.length || r.overflow || r.imgs?.length);
 console.log(`pages=${report.length} internalLinks=${Object.keys(linkStatus).length} brokenLinks=${brokenLinks.length} pagesWithIssues=${bad.length}`);
+const errCount = new Map();
+for (const r of report) for (const e of r.errors ?? []) errCount.set(e, (errCount.get(e) ?? 0) + 1);
+console.log("--- console errors (count, message) ---");
+for (const [e, n] of [...errCount].sort((a, b) => b[1] - a[1]).slice(0, 25)) console.log(`${n}x ${e}`);
+const failed = new Map();
+for (const r of report) for (const f of r.failed ?? []) failed.set(f, (failed.get(f) ?? 0) + 1);
+console.log("--- failed requests ---");
+for (const [f, n] of [...failed].sort((a, b) => b[1] - a[1]).slice(0, 25)) console.log(`${n}x ${f}`);
+console.log("--- layout overflow (phone) ---");
+for (const r of report.filter((x) => x.overflow)) console.log(`[${r.view}] ${r.path} +${r.overflow}px ${(r.wide ?? []).join(" | ")}`);
+console.log("--- pages ---");
 for (const b of bad) console.log(`- [${b.view}] ${b.path} status=${b.status} overflow=${b.overflow ?? "-"} errors=${b.errors?.length ?? 0} imgs=${b.imgs?.length ?? 0} ${b.error ?? ""}`);
 for (const [l, s] of brokenLinks) console.log(`  broken link ${s} ${l}`);

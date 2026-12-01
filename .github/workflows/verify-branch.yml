@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write  # only to publish smoke screenshots to the ci-smoke-shots branch
 
 concurrency:
   group: verify-${{ github.ref }}
@@ -78,6 +78,16 @@ jobs:
           timeout 780 node .github/smoke/smoke.mjs || echo "smoke exited with $?"
           mkdir -p smoke-out && cp next-start.log smoke-out/ || true
           tail -40 next-start.log
+      - name: Publish screenshots to the ci-smoke-shots branch
+        if: steps.smoke.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          cd smoke-out
+          git init -q -b ci-smoke-shots
+          git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -q -m "smoke screenshots for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-smoke-shots
       - name: Upload smoke report
         if: always() && steps.smoke.outcome != 'skipped'
         uses: actions/upload-artifact@v4
