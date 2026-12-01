@@ -38,11 +38,13 @@ export default function EklavyaLauncher() {
   }, [openIt]);
 
   if (eklavyaHiddenOn(path)) return null;
+  // on a phone the sign-in and sign-up forms fill the screen: the launcher would cover a field, so it shows from tablet width up
+  const formPage = /^\/(login|signup|forgot-password|reset-password|invite)(\/|$)/.test(path);
 
   return (
     <>
       {mounted && <EklavyaWindow open={open} path={path} onMinimize={() => setOpen(false)} onClose={() => { setOpen(false); setMounted(false); }} />}
-      <div className={`fixed right-4 z-50 flex flex-col items-end gap-2 print:hidden ${launcherOffset(path)} ${open ? "pointer-events-none opacity-0" : ""}`}>
+      <div className={`fixed right-4 z-50 flex-col items-end gap-2 print:hidden ${formPage ? "hidden sm:flex" : "flex"} ${launcherOffset(path)} ${open ? "pointer-events-none opacity-0" : ""}`}>
         {nudge && !open && (
           <div role="status" className="flex items-center gap-2 rounded-2xl border border-dq-line bg-white px-3.5 py-2 text-sm font-medium text-dq-navy shadow-lg">
             <span>Questions about DronaIQ? Ask {EKLAVYA_NAME} 👋</span>
