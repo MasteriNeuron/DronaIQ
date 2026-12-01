@@ -31,18 +31,21 @@ export function ProductShowcase() {
             </div>
             <p className="dq-lead text-dq-charcoal/80">The principal&apos;s desk, the fee counter, the admissions office, the staff room and every parent&apos;s phone share one set of records. Tap any screen to see how that part works.</p>
           </Reveal>
-          <ul className="mt-14 grid auto-rows-[15rem] gap-4 sm:grid-cols-2 md:auto-rows-[14rem] md:grid-cols-4 lg:auto-rows-[16rem]">
+          <ul className="mt-14 grid auto-rows-[20rem] gap-5 sm:grid-cols-2 md:auto-rows-[18rem] md:grid-cols-4 lg:auto-rows-[20rem]">
             {TILES.map((t, i) => {
               const v = VISUALS[t.key];
               return (
                 <Reveal as="li" key={t.title} delay={((i % 4) + 1) as 1 | 2 | 3 | 4} className={`${SPAN[t.size]} min-h-0`}>
-                  <Link href={t.href} className="dq-shot group relative block h-full overflow-hidden rounded-[1.75rem] bg-white">
-                    <Image src={v.src} alt={v.alt} fill sizes={t.size === "small" ? "(min-width: 768px) 22vw, 100vw" : "(min-width: 768px) 46vw, 100vw"} className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.05]" />
-                    <span className="dq-shot-scrim absolute inset-0" aria-hidden />
-                    <span className="absolute inset-x-0 bottom-0 p-5 text-white">
-                      <span className={`block font-bold ${t.size === "big" ? "text-2xl" : "text-lg"}`}>{t.title}</span>
-                      <span className="mt-1 block text-sm text-white/85">{t.text}</span>
-                      <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-dq-gold-soft">See how it works<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>
+                  <Link href={t.href} className="dq-shot group flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white">
+                    <span className="relative block min-h-0 flex-1 overflow-hidden bg-dq-ivory">
+                      <Image src={v.src} alt={v.alt} fill sizes={t.size === "small" ? "(min-width: 768px) 22vw, 100vw" : "(min-width: 768px) 46vw, 100vw"} className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.05]" />
+                    </span>
+                    <span className="block border-t border-dq-line px-5 py-4">
+                      <span className="flex items-center justify-between gap-3">
+                        <span className={`font-bold text-dq-navy ${t.size === "big" ? "text-xl" : "text-base"}`}>{t.title}</span>
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-dq-saffron/10 text-dq-saffron-hover transition-colors group-hover:bg-dq-saffron group-hover:text-white"><ArrowRight className="h-4 w-4" aria-hidden /></span>
+                      </span>
+                      <span className="mt-1 block text-sm leading-snug text-dq-charcoal/75">{t.text}</span>
                     </span>
                   </Link>
                 </Reveal>

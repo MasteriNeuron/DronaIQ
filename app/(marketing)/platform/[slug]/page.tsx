@@ -107,7 +107,7 @@ export default async function ModulePage({ params }: P) {
         <ul className={`grid gap-5 sm:grid-cols-2 ${m.caps.length % 3 === 0 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
           {m.caps.map(([title, text], i) => (
             <Reveal as="li" key={title} delay={((i % 4) + 1) as 1 | 2 | 3 | 4} className="dq-glass-light group relative overflow-hidden rounded-3xl p-6">
-              <span className="dq-serif pointer-events-none absolute -right-1 -top-4 text-7xl font-semibold text-dq-saffron/15 transition-colors group-hover:text-dq-saffron/30" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
+              <span className="dq-serif pointer-events-none absolute right-5 top-3 text-6xl font-semibold text-dq-saffron/15 transition-colors group-hover:text-dq-saffron/30" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
               <span className="grid h-12 w-12 place-items-center rounded-2xl bg-dq-navy text-white shadow-[0_10px_24px_-12px_rgba(27,43,107,0.7)]">{createElement(icon(CAP_ICONS[i % CAP_ICONS.length]!), { className: "h-6 w-6", "aria-hidden": true })}</span>
               <h3 className="relative mt-4 text-lg font-bold text-dq-navy">{title}</h3>
               <p className="relative mt-2 text-[15px] leading-relaxed text-dq-charcoal/80">{text}</p>
