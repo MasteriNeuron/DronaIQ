@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { getAuthenticatedUser } from "@/lib/auth/session";
 import { can, pickMembership, type Permission, type Role } from "@/lib/auth/rbac";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { supabaseTenantStore } from "@/lib/tenant/store";
+import { tenantById } from "@/lib/tenant/memo";
 
 export interface ServerPortalSession {
   userId: string;
@@ -25,7 +25,7 @@ export async function getServerPortalSession(): Promise<ServerPortalSession | nu
   const preferred = (await cookies()).get("dq_admin_tenant")?.value ?? null;
   const picked = pickMembership((data ?? []).map((m) => ({ tenantId: m.tenant_id as string, role: m.role as string, status: m.status as string })), preferred);
   if (!picked) return null;
-  const tenant = await supabaseTenantStore.findTenantById(picked.tenantId);
+  const tenant = await tenantById(picked.tenantId);
   if (!tenant || tenant.status === "suspended") return null;
   return { userId: user.id, email: user.email ?? null, tenantId: tenant.id, tenantSlug: tenant.slug, schoolName: tenant.name, role: picked.role as Role };
 }
