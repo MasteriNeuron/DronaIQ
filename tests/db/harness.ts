@@ -22,13 +22,20 @@ const BOOTSTRAP = `
 
 export type Actor = { role: "anon" | "authenticated" | "service_role"; userId?: string };
 
-export async function createDb() {
+/** A database with every migration applied, or only those whose file name sorts before `before` (to test a migration against existing data). */
+export async function createDb(opts: { before?: string } = {}) {
   const db = new PGlite();
   await db.exec(BOOTSTRAP);
-  for (const f of readdirSync(MIGRATIONS).filter((n) => n.endsWith(".sql")).sort()) {
+  for (const f of migrationFiles().filter((n) => !opts.before || n < opts.before)) {
     await db.exec(readFileSync(join(MIGRATIONS, f), "utf8"));
   }
   return db;
+}
+
+export const migrationFiles = () => readdirSync(MIGRATIONS).filter((n) => n.endsWith(".sql")).sort();
+/** Applies one migration file to an existing database. */
+export async function applyMigration(db: PGlite, name: string) {
+  await db.exec(readFileSync(join(MIGRATIONS, name), "utf8"));
 }
 
 /** Runs `fn` as the given Postgres role with JWT claims, then restores superuser. */

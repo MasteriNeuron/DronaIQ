@@ -37,7 +37,7 @@ export interface NavItem { href: string; label: string; icon: string; needs: Cap
 /** `plugins` = any one of these unlocks the module; none active -> the "Available in Marketplace" state. */
 export const NAV: readonly NavItem[] = [
   { href: "/admin", label: "Command Centre", icon: "◆", needs: "attendance.view", plugins: [], blurb: "Today at a glance" },
-  { href: "/admin/people", label: "Students & Staff", icon: "☷", needs: "people.view", plugins: [], blurb: "Student records, staff and sign-in invitations" },
+  { href: "/admin/people", label: "Students & Staff", icon: "☷", needs: "people.view", plugins: ["school_erp"], blurb: "Student records, staff and sign-in invitations" },
   { href: "/admin/fees", label: "Fees & Tally", icon: "₹", needs: "fees.view", plugins: ["fee_recovery"], blurb: "Collect fees and keep TallyPrime in sync" },
   { href: "/admin/admissions", label: "Admissions", icon: "✦", needs: "crm.view", plugins: ["admission_crm"], blurb: "Enquiry-to-enrolment pipeline" },
   { href: "/admin/compliance", label: "Compliance", icon: "✓", needs: "cbse.view", plugins: ["cbse_disclosure", "dpdp_vault"], blurb: "CBSE Appendix IX and DPDP vault" },
@@ -60,4 +60,6 @@ export const MARKETPLACE_COPY: Record<PluginKey, string> = {
   website_core: "School website", cbse_disclosure: "CBSE Appendix IX disclosures", dpdp_vault: "DPDP consent vault", fee_recovery: "Fee recovery",
   whatsapp_hub: "WhatsApp Business hub", principal_pulse: "Principal Pulse", admission_crm: "Admission CRM", attendance_adms: "Biometric attendance (ADMS)",
   tally_connector: "TallyPrime connector", transport_compliance: "Transport compliance", parent_ai: "Parent AI",
+  school_erp: "School ERP", ai_suite: "Institutional AI", ops_intelligence: "Campus early warnings", finance_intelligence: "Financial intelligence",
+  academic_intelligence: "Academic intelligence",
 };

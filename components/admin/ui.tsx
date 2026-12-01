@@ -70,8 +70,8 @@ export function Locked({ plugin }: { plugin: PluginKey }) {
     <div className="mx-auto mt-10 max-w-md rounded-2xl border border-adm-line bg-white p-8 text-center shadow-sm" data-testid={`locked-${plugin}`}>
       <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-xl text-adm-gold" aria-hidden>🔒</div>
       <h2 className="text-xl font-semibold text-adm-navy">{MARKETPLACE_COPY[plugin]}</h2>
-      <p className="mt-2 text-sm text-adm-mute">This module is available in the DronaIQ Marketplace. Ask your DronaIQ contact to switch it on for your school.</p>
-      <Link href="/pricing" className="mt-5 inline-block rounded-lg bg-adm-navy px-4 py-2 text-sm font-medium text-white hover:bg-adm-navy-2">See plans</Link>
+      <p className="mt-2 text-sm text-adm-mute">This module is not in your school&apos;s plan yet. Upgrade the plan or add it on from Plan &amp; Billing.</p>
+      <Link href="/dashboard/billing" className="mt-5 inline-block rounded-lg bg-adm-navy px-4 py-2 text-sm font-medium text-white hover:bg-adm-navy-2">See plan &amp; add-ons</Link>
     </div>
   );
 }

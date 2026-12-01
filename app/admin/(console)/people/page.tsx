@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/admin/ui";
+import { Locked, PageHeader } from "@/components/admin/ui";
 import { PeopleWorkspace } from "@/components/people/PeopleWorkspace";
 import { requireAdmin } from "@/lib/admin/server";
 import { can } from "@/lib/auth/rbac";
@@ -13,6 +13,8 @@ export const metadata: Metadata = { title: "Students & Staff", robots: { index: 
  */
 export default async function PeoplePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const ctx = await requireAdmin("/admin/people", "people.view");
+  // students, sections and staff are the school ERP: a website-only plan does not include them
+  if (!ctx.active.has("school_erp")) return <Locked plugin="school_erp" />;
   const tab = (await searchParams).tab;
   const perms = {
     studentsWrite: can(ctx.role, "sis:write"),

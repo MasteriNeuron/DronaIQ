@@ -3,10 +3,11 @@ import { Badge, Card, PageHeader, inputCls, btnGhost } from "@/components/admin/
 import { HqSchoolControls } from "@/components/admin/HqSchoolControls";
 import { requirePlatformAdmin } from "@/lib/hq/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isPlanId, PLANS } from "@/lib/plans/catalog";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Schools · Founder HQ", robots: { index: false, follow: false } };
-interface Row { id: string; slug: string; name: string; city: string | null; state: string | null; board: string; status: string; students: number; trial_ends: string | null; plugins: string[]; wa_balance: number }
+interface Row { id: string; slug: string; name: string; city: string | null; state: string | null; board: string; status: string; students: number; trial_ends: string | null; plugins: string[]; wa_balance: number; plan: string | null }
 const TONE = { trial: "gold", active: "ok", suspended: "bad" } as const;
 
 export default async function HqSchools({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -30,8 +31,8 @@ export default async function HqSchools({ searchParams }: { searchParams: Promis
                   <span className="text-xs text-adm-mute">{s.slug}.dronaiq.in · {[s.city, s.state].filter(Boolean).join(", ")} · {s.board}</span>
                   <span className="ml-auto flex items-center gap-2"><span className="text-xs text-adm-mute">{s.students} students · WA {s.wa_balance}</span><Badge tone={TONE[s.status as keyof typeof TONE] ?? "neutral"}>{s.status}</Badge></span>
                 </summary>
-                <p className="mt-2 text-xs text-adm-mute">{s.trial_ends ? `Entitlements run until ${s.trial_ends.slice(0, 10)}. ` : ""}Enabled: {s.plugins.join(", ") || "none"}</p>
-                <div className="mt-3"><HqSchoolControls id={s.id} status={s.status} plugins={s.plugins} /></div>
+                <p className="mt-2 text-xs text-adm-mute">{s.trial_ends ? `Entitlements run until ${s.trial_ends.slice(0, 10)}. ` : ""}Plan: {s.plan && isPlanId(s.plan) ? PLANS[s.plan].name : "none recorded"}. Enabled: {s.plugins.join(", ") || "none"}</p>
+                <div className="mt-3"><HqSchoolControls id={s.id} status={s.status} plugins={s.plugins} plan={s.plan} board={s.board} /></div>
               </details>
             </Card>
           </li>
