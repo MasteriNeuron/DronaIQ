@@ -24,7 +24,7 @@ describe("search intent for every indexable page", () => {
     expect(m.title).toBe("School Fee Management Software with UPI Payments");
     expect(m.keywords).toContain("fee management software");
     expect(m.keywords).toContain("DronaIQ");
-    expect(seoFor("/pricing").title).toContain("₹1,499");
+    expect(seoFor("/pricing").title).toContain("₹6,999"); // read from lib/plans/catalog, never typed
   });
   it("the sitemap lists every indexable page once, with its preview image", () => {
     const e = getSitemapEntries();

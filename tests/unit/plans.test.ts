@@ -62,3 +62,23 @@ describe("what each plan unlocks", () => {
     expect(read("app/api/v1/chatbot/public/ask/route.ts")).toMatch(/assertPluginEnabled\(tenant\.id, "parent_ai"\)/);
   });
 });
+
+describe("plans on the public site", () => {
+  it("the offer schema lists every priced plan, with the offer prices and their end date while the offer runs", async () => {
+    const { platformOffer } = await import("@/lib/seo/schema");
+    const during = platformOffer(new Date("2027-01-10T06:00:00Z")) as { lowPrice: number; highPrice: number; offers: { price: number; priceValidUntil?: string }[] };
+    expect([during.lowPrice, during.highPrice]).toEqual([6_999, 1_56_099]);
+    expect(during.offers.every((o) => o.priceValidUntil === OFFER_ENDS)).toBe(true);
+    const after = platformOffer(new Date("2027-04-02T06:00:00Z")) as { highPrice: number; offers: { priceValidUntil?: string }[] };
+    expect(after.highPrice).toBe(2_22_999);
+    expect(after.offers.some((o) => o.priceValidUntil)).toBe(false);
+  });
+  it("the banner and popup show only during the offer, and the popup stays off the pricing page and forms", () => {
+    expect(read("components/marketing/OfferBanner.tsx")).toContain("if (!offerActive()) return null;");
+    expect(read("app/(marketing)/layout.tsx")).toContain("{offerActive() ? <OfferPopup /> : null}");
+    const popup = read("components/marketing/OfferPopup.tsx");
+    expect(popup).toMatch(/QUIET = \/\^\\\/\(pricing\|signup\|login/);
+    expect(popup).toContain("DAY_MS");
+    expect(popup).not.toMatch(/style=\{/);
+  });
+});

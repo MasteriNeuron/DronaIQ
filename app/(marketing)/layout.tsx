@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { MarketingFooter, MarketingHeader } from "@/components/marketing/MarketingChrome";
 import { ScrollProgressBar } from "@/components/marketing/ScrollProgressBar";
+import { OfferBanner } from "@/components/marketing/OfferBanner";
+import { OfferPopup } from "@/components/marketing/OfferPopup";
+import { offerActive } from "@/lib/plans/catalog";
 import { canonicalUrl, SITE_NAME, SITE_URL } from "@/lib/marketing/site";
 
 export const metadata: Metadata = {
@@ -24,9 +27,11 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
   return (
     <div data-theme="dronaiq" className="dq-surface min-h-dvh bg-dq-ivory text-dq-navy">
       <ScrollProgressBar />
+      <OfferBanner />
       <MarketingHeader />
       {children}
       <MarketingFooter />
+      {offerActive() ? <OfferPopup /> : null}
     </div>
   );
 }

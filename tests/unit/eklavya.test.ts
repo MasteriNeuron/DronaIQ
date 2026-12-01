@@ -9,6 +9,7 @@ import { checkAbuse } from "@/lib/eklavya/abuse";
 import { COMPANY, INTEGRATIONS, MODULES, PHILOSOPHY, RESOURCES, SOLUTIONS, WEBSITES } from "@/lib/marketing/catalog";
 import { INDEXABLE_PATHS } from "@/lib/seo/registry";
 import { platformAlias } from "@/lib/tenant/aliases";
+import { PLAN_IDS, PLANS } from "@/lib/plans/catalog";
 
 const pages = new Set<string>(["/", "/platform", "/pricing", "/integrations", "/signup", "/login", "/forgot-password", "/demo", "/demo/school", "/dpdp-readiness-check", "/resources/product-tour", "/faq"]);
 for (const [list, base] of [[MODULES, "platform"], [SOLUTIONS, "solutions"], [INTEGRATIONS, "integrations"], [WEBSITES, "websites"], [RESOURCES, "resources"], [COMPANY, "company"], [PHILOSOPHY, "philosophy"]] as const) for (const x of list) pages.add(`/${base}/${x.slug}`);
@@ -18,9 +19,14 @@ describe("Eklavya FAQ (the /faq page, chat chips and knowledge base share it)", 
     expect(new Set(ALL_FAQS.map((f) => f.id)).size).toBe(ALL_FAQS.length);
     for (const f of ALL_FAQS) for (const m of f.a.matchAll(/\]\((\/[^)#?]*)/g)) expect(pages.has(m[1]!), `${f.id} -> ${m[1]}`).toBe(true);
   });
-  it("quotes prices from the pricing config (no hand-typed numbers)", () => {
-    expect(faqById("how-priced")!.a).toContain("₹1,499");
-    expect(faqById("how-priced")!.a).toContain("₹6,499"); // 1,499 + 500 × 10
+  it("quotes prices from the plan catalogue (no hand-typed numbers), and the only discount is the dated launch offer", () => {
+    const a = faqById("how-priced")!.a;
+    for (const id of PLAN_IDS) { const p = PLANS[id]; if (p.offerYearly) expect(a, id).toContain(`₹${p.offerYearly.toLocaleString("en-IN")}`); }
+    expect(faqById("launch-offer")!.a).toMatch(/10% off Foundation, 20% off Growth, 30% off Scholar Pro/);
+    const pricing = KNOWLEDGE.find((d) => d.id === "pricing")!.text;
+    expect(pricing).toContain("₹2,22,999"); // the standard price, so Eklavya can explain the offer
+    expect(pricing).not.toMatch(/₹1,499|per student per month/);
+    expect(buildSystemPrompt({ context: "pricing", firstName: "A", role: "principal", school: null, question: "price?" })).toMatch(/only discount is the launch offer/);
     expect(plainAnswer("See [the page](/pricing) **now**")).toBe("See the page now");
   });
   it("offers context-aware quick questions that all exist", () => {

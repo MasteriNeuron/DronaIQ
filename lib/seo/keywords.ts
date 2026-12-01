@@ -8,7 +8,7 @@
  * "fee management software for schools", "CBSE mandatory disclosure", "school website builder"), plus the
  * role and module long-tail each page answers.
  */
-import { BASE_MONTHLY_RUPEES, PER_STUDENT_MONTHLY_RUPEES } from "@/lib/pricing/config";
+import { PLANS } from "@/lib/plans/catalog";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 export interface PageSeo { title?: string; description?: string; keywords: string[] }
@@ -25,9 +25,9 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     keywords: ["school ERP modules", "school management system features", "school ERP software India", "all-in-one school software"],
   },
   "/pricing": {
-    title: `School ERP Pricing India: ${inr(BASE_MONTHLY_RUPEES)}/mo + ${inr(PER_STUDENT_MONTHLY_RUPEES)}/Student`,
-    description: `Simple school ERP pricing for Indian schools: ${inr(BASE_MONTHLY_RUPEES)} a month plus ${inr(PER_STUDENT_MONTHLY_RUPEES)} per student, GST extra. Website, CBSE disclosure and DPDP vault included. 14-day free trial.`,
-    keywords: ["school ERP pricing", "school management software price India", "school software cost per student", "school ERP free trial", "affordable school ERP"],
+    title: `School ERP Pricing India: Plans from ${inr(PLANS.website.offerYearly!)}/Year`,
+    description: `School ERP pricing for Indian schools: website from ${inr(PLANS.website.offerYearly!)}/yr, full ERP from ${inr(PLANS.foundation.offerYearly!)}/yr, AI in Growth and Scholar Pro. 14-day free trial.`,
+    keywords: ["school ERP pricing", "school management software price India", "school ERP annual plan", "school website price India", "school ERP free trial", "affordable school ERP"],
   },
   "/faq": {
     title: "School ERP FAQ: Pricing, Trial, Portals & Support",
