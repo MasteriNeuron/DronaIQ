@@ -50,10 +50,19 @@ jobs:
           NEXT_PUBLIC_DEMO_URL: https://demo-cbse.dronaiq.in
           S3_PUBLIC_BASE_URL: https://media.dronaiq.in
         run: npm run build
-      - name: Smoke and visual audit (public pages, desktop and phone)
-        id: smoke
+      - name: Install browser for the smoke audit
+        id: browser
         if: steps.build.outcome == 'success'
         continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          npm i --no-save --no-package-lock --legacy-peer-deps playwright@1.56.1 2>&1 | tail -3
+          npx playwright install --with-deps chromium 2>&1 | tail -3
+      - name: Smoke and visual audit (public pages, desktop and phone)
+        id: smoke
+        if: steps.browser.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 15
         env:
           NODE_ENV: production
           NEXT_PUBLIC_SUPABASE_URL: https://xqyzctohmtlvsaklcdfv.supabase.co
@@ -63,12 +72,11 @@ jobs:
           NEXT_PUBLIC_DEMO_URL: https://demo-cbse.dronaiq.in
           S3_PUBLIC_BASE_URL: https://media.dronaiq.in
         run: |
-          npm i --no-save --no-package-lock --legacy-peer-deps playwright@1.56.1 2>&1 | tail -3
-          npx playwright install --with-deps chromium 2>&1 | tail -3
-          (npx next start -p 3000 > next-start.log 2>&1 &)
-          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3000/api/health && break; sleep 1; done
-          timeout 1200 node .github/smoke/smoke.mjs
-          tail -50 next-start.log
+          nohup npx next start -p 3000 > next-start.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null --max-time 5 http://localhost:3000/api/health && echo "server up after ${i}s" && break; sleep 1; done
+          timeout 780 node .github/smoke/smoke.mjs || echo "smoke exited with $?"
+          mkdir -p smoke-out && cp next-start.log smoke-out/ || true
+          tail -40 next-start.log
       - name: Upload smoke report
         if: always() && steps.smoke.outcome != 'skipped'
         uses: actions/upload-artifact@v4

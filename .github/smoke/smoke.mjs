@@ -2,13 +2,15 @@
 // failed requests, horizontal overflow (layout spilling off-screen), broken images and broken internal links,
 // and saves screenshots. Output: smoke-out/report.json + smoke-out/shots/*.jpg
 import { chromium } from "playwright";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 
 const BASE = process.env.SMOKE_BASE ?? "http://localhost:3000";
 const out = "smoke-out";
 mkdirSync(`${out}/shots`, { recursive: true });
 
-const sm = await (await fetch(`${BASE}/sitemap.xml`)).text();
+console.log("fetching sitemap");
+const sm = await (await fetch(`${BASE}/sitemap.xml`, { signal: AbortSignal.timeout(30000) })).text();
+console.log("sitemap bytes", sm.length);
 const fromSitemap = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 const extra = ["/login", "/signup", "/forgot-password", "/reset-password", "/demo", "/faq", "/onboarding", "/dashboard", "/hq", "/portal/principal", "/this-page-does-not-exist"];
 const paths = [...new Set([...fromSitemap, ...extra])];
@@ -44,6 +46,7 @@ async function visit(ctx, vname, p) {
       report.push({ view: vname, path: p, status, error: String(e).slice(0, 300), errors, failed });
     }
     await page.close();
+    appendFileSync(`${out}/pages.jsonl`, JSON.stringify(report[report.length - 1]) + "\n");
     console.log(`[${vname}] ${p} ${status}`);
 }
 for (const [vname, vp] of Object.entries(views)) {
