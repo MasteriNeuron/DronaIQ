@@ -53,7 +53,7 @@ async function visit(ctx, vname, p) {
     console.log(`[${vname}] ${p} ${status}`);
 }
 for (const [vname, vp] of Object.entries(views)) {
-  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
+  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch, reducedMotion: "reduce" });
   const queue = [...paths];
   await Promise.all(Array.from({ length: 4 }, async () => { for (let p = queue.shift(); p; p = queue.shift()) await visit(ctx, vname, p); }));
   await ctx.close();

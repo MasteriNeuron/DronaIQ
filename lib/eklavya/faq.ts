@@ -107,6 +107,16 @@ export const FAQ_GROUPS: FaqGroup[] = [
         a: "Sign in and open Plan & Billing in your dashboard. A module your plan does not include shows as \"Available in Marketplace\" in the menu; choose it there to add it. A module that is switched on appears in your menu straight away for the roles allowed to use it.",
       },
       {
+        id: "add-students",
+        q: "How do I add students and staff?",
+        a: "Sign in and open Students & Staff in your dashboard. Choose Set up classes once (Nursery to Class 12, sections A and B), then Add student with the parent's name and mobile, and Add staff for your teachers and office team. You can assign each teacher to their classes and subjects from the same page.",
+      },
+      {
+        id: "invite-people",
+        q: "How do teachers and parents get their login?",
+        a: "From Students & Staff, choose Invite next to a staff member, or Invite the parent after adding a student. DronaIQ creates a one-time link you can send on WhatsApp or email. The person opens it, signs in with Google or their email, and lands in their own portal. Links work for 7 days.",
+      },
+      {
         id: "roles-access",
         q: "Who in my school can see what?",
         a: "Access follows each person's role. Principals see everything; trustees can view but not change; admin staff handle fees, admissions, disclosures and consents; accountants handle fees and TallyPrime; teachers see their own classes and attendance. Parents and students only use their own portal.",
@@ -217,7 +227,7 @@ export function suggestedFaqs(context: string): FaqEntry[] {
     website: ["what-is-dronaiq", "how-priced", "start-trial", "see-demo"],
     pricing: ["how-priced", "add-ons", "switch-credit", "whatsapp-cost"],
     onboarding: ["start-trial", "trial-includes", "website-address", "themes"],
-    workspace: ["switch-on-module", "roles-access", "gst-invoice", "contact-support"],
+    workspace: ["add-students", "invite-people", "switch-on-module", "contact-support"],
     portal: ["portals", "forgot-password", "online-fees", "contact-support"],
     hq: ["contact-support"],
   };
