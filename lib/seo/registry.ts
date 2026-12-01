@@ -1,3 +1,4 @@
+import { POLICIES, legalHref } from "@/lib/legal/policies";
 import type { MetadataRoute } from "next";
 import { COMPANY, INTEGRATIONS, MODULES, PHILOSOPHY, RESOURCES, SOLUTIONS, WEBSITES } from "@/lib/marketing/catalog";
 import { canonicalUrl, normalizePlatformPath, SITE_URL } from "./platform";
@@ -50,6 +51,8 @@ export const INDEXABLE_ROUTES: readonly IndexableRouteEntry[] = (() => {
     { path: "/pricing", section: "pricing", changeFrequency: "weekly", priority: 0.9 },
     { path: "/faq", section: "resources", changeFrequency: "monthly", priority: 0.8 },
     { path: "/site-map", section: "resources", changeFrequency: "monthly", priority: 0.3 },
+    { path: "/support", section: "resources", changeFrequency: "monthly", priority: 0.7 },
+    ...POLICIES.map((p) => ({ path: legalHref(p.slug), section: "company" as const, changeFrequency: "monthly" as const, priority: 0.3 })),
     { path: "/dpdp-readiness-check", section: "compliance", changeFrequency: "monthly", priority: 0.8 },
   ];
 

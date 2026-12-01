@@ -3,6 +3,8 @@ import { METERED_NOTICE, SWITCH_CREDIT_NOTICE } from "@/lib/pricing/config";
 import { EXTRAS, OFFER_ENDS, OFFER_LOCK_YEARS, PLAN_IDS, PLANS, TRIAL_PLAN, offerPercent } from "@/lib/plans/catalog";
 import { CATEGORIES, CONTEXT_LABEL, EKLAVYA_NAME, LIMITS, SUPPORT_EMAIL, ROLE_LABEL, type EklavyaCategory, type EklavyaContext, type VisitorRole } from "./config";
 import { ALL_FAQS } from "./faq";
+import { POLICIES, legalHref } from "@/lib/legal/policies";
+import { COMPANY_FACTS } from "@/lib/legal/company";
 
 /**
  * Eklavya's knowledge base and retrieval (RAG). The documents are built from the same typed content the website
@@ -53,6 +55,11 @@ function buildDocs(): KnowledgeDoc[] {
       METERED_NOTICE, SWITCH_CREDIT_NOTICE,
     ]),
   });
+  for (const pol of POLICIES) {
+    const text = pol.sections.map((sec) => `${sec.h}: ${sec.blocks.map((b) => (typeof b === "string" ? b : "list" in b ? b.list.join("; ") : b.table.rows.map((r) => r.join(" - ")).join("; "))).join(" ")}`).join(" ");
+    docs.push({ id: `legal:${pol.slug}`, title: pol.title, url: legalHref(pol.slug), text: join([pol.intro, text]) });
+  }
+  docs.push({ id: "support", title: "Support", url: "/support", text: `Support hours: ${COMPANY_FACTS.supportHours}. Eklavya answers at any hour. Tickets get an EK reference number and are acknowledged within 24 hours. Targets: urgent (cannot sign in, fees or website down, data concern) within 4 working hours; high within 1 working day; normal within 2 working days. Email ${COMPANY_FACTS.supportEmail}; WhatsApp during support hours.` });
   for (const f of ALL_FAQS) docs.push({ id: `faq:${f.id}`, title: f.q, url: `/faq#${f.id}`, text: `${f.q} ${f.a}` });
   HOME_FAQS.forEach((f, n) => docs.push({ id: `home-faq:${n}`, title: f.q, url: "/faq", text: `${f.q} ${f.a}` }));
   return docs;

@@ -225,3 +225,29 @@ html { scroll-behavior: smooth; }
 
 /* launch-offer strip above the marketing header: navy to saffron, the home page colours */
 .dq-offer-strip { background: linear-gradient(90deg, #121D4D 0%, #1B2B6B 45%, #C23F0A 100%); }
+
+/* ---------- flow steps (components/marketing/EditorialBlocks.tsx): a line joins the step icons and fills with saffron on reveal ---------- */
+.dq-flow { position: relative; }
+.dq-flow-step::before { content: ""; position: absolute; background: rgba(27, 43, 107, 0.14); z-index: 0; }
+.dq-flow-step::after { content: ""; position: absolute; background: linear-gradient(90deg, #E8541A, #C9A24A); z-index: 0; transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+.dq-flow-step:last-child::before, .dq-flow-step:last-child::after { display: none; }
+/* phones: a vertical line from each icon down to the next */
+.dq-flow-step::before, .dq-flow-step::after { left: 27px; top: 56px; bottom: -24px; width: 2px; }
+.dq-flow-step::after { transform: scaleY(0); transform-origin: top; }
+.dq-flow[data-visible="true"] .dq-flow-step::after { transform: scaleY(1); }
+@media (min-width: 768px) {
+  .dq-flow-step::before, .dq-flow-step::after { left: calc(50% + 32px); right: calc(-50% + 32px); top: 27px; bottom: auto; width: auto; height: 2px; }
+  .dq-flow-step::after { transform: scaleX(0); transform-origin: left; }
+  .dq-flow[data-visible="true"] .dq-flow-step::after { transform: scaleX(1); }
+}
+.dq-flow[data-visible="true"] .dq-flow-step:nth-child(2)::after { transition-delay: 200ms; }
+.dq-flow[data-visible="true"] .dq-flow-step:nth-child(3)::after { transition-delay: 400ms; }
+.dq-flow[data-visible="true"] .dq-flow-step:nth-child(4)::after { transition-delay: 600ms; }
+.dq-flow[data-visible="true"] .dq-flow-step:nth-child(5)::after { transition-delay: 800ms; }
+.dq-flow-dot { transition: transform 300ms ease, box-shadow 300ms ease; }
+.dq-flow-step:hover .dq-flow-dot { transform: translateY(-3px); box-shadow: 0 14px 28px -14px rgba(232, 84, 26, 0.6); }
+@media (prefers-reduced-motion: reduce) { .dq-flow-step::after { transition: none; transform: none !important; } }
+
+/* ---------- legal and policy pages ---------- */
+.dq-policy h2 { scroll-margin-top: 7rem; }
+.dq-policy p, .dq-policy li { line-height: 1.75; }

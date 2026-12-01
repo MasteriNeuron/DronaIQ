@@ -1436,12 +1436,24 @@ export const integrationBySlug = (s: string) => INTEGRATIONS.find((x) => x.slug 
 
 // ---------------- Editorial pages ----------------
 export type Embed = "themes" | "form" | "faqs" | "tour" | "demos" | "quotes";
+/** A card with an icon: used for highlights and flow steps. `icon` is a key of components/marketing/icons. */
+export interface IconCard { icon: string; title: string; text: string }
 export interface Editorial {
   slug: string;
   name: string;
   icon: string;
   tagline: string;
-  sections: { h: string; p: string[] }[];
+  /** Short line above the title in the hero. */
+  eyebrow?: string;
+  /** Three or four headline facts shown in a strip under the hero. */
+  facts?: { value: string; label: string }[];
+  /** Icon cards shown before the sections. */
+  highlights?: { title: string; intro?: string; items: IconCard[] };
+  sections: { h: string; p: string[]; icon?: string; bullets?: string[] }[];
+  /** A step-by-step flow, drawn as connected, animated steps. */
+  flow?: { title: string; intro?: string; steps: IconCard[] };
+  /** Questions answered on this page. */
+  faqs?: Faq[];
   embed?: Embed;
   cta: { label: string; href: string };
 }
@@ -1550,73 +1562,146 @@ export const RESOURCES: Editorial[] = [
     slug: "guides",
     name: "Guides",
     icon: "BookOpen",
-    tagline: "Practical guides written for school principals, administrators, and accounts teams.",
+    eyebrow: "Learn",
+    tagline: "Practical, step-by-step guides for principals, administrators and accounts teams, written for Indian schools.",
+    highlights: {
+      title: "Start with the guide you need",
+      items: [
+        { icon: "FileCheck", title: "CBSE Appendix IX disclosure", text: "What the mandatory public disclosure must contain, and a routine that keeps it current all year." },
+        { icon: "Lock", title: "DPDP and children's data", text: "What India's data protection law asks of schools, and how to meet it without extra paperwork." },
+        { icon: "Route", title: "Product tour", text: "A walk through every DronaIQ workspace, from the website to the principal's Command Centre." },
+        { icon: "HelpCircle", title: "FAQ", text: "Plans, the trial, modules, sign-in and support, answered in plain words." },
+      ],
+    },
     sections: [
       {
-        h: "Start here",
-        p: [
-          "Clear operational guides created for Indian K-12 leadership teams—covering CBSE Appendix IX readiness and child-data consent governance.",
-        ],
+        h: "Setting up DronaIQ in your school",
+        icon: "Rocket",
+        p: ["A first week that works for most schools: choose your website theme, add classes and sections, import students with their parents, add staff, and send invitation links. Fees, exams and the AI can follow once the basics run smoothly."],
+        bullets: ["Day 1: website and classes", "Day 2: students and parents", "Day 3: staff and invitations", "Week 2: fees, exams, AI"],
       },
     ],
+    flow: {
+      title: "Your first week on DronaIQ",
+      steps: [
+        { icon: "Globe", title: "Website", text: "Choose a theme and publish your school's pages." },
+        { icon: "Layers", title: "Classes", text: "Set up classes and sections in one click." },
+        { icon: "UserPlus", title: "Students", text: "Add students with their parents, or import a sheet." },
+        { icon: "Users", title: "Invite", text: "Send each teacher and parent their sign-in link." },
+      ],
+    },
     cta: { label: "Read the CBSE disclosure guide", href: "/resources/cbse-disclosure-guide" },
   },
   {
     slug: "cbse-disclosure-guide",
     name: "CBSE Disclosure Guide",
     icon: "FileCheck",
-    tagline: "What the mandatory public disclosure covers, and how to keep Appendix IX current.",
+    eyebrow: "Compliance",
+    tagline: "What CBSE's mandatory public disclosure (Appendix IX) covers, why it falls out of date, and a routine that keeps your school inspection-ready all year.",
+    facts: [
+      { value: "Appendix IX", label: "The CBSE disclosure format" },
+      { value: "60/30/7", label: "Day reminders before expiry" },
+      { value: "1 place", label: "For every certificate" },
+      { value: "Live", label: "On your school website" },
+    ],
+    highlights: {
+      title: "What the disclosure covers",
+      items: [
+        { icon: "Building2", title: "General information", text: "School name, affiliation and school codes, address, principal and contact details." },
+        { icon: "FileText", title: "Documents and certificates", text: "Affiliation letter, society or trust registration, NOC, recognition, building safety, fire, water and sanitation certificates." },
+        { icon: "Trophy", title: "Results and academics", text: "Board examination results for recent years, the academic calendar, and the school's fee structure." },
+        { icon: "Users", title: "Staff and infrastructure", text: "Teacher numbers and qualifications, and campus details such as area, classrooms, laboratories and internet." },
+      ],
+    },
     sections: [
       {
-        h: "What it covers",
-        p: [
-          "CBSE-affiliated schools must keep an updated public disclosure listing general school details, safety and affiliation certificates, board results, faculty profiles, and campus infrastructure.",
-        ],
+        h: "Why disclosures go out of date",
+        icon: "Clock",
+        p: ["Most schools upload the disclosure once, as a set of PDFs, and forget it. Then a fire certificate expires, a teacher leaves, or new results arrive, and the public page quietly becomes wrong just before an inspection."],
       },
       {
-        h: "Why disclosures fall out of date",
-        p: ["Web pages often get uploaded once as static files and quietly go stale whenever safety certificates expire or staff rosters change."],
-      },
-      {
-        h: "A reliable routine",
-        p: ["Maintain certificates in one system with 60, 30, and 7-day expiry reminders synced straight to your public page."],
+        h: "A routine that keeps it current",
+        icon: "CalendarClock",
+        p: ["Keep every certificate in one place with its expiry date. DronaIQ reminds the office 60, 30 and 7 days before anything expires, and publishes the current documents to your school website automatically."],
+        bullets: ["Upload once, with expiry dates", "Automatic reminders", "Always-current public page", "History kept for inspectors"],
       },
     ],
-    cta: { label: "Run the readiness check", href: "/dpdp-readiness-check" },
+    flow: {
+      title: "How DronaIQ keeps Appendix IX current",
+      steps: [
+        { icon: "FileText", title: "Upload", text: "Add each document with its expiry date." },
+        { icon: "BellRing", title: "Remind", text: "Alerts at 60, 30 and 7 days before expiry." },
+        { icon: "FileCheck", title: "Renew", text: "Upload the new certificate in seconds." },
+        { icon: "Globe", title: "Publish", text: "Your public disclosure page updates itself." },
+      ],
+    },
+    cta: { label: "See a sample disclosure page", href: "/demo/mandatory-public-disclosure" },
   },
   {
     slug: "dpdp-privacy-guide",
     name: "DPDP & Privacy Guide",
     icon: "Lock",
-    tagline: "Children's data minimisation, guardian consent, and practical school governance.",
+    eyebrow: "Privacy",
+    tagline: "What India's Digital Personal Data Protection Act, 2023 means for schools that hold children's records, explained without legal jargon.",
+    highlights: {
+      title: "What the law asks of a school",
+      intro: "A school that decides what student, parent and staff data to collect is a Data Fiduciary under the DPDP Act. In practice that means four habits.",
+      items: [
+        { icon: "UserCheck", title: "Consent from a guardian", text: "Verifiable consent from a parent or lawful guardian before processing a child's data." },
+        { icon: "ClipboardCheck", title: "Collect only what you need", text: "Every field on a form should have a reason. Do not collect data just in case." },
+        { icon: "Eye", title: "No tracking of children", text: "No behavioural monitoring, profiling or targeted advertising aimed at children." },
+        { icon: "Scale", title: "Honour people's rights", text: "Let parents and staff see, correct and erase their data, and answer grievances on time." },
+      ],
+    },
     sections: [
       {
-        h: "Why DPDP matters for K-12 schools",
-        p: [
-          "India's Digital Personal Data Protection Act places clear duties on schools handling student records, medical profiles, campus photographs, and parent phone numbers.",
-        ],
+        h: "How DronaIQ helps",
+        icon: "ShieldCheck",
+        p: ["DronaIQ keeps each school's records isolated, records guardian consent in a ledger, blocks student photos from the public website unless consent is recorded, removes identifiers before AI processing, and keeps an audit log of sensitive changes."],
+        bullets: ["Parental consent ledger", "Photo consent before publishing", "Access, correction and erasure", "Audit log and breach process"],
       },
       {
-        h: "How DronaIQ protects children's data automatically",
-        p: [
-          "DronaIQ enforces strict per-school data isolation so no school can ever see another school's records, blocks campus photographs lacking guardian consent from public galleries, strips sensitive identifiers before AI answers, and keeps unalterable audit logs.",
-        ],
+        h: "This guide is not legal advice",
+        icon: "Gavel",
+        p: ["It is a practical summary to help school leaders get started. For decisions about your school's obligations, take advice from a qualified lawyer. Our free readiness check gives you a starting checklist."],
       },
     ],
+    flow: {
+      title: "A simple DPDP routine for your school",
+      steps: [
+        { icon: "ClipboardList", title: "List", text: "Write down what data you collect and why." },
+        { icon: "UserCheck", title: "Consent", text: "Record guardian consent at admission." },
+        { icon: "Lock", title: "Protect", text: "Limit who can see what, by role." },
+        { icon: "Scale", title: "Respond", text: "Answer access and erasure requests on time." },
+      ],
+    },
     cta: { label: "Run the readiness check", href: "/dpdp-readiness-check" },
   },
   {
     slug: "help-centre",
     name: "Help Centre",
     icon: "LifeBuoy",
-    tagline: "Answers on school onboarding, portals, integrations, and support.",
+    eyebrow: "Help",
+    tagline: "Answers for school setup, sign-in, portals, fees and integrations, and every way to reach our team.",
+    highlights: {
+      title: "Common tasks",
+      items: [
+        { icon: "UserPlus", title: "Add students and staff", text: "Dashboard, Students & Staff: set up classes once, add students with their parent, add staff and assign classes." },
+        { icon: "Mail", title: "Invite teachers and parents", text: "Choose Invite next to a person. Send the one-time link on WhatsApp or email; they sign in with Google or email." },
+        { icon: "KeyRound", title: "Sign-in problems", text: "Use Forgot password on the sign-in page, or Continue with Google. Check the spam folder for the confirmation email." },
+        { icon: "IndianRupee", title: "Fees and receipts", text: "Dashboard, Fees: generate a UPI QR, record a payment, and see what is due. Receipts sync to TallyPrime when connected." },
+        { icon: "Receipt", title: "Plan and billing", text: "Dashboard, Plan & Billing: see your plan, what is included, upgrade, and download invoices." },
+        { icon: "Plug", title: "WhatsApp, Tally, biometrics", text: "Dashboard, Integrations: connect your WhatsApp Business number, TallyPrime and attendance devices." },
+      ],
+    },
     sections: [
       {
-        h: "Reach our onboarding team",
-        p: ["Find quick answers in our FAQ, ask Eklavya (our support assistant) from the chat button on any page, or speak with our team in Hindi or English during school setup."],
+        h: "Still stuck?",
+        icon: "Headphones",
+        p: ["Ask Eklavya from the chat button on any page at any hour. If it cannot solve it, it creates a ticket for our team with an EK reference number. You can also reach us on WhatsApp or at support@dronaiq.in."],
       },
     ],
-    cta: { label: "Read the FAQ", href: "/faq" },
+    cta: { label: "Visit Support", href: "/support" },
   },
   {
     slug: "faqs",
@@ -1634,20 +1719,64 @@ export const COMPANY: Editorial[] = [
     slug: "about",
     name: "About DronaIQ",
     icon: "Compass",
-    tagline: "An AI-native operating system and digital campus platform crafted for Indian K-12 schools.",
+    eyebrow: "Who we are",
+    tagline: "DronaIQ is the School Operating System for Indian K-12 schools: a school website, an admin console, four role portals and a careful AI layer, built on one secure foundation and made in Lucknow.",
+    facts: [
+      { value: "29", label: "Modules on one foundation" },
+      { value: "4", label: "Role portals: principal, teacher, parent, student" },
+      { value: "India", label: "School records stored in Mumbai" },
+      { value: "2", label: "Languages: English and Hindi" },
+    ],
+    highlights: {
+      title: "What we believe a school deserves",
+      intro: "Indian schools run on goodwill and paperwork. Teachers fill the same register three times, fee counters reconcile by hand, and the website is a PDF from three years ago. We built DronaIQ to give that time back.",
+      items: [
+        { icon: "Layers", title: "One system, not ten", text: "Website, admissions, attendance, exams, fees, accounting, HR and campus operations share one record of every student, so nothing is typed twice." },
+        { icon: "Users", title: "A workspace for every role", text: "Principals see exceptions, teachers see today's classes, parents see their own child, and office staff see the work in front of them." },
+        { icon: "ShieldCheck", title: "Children's data, protected", text: "Each school's records are isolated, consent is recorded, and AI never sees a child's name." },
+        { icon: "Languages", title: "Made for India", text: "CBSE Appendix IX, DPDP consent, UPI fees, TallyPrime, WhatsApp and Hindi are built in, not bolted on." },
+      ],
+    },
     sections: [
       {
-        h: "Built so schools never run on disconnected spreadsheets",
+        h: "Why DronaIQ exists",
+        icon: "Lightbulb",
         p: [
-          "Most schools manage websites, admissions enquiries, attendance registers, fee counters, library books, and payroll across separate tools. DronaIQ unites your campus presence, role workspaces, finance and accounting, HR/payroll, and safe institutional AI on one shared school foundation.",
+          "The name joins Drona, the guru of the Mahabharata who taught by knowing each student, with IQ, the intelligence modern tools can add. A good school has always known its students one by one. DronaIQ helps a school of 2,000 do the same, by putting every record, signal and message in one place.",
+          "We started with the problems principals described to us: inspection-season panic over disclosure documents, fee dues discovered too late, parents calling the office for things the school already knows, and staff spending evenings on spreadsheets.",
+        ],
+        bullets: ["Less typing, more teaching", "Fewer surprises for leaders", "Clear answers for parents", "Records an inspector can trust"],
+      },
+      {
+        h: "What is live today, and what is next",
+        icon: "BadgeCheck",
+        p: [
+          "Everything on dronaiq.in marked Available works for schools today: the website, admissions, the four portals, academics and report cards, fees with UPI, accounting, HR and payroll, campus operations, the school AI and early warnings.",
+          "What is still being built, such as live bus boarding alerts, is clearly marked Planned or In development. We would rather under-promise and deliver than sell a slide.",
         ],
       },
       {
-        h: "Clear boundaries between live and upcoming tools",
+        h: "Built in India, for Indian schools",
+        icon: "MapPin",
         p: [
-          "Every available capability is live for schools today, while upcoming additions—such as live bus route boarding alerts and TRAI DLT SMS broadcasts—are clearly labelled so your team always knows what works out of the box.",
+          "DronaIQ is designed and supported from Lucknow, Uttar Pradesh. School records are stored in India, our team speaks English and Hindi, and our support hours follow the Indian school day.",
         ],
       },
+    ],
+    flow: {
+      title: "From sign-up to a running school",
+      intro: "Most schools are live within days, not months.",
+      steps: [
+        { icon: "Rocket", title: "Start free", text: "Create your school in minutes, with a website on your own address." },
+        { icon: "FileSpreadsheet", title: "Bring your data", text: "Import students, parents and staff from your existing sheets." },
+        { icon: "Users", title: "Invite your people", text: "Each teacher and parent gets a personal sign-in link." },
+        { icon: "Gauge", title: "Run the school", text: "Attendance, fees, exams and messages flow through one system." },
+      ],
+    },
+    faqs: [
+      { q: "Who is DronaIQ for?", a: "Indian K-12 schools of any board (CBSE, ICSE, State, IB), from a single campus of a few hundred students to multi-campus trusts." },
+      { q: "Where is my school's data kept?", a: "In a database in Mumbai, India, with each school's records isolated from every other school. See our Privacy Policy for the full detail." },
+      { q: "Can we start small?", a: "Yes. Many schools start with the website and admissions, then switch on the ERP and AI when they are ready. Everything you set up carries forward." },
     ],
     cta: { label: "Start free trial", href: "/signup" },
   },
@@ -1655,87 +1784,219 @@ export const COMPANY: Editorial[] = [
     slug: "why-dronaiq",
     name: "Why DronaIQ",
     icon: "Sparkles",
-    tagline: "What sets DronaIQ apart from legacy school software.",
+    eyebrow: "The difference",
+    tagline: "Most school software records what happened. DronaIQ also tells you what needs attention today, keeps you inspection-ready, and gives every parent a clear answer.",
+    facts: [
+      { value: "1", label: "Record of every student, shared by every module" },
+      { value: "7", label: "Risk areas scanned every morning" },
+      { value: "60/30/7", label: "Day reminders before a certificate expires" },
+      { value: "0", label: "Children's names sent to AI" },
+    ],
+    highlights: {
+      title: "Six reasons schools choose DronaIQ",
+      items: [
+        { icon: "Radar", title: "Early warnings, not surprises", text: "Every morning DronaIQ scans attendance, fees, documents, transport and compliance, and shows the principal only what needs action." },
+        { icon: "FileCheck", title: "Always inspection-ready", text: "CBSE Appendix IX disclosure stays current on your website, with reminders before any certificate expires." },
+        { icon: "IndianRupee", title: "Fees that collect themselves", text: "UPI QR and AutoPay, reminders on WhatsApp, and receipts that flow straight into TallyPrime." },
+        { icon: "Bot", title: "AI you can trust", text: "Answers come only from your school's approved documents, in English or Hindi, and a person approves anything that goes out." },
+        { icon: "Users", title: "Four portals, one truth", text: "Principal, teacher, parent and student each see exactly their part of the same live record." },
+        { icon: "Globe", title: "A website that sells your school", text: "Five premium themes, an admissions pipeline and Hindi pages, with no web agency needed." },
+      ],
+    },
     sections: [
       {
-        h: "One foundation, four tailored workspaces",
-        p: ["Dedicated daily portals for Principals, Teachers, Students, and Parents—connected smoothly to academics, finance, HR, and campus operations."],
+        h: "Built around the principal's day",
+        icon: "Target",
+        p: [
+          "A principal does not need fifty reports. They need to know which class missed attendance, which fees are overdue, which certificate expires this month and which parent is waiting for a reply. DronaIQ's Command Centre and the five-line daily Pulse show exactly that.",
+        ],
+        bullets: ["Exception-only dashboard", "Daily digest in five lines", "Ask questions in plain words", "Approve, don't chase"],
       },
       {
-        h: "Grounded AI & Early-Warning Health Scans",
-        p: ["Answers grounded strictly in your school's own approved circulars, plain English or Hindi Q&A on live figures, and 7-area daily health scans that never report missing records as green."],
+        h: "Honest by design",
+        icon: "Eye",
+        p: [
+          "When a department has not entered its data, DronaIQ says so instead of showing a reassuring green. Features still being built are labelled Planned. Prices are published. We think schools deserve software that tells the truth.",
+        ],
       },
       {
-        h: "Built-in privacy and financial controls",
-        p: ["Strict per-school data isolation, dual-approval refunds and payroll locks, and automatic guardian photo consent checks."],
+        h: "Priced for Indian schools",
+        icon: "Receipt",
+        p: [
+          "One annual price per school, by size, with everything in a plan included. No per-module surprises, no lock-in: your data is yours to export at any time.",
+        ],
       },
     ],
-    cta: { label: "Explore Platform", href: "/platform" },
+    faqs: [
+      { q: "How is DronaIQ different from a typical school ERP?", a: "A typical ERP stores records. DronaIQ connects them into one record per student, adds a public website and four role portals, and uses that single record to warn leaders early and answer parents accurately." },
+      { q: "Do we need an IT team?", a: "No. DronaIQ runs in the browser. Our team and Eklavya, our support assistant, help with setup, and Turnkey launch is available if you want us to do it with you." },
+    ],
+    cta: { label: "See the plans", href: "/pricing" },
   },
   {
     slug: "our-approach",
     name: "Our Approach",
     icon: "Layers",
-    tagline: "Ship what works, keep school records honest, and respect teacher and principal time.",
+    eyebrow: "How we work",
+    tagline: "We ship what works, keep school records honest, respect a teacher's time, and move at the pace a school can adopt.",
+    highlights: {
+      title: "Four principles behind every feature",
+      items: [
+        { icon: "Clock", title: "Respect people's time", text: "If a teacher has to enter something twice, we have failed. Every screen is designed around the fewest taps for the most common task." },
+        { icon: "Eye", title: "Tell the truth", text: "Missing data is shown as missing. Planned features are labelled Planned. Figures always show where they came from." },
+        { icon: "ShieldCheck", title: "Protect children first", text: "Privacy and consent are part of the design, not an afterthought: isolated records, consent checks and audit logs." },
+        { icon: "HeartHandshake", title: "Adopt at your pace", text: "Start with the website or fees, then add the ERP and AI when your team is ready. Nothing needs to be redone." },
+      ],
+    },
     sections: [
       {
-        h: "Honest reporting at every turn",
-        p: ["When a department has not entered recent data, DronaIQ marks it clearly as waiting for records rather than guessing. Upcoming capabilities are always marked Planned."],
+        h: "Start focused, grow campus-wide",
+        icon: "Route",
+        p: [
+          "Some schools begin with the website and admissions before the new session. Others start with fees and accounts, or move the whole campus at once. Every module shares the same student record, so whatever you start with becomes the foundation for the rest.",
+        ],
+        bullets: ["Website and admissions first", "Fees and TallyPrime next", "Academics and portals", "AI and early warnings"],
       },
       {
-        h: "Start focused or adopt campus-wide",
-        p: ["Begin with your Aurora website, admissions desk, and ClearPay fees—or roll out academics, accounting, HR payroll, and AI workspaces together."],
+        h: "AI that assists, people who decide",
+        icon: "Bot",
+        p: [
+          "AI in DronaIQ drafts, summarises and answers questions from your school's own approved documents. It never sends a message, changes a mark or approves a refund on its own. A person always decides.",
+        ],
+      },
+      {
+        h: "Built with schools, not just for them",
+        icon: "Users",
+        p: [
+          "Features start from conversations with principals, accountants and teachers, are tested in a real school's day, and are released only when they work on an ordinary phone on an ordinary connection.",
+        ],
       },
     ],
-    cta: { label: "Take the Product Tour", href: "/resources/product-tour" },
+    flow: {
+      title: "How a new capability reaches your school",
+      steps: [
+        { icon: "MessageCircle", title: "Listen", text: "Schools tell us what slows them down." },
+        { icon: "Lightbulb", title: "Design", text: "We design the simplest way to do it." },
+        { icon: "ClipboardCheck", title: "Prove", text: "Tested with real school data and real users." },
+        { icon: "Rocket", title: "Release", text: "Marked Available only when it works." },
+      ],
+    },
+    cta: { label: "Take the product tour", href: "/resources/product-tour" },
   },
   {
     slug: "security",
     name: "Security & Privacy",
     icon: "ShieldCheck",
-    tagline: "How DronaIQ isolates every campus and safeguards children's records.",
+    eyebrow: "Trust",
+    tagline: "How DronaIQ keeps every school's records separate, protects children's data, and stays accountable for every sensitive change.",
+    facts: [
+      { value: "India", label: "School records stored in Mumbai" },
+      { value: "Per school", label: "Isolation enforced by the database" },
+      { value: "HTTPS", label: "Encryption in transit, everywhere" },
+      { value: "Audit", label: "Log of every sensitive change" },
+    ],
+    highlights: {
+      title: "Layers of protection",
+      intro: "Security is not one feature. It is a set of habits applied to every request, every record and every person on our team.",
+      items: [
+        { icon: "Database", title: "Isolated schools", text: "Database rules check the school and the person's role on every single request. One school can never see another school's records." },
+        { icon: "KeyRound", title: "Strong sign-in", text: "Email verification, Google sign-in, rate limits on sign-in attempts, and one-time invitation links that expire." },
+        { icon: "FileLock2", title: "Encrypted secrets", text: "WhatsApp tokens and integration keys are encrypted with keys kept outside the database." },
+        { icon: "Fingerprint", title: "Accountable changes", text: "Refunds, payroll, deletions and consent changes are recorded in an audit log that cannot be edited." },
+        { icon: "Bot", title: "Private AI", text: "Names, phone numbers and other identifiers are removed before any school record reaches an AI model, and records are never used for training." },
+        { icon: "Lock", title: "Least access", text: "Parents see only their own children, students only themselves, and our team only what is needed to help a school." },
+      ],
+    },
     sections: [
       {
-        h: "Strict per-school isolation",
-        p: ["Every school runs in an isolated campus environment with role and guardian checks enforced automatically so no school can ever view another school's records."],
+        h: "Built for the DPDP Act",
+        icon: "Scale",
+        p: [
+          "India's Digital Personal Data Protection Act, 2023 asks schools to collect only what they need, get verifiable parental consent for children, and let people see, correct and erase their data. DronaIQ gives schools the tools to do this: a consent ledger, guardian consent checks before photos go public, and export and erasure on request.",
+        ],
+        bullets: ["Verifiable parental consent ledger", "Photo consent before publishing", "Access and erasure requests", "Breach response process"],
       },
       {
-        h: "Safe AI & encrypted credentials",
-        p: ["Personal student identifiers are removed before AI processing, messaging credentials stay encrypted, and every sensitive change leaves an unalterable audit record."],
+        h: "Honest about certifications",
+        icon: "BadgeCheck",
+        p: [
+          "We do not claim security certifications we have not been independently audited for. Our database and hosting providers maintain their own certifications; when DronaIQ completes an independent audit, we will publish it here.",
+        ],
       },
       {
-        h: "Honest compliance stance",
-        p: ["DronaIQ never claims third-party security certifications unless independently audited and published."],
+        h: "Report a concern",
+        icon: "Headphones",
+        p: [
+          "If you believe you have found a security issue, or have a concern about how a school's data is handled, write to support@dronaiq.in with the subject Security. Child-safety and data-breach reports are handled immediately, at any hour.",
+        ],
       },
     ],
-    cta: { label: "Run the readiness check", href: "/dpdp-readiness-check" },
+    faqs: [
+      { q: "Can another school see our data?", a: "No. Every request is checked by database rules for the school and the person's role, so one school's records cannot be read by any other school." },
+      { q: "Does AI see students' names?", a: "No. Personal identifiers are removed before school records are sent to an AI model, and school records are never used to train models." },
+      { q: "What happens to our data if we leave?", a: "You can export it at any time. After a subscription ends we keep it for 90 days for export, then delete it, as set out in our Terms of Service." },
+    ],
+    cta: { label: "Read the Privacy Policy", href: "/legal/privacy-policy" },
   },
   {
     slug: "partners",
     name: "Partners",
     icon: "Handshake",
-    tagline: "Working alongside school IT, implementation, and accounting partners across India.",
+    eyebrow: "Grow with us",
+    tagline: "Implementation partners, Tally consultants and school IT teams across India help schools move to DronaIQ. Join them.",
+    highlights: {
+      title: "Ways to partner",
+      items: [
+        { icon: "Wrench", title: "Implementation partners", text: "Help schools in your region import their records, train staff and go live, with our onboarding playbook and support behind you." },
+        { icon: "Calculator", title: "TallyPrime consultants", text: "Connect a school's fee receipts to TallyPrime and keep their books in order with the DronaIQ connector." },
+        { icon: "Network", title: "School IT providers", text: "Set up biometric attendance devices, GPS and networks that feed straight into DronaIQ." },
+        { icon: "Users", title: "Referral partners", text: "Introduce schools you already work with, and be rewarded when they join." },
+      ],
+    },
     sections: [
       {
-        h: "Implementation & Tally onboarding",
-        p: ["If your team helps Indian K-12 schools with TallyPrime accounting, data migration, or IT setups, write to our team."],
+        h: "What partners get",
+        icon: "Award",
+        p: ["A direct line to our product team, early access to new modules, training for your staff, co-branded material for school meetings and a fair share of the value you bring."],
+        bullets: ["Partner training and certification", "Priority technical support", "Demo school for your pitches", "Referral rewards"],
       },
     ],
+    flow: {
+      title: "Becoming a partner",
+      steps: [
+        { icon: "Mail", title: "Write to us", text: "Tell us about your work and the schools you serve." },
+        { icon: "MessageCircle", title: "Talk it through", text: "A call to understand your region and strengths." },
+        { icon: "GraduationCap", title: "Get trained", text: "Hands-on training on the demo school." },
+        { icon: "Handshake", title: "Start together", text: "Your first school, with our team alongside." },
+      ],
+    },
     cta: { label: "Contact us", href: "/company/contact" },
   },
   {
     slug: "contact",
     name: "Contact",
     icon: "Phone",
-    tagline: "Book a personalised walkthrough in Hindi or English.",
+    eyebrow: "Talk to us",
+    tagline: "Book a walkthrough for your school in English or Hindi, ask about plans, or get help. We reply within one working day.",
     embed: "form",
+    highlights: {
+      title: "The fastest way to reach us",
+      items: [
+        { icon: "MessageCircle", title: "WhatsApp", text: "Message our team during working hours for quick questions and walkthrough bookings." },
+        { icon: "Mail", title: "Email", text: "support@dronaiq.in for detailed questions, quotes and invoices." },
+        { icon: "Bot", title: "Eklavya", text: "Our AI assistant answers at any hour from the chat button on every page." },
+        { icon: "MapPin", title: "Where we are", text: "Lucknow, Uttar Pradesh, India. Walkthroughs are online, anywhere in India." },
+      ],
+    },
     sections: [
       {
-        h: "Walkthroughs tailored to your school",
-        p: ["Share your school details and we will arrange a walkthrough of the Aurora campus website, role portals, ClearPay fees, and leadership workspaces."],
+        h: "A walkthrough built around your school",
+        icon: "MonitorPlay",
+        p: ["Share your school's size, board and what you want to improve. In 30 minutes we show the website, the principal's Command Centre, fees and the portals using a demo school like yours, and answer every question."],
+        bullets: ["30 minutes, online", "English or Hindi", "Your board and size", "No obligation"],
       },
     ],
-    cta: { label: "Open Aurora Demo", href: "/demo/school" },
+    cta: { label: "Open the demo school", href: "/demo/school" },
   },
 ];
 

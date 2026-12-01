@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { COMPANY, INTEGRATIONS, MODULES, PHILOSOPHY, RESOURCES, SOLUTIONS, WEBSITES, CATEGORIES, STATUS_LABEL } from "@/lib/marketing/catalog";
 import { buildMarketingMetadata } from "@/lib/seo/metadata";
+import { POLICIES, legalHref } from "@/lib/legal/policies";
 import { buildBreadcrumbListSchema } from "@/lib/seo/schema";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { Hero } from "@/components/marketing/PageParts";
@@ -31,6 +32,7 @@ export default function SiteMapPage() {
     { title: "Resources", links: RESOURCES.filter((r) => r.slug !== "faqs").map((r) => ({ href: at("resources", r.slug), label: r.name })) },
     { title: "Our philosophy", links: PHILOSOPHY.map((p) => ({ href: at("philosophy", p.slug), label: p.name })) },
     { title: "Company", links: COMPANY.map((c) => ({ href: at("company", c.slug), label: c.name })) },
+    { title: "Support and legal", links: [{ href: "/support", label: "Support" }, ...POLICIES.map((p) => ({ href: legalHref(p.slug), label: p.title }))] },
   ];
   return (
     <>
