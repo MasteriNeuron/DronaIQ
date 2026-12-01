@@ -120,3 +120,15 @@ export function planForStudents(students: number): PlanId {
 }
 
 export const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
+/** One-time and usage-based extras, shown under the plans and used by the FAQ and Eklavya. Ex-taxes, rupees. */
+export interface Extra { id: string; name: string; price: string; note: string }
+export const LAUNCH_FEE = { full: 14_999, early: 7_499, earlyUntil: "2027-03-15" } as const;
+export const EXTRAS: readonly Extra[] = [
+  { id: "launch", name: "Turnkey launch", price: `${rupees(LAUNCH_FEE.full)} one-time`, note: `Data migration, setup and staff training. ${rupees(LAUNCH_FEE.early)} for schools that sign before 15 March 2027.` },
+  { id: "overflow", name: "Extra students", price: `${rupees(OVERFLOW_PACK.rupeesPerYear)} per ${OVERFLOW_PACK.students} students / year`, note: "Just over your plan's cap? Add a pack instead of moving up a plan." },
+  { id: "domain", name: "Managed domain + SSL", price: "₹1,999 / year", note: "Your school's own .in or .com address, renewed and secured for you." },
+  { id: "whatsapp", name: "WhatsApp messages", price: "Prepaid wallet", note: "Meta's message rate plus our service margin, recharged in advance, so the balance can never go negative." },
+  { id: "sms", name: "TRAI DLT SMS", price: "₹7,499 setup + ₹0.25 / SMS", note: "Registered templates and sender ID for fee and attendance SMS." },
+  { id: "app", name: "White-label parent app", price: "₹24,999 + ₹9,999 / year", note: "Your school's own app in the Play Store and App Store." },
+];

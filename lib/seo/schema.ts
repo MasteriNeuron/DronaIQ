@@ -1,4 +1,4 @@
-import { BASE_MONTHLY_RUPEES, PER_STUDENT_MONTHLY_RUPEES } from "@/lib/pricing/config";
+import { OFFER_ENDS, PLAN_IDS, PLANS, offerActive } from "@/lib/plans/catalog";
 import { canonicalUrl, SITE_URL } from "./platform";
 
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
@@ -50,18 +50,27 @@ export function buildWebsiteSchema() {
   };
 }
 
-/** The public rate card as a schema.org Offer: base monthly price plus a per-student unit price, INR, excluding GST. */
-export function platformOffer() {
+/** The annual plans as a schema.org AggregateOffer (yearly, INR, excluding GST): lowest and highest public price, one Offer per plan. */
+export function platformOffer(now: Date = new Date()) {
+  const offer = offerActive(now);
+  const priced = PLAN_IDS.map((id) => PLANS[id]).filter((p) => p.offerYearly !== null && p.standardYearly !== null);
+  const price = (p: (typeof priced)[number]) => (offer ? p.offerYearly! : p.standardYearly!);
   return {
-    "@type": "Offer",
+    "@type": "AggregateOffer",
     url: canonicalUrl("/pricing"),
     priceCurrency: "INR",
-    price: BASE_MONTHLY_RUPEES,
+    lowPrice: Math.min(...priced.map(price)),
+    highPrice: Math.max(...priced.map(price)),
+    offerCount: priced.length,
     availability: "https://schema.org/InStock",
-    priceSpecification: [
-      { "@type": "UnitPriceSpecification", price: BASE_MONTHLY_RUPEES, priceCurrency: "INR", unitText: "MONTH", valueAddedTaxIncluded: false },
-      { "@type": "UnitPriceSpecification", price: PER_STUDENT_MONTHLY_RUPEES, priceCurrency: "INR", unitText: "student per month", valueAddedTaxIncluded: false },
-    ],
+    offers: priced.map((p) => ({
+      "@type": "Offer",
+      name: p.name,
+      price: price(p),
+      priceCurrency: "INR",
+      ...(offer ? { priceValidUntil: OFFER_ENDS } : {}),
+      priceSpecification: { "@type": "UnitPriceSpecification", price: price(p), priceCurrency: "INR", unitText: "YEAR", valueAddedTaxIncluded: false },
+    })),
   };
 }
 
@@ -70,7 +79,7 @@ export function buildSoftwareApplicationSchema(input: {
   description: string;
   path: string;
   featureList?: string[];
-  /** Adds the public rate card as an Offer (monthly platform price, INR, excluding GST). */
+  /** Adds the annual plans as an AggregateOffer (INR, excluding GST). */
   withOffer?: boolean;
 }) {
   const url = canonicalUrl(input.path);

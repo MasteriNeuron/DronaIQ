@@ -94,7 +94,7 @@ describe("marketing guards", () => {
   });
   it("only the known interactive islands are client components", () => {
     const clients = files.filter((f) => /^\s*["']use client["']/m.test(readFileSync(f, "utf8"))).map((f) => f.split(/[\\/]/).pop());
-    expect(clients.sort()).toEqual(["InlineDemoForm.tsx", "InteractiveThemeStage.tsx", "MarketingMegaNav.tsx", "MobileNav.tsx", "PricingCalculator.tsx", "ProductTourClient.tsx", "ReadinessChecker.tsx", "Reveal.tsx", "ScrollProgressBar.tsx"]);
+    expect(clients.sort()).toEqual(["InlineDemoForm.tsx", "InteractiveThemeStage.tsx", "MarketingMegaNav.tsx", "MobileNav.tsx", "OfferPopup.tsx", "ProductTourClient.tsx", "ReadinessChecker.tsx", "Reveal.tsx", "ScrollProgressBar.tsx"]);
   });
 });
 

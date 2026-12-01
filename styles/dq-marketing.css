@@ -222,3 +222,6 @@ html { scroll-behavior: smooth; }
 .dq-step { padding: 0 !important; }
 .dq-card-photo { position: absolute; inset: 0 0 0 auto; width: 36%; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%); mask-image: linear-gradient(90deg, transparent 0%, #000 45%); }
 @media (prefers-reduced-motion: reduce) { .dq-sun { animation: none; } }
+
+/* launch-offer strip above the marketing header: navy to saffron, the home page colours */
+.dq-offer-strip { background: linear-gradient(90deg, #121D4D 0%, #1B2B6B 45%, #C23F0A 100%); }

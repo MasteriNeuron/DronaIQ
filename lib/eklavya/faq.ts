@@ -1,20 +1,21 @@
-import {
-  BASE_MONTHLY_RUPEES, EXTENSIONS, GST_PERCENT, INCLUDED_IN_BASE, MAX_STUDENTS, MIN_STUDENTS, PER_STUDENT_MONTHLY_RUPEES, SWITCH_CREDIT_MAX_MONTHS, pricingLabel,
-} from "@/lib/pricing/config";
+import { SWITCH_CREDIT_MAX_MONTHS } from "@/lib/pricing/config";
+import { EXTRAS, OFFER_ENDS, OFFER_LOCK_YEARS, PLAN_IDS, PLANS, offerPercent } from "@/lib/plans/catalog";
 import { TRIAL_DAYS } from "@/lib/marketing/catalog";
 import { SUPPORT_EMAIL } from "./config";
 
 /**
  * The approved FAQ: one source for the public /faq page, Eklavya's quick questions and Eklavya's knowledge base.
- * Prices are computed from lib/pricing/config, never typed here, so the FAQ can never drift from the pricing page.
+ * Prices are read from lib/plans/catalog, never typed here, so the FAQ can never drift from the pricing page.
  * Links point only to pages that exist on dronaiq.in.
  */
 export interface FaqEntry { id: string; q: string; a: string }
 export interface FaqGroup { id: string; title: string; blurb: string; items: FaqEntry[] }
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-const example = 500;
-const exampleMonthly = BASE_MONTHLY_RUPEES + example * PER_STUDENT_MONTHLY_RUPEES;
+const priced = PLAN_IDS.map((id) => PLANS[id]).filter((p) => p.offerYearly !== null);
+const offerEnds = new Date(`${OFFER_ENDS}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+const planLine = (p: (typeof priced)[number]) =>
+  `${p.name}${p.maxStudents ? ` (up to ${p.maxStudents.toLocaleString("en-IN")} students)` : ""}: ${inr(p.offerYearly!)} a year${offerPercent(p) > 0 ? ` (launch offer, ${offerPercent(p)}% off the standard ${inr(p.standardYearly!)})` : ""}`;
 
 export const FAQ_GROUPS: FaqGroup[] = [
   {
@@ -57,22 +58,32 @@ export const FAQ_GROUPS: FaqGroup[] = [
   {
     id: "pricing",
     title: "Plans and pricing",
-    blurb: "One simple rate card, priced by school size.",
+    blurb: "Annual plans by school size, the launch offer, extras and upgrades.",
     items: [
       {
         id: "how-priced",
         q: "How much does DronaIQ cost?",
-        a: `DronaIQ is ${inr(BASE_MONTHLY_RUPEES)} a month for the platform plus ${inr(PER_STUDENT_MONTHLY_RUPEES)} per student a month (${MIN_STUDENTS} to ${MAX_STUDENTS.toLocaleString("en-IN")} students). For example, a school of ${example} students pays ${inr(exampleMonthly)} a month. All prices exclude GST; ${GST_PERCENT}% GST is added at checkout. [Build your exact quote](/pricing)`,
+        a: `One annual price per school, by size: ${priced.map(planLine).join("; ")}. Above 2,200 students or for several campuses, Enterprise is quoted. Prices exclude GST where applicable. [See the plans](/pricing)`,
+      },
+      {
+        id: "launch-offer",
+        q: "What is the launch offer?",
+        a: `Schools that sign an annual plan and pay upfront by ${offerEnds} get ${PLAN_IDS.map((id) => PLANS[id]).filter((p) => offerPercent(p) > 0).map((p) => `${offerPercent(p)}% off ${p.name}`).join(", ")}, and keep that price for their first ${OFFER_LOCK_YEARS} years. After the offer, the standard price applies. [See the plans](/pricing)`,
       },
       {
         id: "base-includes",
-        q: "What does the base price include?",
-        a: `The base plan includes: ${INCLUDED_IN_BASE.join("; ")}.`,
+        q: "What does each plan include?",
+        a: `Each plan includes the one before it. ${priced.map((p) => `${p.name}: ${p.highlights.filter((h) => !h.startsWith("Everything in")).join("; ")}`).join(". ")}.`,
       },
       {
         id: "add-ons",
-        q: "Which add-ons are available, and what do they cost?",
-        a: `Optional extensions, priced for your school size: ${EXTENSIONS.map((e) => `${e.label} (${pricingLabel(e.pricing, example)}${e.pricing.kind === "banded" ? ` for ${example} students` : ""})`).join("; ")}. [Compare on the pricing page](/pricing)`,
+        q: "What extras are there, and what do they cost?",
+        a: `${EXTRAS.map((x) => `${x.name}: ${x.price}`).join("; ")}. A single module outside your plan can also be added on request. [See the pricing page](/pricing)`,
+      },
+      {
+        id: "upgrade",
+        q: "Can we start small and add the AI features later?",
+        a: "Yes. Start on any plan and move up whenever you are ready: open Plan & Billing in your dashboard and choose Upgrade, or ask to add a single module. Everything you already have stays as it is, and the new features switch on the same day.",
       },
       {
         id: "whatsapp-cost",
@@ -87,7 +98,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         id: "gst-invoice",
         q: "Do you give GST invoices?",
-        a: "Yes. Every subscription payment has an invoice in Plan & Billing in your dashboard, with GST shown separately.",
+        a: "Yes. Every subscription payment has an invoice in Plan & Billing in your dashboard, with any GST shown separately.",
       },
     ],
   },
@@ -225,7 +236,7 @@ export const faqById = (id: unknown): FaqEntry | undefined => (typeof id === "st
 export function suggestedFaqs(context: string): FaqEntry[] {
   const ids: Record<string, string[]> = {
     website: ["what-is-dronaiq", "how-priced", "start-trial", "see-demo"],
-    pricing: ["how-priced", "add-ons", "switch-credit", "whatsapp-cost"],
+    pricing: ["how-priced", "launch-offer", "upgrade", "add-ons"],
     onboarding: ["start-trial", "trial-includes", "website-address", "themes"],
     workspace: ["add-students", "invite-people", "switch-on-module", "contact-support"],
     portal: ["portals", "forgot-password", "online-fees", "contact-support"],

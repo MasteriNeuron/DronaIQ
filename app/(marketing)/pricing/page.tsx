@@ -6,14 +6,15 @@ import { getServerPortalSession, sessionCan } from "@/lib/portal/serverSession";
 import { buildMarketingMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbListSchema } from "@/lib/seo/schema";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
-import { PricingCalculator } from "@/components/marketing/PricingCalculator";
+import { PlanCards } from "@/components/marketing/PlanCards";
+import { EXTRAS, offerActive } from "@/lib/plans/catalog";
 import { buildSoftwareApplicationSchema } from "@/lib/seo/schema";
 import { TRIAL_DAYS } from "@/lib/marketing/catalog";
 
 export const metadata: Metadata = buildMarketingMetadata({
   path: "/pricing",
-  title: "School Platform Pricing & 14-Day Free Trial",
-  description: "Explore DronaIQ Indian K-12 school platform subscription plans and GST billing when published, or start with a 14-day guided school trial.",
+  title: "School ERP Pricing India: Plans from ₹6,999/year",
+  description: "DronaIQ plans for Indian schools: Website + Admissions ₹6,999/yr, full ERP from ₹35,999/yr, AI and intelligence in Growth and Scholar Pro. 14-day free trial.",
   image: "default",
 });
 
@@ -23,6 +24,7 @@ export default async function PricingPage() {
   const [catalogue, session] = await Promise.all([getPublicBillingCatalogue(), getServerPortalSession()]);
   const canManage = Boolean(session && sessionCan(session, "billing:manage"));
   const plans = catalogue.plans;
+  const offer = offerActive();
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
       <JsonLdScript
@@ -31,7 +33,7 @@ export default async function PricingPage() {
             { name: "Home", path: "/" },
             { name: "Pricing", path: "/pricing" },
           ]),
-          buildSoftwareApplicationSchema({ name: "DronaIQ School Operating System", description: "School ERP, school website and role portals for Indian K-12 schools, priced per school size.", path: "/pricing", withOffer: true }),
+          buildSoftwareApplicationSchema({ name: "DronaIQ School Operating System", description: "School ERP, school website and role portals for Indian K-12 schools, with annual plans by school size.", path: "/pricing", withOffer: true }),
         ]}
       />
       <nav aria-label="Breadcrumb" className="mb-4 text-xs text-dq-charcoal/65">
@@ -40,15 +42,27 @@ export default async function PricingPage() {
           <li className="flex items-center gap-1.5"><ChevronRight className="h-3 w-3" aria-hidden /><span className="font-semibold text-dq-navy" aria-current="page">Pricing</span></li>
         </ol>
       </nav>
-      <h1 className="font-display drona-navy text-4xl font-semibold">Pricing that scales with your school</h1>
+      <h1 className="font-display drona-navy text-4xl font-semibold">Plans for every school size</h1>
       {!catalogue.billing_ready || plans.length === 0 ? (
-        <div className="mt-6 space-y-6">
-          <p className="max-w-2xl text-lg text-dq-charcoal/75">One simple rate card, priced by the size of your school. Build your quote below; GST is added at checkout. Every school starts with a {TRIAL_DAYS}-day free trial, no card needed.</p>
-          <PricingCalculator />
+        <div className="mt-6 space-y-10">
+          <p className="max-w-3xl text-lg text-dq-charcoal/75">One annual price per school, by size. Every plan includes the one before it, and every school starts with a {TRIAL_DAYS}-day free trial of Growth, no card needed.</p>
+          <PlanCards offer={offer} />
+          <section aria-labelledby="extras">
+            <h2 id="extras" className="font-display text-2xl font-bold text-dq-navy">Extras</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {EXTRAS.map((x) => (
+                <div key={x.id} className="rounded-2xl border border-dq-line bg-white p-5">
+                  <p className="font-bold text-dq-navy">{x.name}</p>
+                  <p className="mt-1 text-sm font-semibold text-dq-saffron-hover">{x.price}</p>
+                  <p className="mt-2 text-sm text-dq-charcoal/75">{x.note}</p>
+                </div>
+              ))}
+            </div>
+          </section>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Link href="/signup" className="dq-glass-light rounded-2xl p-5 hover:shadow-md"><h2 className="font-bold text-dq-navy">Start 14-day free trial</h2><p className="mt-1 text-sm text-dq-navy/70">Create your school account and try the Aurora site and portals.</p></Link>
-            <Link href="/company/contact" className="dq-glass-light rounded-2xl p-5 hover:shadow-md"><h2 className="font-bold text-dq-navy">Request institutional quote</h2><p className="mt-1 text-sm text-dq-navy/70">Speak with our team in English or Hindi for school-size pricing.</p></Link>
-            <Link href="/resources/product-tour" className="dq-glass-light rounded-2xl p-5 hover:shadow-md"><h2 className="font-bold text-dq-navy">Review platform scope</h2><p className="mt-1 text-sm text-dq-navy/70">Inspect what is included across portals, ClearPay fees, and AI.</p></Link>
+            <Link href="/signup" className="dq-glass-light rounded-2xl p-5 hover:shadow-md"><h2 className="font-bold text-dq-navy">Start 14-day free trial</h2><p className="mt-1 text-sm text-dq-navy/70">Create your school account and try the website, ERP and AI.</p></Link>
+            <Link href="/company/contact" className="dq-glass-light rounded-2xl p-5 hover:shadow-md"><h2 className="font-bold text-dq-navy">Enterprise or multi-campus</h2><p className="mt-1 text-sm text-dq-navy/70">Speak with our team in English or Hindi for a quote.</p></Link>
+            <Link href="/faq" className="dq-glass-light rounded-2xl p-5 hover:shadow-md"><h2 className="font-bold text-dq-navy">Questions about plans</h2><p className="mt-1 text-sm text-dq-navy/70">What each plan includes, upgrades, payment and GST.</p></Link>
           </div>
         </div>
       ) : (
