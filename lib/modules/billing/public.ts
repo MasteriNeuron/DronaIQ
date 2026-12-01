@@ -13,6 +13,11 @@ export type PublicBillingCatalogue = {
   }>;
 };
 
-export function getPublicBillingCatalogue() {
-  return call<PublicBillingCatalogue>(createAdminClient(), "billing_plans_list");
+/** The online-checkout catalogue. Never throws: if the database is unreachable the pricing page still shows the rate card. */
+export async function getPublicBillingCatalogue(): Promise<PublicBillingCatalogue> {
+  try {
+    return await call<PublicBillingCatalogue>(createAdminClient(), "billing_plans_list");
+  } catch {
+    return { billing_ready: false, gst_bps: 0, plans: [] };
+  }
 }
