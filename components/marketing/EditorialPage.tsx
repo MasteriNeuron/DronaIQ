@@ -58,7 +58,7 @@ export function EditorialPage({ kind, page }: { kind: Kind; page: Editorial }) {
       ) : null}
       <Section tone={page.sections.length % 2 ? "ivory" : "white"} title={`More in ${KINDS[kind].label}`}>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {others.map((o) => (<li key={o.slug}><Link href={`/${kind}/${o.slug}`} className="dq-glass-light dq-sheen flex h-full flex-col rounded-2xl p-5"><p className="font-bold text-dq-navy">{o.name}</p><p className="mt-1 text-sm text-dq-navy/65">{o.tagline}</p></Link></li>))}
+          {others.map((o) => (<li key={o.slug}><Link href={kind === "resources" && o.slug === "faqs" ? "/faq" : `/${kind}/${o.slug}`} className="dq-glass-light dq-sheen flex h-full flex-col rounded-2xl p-5"><p className="font-bold text-dq-navy">{o.name}</p><p className="mt-1 text-sm text-dq-navy/65">{o.tagline}</p></Link></li>))}
         </ul>
       </Section>
     </>

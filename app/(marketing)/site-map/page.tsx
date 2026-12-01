@@ -12,6 +12,9 @@ export const metadata: Metadata = buildMarketingMetadata({
   description: "Every page on dronaiq.in in one place: school ERP modules, solutions by role, integrations, school websites, guides, pricing, FAQ and company pages.",
 });
 
+/** Catalogue pages live at /<section>/<slug>; every slug here comes from the catalogue, so each link resolves. */
+const at = (section: string, slug: string) => `/${section}/${slug}`;
+
 type Group = { title: string; links: { href: string; label: string; note?: string }[] };
 
 /** Human-readable site map: every indexable page, grouped the way the menus are, so people and crawlers can reach all of them. */
@@ -21,13 +24,13 @@ export default function SiteMapPage() {
       { href: "/", label: "Home" }, { href: "/platform", label: "All modules" }, { href: "/pricing", label: "Pricing" }, { href: "/faq", label: "FAQ" },
       { href: "/resources/product-tour", label: "Product tour" }, { href: "/dpdp-readiness-check", label: "DPDP readiness check" }, { href: "/signup", label: "Start free trial" },
     ] },
-    ...CATEGORIES.map((c) => ({ title: c.name, links: MODULES.filter((m) => m.category === c.id).map((m) => ({ href: `/platform/${m.slug}`, label: m.name, note: m.status === "available" ? undefined : STATUS_LABEL[m.status] })) })),
-    { title: "Solutions by role", links: SOLUTIONS.map((s) => ({ href: `/solutions/${s.slug}`, label: `For ${s.name}` })) },
-    { title: "Integrations", links: [{ href: "/integrations", label: "Integrations marketplace" }, ...INTEGRATIONS.map((i) => ({ href: `/integrations/${i.slug}`, label: i.name, note: i.status === "available" ? undefined : STATUS_LABEL[i.status] }))] },
-    { title: "School websites", links: WEBSITES.map((w) => ({ href: `/websites/${w.slug}`, label: w.name })) },
-    { title: "Resources", links: RESOURCES.filter((r) => r.slug !== "faqs").map((r) => ({ href: `/resources/${r.slug}`, label: r.name })) },
-    { title: "Our philosophy", links: PHILOSOPHY.map((p) => ({ href: `/philosophy/${p.slug}`, label: p.name })) },
-    { title: "Company", links: COMPANY.map((c) => ({ href: `/company/${c.slug}`, label: c.name })) },
+    ...CATEGORIES.map((c) => ({ title: c.name, links: MODULES.filter((m) => m.category === c.id).map((m) => ({ href: at("platform", m.slug), label: m.name, note: m.status === "available" ? undefined : STATUS_LABEL[m.status] })) })),
+    { title: "Solutions by role", links: SOLUTIONS.map((s) => ({ href: at("solutions", s.slug), label: `For ${s.name}` })) },
+    { title: "Integrations", links: [{ href: "/integrations", label: "Integrations marketplace" }, ...INTEGRATIONS.map((i) => ({ href: at("integrations", i.slug), label: i.name, note: i.status === "available" ? undefined : STATUS_LABEL[i.status] }))] },
+    { title: "School websites", links: WEBSITES.map((w) => ({ href: at("websites", w.slug), label: w.name })) },
+    { title: "Resources", links: RESOURCES.filter((r) => r.slug !== "faqs").map((r) => ({ href: at("resources", r.slug), label: r.name })) },
+    { title: "Our philosophy", links: PHILOSOPHY.map((p) => ({ href: at("philosophy", p.slug), label: p.name })) },
+    { title: "Company", links: COMPANY.map((c) => ({ href: at("company", c.slug), label: c.name })) },
   ];
   return (
     <>
