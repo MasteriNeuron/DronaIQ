@@ -169,6 +169,17 @@ export const EXCLUDED_ROUTES: readonly ExcludedRoutePolicy[] = [
     reason: "Authenticated tenant creation wizard (server session gated).",
   },
   {
+    pattern: "/invite",
+    accessType: "public_entry",
+    indexable: false,
+    inSitemap: false,
+    robotsMeta: "noindex, nofollow",
+    xRobotsTag: "noindex, nofollow",
+    crawlAllowed: true,
+    canonicalPolicy: "none",
+    reason: "Staff and parent invitation landing (one-time token in the query string).",
+  },
+  {
     pattern: "/portal/*",
     accessType: "authenticated",
     indexable: false,

@@ -7,6 +7,7 @@ import { platformAlias } from "@/lib/tenant/aliases";
 import { canonicalUrl, normalizePlatformPath } from "@/lib/seo/platform";
 import { isKnownCaseCanonicalizablePath } from "@/lib/seo/registry";
 import { isMatchingIndexNowKeyFile } from "@/lib/seo/indexnow";
+import { INVITE_COOKIE, inviteCookieOptions, isInviteToken } from "@/lib/auth/invite";
 
 const UNKNOWN = "/__unknown_host"; // intentionally has no route -> clean 404
 const NON_K12_PATH = `/${"colleges"}`;
@@ -15,7 +16,7 @@ function xRobotsTagForPath(pathname: string, isApi: boolean): string | null {
   if (isApi) return "noindex, nofollow";
   const p = normalizePlatformPath(pathname).toLowerCase();
   if (p === "/demo" || p.startsWith("/demo/")) return "noindex, follow";
-  const noindexPrefixes = ["/portal", "/hq", "/dashboard", "/admin", "/onboarding", "/auth"];
+  const noindexPrefixes = ["/portal", "/hq", "/dashboard", "/admin", "/onboarding", "/auth", "/invite"];
   if (noindexPrefixes.some((prefix) => p === prefix || p.startsWith(`${prefix}/`))) {
     return "noindex, nofollow";
   }
@@ -104,6 +105,16 @@ export async function proxy(request: NextRequest) {
           },
         }),
       );
+    }
+
+    // an invitation link: remember the token (httpOnly, 7 days) so sign-up, email confirmation or Google still return to it
+    if (pathname === "/invite") {
+      const t = request.nextUrl.searchParams.get("token");
+      if (isInviteToken(t)) {
+        const res = finish(NextResponse.next({ request: { headers } }));
+        res.cookies.set(INVITE_COOKIE, t, inviteCookieOptions(forwardedProto === "https" || request.nextUrl.protocol === "https:"));
+        return res;
+      }
     }
 
     const alias = platformAlias(pathname, search);

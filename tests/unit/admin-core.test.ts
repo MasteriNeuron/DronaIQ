@@ -160,7 +160,7 @@ describe("source-level guarantees", () => {
   });
   it("every console page enforces its own access check with its own path", () => {
     const pages = files.filter((f) => /app\/admin\/\(console\)\/.*page\.tsx$/.test(f));
-    expect(pages.length).toBe(6);
+    expect(pages.length).toBe(7);
     for (const p of pages) {
       const route = "/admin" + p.replace(/^app\/admin\/\(console\)/, "").replace(/\/?page\.tsx$/, "");
       expect(src(p), p).toContain(`requireAdmin("${route}"`);

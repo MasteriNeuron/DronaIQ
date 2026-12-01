@@ -8,7 +8,7 @@ export const isAdminRole = (v: unknown): v is AdminRole => (ADMIN_ROLES as reado
 export const ROLE_LABEL: Record<AdminRole, string> = { trustee: "Trustee", principal: "Principal", admin_staff: "Admin staff", accountant: "Accountant", teacher: "Teacher" };
 
 export const CAPABILITIES = [
-  "pulse.view", "attendance.view",
+  "pulse.view", "attendance.view", "people.view",
   "fees.view", "fees.write",
   "crm.view", "crm.write",
   "cbse.view", "cbse.write",
@@ -23,7 +23,7 @@ const GRANTS: Record<AdminRole, readonly Capability[]> = {
   // Trustees oversee: every view, no mutation.
   trustee: ALL_VIEW,
   // Front office: money, enquiries, disclosures and consents; but not breach handling, credentials or WhatsApp tokens.
-  admin_staff: ["pulse.view", "attendance.view", "fees.view", "fees.write", "crm.view", "crm.write", "cbse.view", "cbse.write", "dpdp.view", "dpdp.write", "integrations.view", "transport.manage"],
+  admin_staff: ["pulse.view", "attendance.view", "people.view", "fees.view", "fees.write", "crm.view", "crm.write", "cbse.view", "cbse.write", "dpdp.view", "dpdp.write", "integrations.view", "transport.manage"],
   // Accounts office: fees and TallyPrime; no admissions, consents, disclosures or credentials.
   accountant: ["pulse.view", "attendance.view", "fees.view", "fees.write", "integrations.view"],
   // Teachers see attendance exceptions only: no fees, no consents, no admissions.
@@ -37,6 +37,7 @@ export interface NavItem { href: string; label: string; icon: string; needs: Cap
 /** `plugins` = any one of these unlocks the module; none active -> the "Available in Marketplace" state. */
 export const NAV: readonly NavItem[] = [
   { href: "/admin", label: "Command Centre", icon: "◆", needs: "attendance.view", plugins: [], blurb: "Today at a glance" },
+  { href: "/admin/people", label: "Students & Staff", icon: "☷", needs: "people.view", plugins: [], blurb: "Student records, staff and sign-in invitations" },
   { href: "/admin/fees", label: "Fees & Tally", icon: "₹", needs: "fees.view", plugins: ["fee_recovery"], blurb: "Collect fees and keep TallyPrime in sync" },
   { href: "/admin/admissions", label: "Admissions", icon: "✦", needs: "crm.view", plugins: ["admission_crm"], blurb: "Enquiry-to-enrolment pipeline" },
   { href: "/admin/compliance", label: "Compliance", icon: "✓", needs: "cbse.view", plugins: ["cbse_disclosure", "dpdp_vault"], blurb: "CBSE Appendix IX and DPDP vault" },
