@@ -294,5 +294,14 @@ export function getSitemapEntries(origin = SITE_URL): MetadataRoute.Sitemap {
     url: canonicalUrl(entry.path, origin),
     changeFrequency: entry.changeFrequency,
     priority: entry.priority,
+    // image sitemap: the page's social preview image (same one its Open Graph tags use)
+    images: [canonicalUrl(sitemapImageFor(entry), origin)],
   }));
+}
+
+/** The social preview image a page uses: governance pages, platform pages, or the default brand image. */
+export function sitemapImageFor(entry: Pick<IndexableRouteEntry, "path" | "section">): string {
+  if (entry.section === "compliance" || /cbse|dpdp/.test(entry.path)) return "/brand/dronaiq-og-governance.png";
+  if (entry.section === "platform" || entry.section === "solutions" || entry.section === "integrations") return "/brand/dronaiq-og-platform.png";
+  return "/brand/dronaiq-og.png";
 }

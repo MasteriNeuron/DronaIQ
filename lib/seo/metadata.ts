@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { canonicalUrl, SITE_URL } from "./platform";
+import { canonicalUrl, normalizePlatformPath, SITE_URL } from "./platform";
+import { seoFor } from "./keywords";
 
 export type SocialImageVariant = "default" | "platform" | "governance";
 
@@ -33,6 +34,10 @@ export interface MarketingMetadataInput {
  */
 export function buildMarketingMetadata(input: MarketingMetadataInput): Metadata {
   const canonical = canonicalUrl(input.path);
+  // search intent for this path (lib/seo/keywords.ts): a searched-for title, a description that answers it, keywords
+  const seo = seoFor(normalizePlatformPath(input.path));
+  if (seo.title && typeof input.title === "string") input = { ...input, title: seo.title };
+  if (seo.description) input = { ...input, description: seo.description };
   const indexable = input.indexable ?? true;
   const follow = input.followLinks ?? indexable;
   const social = SOCIAL_IMAGES[input.image ?? "default"];
@@ -43,6 +48,7 @@ export function buildMarketingMetadata(input: MarketingMetadataInput): Metadata 
     metadataBase: new URL(SITE_URL),
     title: input.title,
     description: input.description,
+    keywords: seo.keywords,
     alternates: { canonical },
     robots: { index: indexable, follow },
     openGraph: {

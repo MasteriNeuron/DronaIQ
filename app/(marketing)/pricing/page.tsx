@@ -6,6 +6,9 @@ import { getServerPortalSession, sessionCan } from "@/lib/portal/serverSession";
 import { buildMarketingMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbListSchema } from "@/lib/seo/schema";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { PricingCalculator } from "@/components/marketing/PricingCalculator";
+import { buildSoftwareApplicationSchema } from "@/lib/seo/schema";
+import { TRIAL_DAYS } from "@/lib/marketing/catalog";
 
 export const metadata: Metadata = buildMarketingMetadata({
   path: "/pricing",
@@ -23,10 +26,13 @@ export default async function PricingPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
       <JsonLdScript
-        data={buildBreadcrumbListSchema([
-          { name: "Home", path: "/" },
-          { name: "Pricing", path: "/pricing" },
-        ])}
+        data={[
+          buildBreadcrumbListSchema([
+            { name: "Home", path: "/" },
+            { name: "Pricing", path: "/pricing" },
+          ]),
+          buildSoftwareApplicationSchema({ name: "DronaIQ School Operating System", description: "School ERP, school website and role portals for Indian K-12 schools, priced per school size.", path: "/pricing", withOffer: true }),
+        ]}
       />
       <nav aria-label="Breadcrumb" className="mb-4 text-xs text-dq-charcoal/65">
         <ol className="flex items-center gap-1.5">
@@ -37,7 +43,8 @@ export default async function PricingPage() {
       <h1 className="font-display drona-navy text-4xl font-semibold">Pricing that scales with your school</h1>
       {!catalogue.billing_ready || plans.length === 0 ? (
         <div className="mt-6 space-y-6">
-          <p className="max-w-2xl rounded-xl border border-amber-300 bg-amber-50 p-5 text-amber-950">Contact sales / Billing setup in progress. DronaIQ will publish plan prices and checkout when supplier and billing configuration are complete.</p>
+          <p className="max-w-2xl text-lg text-dq-charcoal/75">One simple rate card, priced by the size of your school. Build your quote below; GST is added at checkout. Every school starts with a {TRIAL_DAYS}-day free trial, no card needed.</p>
+          <PricingCalculator />
           <div className="grid gap-4 sm:grid-cols-3">
             <Link href="/signup" className="dq-glass-light rounded-2xl p-5 hover:shadow-md"><h2 className="font-bold text-dq-navy">Start 14-day free trial</h2><p className="mt-1 text-sm text-dq-navy/70">Create your school account and try the Aurora site and portals.</p></Link>
             <Link href="/company/contact" className="dq-glass-light rounded-2xl p-5 hover:shadow-md"><h2 className="font-bold text-dq-navy">Request institutional quote</h2><p className="mt-1 text-sm text-dq-navy/70">Speak with our team in English or Hindi for school-size pricing.</p></Link>

@@ -1,3 +1,4 @@
+import { BASE_MONTHLY_RUPEES, PER_STUDENT_MONTHLY_RUPEES } from "@/lib/pricing/config";
 import { canonicalUrl, SITE_URL } from "./platform";
 
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
@@ -49,11 +50,28 @@ export function buildWebsiteSchema() {
   };
 }
 
+/** The public rate card as a schema.org Offer: base monthly price plus a per-student unit price, INR, excluding GST. */
+export function platformOffer() {
+  return {
+    "@type": "Offer",
+    url: canonicalUrl("/pricing"),
+    priceCurrency: "INR",
+    price: BASE_MONTHLY_RUPEES,
+    availability: "https://schema.org/InStock",
+    priceSpecification: [
+      { "@type": "UnitPriceSpecification", price: BASE_MONTHLY_RUPEES, priceCurrency: "INR", unitText: "MONTH", valueAddedTaxIncluded: false },
+      { "@type": "UnitPriceSpecification", price: PER_STUDENT_MONTHLY_RUPEES, priceCurrency: "INR", unitText: "student per month", valueAddedTaxIncluded: false },
+    ],
+  };
+}
+
 export function buildSoftwareApplicationSchema(input: {
   name: string;
   description: string;
   path: string;
   featureList?: string[];
+  /** Adds the public rate card as an Offer (monthly platform price, INR, excluding GST). */
+  withOffer?: boolean;
 }) {
   const url = canonicalUrl(input.path);
   return {
@@ -69,6 +87,7 @@ export function buildSoftwareApplicationSchema(input: {
     publisher: { "@id": ORGANIZATION_ID },
     inLanguage: ["en-IN", "hi-IN"],
     ...(input.featureList && input.featureList.length > 0 ? { featureList: input.featureList } : {}),
+    ...(input.withOffer ? { offers: platformOffer() } : {}),
   };
 }
 
