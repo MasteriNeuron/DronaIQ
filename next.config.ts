@@ -28,7 +28,8 @@ const mediaHost = (() => {
 
 const nextConfig: NextConfig = {
   images: {
-    formats: ["image/avif", "image/webp"],
+    // WebP only: AVIF encoding takes several times the CPU, and the shared plan has 3 vCPU for GateIQ and DronaIQ together
+    formats: ["image/webp"],
     qualities: [75, 92],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: mediaHost

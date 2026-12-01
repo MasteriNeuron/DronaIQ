@@ -79,9 +79,13 @@ jobs:
           NEXT_PUBLIC_DEMO_URL: https://demo-cbse.dronaiq.in
           S3_PUBLIC_BASE_URL: https://media.dronaiq.in
         run: |
-          DQ_UI_FIXTURES=1 nohup npx next start -p 3000 > next-start.log 2>&1 &
+          # the same start script the server uses (pinned cores, capped threads and memory)
+          DQ_UI_FIXTURES=1 PORT=3000 nohup npm start > next-start.log 2>&1 &
           for i in $(seq 1 60); do curl -sf -o /dev/null --max-time 5 http://localhost:3000/api/health && echo "server up after ${i}s" && break; sleep 1; done
           timeout 780 node .github/smoke/smoke.mjs || echo "smoke exited with $?"
+          # footprint after the whole audit: threads (the shared plan allows 200 for GateIQ and DronaIQ together) and resident memory
+          echo "--- server footprint after the audit ---"
+          for p in $(pgrep -f "next start|next-server"); do ps -o pid=,nlwp=,rss=,args= -p "$p" | awk '{printf "pid %s threads %s rss %d MB %s %s %s\n", $1, $2, $3/1024, $4, $5, $6}'; done
           mkdir -p smoke-out && cp next-start.log smoke-out/ || true
           tail -40 next-start.log
       - name: Publish screenshots to the ci-smoke-shots branch

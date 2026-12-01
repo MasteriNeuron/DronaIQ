@@ -78,15 +78,22 @@ Expected: all green (387+ tests).
 
 SSL must cover `dronaiq.in` **and** `*.dronaiq.in`. AutoSSL on shared cPanel usually cannot issue wildcards; buy a wildcard certificate from MilesWeb, or put the domain behind Cloudflare (free wildcard edge certificate). If Cloudflare proxies **all** traffic, set `TRUST_CLOUDFLARE_IP=true` instead of relying on `TRUSTED_PROXY_HOPS` (see section 5).
 
-## 4. Create the Node.js app (cPanel → Setup Node.js App)
+## 4. Create the Node.js app (on the same MilesWeb plan as GateIQ)
 
-1. **Create Application**: Node.js 20 or newer · Mode **Production** · Application root `dronaiq` · Application URL `dronaiq.in` · Startup file **`server.cjs`**.
-2. Upload the project (zip it **without** `node_modules`, `.next`, `.env*`, `.git`) to the application root and extract.
-3. Add every variable from section 5 in the app's **Environment variables** panel. `NEXT_PUBLIC_*` values are baked in at **build** time, so they must be present *before* step 4.
-4. Click **Run NPM Install**, then run the `build` script (**Run JS Script → build**) or, over SSH in the app's virtual environment: `npm ci && npm run build`. Shared plans sometimes kill `next build` for memory. If so, build on a Linux machine with the same Node major version, upload `.next/`, and still run `npm ci` on the server.
-5. **Restart** the app.
-6. **Wildcard subdomain**: cPanel → Domains → create subdomain `*` whose document root is the same as the app so that `<slug>.dronaiq.in` reaches the same Node process. (A community report describes wildcard hosts on Passenger apps going dark after many hours while the main host kept working; the smoke test's demo-school check will catch this, so run it daily for the first week.)
-7. **Check**: `curl -i https://dronaiq.in/api/health` returns `200` with `{"status":"ok","timestamp":...}`.
+**Shared budget.** GateIQ and DronaIQ share one account limit: 3 vCPU, 3 GB memory, 200 running processes (threads count). The first DronaIQ deploy crashed because an unpinned Next.js server opened one thread per host core (200+). `npm start` (scripts/start-server.mjs) now starts DronaIQ pinned to two cores with capped threads (about a dozen), a 384 MB heap and a watchdog that restarts it above 800 MB. Never run `next build` or `npx next start` on the server.
+
+| | GateIQ | DronaIQ | Left for mail, cron, panel |
+|---|---|---|---|
+| Memory | up to ~1.8 GB (set `GY_MAX_RSS_MB=1800` on GateIQ) | up to 0.8 GB (`DQ_MAX_RSS_MB`) | ~0.4 GB |
+| Threads | ~40 (measured) | ~12–20 | rest of 200 |
+
+1. **Build on GitHub.** Repository → Settings → Secrets and variables → Actions → **Variables**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the publishable key), optionally `NEXT_PUBLIC_MARKETING_WHATSAPP`, `NEXT_PUBLIC_SUPPORT_EMAIL`, `S3_PUBLIC_BASE_URL`. Then Actions → **Build for MilesWeb** → Run workflow. It publishes the built app to the `prod-build` branch and deploys nothing.
+2. **Create the app** in the MilesWeb panel → Node.js: Node 22, Production, application root `dronaiq`, domain `dronaiq.in`, start command `npm start` (or startup file `server.cjs` where the panel asks for a file; it runs the same script). Same settings style as GateIQ.
+3. **Get the code** (Terminal / SSH in the app root): `git clone -b prod-build https://github.com/MasteriNeuron/DronaIQ.git .` (or `git fetch origin prod-build && git reset --hard origin/prod-build` later).
+4. **Environment variables**: add every variable from section 5 in the app's panel (server-only secrets live only here, never in GitHub variables).
+5. **Install once**: `npm ci --omit=dev --no-audit --no-fund` (do it when GateIQ is quiet; npm briefly opens many threads). Re-run only when `package-lock.json` changes.
+6. **Start / Restart** the app. Check: `https://dronaiq.in/api/health` returns `200` with `{"status":"ok",...}`, and the panel's Running Processes stays well under 200.
+7. **Wildcard subdomain**: point `*.dronaiq.in` at the same app so `<slug>.dronaiq.in` (school websites) reaches it. Ask MilesWeb support if the panel cannot do it.
 
 ## 5. Production environment variables
 
@@ -117,6 +124,8 @@ DronaIQ platform subscription billing uses its own Razorpay merchant credentials
 Optional: `EMAIL_FROM` (default `DronaIQ <no-reply@dronaiq.in>`), `NOTIFICATION_HASH_SECRET` (defaults to `AUDIT_IP_HASH_SECRET`), `COMMS_DLT_WEBHOOK_SECRET` (HMAC secret for the DLT provider callback), `WHATSAPP_RATES_JSON`, `NEXT_PUBLIC_MARKETING_WHATSAPP`, `PLATFORM_EXTRA_HOSTS`, `INDEXNOW_KEY` (public IndexNow verification key matching `[A-Za-z0-9-]{8,128}`, served automatically at `https://dronaiq.in/<INDEXNOW_KEY>.txt`).
 
 Eklavya (DronaIQ's support assistant, `/api/eklavya/*`): `DEEPSEEK_API_KEY` (required for AI answers; without it Eklavya answers from the FAQ only), `DEEPSEEK_MODEL` (default `deepseek-chat`), `DEEPSEEK_BASE_URL` (default `https://api.deepseek.com`), `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ADMIN_CHAT_ID` (new-ticket, live-chat and abuse alerts to the team; optional), `EKLAVYA_TELEGRAM_BOT` (the bot's username without `@`, for the "Talk to a person" Telegram link; optional, WhatsApp is always offered via `NEXT_PUBLIC_MARKETING_WHATSAPP`), `NEXT_PUBLIC_SUPPORT_EMAIL` (default `support@dronaiq.in`). Tickets are stored in Supabase (migration 044) and listed at `/hq/support`.
+
+Server limits (optional, defaults shown): `DQ_CPUS` (`0-1`, cores the server may use; `all` turns pinning off), `DQ_HEAP_MB` (`384`), `DQ_MAX_RSS_MB` (`800`, watchdog restart threshold).
 
 CI only: `DQ_UI_FIXTURES=1` turns on the phone-dock screenshot fixtures at `/dev/dock/*`. **Never set it in production**; without it those pages are a 404.
 
@@ -181,13 +190,13 @@ It is read-only and sends no secrets. It checks `200` on `/`, `/pricing`, `/dpdp
 
 - Monitor `https://dronaiq.in/api/health` (expect `200`, every 1–5 minutes) and the demo school's home page (catches wildcard routing failures).
 - Restart: Setup Node.js App → Restart. Logs: the app's Passenger log, plus cPanel Errors.
-- Deploying an update: upload, `npm ci`, `npm run build`, **then** `npm run db:migrate` from your PC, restart, run the smoke test.
-- Rollback: restore the previous build folder and restart. Migrations are forward-only; never edit an applied one.
+- Deploying an update: GitHub → Actions → Build for MilesWeb; note the previous `prod-build` commit (your rollback point); on the server `git fetch origin prod-build && git reset --hard origin/prod-build && rm -rf .next/cache`; `npm ci --omit=dev` only if `package-lock.json` changed; run new migrations from your PC; restart; run the smoke test.
+- Rollback: `git reset --hard <previous prod-build commit>` on the server and restart. Migrations are forward-only; never edit an applied one.
 - Keep offline copies of `WHATSAPP_TOKEN_KEYS`, `INTEGRATION_KEY_SECRET`, `AUDIT_IP_HASH_SECRET` and the Supabase service-role key.
 
 ## Go-live checklist
 
-- [ ] `npm run typecheck && npm run lint && npm test && npm run build` green
+- [ ] Branch checks green on GitHub; Build for MilesWeb published `prod-build`
 - [ ] `npm run db:migrate` shows 19 applied; `--dry-run` shows 0 pending
 - [ ] Auth: Site URL, redirect URLs, signups on with email confirmation, Google provider, the six templates, SMTP + SPF/DKIM/DMARC
 - [ ] DNS `@`, `www`, `*` and a wildcard certificate; `https://anything.dronaiq.in` has no certificate warning
