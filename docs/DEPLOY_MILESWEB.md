@@ -88,7 +88,7 @@ SSL must cover `dronaiq.in` **and** `*.dronaiq.in`. AutoSSL on shared cPanel usu
 | Threads | ~40 (measured) | ~12–20 | rest of 200 |
 
 1. **Build on GitHub.** Repository → Settings → Secrets and variables → Actions → **Variables**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the publishable key), optionally `NEXT_PUBLIC_MARKETING_WHATSAPP`, `NEXT_PUBLIC_SUPPORT_EMAIL`, `S3_PUBLIC_BASE_URL`. Then Actions → **Build for MilesWeb** → Run workflow. It publishes the built app to the `prod-build` branch and deploys nothing.
-2. **Create the app** in the MilesWeb panel → Node.js: Node 22, Production, application root `dronaiq`, domain `dronaiq.in`, start command `npm start` (or startup file `server.cjs` where the panel asks for a file; it runs the same script). Same settings style as GateIQ.
+2. **Create the app** in the MilesWeb panel → Node.js: Node 22, Production, application root `dronaiq`, domain `dronaiq.in`, start command `node scripts/start-server.mjs` (`npm start` also works but keeps an extra npm process alive; where the panel asks for a startup file, use `server.cjs`, which runs the same script). Measured in CI after 332 page loads: 19 threads and 374 MB for the server. Same settings style as GateIQ.
 3. **Get the code** (Terminal / SSH in the app root): `git clone -b prod-build https://github.com/MasteriNeuron/DronaIQ.git .` (or `git fetch origin prod-build && git reset --hard origin/prod-build` later).
 4. **Environment variables**: add every variable from section 5 in the app's panel (server-only secrets live only here, never in GitHub variables).
 5. **Install once**: `npm ci --omit=dev --no-audit --no-fund` (do it when GateIQ is quiet; npm briefly opens many threads). Re-run only when `package-lock.json` changes.
