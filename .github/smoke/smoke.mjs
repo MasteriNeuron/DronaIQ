@@ -15,7 +15,7 @@ const fromSitemap = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(
 const extra = ["/login", "/signup", "/forgot-password", "/reset-password", "/demo", "/faq", "/onboarding", "/dashboard", "/hq", "/portal/principal", "/this-page-does-not-exist"];
 const paths = [...new Set([...fromSitemap, ...extra])];
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: "chrome" });
 const views = { desktop: { width: 1366, height: 900 }, mobile: { width: 390, height: 844, isMobile: true, hasTouch: true } };
 const report = [];
 const internal = new Set();

@@ -56,8 +56,9 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
         run: |
-          npm i --no-save --no-package-lock --legacy-peer-deps playwright@1.56.1 2>&1 | tail -3
-          npx playwright install --with-deps chromium 2>&1 | tail -3
+          # the runner image already has Google Chrome: install only the Playwright library, no browser download
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --no-save --no-package-lock --legacy-peer-deps playwright@1.56.1 2>&1 | tail -3
+          google-chrome --version
       - name: Smoke and visual audit (public pages, desktop and phone)
         id: smoke
         if: steps.browser.outcome == 'success'
