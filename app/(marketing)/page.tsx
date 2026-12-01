@@ -15,6 +15,8 @@ import { PlatformBento } from "@/components/marketing/PlatformBento";
 import { InteractiveThemeStage } from "@/components/marketing/InteractiveThemeStage";
 import { PulsePhone } from "@/components/marketing/PulsePhone";
 import { ContactCard } from "@/components/marketing/ContactCard";
+import { ProductShowcase } from "@/components/marketing/ProductShowcase";
+import { OurWork } from "@/components/marketing/OurWork";
 
 export const metadata: Metadata = buildMarketingMetadata({
   path: "/",
@@ -219,7 +221,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 09 Trust */}
+      {/* 08 Product gallery and go-live flow */}
+      <ProductShowcase />
+
+      {/* 09 Our work */}
+      <OurWork />
+
+      {/* 10 Trust */}
       <section id="compliance" className="dq-sec-white">
         <div className="mx-auto grid max-w-[84rem] gap-14 px-5 py-24 md:py-32 lg:grid-cols-[0.9fr_1.4fr]">
           <Reveal>
@@ -240,7 +248,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 10 Final CTA */}
+      {/* 11 Final CTA */}
       <section className="dq-sec-night relative overflow-hidden">
         <Image src="/photos/school/students-campus.webp" alt="" fill quality={90} sizes="100vw" className="object-cover opacity-50" />
         <div className="dq-scrim-night" aria-hidden />
