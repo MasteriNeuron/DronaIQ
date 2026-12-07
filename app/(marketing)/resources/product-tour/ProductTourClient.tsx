@@ -245,7 +245,7 @@ export function ProductTourClient() {
   return (
     <>
       {/* 00 Split Hero */}
-      <section className="dq-hero-wash relative overflow-hidden border-b border-dq-navy/10">
+      <section className="dq-sec-ivory relative overflow-hidden border-b border-dq-navy/10">
         <div className="mx-auto grid max-w-[84rem] items-center gap-12 px-5 py-16 md:py-24 lg:grid-cols-[1.02fr_1.18fr]">
           <div>
             <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-xs font-medium text-dq-charcoal/65">
@@ -256,7 +256,7 @@ export function ProductTourClient() {
               <span className="font-semibold text-dq-navy">Product Tour</span>
             </nav>
             <p className="dq-eyebrow text-dq-saffron-hover">DronaIQ Product Tour</p>
-            <h1 className="dq-h1 mt-3 text-dq-navy">
+            <h1 className="dq-display mt-3 text-dq-navy">
               The AI-Native Operating System Built for Indian K-12 Schools.
             </h1>
             <p className="dq-lead mt-5 text-dq-charcoal/80">
@@ -561,7 +561,7 @@ export function ProductTourClient() {
       </section>
 
       {/* 04 Intelligence Built Into the School */}
-      <section id="intelligence" className="dq-sec-navy text-white">
+      <section id="intelligence" className="dq-sec-teal text-white">
         <div className="mx-auto max-w-[84rem] px-5 py-20 md:py-24">
           <div className="grid items-start gap-10 lg:grid-cols-[1.05fr_1.15fr]">
             <div>

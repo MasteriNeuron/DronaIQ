@@ -85,3 +85,11 @@ details.dq-faq[open] .dq-faq-icon { transform: rotate(45deg); }
   .dq-pulse, .dq-float, .dq-float-slow, .dq-caret, .dq-rise { animation: none; }
   .dq-card-light, .dq-hover-lift, .dq-btn-saffron { transition: none; }
 }
+
+/* A grid with no column template (a single column on phones, columns from a breakpoint up) gets one column that can shrink to the
+   screen. Without this its column is sized by the widest content inside it (a table, a row of figures), which pushed whole pages
+   wider than a phone screen. Utilities such as grid-cols-2 or lg:grid-cols-[...] still win: this sits in the base layer. */
+@layer base {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .grid > * { min-width: 0; }
+}
