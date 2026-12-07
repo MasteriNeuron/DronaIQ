@@ -5,6 +5,13 @@ export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const SOFTWARE_ID = `${SITE_URL}/#software`;
 
+const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || "";
+/** DronaIQ's own public profiles (LinkedIn, YouTube, Instagram...), comma separated in DRONAIQ_SOCIAL_LINKS. Only real https links are used; none are invented. */
+const SOCIAL_PROFILES = (process.env.DRONAIQ_SOCIAL_LINKS ?? "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter((s) => /^https:\/\/[^\s]+$/.test(s));
+
 export interface BreadcrumbItem {
   name: string;
   path: string;
@@ -28,13 +35,21 @@ export function buildOrganizationSchema() {
       width: 1024,
       height: 1024,
     },
+    alternateName: ["Drona IQ", "DronaIQ School ERP", "DronaIQ School Operating System"],
     description:
       "AI-native school operating system, role portals, fee management, and CBSE public disclosure website platform for Indian K-12 schools.",
+    // what the name refers to, for search engines and AI answers that would otherwise guess from the word "Drona"
+    disambiguatingDescription:
+      "DronaIQ is school management software (a school ERP and website platform) for Indian K-12 schools, named after Dronacharya, the teacher of the Mahabharata. It is not related to drones.",
+    slogan: "One school operating system for Indian K-12 schools",
+    knowsAbout: ["School management software", "School ERP", "School websites", "CBSE Appendix IX disclosure", "Fee management", "Admissions management"],
     areaServed: {
       "@type": "Country",
       name: "India",
     },
     knowsLanguage: ["en", "hi"],
+    ...(SUPPORT_EMAIL ? { contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: SUPPORT_EMAIL, areaServed: "IN", availableLanguage: ["English", "Hindi"] } } : {}),
+    ...(SOCIAL_PROFILES.length ? { sameAs: SOCIAL_PROFILES } : {}),
   };
 }
 

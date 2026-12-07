@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  ArrowRight, BellRing, BookOpen, Check, Database, FileCheck, GraduationCap, ImageOff, Info, IndianRupee, Network, ShieldCheck, Sparkles, UserPlus, Users, Flame,
+  ArrowRight, BellRing, ChevronRight, BookOpen, Check, Database, FileCheck, GraduationCap, ImageOff, Info, IndianRupee, Network, ShieldCheck, Sparkles, UserPlus, Users, Flame,
   type LucideIcon,
 } from "lucide-react";
 import { QUOTES } from "@/lib/marketing/catalog";
 import { buildMarketingMetadata } from "@/lib/seo/metadata";
-import { buildOrganizationSchema, buildSoftwareApplicationSchema, buildWebsiteSchema } from "@/lib/seo/schema";
+import { buildFaqPageSchema, buildOrganizationSchema, buildSoftwareApplicationSchema, buildWebsiteSchema } from "@/lib/seo/schema";
+import { faqById, plainAnswer } from "@/lib/eklavya/faq";
+import { FaqAnswer } from "@/components/marketing/FaqAnswer";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { Reveal } from "@/components/marketing/Reveal";
 import { OrnamentDivider } from "@/components/marketing/HeritageArt";
@@ -20,8 +22,8 @@ import { OurWork } from "@/components/marketing/OurWork";
 
 export const metadata: Metadata = buildMarketingMetadata({
   path: "/",
-  title: { absolute: "DronaIQ — School Operating System & Websites for Indian K-12 Schools" },
-  description: "Unite your school website, CBSE Appendix IX disclosure, admissions, ClearPay fees, 4 role portals, HR payroll, and bilingual School AI on one platform.",
+  title: { absolute: "DronaIQ — School ERP, Management Software & Websites for Indian Schools" },
+  description: "DronaIQ is school management software (school ERP) for Indian K-12 schools: website, CBSE disclosure, admissions, fees, 4 role portals, HR payroll and bilingual AI on one platform.",
   image: "default",
 });
 
@@ -71,6 +73,9 @@ function HeroComposition() {
   );
 }
 
+/** The questions people (and search engines) ask first about DronaIQ, answered on the home page itself. Taken from the one FAQ source. */
+const HOME_FAQ = ["what-is-dronaiq", "name", "who-is-it-for", "start-trial", "see-demo", "hindi"].map((id) => faqById(id)).filter((f): f is NonNullable<typeof f> => Boolean(f));
+
 export default function Home() {
   return (
     <main id="main">
@@ -91,6 +96,7 @@ export default function Home() {
               "Bilingual School AI Companion & 7-Area Campus Scans",
             ],
           }),
+          buildFaqPageSchema("/", HOME_FAQ.map((f) => ({ q: f.q, a: plainAnswer(f.a) }))),
         ]}
       />
       {/* 02 Hero */}
@@ -187,8 +193,8 @@ export default function Home() {
           <Reveal className="mx-auto max-w-3xl text-center"><p className="dq-eyebrow text-dq-saffron-hover">DronaIQ Aurora &amp; five website themes</p><h2 className="dq-h2 mt-3 text-dq-navy">Every institution has a story. Give it a digital identity.</h2>
             <p className="dq-lead mx-auto mt-4 text-dq-charcoal/80">Launch our flagship editorial Aurora campus microsite with live admissions inquiries, or switch between five heritage and modern presets — content stays exactly as you wrote it.</p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/demo/school" className="dq-btn-primary">Open Aurora campus demo<ArrowRight className="h-4 w-4" /></Link>
-              <Link href="/websites/school-website-builder" className="dq-btn-ghost">Website &amp; admissions CMS</Link>
+              <Link href="/demo/school" className="dq-btn-saffron dq-sheen inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm">Open Aurora campus demo<ArrowRight className="h-4 w-4" /></Link>
+              <Link href="/websites/school-website-builder" className="dq-btn-outline inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold">Website &amp; admissions CMS</Link>
             </div>
           </Reveal>
           <Reveal delay={1} className="mt-12"><InteractiveThemeStage dark={false} /></Reveal>
@@ -245,6 +251,25 @@ export default function Home() {
               </Reveal>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* 10b About DronaIQ, in plain words */}
+      <section id="about" className="dq-sec-ivory" aria-labelledby="about-h">
+        <div className="mx-auto grid max-w-[84rem] gap-10 px-5 py-20 md:py-28 lg:grid-cols-[0.9fr_1.4fr]">
+          <Reveal>
+            <p className="dq-eyebrow text-dq-saffron-hover">About DronaIQ</p>
+            <h2 id="about-h" className="dq-h2 mt-3 text-dq-navy">School management software, made for Indian schools.</h2>
+            <p className="dq-lead mt-5 text-dq-charcoal/80">The short answers to what schools ask us first. <Link href="/faq" className="font-semibold text-dq-saffron-hover underline underline-offset-4">All questions</Link></p>
+          </Reveal>
+          <div className="space-y-3">
+            {HOME_FAQ.map((f) => (
+              <details key={f.id} className="dq-faq dq-glass-light rounded-xl px-5 py-4">
+                <summary className="flex cursor-pointer items-center justify-between gap-4 font-semibold text-dq-navy">{f.q}<ChevronRight className="dq-faq-icon h-4 w-4 shrink-0 rotate-90 text-dq-saffron-hover" aria-hidden /></summary>
+                <FaqAnswer text={f.a} />
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 

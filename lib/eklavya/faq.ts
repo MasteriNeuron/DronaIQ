@@ -29,6 +29,11 @@ export const FAQ_GROUPS: FaqGroup[] = [
         a: "DronaIQ is an AI-native School Operating System and website platform for Indian K-12 schools. One account gives your school a website, a staff admin console, and four role portals (Principal, Teacher, Student and Parent), with modules for admissions, attendance, timetable, homework, exams and report cards, fees, accounting, HR and payroll, campus operations, compliance and AI. [See the platform](/platform)",
       },
       {
+        id: "name",
+        q: "Where does the name DronaIQ come from?",
+        a: "From Dronacharya, the great teacher of the Mahabharata. DronaIQ is school management software, a school ERP and website platform for Indian K-12 schools. It has nothing to do with drones.",
+      },
+      {
         id: "who-is-it-for",
         q: "Which schools is DronaIQ built for?",
         a: "Indian K-12 schools: CBSE, ICSE, State board and IB. CBSE schools also get the Appendix IX mandatory disclosure page set up automatically. DronaIQ is not built for colleges today. [See how it helps each team](/solutions/principals)",

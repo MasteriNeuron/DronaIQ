@@ -57,9 +57,10 @@ export async function resolveAdminAccess(deps: AccessDeps, path: string): Promis
     return { kind: "redirect", to: loginUrl(undefined, "no_access") };
   }
   const pick = mine.find((m) => m.tenantId === deps.preferredTenantId) ?? mine[0]!;
-  const tenant = await deps.getTenant(pick.tenantId);
+  // the school and its plugins are independent reads: ask for both at once (one database round trip instead of two)
+  const [tenant, pluginKeys] = await Promise.all([deps.getTenant(pick.tenantId), deps.activePlugins(pick.tenantId)]);
   if (!tenant || tenant.status === "suspended") return { kind: "redirect", to: loginUrl(undefined, "no_access") };
-  const plugins = new Set(await deps.activePlugins(tenant.id));
+  const plugins = new Set(pluginKeys);
   return { kind: "ok", ctx: { userId: user.id, email: user.email ?? null, tenantId: tenant.id, tenantName: tenant.name, tenantSlug: tenant.slug, role: pick.role as AdminRole, active: plugins } };
 }
 
