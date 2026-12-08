@@ -128,7 +128,7 @@ export function PhilosophyPage({ page }: { page: Editorial }) {
                 <span lang="sa" className="dq-sanskrit pointer-events-none absolute -right-2 -top-4 text-7xl text-dq-saffron/10 transition-colors group-hover:text-dq-saffron/20" aria-hidden>{v.sa}</span>
                 <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-dq-navy text-white shadow-[0_10px_24px_-12px_rgba(27,43,107,0.7)]">{createElement(icon(v.icon), { className: "h-6 w-6", "aria-hidden": true })}</span>
                 <p className="relative mt-4 flex flex-wrap items-baseline gap-x-2"><span className="text-xl font-bold text-dq-navy">{v.term}</span><span lang="sa" className="dq-sanskrit text-lg text-dq-saffron-hover">{v.sa}</span></p>
-                <p className="relative text-xs font-semibold uppercase tracking-[0.14em] text-dq-charcoal/60">{v.meaning}</p>
+                <p className="relative text-xs font-semibold uppercase tracking-[0.14em] text-dq-charcoal/70">{v.meaning}</p>
                 <p className="relative mt-3 flex-1 text-[15px] leading-relaxed text-dq-charcoal/80">{v.text}</p>
                 <p className="dq-callout relative mt-4 rounded-r-2xl bg-dq-ivory py-3 pl-4 pr-3 text-sm leading-relaxed text-dq-navy"><span className="font-semibold">In DronaIQ: </span>{v.dronaiq}</p>
               </Reveal>

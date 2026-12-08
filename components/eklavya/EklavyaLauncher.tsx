@@ -67,7 +67,7 @@ export default function EklavyaLauncher() {
           </span>
           <span className="hidden text-left leading-tight sm:block">
             <span className="block text-[13.5px] font-bold text-dq-navy">Ask {EKLAVYA_NAME}</span>
-            <span className="hidden text-[11px] text-dq-charcoal/60 sm:block">Support · Sales · Help</span>
+            <span className="hidden text-[11px] text-dq-charcoal/70 sm:block">Support · Sales · Help</span>
           </span>
         </button>
       </div>

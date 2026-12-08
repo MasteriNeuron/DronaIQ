@@ -55,7 +55,7 @@ export function EditorialPage({ kind, page }: { kind: Kind; page: Editorial }) {
       {page.embed === "quotes" ? (
         <Section tone="ivory" eyebrow="Rooted in wisdom" title="Verses that guide us">
           <div className="grid gap-6 lg:grid-cols-2">{Object.values(QUOTES).map((q) => (<QuoteCard key={q.id} q={q} />))}</div>
-          <p className="mt-6 text-sm text-dq-charcoal/65">Verses are shown with their traditional attributions. Where a verse comes from a prayer or tradition rather than a single text, we say so.</p>
+          <p className="mt-6 text-sm text-dq-charcoal/70">Verses are shown with their traditional attributions. Where a verse comes from a prayer or tradition rather than a single text, we say so.</p>
         </Section>
       ) : null}
       {page.embed === "faqs" ? <Section tone="ivory" title="Frequently asked questions"><FaqList faqs={faqs} /></Section> : null}

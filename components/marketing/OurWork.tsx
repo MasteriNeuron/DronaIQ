@@ -63,7 +63,7 @@ export function OurWork() {
                   <figure className="mt-5 rounded-2xl bg-white/85 p-4">
                     <div className="flex gap-0.5" role="img" aria-label={`Rated ${w.review.rating} out of 5`}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} on={n <= w.review!.rating} />)}</div>
                     <blockquote className="dq-serif-i mt-2 text-lg leading-snug text-dq-navy">&ldquo;{w.review.quote}&rdquo;</blockquote>
-                    <figcaption className="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-dq-charcoal/60">{w.review.role}</figcaption>
+                    <figcaption className="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-dq-charcoal/70">{w.review.role}</figcaption>
                   </figure>
                 ) : null}
                 <a href={w.href} target="_blank" rel="noopener" className="mt-5 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-dq-navy underline decoration-dq-saffron decoration-2 underline-offset-4 hover:text-dq-saffron-hover">
@@ -73,7 +73,7 @@ export function OurWork() {
             </Reveal>
           ))}
         </ul>
-        <p className="mx-auto mt-10 max-w-3xl text-center text-xs leading-relaxed text-dq-charcoal/55">GATE IQ, UGC IQ, ISRO IQ, Gyanastra and PARIKSHA are independent exam-preparation products and are not affiliated with the GATE organising institutes, UGC, NTA, ISRO or DRDO.</p>
+        <p className="mx-auto mt-10 max-w-3xl text-center text-xs leading-relaxed text-dq-charcoal/70">GATE IQ, UGC IQ, ISRO IQ, Gyanastra and PARIKSHA are independent exam-preparation products and are not affiliated with the GATE organising institutes, UGC, NTA, ISRO or DRDO.</p>
       </div>
     </section>
   );

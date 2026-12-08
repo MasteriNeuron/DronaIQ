@@ -52,7 +52,7 @@ export function ProductShowcase() {
               );
             })}
           </ul>
-          <p className="mt-6 inline-flex items-center gap-1.5 text-sm text-dq-charcoal/65"><Info className="h-4 w-4" aria-hidden />Screens are illustrations with sample data, not a real school.</p>
+          <p className="mt-6 inline-flex items-center gap-1.5 text-sm text-dq-charcoal/70"><Info className="h-4 w-4" aria-hidden />Screens are illustrations with sample data, not a real school.</p>
         </div>
       </section>
 

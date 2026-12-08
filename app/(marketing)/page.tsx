@@ -67,7 +67,7 @@ function HeroComposition() {
         <p lang="sa" className="dq-sanskrit text-xl leading-snug text-dq-navy md:text-[1.4rem]">{QUOTES.vagartha.sa}<br />{QUOTES.vagartha.sa2}</p>
         <p className="dq-serif-i mt-2 text-[17px] leading-snug text-dq-saffron-hover">{QUOTES.vagartha.translit}<br />{QUOTES.vagartha.translit2}</p>
         <p className="dq-serif mt-2 text-lg leading-snug text-dq-navy/80">{QUOTES.vagartha.en2}</p>
-        <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-dq-charcoal/55">{QUOTES.vagartha.source}</p>
+        <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-dq-charcoal/70">{QUOTES.vagartha.source}</p>
       </div>
     </div>
   );
@@ -112,7 +112,7 @@ export default function Home() {
               <Link href="/platform" className="dq-btn-saffron dq-sheen inline-flex items-center gap-2 rounded-lg px-7 py-3.5 text-base">Explore DronaIQ<ArrowRight className="h-4 w-4" /></Link>
               <Link href="/company/contact" className="dq-btn-outline inline-flex items-center rounded-lg px-7 py-3.5 text-base font-semibold">Book a Demo</Link>
             </div>
-            <p className="mt-6 text-sm text-dq-charcoal/65">14-day free trial. Hindi and English. <Link href="/signup" className="font-semibold text-dq-saffron-hover underline underline-offset-4">Start free</Link>, or <Link href="/login" className="font-semibold text-dq-navy underline underline-offset-4">sign in</Link>.</p>
+            <p className="mt-6 text-sm text-dq-charcoal/70">14-day free trial. Hindi and English. <Link href="/signup" className="font-semibold text-dq-saffron-hover underline underline-offset-4">Start free</Link>, or <Link href="/login" className="font-semibold text-dq-navy underline underline-offset-4">sign in</Link>.</p>
           </div>
           <HeroComposition />
         </div>
@@ -139,7 +139,7 @@ export default function Home() {
             <OrnamentDivider className="mt-8 max-w-sm" />
             <p className="dq-serif mt-8 text-3xl text-dq-navy md:text-5xl">&ldquo;{QUOTES.vimuktaye.en}&rdquo;</p>
             <p className="dq-lead mt-6 text-dq-charcoal/80">{QUOTES.vimuktaye.context}</p>
-            <p className="mt-4 text-sm font-semibold uppercase tracking-[0.14em] text-dq-charcoal/55">{QUOTES.vimuktaye.source}</p>
+            <p className="mt-4 text-sm font-semibold uppercase tracking-[0.14em] text-dq-charcoal/70">{QUOTES.vimuktaye.source}</p>
             <Link href="/philosophy/indian-educational-heritage" className="mt-8 inline-flex items-center gap-2 text-base font-semibold text-dq-navy underline decoration-dq-saffron decoration-2 underline-offset-[6px]">Our philosophy<ArrowRight className="h-4 w-4" /></Link>
           </Reveal>
         </div>
@@ -241,7 +241,7 @@ export default function Home() {
             <h2 className="dq-h2 mt-3 text-dq-navy">Care for the data of every child.</h2>
             <p className="dq-lead mt-5 text-dq-charcoal/80">Schools hold sensitive information and public obligations. DronaIQ builds the safeguards into the system, not only the screens.</p>
             <Link href="/dpdp-readiness-check" className="dq-btn-saffron dq-sheen mt-8 inline-flex items-center gap-2 rounded-lg px-6 py-3">Take the 2-minute readiness check<ArrowRight className="h-4 w-4" /></Link>
-            <p className="mt-3 text-xs text-dq-charcoal/60">The readiness check is a self-assessment, not legal advice.</p>
+            <p className="mt-3 text-xs text-dq-charcoal/70">The readiness check is a self-assessment, not legal advice.</p>
           </Reveal>
           <ul className="grid gap-5 sm:grid-cols-2">
             {TRUST.map(({ icon: I, title, body }, i) => (

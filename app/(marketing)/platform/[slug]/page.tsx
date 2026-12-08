@@ -96,7 +96,7 @@ export default async function ModulePage({ params }: P) {
               <span className="dq-orb dq-orb-saffron absolute -right-10 -top-10 h-56 w-56 opacity-40" aria-hidden />
               <figure className="dq-float relative">
                 <div className="dq-visual"><Image src={visual.src} alt={visual.alt} width={visual.width} height={visual.height} sizes="(min-width: 1024px) 40rem, 92vw" className="h-auto w-full" /></div>
-                <figcaption className="mt-4 flex items-center justify-center gap-1.5 text-xs text-dq-charcoal/60"><Info className="h-3.5 w-3.5" aria-hidden />Illustration with sample data</figcaption>
+                <figcaption className="mt-4 flex items-center justify-center gap-1.5 text-xs text-dq-charcoal/70"><Info className="h-3.5 w-3.5" aria-hidden />Illustration with sample data</figcaption>
               </figure>
             </Reveal>
           ) : null}

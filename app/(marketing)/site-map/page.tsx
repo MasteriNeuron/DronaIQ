@@ -45,7 +45,7 @@ export default function SiteMapPage() {
               <h2 className="dq-eyebrow text-dq-saffron-hover">{g.title}</h2>
               <ul className="mt-4 space-y-2">
                 {g.links.map((l) => (
-                  <li key={l.href}><Link href={l.href} className="text-[15px] font-medium text-dq-navy underline-offset-4 hover:underline">{l.label}</Link>{l.note ? <span className="ml-2 text-xs text-dq-charcoal/55">({l.note})</span> : null}</li>
+                  <li key={l.href}><Link href={l.href} className="text-[15px] font-medium text-dq-navy underline-offset-4 hover:underline">{l.label}</Link>{l.note ? <span className="ml-2 text-xs text-dq-charcoal/70">({l.note})</span> : null}</li>
                 ))}
               </ul>
             </nav>

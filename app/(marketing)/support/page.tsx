@@ -71,7 +71,7 @@ export default function SupportPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-sm text-dq-charcoal/65">Working hours: {COMPANY_FACTS.supportHours}. A child-safety or data-breach concern is handled immediately, at any hour.</p>
+          <p className="mt-4 text-sm text-dq-charcoal/70">Working hours: {COMPANY_FACTS.supportHours}. A child-safety or data-breach concern is handled immediately, at any hour.</p>
         </div>
       </section>
       <Band tone="ivory" eyebrow="How it works" title="What happens after you ask for help">
