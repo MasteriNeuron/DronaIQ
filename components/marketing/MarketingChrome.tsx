@@ -89,6 +89,8 @@ const FOOT: { title: string; links: [string, string][] }[] = [
       ["Guides", "/resources/guides"],
       ["CBSE Disclosure Guide", "/resources/cbse-disclosure-guide"],
       ["Privacy Guide", "/resources/dpdp-privacy-guide"],
+      ["Fee Collection by UPI", "/resources/school-fee-collection-upi"],
+      ["CBSE Affiliation Checklist", "/resources/cbse-affiliation-checklist"],
       ["FAQs", "/faq"],
       ["Support", "/support"],
       ["Readiness check", "/dpdp-readiness-check"],
