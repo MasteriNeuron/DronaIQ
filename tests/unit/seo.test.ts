@@ -124,7 +124,7 @@ describe("6.2 & 6.4 route indexability registry and sitemap integrity", () => {
     const registryEntries = getSitemapEntries();
     expect(entries).toEqual(registryEntries);
     expect(entries.length).toBe(INDEXABLE_ROUTES.length);
-    expect(entries.length).toBe(75);
+    expect(entries.length).toBe(77);
 
     const seen = new Set<string>();
     for (const item of entries) {
@@ -254,7 +254,7 @@ describe("8.1 & 8.2 page-specific metadata, canonicals, and social images", () =
       expect(statSync(localFile).size).toBeGreaterThan(5000);
     }
 
-    // Include pricing page so all 75 sitemap routes are accounted for
+    // Include pricing page so all 77 sitemap routes are accounted for
     expect(collected.length + 1).toBe(sitemap().length);
   });
 
