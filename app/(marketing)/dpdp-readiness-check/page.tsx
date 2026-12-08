@@ -22,7 +22,7 @@ export default function Page() {
           { name: "DPDP & CBSE Readiness Check", path: "/dpdp-readiness-check" },
         ])}
       />
-      <nav aria-label="Breadcrumb" className="mb-4 flex justify-center text-xs text-dq-charcoal/65">
+      <nav aria-label="Breadcrumb" className="mb-4 flex justify-center text-xs text-dq-charcoal/70">
         <ol className="flex items-center gap-1.5">
           <li><Link href="/" className="hover:text-dq-navy hover:underline">Home</Link></li>
           <li className="flex items-center gap-1.5"><ChevronRight className="h-3 w-3" aria-hidden /><span className="font-semibold text-dq-navy" aria-current="page">DPDP &amp; CBSE Readiness Check</span></li>

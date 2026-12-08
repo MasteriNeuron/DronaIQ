@@ -77,7 +77,7 @@ function FeatureCard({ kind, onNavigate }: { kind: MenuKind; onNavigate: () => v
             <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-dq-navy">
               <Sunrise className="h-3.5 w-3.5 text-dq-saffron-hover" />
               Command · 9:00 AM
-              <span className="ml-auto text-[10px] font-medium text-dq-charcoal/55">Sample</span>
+              <span className="ml-auto text-[10px] font-medium text-dq-charcoal/70">Sample</span>
             </p>
             <div className="dq-bubble space-y-1 p-2.5 text-[11.5px] leading-snug text-dq-charcoal">
               <p>Attendance 94.2% · Class VII-B flagged.</p>
@@ -337,7 +337,7 @@ export function MarketingMegaNav() {
                       <div>
                         <div className="grid gap-4 sm:grid-cols-2">
                           <div>
-                            <p className="px-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-dq-charcoal/55">
+                            <p className="px-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-dq-charcoal/70">
                               Portals &amp; Intelligence
                             </p>
                             <div className="mt-1.5">
@@ -345,7 +345,7 @@ export function MarketingMegaNav() {
                             </div>
                           </div>
                           <div>
-                            <p className="px-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-dq-charcoal/55">
+                            <p className="px-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-dq-charcoal/70">
                               Core OS &amp; Finance
                             </p>
                             <div className="mt-1.5">

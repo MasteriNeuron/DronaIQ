@@ -231,7 +231,7 @@ export default function EklavyaWindow({ open, path, onMinimize, onClose }: { ope
 
       {/* body */}
       <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4" aria-live="polite">
-        {view === "boot" && <p className="mt-10 text-center text-sm text-dq-charcoal/60">Connecting…</p>}
+        {view === "boot" && <p className="mt-10 text-center text-sm text-dq-charcoal/70">Connecting…</p>}
 
         {view === "down" && (
           <div className="mt-6 space-y-3 text-center text-[15px] text-dq-charcoal">
@@ -256,7 +256,7 @@ export default function EklavyaWindow({ open, path, onMinimize, onClose }: { ope
             <button type="button" onClick={() => { setTopic("general"); setView("onboard"); }} className="dq-btn-saffron mt-4 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-[15px] font-semibold">
               <MessageCircle className="h-4 w-4" />Ask me anything
             </button>
-            <p className="mt-3 text-center text-xs text-dq-charcoal/60">Prefer to read? <Link href="/faq" onClick={nav} className="font-medium text-dq-saffron underline">See all FAQs</Link></p>
+            <p className="mt-3 text-center text-xs text-dq-charcoal/70">Prefer to read? <Link href="/faq" onClick={nav} className="font-medium text-dq-saffron underline">See all FAQs</Link></p>
           </div>
         )}
 
@@ -271,11 +271,11 @@ export default function EklavyaWindow({ open, path, onMinimize, onClose }: { ope
             <div><label className={label} htmlFor="ek-phone">Mobile / WhatsApp</label><input id="ek-phone" type="tel" inputMode="tel" className={field} autoComplete="tel" placeholder="98765 43210" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} aria-invalid={Boolean(fieldErr.phone)} />{fieldErr.phone && <p className="mt-1 text-xs text-red-700">{fieldErr.phone}</p>}</div>
             <div className="grid grid-cols-2 gap-3">
               <div><label className={label} htmlFor="ek-role">I am a</label><select id="ek-role" className={field} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as VisitorRole })}>{ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select></div>
-              <div><label className={label} htmlFor="ek-school">School <span className="font-normal text-dq-charcoal/50">(optional)</span></label><input id="ek-school" className={field} autoComplete="organization" value={form.school} onChange={(e) => setForm({ ...form, school: e.target.value })} /></div>
+              <div><label className={label} htmlFor="ek-school">School <span className="font-normal text-dq-charcoal/70">(optional)</span></label><input id="ek-school" className={field} autoComplete="organization" value={form.school} onChange={(e) => setForm({ ...form, school: e.target.value })} /></div>
             </div>
             {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
             <button type="submit" disabled={starting} className="dq-btn-saffron flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-[15px] font-semibold disabled:opacity-60">{starting ? "Starting…" : "Start chat"}</button>
-            <p className="text-center text-[11.5px] leading-snug text-dq-charcoal/55">We use these details only to help you. Please never share passwords or OTPs in chat.</p>
+            <p className="text-center text-[11.5px] leading-snug text-dq-charcoal/70">We use these details only to help you. Please never share passwords or OTPs in chat.</p>
             <button type="button" onClick={() => setView("welcome")} className="mx-auto block text-xs font-medium text-dq-navy/70 underline">Back</button>
           </form>
         )}

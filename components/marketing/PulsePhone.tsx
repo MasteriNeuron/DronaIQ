@@ -32,10 +32,10 @@ export function PulsePhone({ className = "" }: { className?: string }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 flex items-center justify-end gap-1 text-[10px] text-dq-charcoal/55"><span className="tabular">9:00 AM</span><CheckCheck className="h-3.5 w-3.5 text-sky-600" /></p>
+              <p className="mt-3 flex items-center justify-end gap-1 text-[10px] text-dq-charcoal/70"><span className="tabular">9:00 AM</span><CheckCheck className="h-3.5 w-3.5 text-sky-600" /></p>
             </div>
           </div>
-          <div className="flex items-center gap-2 bg-[#F6F1E6] px-3 py-2.5"><Plus className="h-5 w-5 text-dq-charcoal/50" /><span className="flex-1 rounded-full bg-white px-3 py-1.5 text-[11px] text-dq-charcoal/45">Message</span><Mic className="h-5 w-5 text-dq-charcoal/50" /></div>
+          <div className="flex items-center gap-2 bg-[#F6F1E6] px-3 py-2.5"><Plus className="h-5 w-5 text-dq-charcoal/70" /><span className="flex-1 rounded-full bg-white px-3 py-1.5 text-[11px] text-dq-charcoal/45">Message</span><Mic className="h-5 w-5 text-dq-charcoal/70" /></div>
         </div>
       </div>
       <figcaption className="mt-4 flex justify-center"><span className="dq-chip-sample"><Info className="h-3 w-3" />Sample data</span></figcaption>

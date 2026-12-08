@@ -62,11 +62,11 @@ export function OfferPopup() {
             <li key={p.id} className="flex items-center justify-between gap-3 rounded-2xl border border-dq-line bg-white px-4 py-3">
               <div>
                 <p className="font-bold text-dq-navy">{p.name}</p>
-                <p className="text-xs text-dq-charcoal/60">Up to {p.maxStudents?.toLocaleString("en-IN")} students</p>
+                <p className="text-xs text-dq-charcoal/70">Up to {p.maxStudents?.toLocaleString("en-IN")} students</p>
               </div>
               <div className="text-right">
                 <span className="rounded-full bg-dq-saffron px-2 py-0.5 text-xs font-bold text-white">{offerPercent(p)}% off</span>
-                <p className="mt-1 text-sm font-bold text-dq-navy">{rupees(p.offerYearly!)}<span className="font-medium text-dq-charcoal/60"> / yr</span></p>
+                <p className="mt-1 text-sm font-bold text-dq-navy">{rupees(p.offerYearly!)}<span className="font-medium text-dq-charcoal/70"> / yr</span></p>
               </div>
             </li>
           ))}

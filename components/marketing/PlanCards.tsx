@@ -13,14 +13,14 @@ function PriceBlock({ plan, offer }: { plan: Plan; offer: boolean }) {
     <div className="mt-5">
       {offer && pct > 0 ? (
         <p className="flex items-center gap-2 text-sm">
-          <span className="text-dq-charcoal/55 line-through">{rupees(plan.standardYearly)}</span>
+          <span className="text-dq-charcoal/70 line-through">{rupees(plan.standardYearly)}</span>
           <span className="rounded-full bg-dq-saffron px-2 py-0.5 text-xs font-bold text-white">{pct}% off</span>
         </p>
       ) : null}
       <p className="mt-1 font-display text-3xl font-bold text-dq-navy">
-        {rupees(shown)}<span className="text-base font-semibold text-dq-charcoal/60"> / year</span>
+        {rupees(shown)}<span className="text-base font-semibold text-dq-charcoal/70"> / year</span>
       </p>
-      <p className="mt-1 text-xs text-dq-charcoal/60">≈ {rupees(Math.round(shown / 12))} a month, billed yearly</p>
+      <p className="mt-1 text-xs text-dq-charcoal/70">≈ {rupees(Math.round(shown / 12))} a month, billed yearly</p>
     </div>
   );
 }

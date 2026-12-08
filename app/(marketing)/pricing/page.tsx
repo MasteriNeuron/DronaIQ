@@ -36,7 +36,7 @@ export default async function PricingPage() {
           buildSoftwareApplicationSchema({ name: "DronaIQ School Operating System", description: "School ERP, school website and role portals for Indian K-12 schools, with annual plans by school size.", path: "/pricing", withOffer: true }),
         ]}
       />
-      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-dq-charcoal/65">
+      <nav aria-label="Breadcrumb" className="mb-4 text-xs text-dq-charcoal/70">
         <ol className="flex items-center gap-1.5">
           <li><Link href="/" className="hover:text-dq-navy hover:underline">Home</Link></li>
           <li className="flex items-center gap-1.5"><ChevronRight className="h-3 w-3" aria-hidden /><span className="font-semibold text-dq-navy" aria-current="page">Pricing</span></li>

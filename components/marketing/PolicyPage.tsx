@@ -49,13 +49,13 @@ export function PolicyPage({ policy }: { policy: Policy }) {
       <section className="bg-white">
         <div className="mx-auto grid max-w-[84rem] gap-10 px-5 py-14 lg:grid-cols-[16rem_minmax(0,1fr)] md:py-20">
           <nav aria-label="On this page" className="lg:sticky lg:top-28 lg:self-start">
-            <p className="dq-eyebrow text-dq-charcoal/60">On this page</p>
+            <p className="dq-eyebrow text-dq-charcoal/70">On this page</p>
             <ol className="mt-3 space-y-1 border-l border-dq-line">
               {policy.sections.map((s, i) => (
                 <li key={s.id}><a href={`#${s.id}`} className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-sm text-dq-navy/75 hover:border-dq-saffron hover:text-dq-navy">{i + 1}. {s.h}</a></li>
               ))}
             </ol>
-            <p className="mt-6 flex items-center gap-2 text-xs text-dq-charcoal/60"><CalendarDays className="h-4 w-4" aria-hidden />Effective {COMPANY_FACTS.effectiveDate}</p>
+            <p className="mt-6 flex items-center gap-2 text-xs text-dq-charcoal/70"><CalendarDays className="h-4 w-4" aria-hidden />Effective {COMPANY_FACTS.effectiveDate}</p>
           </nav>
           <article className="dq-policy max-w-3xl space-y-12">
             {policy.sections.map((s, i) => (
