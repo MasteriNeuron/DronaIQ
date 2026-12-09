@@ -30,6 +30,7 @@ export async function proxy(request: NextRequest) {
   const csp = buildCsp(nonce, {
     isDev: process.env.NODE_ENV !== "production",
     supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    mediaEndpoint: process.env.S3_ENDPOINT,
   });
 
   // Overwrite anything client-supplied so these can never be spoofed.

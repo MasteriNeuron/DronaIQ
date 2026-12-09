@@ -1,0 +1,16 @@
+.page { min-height: 100dvh; display: grid; place-items: center; padding: 16px; background: #F8FAFC; font-family: var(--font-sans), var(--font-devanagari-sans), system-ui, sans-serif; }
+.panel { width: 100%; max-width: 420px; background: #fff; border: 2px solid var(--line); border-radius: 16px; overflow: hidden; }
+.good { --line: #16A34A; --bg: #DCFCE7; --fg: #14532D; }
+.warn { --line: #D97706; --bg: #FEF3C7; --fg: #78350F; }
+.bad { --line: #DC2626; --bg: #FEE2E2; --fg: #7F1D1D; }
+.none { --line: #64748B; --bg: #E2E8F0; --fg: #0F172A; }
+.top { background: var(--bg); color: var(--fg); padding: 28px 20px; text-align: center; }
+.icon { font-size: 56px; line-height: 1; font-weight: 800; }
+.word { margin: 8px 0 0; font-size: 28px; font-weight: 800; letter-spacing: .02em; }
+.wordHi { margin: 4px 0 0; font-size: 20px; font-weight: 600; }
+.body { padding: 20px; color: #0F172A; }
+.school { margin: 0; font-size: 13px; color: #475569; }
+.who { margin: 8px 0 0; font-size: 24px; font-weight: 700; }
+.role { margin: 4px 0 0; font-size: 16px; color: #334155; }
+.note { margin: 8px 0 0; font-size: 16px; color: #334155; }
+.no { margin: 16px 0 0; font-size: 12px; color: #64748B; }

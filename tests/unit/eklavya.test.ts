@@ -79,7 +79,7 @@ describe("Eklavya behaviour rules", () => {
     expect(contextForPath(42)).toBe("website");
   });
   it("stays off print views, school sites and the demo school, and clears other floating buttons", () => {
-    for (const p of ["/portal/print/report-card/1", "/sites/x", "/demo", "/demo/school", "/api/eklavya/chat"]) expect(eklavyaHiddenOn(p)).toBe(true);
+    for (const p of ["/portal/print/report-card/1", "/portal/gate", "/dev/cards", "/sites/x", "/demo", "/demo/school", "/api/eklavya/chat"]) expect(eklavyaHiddenOn(p)).toBe(true);
     for (const p of ["/", "/pricing", "/dashboard", "/portal/parent", "/faq"]) expect(eklavyaHiddenOn(p)).toBe(false);
     expect(eklavyaInDock("/portal/parent/fees")).toBe(true);
     expect(eklavyaInDock("/dashboard/people")).toBe(true);
