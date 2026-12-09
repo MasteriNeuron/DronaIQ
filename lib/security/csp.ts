@@ -9,7 +9,7 @@ export const NEXT_IMAGE_STYLE_HASHES = [
 ] as const;
 
 /** Builds the per-request, nonce-based Content-Security-Policy. */
-export function buildCsp(nonce: string, opts: { isDev?: boolean; supabaseUrl?: string } = {}): string {
+export function buildCsp(nonce: string, opts: { isDev?: boolean; supabaseUrl?: string; mediaEndpoint?: string } = {}): string {
   const connect = ["'self'"];
   if (opts.supabaseUrl) {
     try {
@@ -19,16 +19,24 @@ export function buildCsp(nonce: string, opts: { isDev?: boolean; supabaseUrl?: s
       /* ignore malformed URL */
     }
   }
+  // Private files (card photos) are read and uploaded straight from the school storage host with short-lived signed links.
+  // Only that one origin is added, to img-src and connect-src, and only when storage is configured.
+  const media: string[] = [];
+  if (opts.mediaEndpoint) {
+    try { const u = new URL(opts.mediaEndpoint); if (u.protocol === "https:") media.push(u.origin); } catch { /* ignore malformed URL */ }
+  }
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     "script-src": ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(opts.isDev ? ["'unsafe-eval'"] : [])],
     "style-src": ["'self'", ...(opts.isDev ? ["'unsafe-inline'"] : [`'nonce-${nonce}'`, "'unsafe-hashes'", ...NEXT_IMAGE_STYLE_HASHES])],
     ...(opts.isDev ? {} : { "style-src-attr": ["'unsafe-hashes'", ...NEXT_IMAGE_STYLE_HASHES] }),
-    "img-src": ["'self'", "data:", "blob:", "https://res.cloudinary.com"],
+    "img-src": ["'self'", "data:", "blob:", "https://res.cloudinary.com", ...media],
     "font-src": ["'self'", "data:"],
-    "connect-src": [...connect, "https://api.razorpay.com", "https://lumberjack.razorpay.com"],
+    "connect-src": [...connect, ...media, "https://api.razorpay.com", "https://lumberjack.razorpay.com"],
     // Razorpay Checkout runs in a frame from these two origins; nothing else may be framed
     "frame-src": ["https://api.razorpay.com", "https://checkout.razorpay.com"],
+    // With strict-dynamic, script-src ignores 'self', so the push service worker (/sw.js) needs its own explicit allowance.
+    "worker-src": ["'self'"],
     "base-uri": ["'self'"],
     "object-src": ["'none'"],
     "frame-ancestors": ["'none'"],

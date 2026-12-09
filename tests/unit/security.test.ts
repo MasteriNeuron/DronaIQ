@@ -63,6 +63,19 @@ describe("rate limiter", () => {
 });
 
 describe("CSP", () => {
+  it("allows the school storage host for images and uploads only when configured, https only, and nothing else", () => {
+    expect(buildCsp("n")).not.toContain("backblazeb2");
+    const csp = buildCsp("n", { mediaEndpoint: "https://s3.us-west-004.backblazeb2.com" });
+    expect(csp).toMatch(/img-src [^;]*https:\/\/s3\.us-west-004\.backblazeb2\.com/);
+    expect(csp).toMatch(/connect-src [^;]*https:\/\/s3\.us-west-004\.backblazeb2\.com/);
+    expect(csp).not.toMatch(/(script|default|style)-src [^;]*backblazeb2/);
+    for (const bad of ["http://s3.example.com", "not a url", "javascript:alert(1)"]) expect(buildCsp("n", { mediaEndpoint: bad })).not.toContain(bad.replace(/^https?:\/\//, "s3.example"));
+    expect(buildCsp("n", { mediaEndpoint: "http://s3.example.com" })).not.toContain("s3.example.com");
+  });
+  it("lets only this site's own service worker run (push alerts)", () => {
+    expect(buildCsp("n")).toMatch(/worker-src 'self'(;|$)/);
+    expect(buildCsp("n")).not.toMatch(/worker-src [^;]*https?:/);
+  });
   it("is nonce-based with no unsafe-inline/eval in production", () => {
     const csp = buildCsp("abc123");
     expect(csp).toContain("'nonce-abc123'");

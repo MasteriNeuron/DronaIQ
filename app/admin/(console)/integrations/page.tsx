@@ -15,6 +15,8 @@ const PREFS: { event: string; audience: "parent" | "principal"; label: string }[
   { event: "fee.payment.received", audience: "parent", label: "Fee receipt to parent" },
   { event: "fee.overdue", audience: "parent", label: "Overdue fee reminder to parent" },
   { event: "dpdp.erasure.notice", audience: "parent", label: "Data-erasure notice to parent" },
+  { event: "transport.bus_approaching", audience: "parent", label: "Bus is one stop away (to parent)" },
+  { event: "transport.bus_arrived", audience: "parent", label: "Bus reached the stop (to parent)" },
   { event: "pulse.digest.ready", audience: "principal", label: "Daily Principal Pulse" },
   { event: "certificate.expiring", audience: "principal", label: "Certificate expiry alerts" },
   { event: "transport.document.expiring", audience: "principal", label: "Transport document expiry" },

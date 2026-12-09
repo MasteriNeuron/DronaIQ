@@ -26,6 +26,7 @@ import { HomeworkAndExamsSection } from "./HomeworkAndExamsSection";
 import { ParentCircularsSection } from "./ParentCircularsSection";
 import { ParentHeaderAndChildSwitcher } from "./ParentHeaderAndChildSwitcher";
 import { PaymentsAndMessagesSection } from "./PaymentsAndMessagesSection";
+import { PushToggle } from "@/components/push/PushToggle";
 import type {
   ParentPortalIdentity,
   ParentPortalResponse,
@@ -362,6 +363,8 @@ export function ParentDashboardClient({ identity }: ParentDashboardClientProps) 
           onRefresh={() => void loadPortal(true)}
           refreshing={refreshing}
         />
+
+        <PushToggle className="flex flex-wrap items-center gap-2 text-sm text-[#2563D9] [&_button]:rounded-full [&_button]:border [&_button]:border-[#E4E8F1] [&_button]:bg-white [&_button]:px-4 [&_button]:py-2 [&_button]:font-medium [&_p]:text-[#5B6478]" />
 
         {!selectedChild ? (
           <div className="rounded-[20px] border border-[#E4E8F1] bg-white p-6">
