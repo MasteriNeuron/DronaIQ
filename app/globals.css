@@ -66,11 +66,13 @@ h1, h2, h3 { font-family: var(--font-display); }
 
 .dq-ruled-bg { background-color: #FAF7F0; background-image: repeating-linear-gradient(0deg, rgba(18, 63, 70, 0.04) 0 1px, transparent 1px 32px); }
 
-@keyframes dq-pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(54, 91, 73, 0.55); } 70% { box-shadow: 0 0 0 7px rgba(54, 91, 73, 0); } 100% { box-shadow: 0 0 0 0 rgba(54, 91, 73, 0); } }
+@keyframes dq-pulse-ring { 0% { transform: scale(1); opacity: 1; } 70%, 100% { transform: scale(2.75); opacity: 0; } }
 @keyframes dq-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
 @keyframes dq-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes dq-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.dq-pulse { animation: dq-pulse-ring 1.8s ease-out infinite; }
+/* ring on ::after that only scales and fades: runs on the compositor, unlike an animated box-shadow */
+.dq-pulse { position: relative; }
+.dq-pulse::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(54, 91, 73, 0.55); animation: dq-pulse-ring 1.8s ease-out infinite; }
 .dq-float { animation: dq-float 9s ease-in-out infinite; }
 .dq-float-slow { animation: dq-float 14s ease-in-out infinite reverse; }
 .dq-caret { animation: dq-blink 1s steps(1) infinite; }
@@ -82,7 +84,7 @@ details.dq-faq > summary::-webkit-details-marker { display: none; }
 details.dq-faq[open] .dq-faq-icon { transform: rotate(45deg); }
 .dq-faq-icon { transition: transform 180ms ease; }
 @media (prefers-reduced-motion: reduce) {
-  .dq-pulse, .dq-float, .dq-float-slow, .dq-caret, .dq-rise { animation: none; }
+  .dq-pulse::after, .dq-float, .dq-float-slow, .dq-caret, .dq-rise { animation: none; }
   .dq-card-light, .dq-hover-lift, .dq-btn-saffron { transition: none; }
 }
 
