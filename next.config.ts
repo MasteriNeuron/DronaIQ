@@ -44,7 +44,11 @@ const nextConfig: NextConfig = {
     webpackBuildWorker: false,    // skip the separate webpack worker process
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The gate scan page may use the phone camera; every other page keeps the camera off. A later rule for the same header key wins.
+      { source: "/portal/gate", headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" }] },
+    ];
   },
 };
 

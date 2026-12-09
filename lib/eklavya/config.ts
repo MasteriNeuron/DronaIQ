@@ -39,7 +39,7 @@ export function contextForPath(raw: unknown): EklavyaContext {
  */
 export function eklavyaHiddenOn(raw: string | null | undefined): boolean {
   const path = (raw ?? "").split(/[?#]/)[0]!.toLowerCase();
-  return under(path, "/portal/print") || under(path, "/api") || under(path, "/sites") || under(path, "/demo");
+  return under(path, "/portal/print") || under(path, "/portal/gate") || under(path, "/dev") || under(path, "/api") || under(path, "/sites") || under(path, "/demo");
 }
 
 /**

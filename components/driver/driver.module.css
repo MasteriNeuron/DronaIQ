@@ -1,0 +1,25 @@
+.page { --bg: #F8FAFC; --fg: #0F172A; --card: #fff; --line: #CBD5E1; --mute: #475569; --main: #1E3A8A; min-height: 100dvh; background: var(--bg); color: var(--fg); padding: 16px; font-family: var(--font-sans), var(--font-devanagari-sans), system-ui, sans-serif; box-sizing: border-box; }
+.page[data-night="1"] { --bg: #0B1220; --fg: #E2E8F0; --card: #111A2E; --line: #334155; --mute: #94A3B8; --main: #60A5FA; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.h1 { margin: 0; font-size: 22px; font-weight: 800; }
+.sub { margin: 2px 0 0; color: var(--mute); font-size: 14px; }
+.toggle, .stop { font: inherit; }
+.toggle { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--fg); min-height: 44px; cursor: pointer; }
+.toggle:focus-visible, .hold:focus-visible { outline: 3px solid #F59E0B; outline-offset: 3px; }
+.next { margin: 20px 0 8px; padding: 16px; border-radius: 16px; background: var(--card); border: 2px solid var(--main); }
+.nextLabel { margin: 0; color: var(--mute); font-size: 14px; }
+.nextName { margin: 4px 0 4px; font-size: 28px; font-weight: 800; }
+.notify { margin: 0 0 14px; color: var(--mute); font-size: 15px; }
+.hold { position: relative; overflow: hidden; width: 100%; min-height: 76px; border-radius: 16px; border: 0; background: var(--main); color: #fff; font: inherit; font-size: 20px; font-weight: 800; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.page[data-night="1"] .hold { color: #0B1220; }
+.fill { position: absolute; inset: 0 auto 0 0; width: 0; background: rgba(255,255,255,.35); transition: width 0s; }
+.holding .fill { width: 100%; transition: width 500ms linear; }
+.label { position: relative; }
+.done { margin: 14px 0 0; padding: 14px; border-radius: 12px; background: #DCFCE7; color: #14532D; font-size: 18px; font-weight: 700; }
+.err { margin: 14px 0 0; padding: 14px; border-radius: 12px; background: #FEE2E2; color: #7F1D1D; font-size: 16px; }
+.page[data-night="1"] .done { background: #052E16; color: #BBF7D0; }
+.page[data-night="1"] .err { background: #450A0A; color: #FECACA; }
+.list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+.stop { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 16px; }
+.past { opacity: .55; }
+.empty { margin-top: 24px; color: var(--mute); font-size: 16px; }

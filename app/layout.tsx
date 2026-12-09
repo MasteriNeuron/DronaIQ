@@ -30,6 +30,15 @@ const devanagari = localFont({
   variable: "--font-devanagari", display: "swap",
   src: [{ path: "./fonts/NotoSerifDevanagari-500.woff2", weight: "500", style: "normal" }, { path: "./fonts/NotoSerifDevanagari-600.woff2", weight: "600", style: "normal" }],
 });
+/** Sans Devanagari for cards, forms and staff screens: Hindi text falls back to it when Inter has no glyph. */
+const devanagariSans = localFont({
+  variable: "--font-devanagari-sans", display: "swap",
+  src: [
+    { path: "./fonts/NotoSansDevanagari-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/NotoSansDevanagari-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/NotoSansDevanagari-700.woff2", weight: "700", style: "normal" },
+  ],
+});
 const fraunces = localFont({ src: "./fonts/Fraunces.woff2", variable: "--font-fraunces", display: "swap", weight: "100 900" });
 
 export const metadata: Metadata = {
@@ -44,7 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Eklavya is DronaIQ's own assistant: never shown on a school's website (tenant hosts carry x-dq-tenant-slug from the proxy)
   const onSchoolSite = Boolean(h.get("x-dq-tenant-slug"));
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable} ${poppins.variable} ${manrope.variable} ${cormorant.variable} ${devanagari.variable}`}>
+    <html lang="en" className={`${inter.variable} ${fraunces.variable} ${poppins.variable} ${manrope.variable} ${cormorant.variable} ${devanagari.variable} ${devanagariSans.variable}`}>
       <body>{children}{onSchoolSite ? null : <EklavyaLauncher />}</body>
     </html>
   );
