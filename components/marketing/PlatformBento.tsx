@@ -135,8 +135,7 @@ export function PlatformBento() {
                   src="/photos/school/students-campus.webp"
                   alt="Students on a school campus"
                   fill
-                  quality={92}
-                  sizes="(min-width:1024px) 22rem, 90vw"
+                  sizes="(min-width:1024px) 21rem, calc(100vw - 3rem)"
                   className="object-cover"
                 />
               </div>

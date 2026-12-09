@@ -62,7 +62,7 @@ function HeroComposition() {
   return (
     <div className="relative mx-auto w-full max-w-[26rem]" aria-label="The Charan, the feet of the Guru, a symbol of humility before knowledge">
       <span className="dq-glow-ring absolute inset-x-[-8%] inset-y-[6%] rounded-full" aria-hidden />
-      <Image src="/photos/charan.webp" alt="Illustration of a pair of ornamented footprints, a symbol of reverence for the teacher" width={562} height={760} priority sizes="(min-width: 1024px) 26rem, 80vw" className="dq-cutout relative mx-auto h-auto w-[82%]" />
+      <Image src="/photos/charan.webp" alt="Illustration of a pair of ornamented footprints, a symbol of reverence for the teacher" width={562} height={760} preload fetchPriority="high" sizes="(min-width: 1024px) 21.5rem, calc(82vw - 2rem)" className="dq-cutout relative mx-auto h-auto w-[82%]" />
       <div className="mt-7 text-center">
         <p lang="sa" className="dq-sanskrit text-xl leading-snug text-dq-navy md:text-[1.4rem]">{QUOTES.vagartha.sa}<br />{QUOTES.vagartha.sa2}</p>
         <p className="dq-serif-i mt-2 text-[17px] leading-snug text-dq-saffron-hover">{QUOTES.vagartha.translit}<br />{QUOTES.vagartha.translit2}</p>
@@ -103,8 +103,8 @@ export default function Home() {
       <section className="dq-hero-light relative overflow-hidden">
         <div className="dq-jaali dq-jaali-light" aria-hidden />
         <div className="dq-orb dq-orb-saffron dq-orb-lg -right-32 top-0 opacity-60" aria-hidden />
-        <div className="relative mx-auto grid max-w-[76rem] items-center gap-14 px-5 pb-20 pt-16 lg:gap-24 xl:pl-10 lg:min-h-[calc(100dvh-4.5rem)] lg:grid-cols-[1.05fr_0.95fr] lg:pb-24 lg:pt-20">
-          <div className="dq-rise">
+        <div className="relative mx-auto grid max-w-[76rem] items-center gap-14 px-5 pb-16 pt-10 lg:gap-24 xl:pl-10 lg:grid-cols-[1.05fr_0.95fr] lg:pb-20 lg:pt-12">
+          <div>
             <p className="dq-eyebrow flex items-center gap-3 text-dq-saffron-hover"><span className="h-px w-10 bg-dq-saffron" />Where heritage meets the future</p>
             <h1 className="dq-display mt-6 text-dq-navy">Honouring the wisdom of education. <span className="dq-serif-i text-dq-saffron">Empowering its future.</span></h1>
             <p className="dq-lead mt-6 text-dq-charcoal/80">DronaIQ brings your school&apos;s digital presence and everyday operations together, helping school leaders create better experiences for their communities.</p>
@@ -129,7 +129,7 @@ export default function Home() {
         <div className="relative mx-auto grid max-w-[84rem] items-center gap-14 px-5 py-24 md:py-32 lg:grid-cols-[0.85fr_1.15fr]">
           <Reveal className="mx-auto w-full max-w-md">
             <div className="dq-photo-frame dq-photo-warm aspect-[4/5]">
-              <Image src="/photos/lotus.jpg" alt="Sculpted white and gold lotus ornaments" fill sizes="(min-width: 1024px) 28rem, 90vw" className="object-cover object-top" />
+              <Image src="/photos/lotus.jpg" alt="Sculpted white and gold lotus ornaments" fill sizes="(min-width: 1024px) 28rem, calc(100vw - 2.5rem)" className="object-cover object-top" />
             </div>
           </Reveal>
           <Reveal delay={1}>
@@ -172,7 +172,7 @@ export default function Home() {
             {STAGES.map((s, i) => (
               <Reveal as="li" key={s.roman} delay={((i % 4) + 1) as 1 | 2 | 3 | 4} className={`dq-step flex flex-col ${["md:min-h-[19rem]", "md:min-h-[21rem]", "md:min-h-[23rem]", "md:min-h-[25rem]", "md:min-h-[27rem]"][i]}`}>
                 <div className={`dq-step-photo ${s.fit === "contain" ? "bg-gradient-to-br from-[#5B1630] to-[#1B2B6B]" : ""}`}>
-                  <Image src={s.photo} alt="" fill quality={90} sizes="(min-width: 1024px) 18rem, 90vw" className={s.fit === "contain" ? "object-contain p-3" : "object-cover"} />
+                  <Image src={s.photo} alt="" fill sizes="(min-width: 1024px) 18rem, calc(100vw - 2.5rem)" className={s.fit === "contain" ? "object-contain p-3" : "object-cover"} />
                   <span className="absolute left-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-dq-saffron text-white shadow-lg"><s.icon className="h-5 w-5" /></span>
                   <p className="dq-serif absolute bottom-1 right-4 z-10 text-5xl leading-none text-dq-gold-soft">{s.roman}</p>
                 </div>
@@ -275,7 +275,7 @@ export default function Home() {
 
       {/* 11 Final CTA */}
       <section className="dq-sec-night relative overflow-hidden">
-        <Image src="/photos/school/students-campus.webp" alt="" fill quality={90} sizes="100vw" className="object-cover opacity-50" />
+        <Image src="/photos/school/students-campus.webp" alt="" fill sizes="100vw" className="object-cover opacity-50" />
         <div className="dq-scrim-night" aria-hidden />
         <div className="dq-stars" aria-hidden />
         <div className="relative mx-auto max-w-[84rem] px-5 py-24 md:py-32"><Reveal className="mx-auto max-w-3xl text-center">
