@@ -34,7 +34,9 @@ export const blockSchemas = {
     stats: z.array(z.object({ value: z.string().max(20), label: L })).max(4).default([]),
     highlights: z.array(L).max(6).default([]),
     /** Moving photos at the top of the home page: up to six, crossfading with a slow zoom. */
-    slides: z.array(z.object({ key: z.string().max(300), alt: z.string().max(200).default(""), caption: z.string().max(60).optional() })).max(6).default([]),
+    slides: z.array(z.object({ key: z.string().max(300), alt: z.string().max(200).default(""), caption: z.string().max(60).optional() })).max(10).default([]),
+    /** A phrase from the headline to pick out in the accent colour, such as "Bright Minds". */
+    accent: L.optional(),
     /** One line under the school name in the hero badge, such as the school motto. */
     motto: L.optional(),
     /** A quiet announcement above the hero (in place of a pop-up), such as "Admissions open for 2027–28". */

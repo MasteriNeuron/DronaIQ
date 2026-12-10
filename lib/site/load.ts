@@ -10,6 +10,7 @@ import { cachedSiteRepository, type SiteRepository, type PageRecord } from "./re
 import { memo } from "./memo";
 import { buildJsonLd, canonicalOrigin, pagePath } from "@/lib/seo/site";
 import { resolveDesign, type Design } from "./design";
+import { readyHero } from "./heroes/catalog";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -66,9 +67,11 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
   const tenantId = ctx.tenant.id;
   const lang = parseLang(sp.lang);
   const theme = resolveTheme(ctx, sp.theme);
-  const brandDesign = (ctx.tenant.brandConfig as { design?: { layout?: string; palette?: string } }).design;
+  const brandDesign = (ctx.tenant.brandConfig as { design?: { layout?: string; palette?: string; hero?: string } }).design;
   const canPreview = (ctx.tenant.brandConfig as { allowThemePreview?: boolean }).allowThemePreview === true;
   const design = resolveDesign(canPreview && first(sp.layout) ? { layout: first(sp.layout), palette: first(sp.palette) } : brandDesign, theme);
+  // The hero design is the school's own choice; sandbox schools may preview any built design with ?hero=.
+  const heroDesign = readyHero(canPreview && first(sp.hero) ? first(sp.hero) : brandDesign?.hero)?.id;
 
   const isDisclosure = pageSlug === "disclosure";
   if (isDisclosure && !ctx.isActive("cbse_disclosure")) notFound();
@@ -90,7 +93,7 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
 
   const brand = ctx.tenant.brandConfig as { contact?: { whatsapp?: string } };
   const query: Record<string, string | undefined> = {};
-  for (const k of ["lang", "stage", "category", "class", "theme", "layout", "palette"]) query[k] = first(sp[k]);
+  for (const k of ["lang", "stage", "category", "class", "theme", "layout", "palette", "hero"]) query[k] = first(sp[k]);
   const origin = canonicalOrigin(ctx.tenant, process.env.PLATFORM_ROOT_DOMAIN ?? "dronaiq.in");
   const innerPath = isDisclosure ? "/mandatory-public-disclosure" : pagePath(pageSlug);
   const path = mount.prefix ? (innerPath === "/" ? mount.prefix : `${mount.prefix}${innerPath}`) : innerPath;
@@ -106,7 +109,7 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
       tenantId, tenantSlug: ctx.tenant.slug, tenantName: ctx.tenant.name, lang, query, basePath: path,
       canEnquire: !mount.demo && ctx.isActive("admission_crm"), sitePrefix: mount.prefix, demo: mount.demo, disclosures, media,
       navPages: pages.filter((p) => p.showInNav).map((p) => ({ slug: p.slug, title: p.title })),
-      whatsappNumber: brand.contact?.whatsapp, enquiryStatus: first(sp.enquiry), layoutHero: design.layout.hero, layoutPhoto: design.layout.photo,
+      whatsappNumber: brand.contact?.whatsapp, enquiryStatus: first(sp.enquiry), layoutHero: design.layout.hero, layoutPhoto: design.layout.photo, heroDesign,
     },
     jsonLd: buildJsonLd(ctx.tenant, origin, [{ name: ctx.tenant.name, path: "/" }, ...(innerPath === "/" ? [] : [{ name: title, path: innerPath }])]),
   };

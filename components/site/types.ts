@@ -24,6 +24,8 @@ export interface BlockEnv {
   layoutHero?: "split" | "full-bleed" | "stat-card";
   /** How this layout arranges school photos in the hero. */
   layoutPhoto?: "wash" | "curve" | "cover" | "split";
+  /** A hero design from lib/site/heroes/catalog.ts; when set it replaces the layout's own hero. */
+  heroDesign?: string;
 }
 
 /** Site-internal href ("/#x", "/mandatory-public-disclosure") → correct for the current mount point. External and hash-only hrefs pass through. */

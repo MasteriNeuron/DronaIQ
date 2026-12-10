@@ -12,6 +12,8 @@ import { siteHref } from "./types";
 
 /** Bump when public/site-layouts/*.css change, so browsers fetch the new files. */
 const LAYOUT_CSS_VERSION = "7";
+/** Bump when public/site-heroes/*.css change. */
+const HERO_CSS_VERSION = "1";
 
 /**
  * The page-root variables for this school's palette and fonts, plus the swatch colours for the preview menu. A <style>
@@ -66,6 +68,10 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
       {/* Two small files: what every layout shares, and this layout's own look. Hoisted into <head> by React. */}
       <link rel="stylesheet" href={`/site-layouts/base.css?v=${LAYOUT_CSS_VERSION}`} precedence="site-layout" />
       <link rel="stylesheet" href={`/site-layouts/${layout.id}.css?v=${LAYOUT_CSS_VERSION}`} precedence="site-layout" />
+      {site.env.heroDesign ? <>
+        <link rel="stylesheet" href={`/site-heroes/base.css?v=${HERO_CSS_VERSION}`} precedence="site-hero" />
+        <link rel="stylesheet" href={`/site-heroes/${site.env.heroDesign}.css?v=${HERO_CSS_VERSION}`} precedence="site-hero" />
+      </> : null}
       <style nonce={nonce} dangerouslySetInnerHTML={{ __html: designCss(site) }} />
       {chrome(site.header)}
       <main id="main">{children}</main>

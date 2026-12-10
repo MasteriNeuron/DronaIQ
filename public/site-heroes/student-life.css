@@ -1,0 +1,20 @@
+/* 07 Student Life: deep colour, students up front on the right, the words and four round icons on the left. */
+.site-root .hd-student-life { background: color-mix(in srgb, var(--primary) 90%, #000); }
+.site-root .hd-student-life .hd-backdrop { z-index: 1; background: linear-gradient(0deg, color-mix(in srgb, var(--primary) 92%, #000) 0 34%, transparent 62%); }
+.site-root .hd-student-life .hd-inner { position: static; padding-top: 0; }
+.site-root .hd-student-life .hd-media { order: -1; height: 18rem; margin: 0 -1rem; }
+.site-root .hd-student-life .hd-copy { margin-top: -3rem; }
+.site-root .hd-student-life .hd-cap { display: none; }
+.site-root .hd-student-life .hd-ctl { top: 1rem; bottom: auto; justify-content: flex-end; right: 1rem; left: auto; }
+.site-root .hd-student-life .hd-dots { background: rgb(0 0 0 / 0.35); }
+.site-root .hd-student-life .hd-icons li { flex-direction: column; text-align: center; }
+.site-root .hd-student-life .hd-icons svg { width: 3.2rem; height: 3.2rem; padding: 0.8rem; border: 1.5px solid rgb(255 255 255 / 0.5); background: rgb(255 255 255 / 0.08); }
+@media (min-width: 900px) {
+  .site-root .hd-student-life { min-height: clamp(34rem, 84svh, 48rem); display: grid; grid-template-rows: 1fr auto; }
+  .site-root .hd-student-life .hd-inner { align-content: center; padding: 4rem 1.5rem 1rem; }
+  .site-root .hd-student-life .hd-copy { max-width: min(32rem, 42%); margin-top: 0; }
+  .site-root .hd-student-life .hd-media { position: absolute; top: 0; bottom: 0; right: 0; width: 64%; height: auto; margin: 0; }
+  .site-root .hd-student-life .hd-backdrop { background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 92%, #000) 0 36%, color-mix(in srgb, var(--primary) 70%, transparent) 50%, transparent 70%), linear-gradient(0deg, color-mix(in srgb, var(--primary) 70%, #000), transparent 30%); }
+  .site-root .hd-student-life .hd-icons { justify-content: start; grid-template-columns: repeat(4, 7rem); width: 100%; padding-bottom: 3rem; }
+  .site-root .hd-student-life .hd-ctl { top: auto; bottom: 2rem; right: 2rem; }
+}
