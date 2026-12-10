@@ -46,6 +46,8 @@ export interface PortalShellProps {
   drawerSlot?: ReactNode;
   /** Floating assistant, rendered once outside the page flow. */
   companion?: ReactNode;
+  /** Aira (mounted by the portal layout) is available: show its button in the phone dock. */
+  assistant?: boolean;
   children: ReactNode;
 }
 
@@ -64,6 +66,7 @@ export function PortalShell({
   homeHref = "/portal/principal",
   headerSlot,
   companion,
+  assistant = false,
   children,
 }: PortalShellProps) {
   const pathname = usePathname();
@@ -329,7 +332,7 @@ export function PortalShell({
         const tabs = PORTAL_DOCK[homeHref] ?? [];
         const inTabs = new Set(tabs.map((t) => t.href));
         const groups = navGroups.map((g) => ({ title: g.group, items: g.items.filter((i) => !inTabs.has(i.href)) }));
-        return tabs.length ? <DronaDock items={tabs} home={homeHref} groups={groups} title={schoolName} subtitle={userLabel} badge={roleLabel} schoolAi={Boolean(companion)} /> : null;
+        return tabs.length ? <DronaDock items={tabs} home={homeHref} groups={groups} title={schoolName} subtitle={userLabel} badge={roleLabel} schoolAi={Boolean(companion) || assistant} /> : null;
       })()}
       {companion}
     </div>

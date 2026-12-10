@@ -14,6 +14,7 @@ const tables = [...code.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?publ
 describe("migration source guard", () => {
   it("finds every table", () => {
     const expected = [
+      "school_assistant_settings", "school_assistant_facts", "school_assistant_daily_stats", "chatbot_moderation_events", "chatbot_restrictions", "chatbot_handover_requests",
       "academic_sessions", "academic_wings", "bulk_import_jobs", "class_subjects", "classes", "guardians", "sections", "staff_profiles", "student_enrollments",
       "student_guardians", "subjects", "teacher_assignments", "tenant_invitations",
       "school_calendar_policies", "school_calendar_events", "school_announcements", "announcement_receipts", "certificate_sequences", "certificate_templates",
@@ -53,7 +54,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(190);
+    expect(scoped.length).toBe(196);
     for (const t of scoped) {
       expect(t.body, t.name).toMatch(/tenant_id\s+uuid\s+not\s+null\s+references\s+public\.tenants\s*\(id\)/i);
       const leadingIndex = new RegExp(`create\\s+(?:unique\\s+)?index\\s+\\w+\\s+on\\s+public\\.${t.name}\\s*\\(\\s*tenant_id\\b`, "i");

@@ -21,7 +21,6 @@ import { CircularItem } from "@/components/portal/CircularItem";
 import { PortalEmptyState } from "@/components/portal/PortalEmptyState";
 import { PortalErrorState } from "@/components/portal/PortalErrorState";
 import { WorkspaceSwitcher } from "@/components/portal-nav/WorkspaceSwitcher";
-import { SchoolChatbotCompanion } from "@/components/chatbot/SchoolChatbotCompanion";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { PRINCIPAL_NAV } from "@/components/portal-nav/principalNav";
 import { PortalSkeleton } from "@/components/portal/PortalSkeleton";
@@ -532,9 +531,7 @@ export function PrincipalDashboardClient({ identity }: PrincipalDashboardClientP
   return (
     <PortalShell
       {...shellProps}
-      companion={
-        <SchoolChatbotCompanion schoolName={identity.schoolName} role={identity.role}  />
-      }
+      assistant
     >
       <div className="space-y-6">
         {/* Page Header */}

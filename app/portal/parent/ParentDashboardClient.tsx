@@ -6,7 +6,6 @@ import { AccessDeniedState } from "@/components/portal/AccessDeniedState";
 import { PortalEmptyState } from "@/components/portal/PortalEmptyState";
 import { PortalErrorState } from "@/components/portal/PortalErrorState";
 import { WorkspaceSwitcher } from "@/components/portal-nav/WorkspaceSwitcher";
-import { SchoolChatbotCompanion } from "@/components/chatbot/SchoolChatbotCompanion";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { PARENT_NAV } from "@/components/portal-nav/parentNav";
 import { PortalSkeleton } from "@/components/portal/PortalSkeleton";
@@ -339,9 +338,7 @@ export function ParentDashboardClient({ identity }: ParentDashboardClientProps) 
   return (
     <PortalShell
       {...shellProps}
-      companion={
-        <SchoolChatbotCompanion schoolName={identity.schoolName} role={identity.role} activeChild={selectedChild ? { studentId: selectedChild.student_id, name: selectedChild.full_name, classLabel: selectedChild.class, section: selectedChild.section } : null} />
-      }
+      assistant
     >
       <div className="space-y-6 rounded-[24px] bg-[#F5F6FA] p-4 sm:p-6">
         {isStale && error ? (

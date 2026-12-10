@@ -9,9 +9,10 @@ import { SITE_URL } from "@/lib/marketing/site";
 import { BlockRenderer } from "./BlockRenderer";
 import { SitePreview } from "./SitePreview";
 import { siteHref } from "./types";
+import { AiraMount } from "@/components/aira/AiraMount";
 
 /** Bump when public/site-layouts/*.css change, so browsers fetch the new files. */
-const LAYOUT_CSS_VERSION = "8";
+const LAYOUT_CSS_VERSION = "9";
 /** Bump when public/site-heroes/*.css change. */
 const HERO_CSS_VERSION = "2";
 
@@ -46,13 +47,13 @@ function MobileActionBar({ site }: { site: LoadedSite }) {
 }
 
 /** Round WhatsApp and call buttons, bottom right, desktop only (phones get MobileActionBar). */
-function FloatingContact({ site }: { site: LoadedSite }) {
+function FloatingContact({ site, aira }: { site: LoadedSite; aira: boolean }) {
   const header = site.header?.content as { phone?: string; whatsappNumber?: string } | undefined;
   const tel = header?.phone ? `tel:${header.phone.replace(/[^\d+]/g, "")}` : undefined;
   const wa = whatsappLink(header?.whatsappNumber ?? site.env.whatsappNumber, `Hello ${site.env.tenantName}, I would like to know about admissions.`);
   if (!tel && !wa) return null;
   return (
-    <nav aria-label="Contact the school" className="site-float">
+    <nav aria-label="Contact the school" className={aira ? "site-float site-float--above-aira" : "site-float"}>
       {wa ? <a href={wa} rel="noopener" className="wa" aria-label="WhatsApp the school"><MessageCircle aria-hidden /></a> : null}
       {tel ? <a href={tel} className="call" aria-label="Call the school"><Phone aria-hidden /></a> : null}
     </nav>
@@ -77,7 +78,9 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
       <main id="main">{children}</main>
       {chrome(site.footer)}
       {site.previewEnabled && <SitePreview layoutId={layout.id} paletteId={palette.id} hindi={site.env.lang === "hi"} />}
-      <FloatingContact site={site} />
+      {/* Aira, the school assistant (Parent AI add-on): matches this school's palette unless the school picked a theme */}
+      {site.ctx.isActive("parent_ai") ? <AiraMount tenantId={site.env.tenantId} tenantSlug={site.ctx.tenant.slug} schoolName={site.env.tenantName} sitePaletteId={palette.id} siteDark={palette.dark} /> : null}
+      <FloatingContact site={site} aira={site.ctx.isActive("parent_ai")} />
       <MobileActionBar site={site} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(site.jsonLd) }} />
     </div>

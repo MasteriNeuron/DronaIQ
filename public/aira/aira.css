@@ -1,0 +1,251 @@
+/* Aira - universal school assistant. Colours come only from the theme class (.aira-t-<id>) as --a-* variables. */
+.aira-root{--a-r:22px;--a-r-sm:14px;--a-r-xs:10px;--a-w:400px;--a-h:min(680px,calc(100dvh - 40px));--a-font:var(--site-body,var(--font-inter,"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif));--a-display:var(--site-display,var(--a-font));font-family:var(--a-font);color:var(--a-fg);-webkit-font-smoothing:antialiased;position:fixed;z-index:60;bottom:20px;right:20px;line-height:1.45}
+.aira-root.aira--left{right:auto;left:20px}
+.aira-root.aira--size-compact{--a-w:360px;--a-h:min(600px,calc(100dvh - 40px))}
+.aira-root.aira--size-large{--a-w:440px;--a-h:min(740px,calc(100dvh - 40px))}
+.aira-root.aira--r-soft{--a-r:14px;--a-r-sm:10px;--a-r-xs:8px}
+.aira-root.aira--r-extra{--a-r:30px;--a-r-sm:20px;--a-r-xs:14px}
+:where(.aira-root) *,:where(.aira-root) *::before,:where(.aira-root) *::after{box-sizing:border-box}
+.aira-root .aira-art{display:block}
+.aira-panel[hidden]{display:none}
+:where(.aira-root) :where(button){font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.aira-root .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.aira-root :focus-visible{outline:3px solid var(--a-focus);outline-offset:2px;border-radius:10px}
+/* the school site's phone action bar is 56px tall: sit above it */
+@media (max-width:767px){.aira-root[data-scope="public"]{bottom:72px}}
+
+/* ---------- launcher ---------- */
+.aira-launch{position:relative;display:flex;align-items:center;gap:10px;padding:6px 18px 6px 6px;border-radius:999px;background:var(--a-glass-strong);border:1px solid var(--a-line);box-shadow:0 12px 32px -8px var(--a-shadow),0 2px 6px var(--a-shadow);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.aira-root .aira-launch:hover{transform:translateY(-2px);box-shadow:0 18px 40px -8px var(--a-shadow),0 2px 6px var(--a-shadow)}
+.aira-root .aira-launch-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,var(--a-blob1),var(--a-blob2));box-shadow:inset 0 0 0 2px #fff6}
+.aira-root .aira-launch-label{font-weight:700;font-size:14.5px;color:var(--a-brand-ink);white-space:nowrap}
+.aira-root .aira-launch-ring{position:absolute;left:6px;top:6px;width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 0 var(--a-accent);opacity:.55;animation:aira-ping 2.6s ease-out 1.2s 3}
+.aira-root .aira-launch-badge{position:absolute;top:-4px;left:38px;min-width:20px;height:20px;border-radius:10px;background:#E11D48;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px #fff}
+@keyframes aira-ping{0%{box-shadow:0 0 0 0 var(--a-accent);opacity:.6}100%{box-shadow:0 0 0 16px var(--a-accent);opacity:0}}
+@media (max-width:767px){.aira-root .aira-launch{padding:5px}.aira-root .aira-launch-label{display:none}.aira-root .aira-launch-badge{left:auto;right:-4px}}
+
+/* ---------- panel ---------- */
+.aira-root .aira-panel{position:relative;width:var(--a-w);height:var(--a-h);border-radius:calc(var(--a-r) + 8px);overflow:hidden;background:var(--a-bg);border:1px solid var(--a-line);box-shadow:0 30px 80px -20px var(--a-shadow),0 10px 30px -12px var(--a-shadow);display:flex;flex-direction:column;isolation:isolate;transform-origin:bottom right}
+.aira-root.aira--left .aira-panel{transform-origin:bottom left}
+.aira-root .aira-panel.is-open{animation:aira-in .32s cubic-bezier(.2,.9,.25,1.05)}
+.aira-root .aira-panel--loading{display:grid;place-items:center;width:120px;height:64px}
+@keyframes aira-in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@media (max-width:767px){
+  .aira-root:not(.aira--inline):has(.aira-panel.is-open){inset:0;bottom:0}
+  .aira-root:not(.aira--inline) .aira-panel{width:100vw;height:100dvh;border-radius:0;border:0}
+}
+.aira-root .aira-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.aira-root .aira-bg i{position:absolute;border-radius:50%;filter:blur(34px)}
+.aira-root .aira-bg .b1{width:70%;height:38%;left:-22%;top:-12%;background:var(--a-blob1)}
+.aira-root .aira-bg .b2{width:62%;height:36%;right:-24%;top:6%;background:var(--a-blob2)}
+.aira-root .aira-bg .b3{width:110%;height:30%;left:-5%;bottom:-14%;background:var(--a-blob3);opacity:.85}
+.aira-root.aira--motion-full .aira-bg .b1{animation:aira-drift 18s ease-in-out infinite alternate}
+.aira-root.aira--motion-full .aira-bg .b2{animation:aira-drift 22s ease-in-out infinite alternate-reverse}
+@keyframes aira-drift{to{transform:translate(8%,6%) scale(1.08)}}
+.aira-root .aira-icon-btn{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--a-fg);transition:background .2s}
+.aira-root .aira-icon-btn:hover{background:var(--a-glass)}
+.aira-root .aira-icon-btn svg{width:22px;height:22px}
+
+/* ---------- welcome ---------- */
+.aira-root .aira-welcome{display:flex;flex-direction:column;height:100%;padding:14px 22px 0;overflow-y:auto;overscroll-behavior:contain}
+.aira-root .aira-welcome-top{display:flex;justify-content:flex-end;gap:2px;margin-right:-8px}
+.aira-root .aira-hero{display:flex;align-items:center;gap:14px;margin-top:2px}
+.aira-root .aira-hero-avatar{width:92px;height:92px;flex:none;filter:drop-shadow(0 10px 14px var(--a-shadow))}
+.aira-root.aira--motion-full .aira-hero-avatar{animation:aira-float 5s ease-in-out infinite}
+@keyframes aira-float{50%{transform:translateY(-5px)}}
+.aira-root .aira-hero-name{font-family:var(--a-display);font-size:36px;line-height:1;margin:0;font-weight:800;letter-spacing:-.02em;color:var(--a-brand-ink)}
+.aira-root .aira-hero-tag{margin:6px 0 0;font-size:15px;font-weight:600;color:var(--a-fg)}
+.aira-root .aira-urgent{display:flex;align-items:center;gap:10px;margin-top:16px;padding:10px 12px;border-radius:var(--a-r-sm);background:var(--a-glass-strong);border:1px solid #FCA5A5;text-align:left;box-shadow:0 6px 18px -10px #E11D4866}
+.aira-root .aira-urgent svg{width:18px;height:18px;flex:none}
+.aira-root .aira-urgent-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:#E11D48;color:#fff;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.aira-root .aira-urgent-pill svg{width:13px;height:13px}
+.aira-root .aira-urgent-title{flex:1;font-weight:700;font-size:14px;color:var(--a-fg)}
+.aira-root .aira-greet{font-family:var(--a-display);font-size:30px;line-height:1.1;margin:22px 0 8px;font-weight:800;letter-spacing:-.015em;color:var(--a-fg)}
+.aira-root .aira-intro{margin:0;font-size:16px;color:var(--a-fg);opacity:.92;max-width:34ch}
+.aira-root .aira-tiles{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.aira-root .aira-tile{width:100%;aspect-ratio:1/1;border-radius:var(--a-r);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px;background:var(--a-glass-strong);border:1px solid #ffffffb3;box-shadow:0 10px 24px -14px var(--a-shadow),inset 0 1px 0 #fff;font-size:14px;font-weight:700;color:var(--a-fg);text-align:center;line-height:1.15;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.aira-root.aira--dark .aira-tile{border-color:var(--a-line);box-shadow:0 10px 24px -14px #000}
+.aira-root .aira-tile:hover{transform:translateY(-3px);box-shadow:0 16px 28px -14px var(--a-shadow),inset 0 1px 0 #fff}
+.aira-root .aira-tile .aira-art{width:50px;height:50px}
+.aira-root .aira-tiles--explore .aira-tile{aspect-ratio:auto;min-height:112px}
+.aira-root .aira-tiles--explore .tone-1{background:var(--a-tile1)}.aira-root .aira-tiles--explore .tone-2{background:var(--a-tile2)}.aira-root .aira-tiles--explore .tone-3{background:var(--a-tile3)}
+.aira-root .aira-tiles--explore .tone-4{background:var(--a-tile4)}.aira-root .aira-tiles--explore .tone-5{background:var(--a-tile5)}.aira-root .aira-tiles--explore .tone-6{background:var(--a-tile6)}
+.aira-root .aira-explore-link{display:inline-flex;align-items:center;gap:6px;align-self:center;margin:14px 0 4px;font-size:13.5px;font-weight:700;color:var(--a-accent-ink)}
+.aira-root .aira-explore-link svg{width:16px;height:16px}
+
+/* ---------- footer / composer ---------- */
+.aira-root .aira-foot{margin-top:auto;padding:12px 0 14px;position:sticky;bottom:0}
+.aira-root .aira-chat .aira-foot,.aira-root .aira-explore .aira-foot{padding:10px 16px 12px}
+.aira-root .aira-composer{display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 16px;border-radius:999px;background:var(--a-glass-strong);border:1px solid var(--a-line);box-shadow:0 14px 30px -16px var(--a-shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.aira-root .aira-composer:focus-within{border-color:var(--a-focus)}
+.aira-root .aira-composer-spark{color:#EC4899;align-self:center;display:flex}
+.aira-root .aira-composer-spark svg{width:22px;height:22px}
+.aira-root .aira-composer textarea{flex:1;border:0;background:transparent;resize:none;font:inherit;font-size:16px;color:var(--a-fg);padding:10px 2px;max-height:110px;outline:none;field-sizing:content}
+.aira-root .aira-composer textarea::placeholder{color:var(--a-muted)}
+.aira-root .aira-composer textarea:focus-visible{outline:none}
+.aira-root .aira-send{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--a-on-send);background:linear-gradient(135deg,var(--a-send1),var(--a-send2));box-shadow:0 8px 18px -6px var(--a-send1);transition:transform .15s,opacity .2s}
+.aira-root .aira-send svg{width:22px;height:22px}
+.aira-root .aira-send:hover:not(:disabled){transform:scale(1.06)}
+.aira-root .aira-send:disabled{opacity:.82;cursor:default;box-shadow:none;filter:saturate(.85)}
+.aira-root .aira-safety{margin:8px 4px 0;font-size:11.5px;color:var(--a-muted);text-align:center}
+.aira-root .aira-safety button{text-decoration:underline;font-weight:600}
+
+/* ---------- header (chat / explore) ---------- */
+.aira-root .aira-chat,.aira-root .aira-explore{display:flex;flex-direction:column;height:100%;min-height:0}
+.aira-root .aira-head{position:relative;display:flex;align-items:center;gap:10px;padding:14px 12px 12px;border-bottom:1px solid var(--a-line);background:var(--a-glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.aira-root .aira-head-avatar{width:44px;height:44px;border-radius:50%;background:var(--a-glass-strong);box-shadow:0 0 0 2px var(--a-glass-strong),0 6px 14px -6px var(--a-shadow)}
+.aira-root .aira-head-name{display:flex;flex-direction:column;line-height:1.15}
+.aira-root .aira-head-name strong{font-family:var(--a-display);font-size:20px;font-weight:800;color:var(--a-brand-ink)}
+.aira-root .aira-online{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--a-fg)}
+.aira-root .aira-online i{width:9px;height:9px;border-radius:50%;background:var(--a-online);box-shadow:0 0 0 3px color-mix(in srgb,var(--a-online) 22%,transparent)}
+.aira-root .aira-head-actions{margin-left:auto;display:flex}
+.aira-root .aira-menu{position:absolute;right:12px;top:62px;z-index:5;min-width:230px;padding:6px;border-radius:var(--a-r-sm);background:var(--a-glass-solid);border:1px solid var(--a-line);box-shadow:0 20px 40px -14px var(--a-shadow);display:flex;flex-direction:column}
+.aira-root .aira-menu>button{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;font-size:14px;font-weight:600;text-align:left}
+.aira-root .aira-menu>button:hover{background:var(--a-chip)}
+.aira-root .aira-menu svg{width:18px;height:18px;flex:none;color:var(--a-accent-ink)}
+.aira-root .aira-menu-langs{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:8px 10px;border-top:1px solid var(--a-line);border-bottom:1px solid var(--a-line);margin:4px 0}
+.aira-root .aira-menu-langs button{padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--a-chip);color:var(--a-chip-ink)}
+.aira-root .aira-menu-langs button.on{background:var(--a-accent);color:var(--a-on-accent)}
+
+/* ---------- messages ---------- */
+.aira-root .aira-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 14px 8px;display:flex;flex-direction:column;gap:14px;scroll-padding-bottom:20px}
+.aira-root .aira-row{display:flex;gap:8px;align-items:flex-start}
+.aira-root .aira-row.me{justify-content:flex-end}
+.aira-root .aira-msg-avatar{width:34px;height:34px;border-radius:50%;flex:none;margin-top:2px;background:var(--a-glass-strong);box-shadow:0 4px 10px -4px var(--a-shadow)}
+.aira-root .aira-bubble{max-width:86%;padding:12px 14px;border-radius:var(--a-r);font-size:15px}
+.aira-root .aira-bubble p{margin:0;white-space:pre-line}
+.aira-root .aira-bubble.me{background:var(--a-user);color:var(--a-on-user);border-bottom-right-radius:8px;box-shadow:0 8px 20px -12px var(--a-shadow)}
+.aira-root .aira-bubble.me .aira-time{color:inherit;opacity:.75}
+.aira-root .aira-bot-stack{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.aira-root .aira-bubble.bot{max-width:100%;background:var(--a-bot);color:var(--a-on-bot);border:1px solid var(--a-line);border-top-left-radius:8px;box-shadow:0 10px 26px -16px var(--a-shadow)}
+.aira-root .aira-bubble.is-error{border-color:#FCA5A5}
+.aira-root .aira-time{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11.5px;margin-top:4px;color:var(--a-muted)}
+.aira-root .aira-time svg{width:15px;height:15px;color:var(--a-accent-ink)}
+.aira-root .aira-bubble.me .aira-time svg{color:inherit}
+.aira-root .aira-meta{display:flex;align-items:center;gap:12px;padding-left:4px}
+.aira-root .aira-meta .aira-time{margin:0}
+.aira-root .aira-report{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--a-muted);opacity:.8}
+.aira-root .aira-report:hover{opacity:1;text-decoration:underline}
+.aira-root .aira-report svg{width:13px;height:13px}
+.aira-root .aira-reported{font-size:11.5px;color:var(--a-muted)}
+.aira-root .aira-report-opts{display:flex;flex-wrap:wrap;gap:6px}
+.aira-root .aira-report-opts button{font-size:12.5px;padding:6px 10px;border-radius:999px;background:var(--a-chip);color:var(--a-chip-ink);font-weight:600}
+.aira-root .aira-official{display:inline-flex;align-items:center;gap:4px;margin-bottom:6px;padding:2px 8px 2px 6px;border-radius:999px;font-size:11.5px;font-weight:700;background:color-mix(in srgb,var(--a-online) 14%,transparent);color:var(--a-on-bot)}
+.aira-root .aira-official svg{width:13px;height:13px;color:var(--a-online)}
+.aira-root .aira-source{font-size:11.5px !important;color:var(--a-muted);margin-top:10px !important}
+.aira-root .aira-typing{padding:14px 16px;width:auto}
+.aira-root .aira-dots{display:inline-flex;gap:5px}
+.aira-root .aira-dots i{width:8px;height:8px;border-radius:50%;background:var(--a-accent);opacity:.35;animation:aira-dot 1.2s infinite}
+.aira-root .aira-dots i:nth-child(2){animation-delay:.15s}.aira-root .aira-dots i:nth-child(3){animation-delay:.3s}
+@keyframes aira-dot{30%{opacity:1;transform:translateY(-3px)}}
+
+/* steps */
+.aira-root .aira-steps{list-style:none;margin:12px 0 2px;padding:0;display:flex;flex-direction:column;gap:8px}
+.aira-root .aira-steps li{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:var(--a-r-xs);background:var(--a-glass-strong);border:1px solid var(--a-line);font-weight:700;font-size:14.5px;box-shadow:0 4px 10px -8px var(--a-shadow)}
+.aira-root.aira--dark .aira-steps li{background:var(--a-glass)}
+.aira-root .aira-step-n{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:14px;font-weight:800;box-shadow:inset 0 -2px 0 #0002}
+.aira-root .aira-step-n.n1{background:var(--a-step1);color:var(--a-step1-ink)}.aira-root .aira-step-n.n2{background:var(--a-step2);color:var(--a-step2-ink)}.aira-root .aira-step-n.n3{background:var(--a-step3);color:var(--a-step3-ink)}
+.aira-root .aira-step-n.n4{background:var(--a-step4);color:var(--a-step4-ink)}.aira-root .aira-step-n.n5{background:var(--a-step5);color:var(--a-step5-ink)}.aira-root .aira-step-n.n6{background:var(--a-step6);color:var(--a-step6-ink)}
+.aira-root.aira--premium .aira-step-n{border-radius:50%}
+
+/* notices */
+.aira-root .aira-notice{margin-top:12px;border-radius:var(--a-r-sm);border:1px solid var(--a-line);background:var(--a-glass-strong);padding:12px 12px 10px 14px;position:relative;overflow:hidden}
+.aira-root .aira-notice::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--a-accent)}
+.aira-root .aira-notice.p-urgent::before{background:#E11D48}.aira-root .aira-notice.p-important::before{background:#F59E0B}
+.aira-root .aira-notice-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.aira-root .aira-notice-badge{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--a-chip);color:var(--a-chip-ink)}
+.aira-root .aira-notice.p-urgent .aira-notice-badge{background:#E11D48;color:#fff}
+.aira-root .aira-notice-cat{font-size:12px;color:var(--a-muted);font-weight:600}
+.aira-root .aira-notice h4{font-weight:800;margin:8px 0 4px;font-size:15.5px;line-height:1.3;color:var(--a-on-bot)}
+.aira-root .aira-notice p{font-size:14px}
+.aira-root .aira-notice-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;color:var(--a-muted)}
+.aira-root .aira-notice-foot a{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--a-accent-ink)}
+.aira-root .aira-notice-foot svg{width:14px;height:14px}
+
+/* contact */
+.aira-root .aira-contact{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.aira-root .aira-contact-addr{display:flex;gap:8px;font-size:14px}
+.aira-root .aira-contact-addr svg{width:18px;height:18px;flex:none;color:var(--a-accent-ink);margin-top:2px}
+.aira-root .aira-contact-hours{font-size:13px;color:var(--a-muted)}
+.aira-root .aira-contact-btns{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.aira-root .aira-cbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:12px;font-size:14px;font-weight:700;background:var(--a-chip);color:var(--a-chip-ink);text-decoration:none;border:1px solid var(--a-line)}
+.aira-root .aira-cbtn:hover{background:var(--a-accent);color:var(--a-on-accent)}
+.aira-root .aira-cbtn.wa{background:#E7F8EE;color:#0B6B37;border-color:#BFE9CF}
+.aira-root.aira--dark .aira-cbtn.wa{background:#103C27;color:#B5F5CE;border-color:#1E5C3E}
+.aira-root .aira-cbtn svg{width:17px;height:17px}
+.aira-root .aira-dates{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.aira-root .aira-dates li{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 10px;border-radius:10px;background:var(--a-chip)}
+.aira-root .aira-link{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-weight:700;font-size:14px;color:var(--a-accent-ink)}
+.aira-root .aira-link svg{width:16px;height:16px}
+.aira-root .aira-handover-cta{margin-top:12px;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;font-weight:700;font-size:14px;background:linear-gradient(135deg,var(--a-send1),var(--a-send2));color:var(--a-on-send)}
+.aira-root .aira-handover-cta svg{width:18px;height:18px}
+
+/* suggestions */
+.aira-root .aira-suggest{margin-top:4px;padding:12px;border-radius:var(--a-r);background:var(--a-glass);border:1px solid var(--a-line)}
+.aira-root .aira-suggest>span{display:block;font-size:14.5px;font-weight:800;margin-bottom:8px}
+.aira-root .aira-suggest>div{display:flex;flex-wrap:wrap;gap:8px}
+.aira-root .aira-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px 7px 8px;border-radius:999px;background:var(--a-glass-strong);border:1px solid var(--a-line);font-size:13.5px;font-weight:600;color:var(--a-fg);box-shadow:0 4px 10px -8px var(--a-shadow);transition:transform .15s}
+.aira-root .aira-chip:hover{transform:translateY(-1px);border-color:var(--a-focus)}
+.aira-root .aira-chip-icon .aira-art{width:22px;height:22px;display:block}
+
+/* forms */
+.aira-root .aira-form{margin:0 0 0 42px;padding:14px;border-radius:var(--a-r);background:var(--a-glass-solid);border:1px solid var(--a-line);box-shadow:0 14px 30px -18px var(--a-shadow);display:flex;flex-direction:column;gap:10px}
+.aira-root .aira-form h4{font-weight:800;display:flex;align-items:center;gap:8px;margin:0;font-size:15.5px}
+.aira-root .aira-form h4 svg{width:19px;height:19px;color:var(--a-accent-ink)}
+.aira-root .aira-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.aira-root .aira-form input,.aira-root .aira-form textarea{font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--a-line);background:var(--a-bg);color:var(--a-fg)}
+.aira-root .aira-form input:focus,.aira-root .aira-form textarea:focus{outline:2px solid var(--a-focus);outline-offset:0}
+.aira-root .aira-form-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aira-root .aira-kinds{display:flex;flex-wrap:wrap;gap:6px}
+.aira-root .aira-kinds button{padding:6px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--a-chip);color:var(--a-chip-ink)}
+.aira-root .aira-kinds button.on{background:var(--a-accent);color:var(--a-on-accent)}
+.aira-root .aira-consent{flex-direction:row !important;align-items:flex-start;gap:8px !important;font-weight:500 !important;font-size:12.5px !important;color:var(--a-muted)}
+.aira-root .aira-consent input{margin-top:2px;width:18px;height:18px;accent-color:var(--a-accent)}
+.aira-root .aira-form-err{margin:0;font-size:13px;color:#B91C1C;font-weight:600}
+.aira-root.aira--dark .aira-form-err{color:#FCA5A5}
+.aira-root .aira-form-actions{display:flex;justify-content:flex-end;gap:8px}
+.aira-root .aira-btn{padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;background:linear-gradient(135deg,var(--a-send1),var(--a-send2));color:var(--a-on-send)}
+.aira-root .aira-btn.ghost{background:transparent;color:var(--a-fg);border:1px solid var(--a-line)}
+.aira-root .aira-btn:disabled{opacity:.6}
+.aira-root .aira-muted{margin:0;font-size:13.5px;color:var(--a-muted)}
+.aira-root .aira-ok{margin:0;font-weight:700;color:var(--a-online)}
+
+/* explore */
+.aira-root .aira-explore-body{flex:1;min-height:0;overflow-y:auto;padding:18px 18px 8px}
+.aira-root .aira-explore-title{font-family:var(--a-display);margin:0;font-size:25px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+.aira-root .aira-explore-sub{margin:6px 0 0;font-size:15px;color:var(--a-fg);opacity:.85}
+.aira-root .aira-campus{margin-top:16px;width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--a-r);background:var(--a-glass-strong);border:1px solid var(--a-line);text-align:left;box-shadow:0 14px 30px -18px var(--a-shadow)}
+.aira-root .aira-campus-art{width:84px;height:68px;border-radius:14px;flex:none;display:grid;place-items:center;background:linear-gradient(160deg,var(--a-tile5),var(--a-tile4))}
+.aira-root .aira-campus-art .aira-art{width:58px;height:58px}
+.aira-root .aira-campus-text{display:flex;flex-direction:column;gap:2px;font-size:13.5px;color:var(--a-muted)}
+.aira-root .aira-campus-text strong{font-size:17px;color:var(--a-fg)}
+.aira-root .aira-campus-go{margin-left:auto;width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--a-chip);color:var(--a-accent-ink)}
+.aira-root .aira-campus-go svg{width:18px;height:18px}
+
+/* privacy sheet */
+.aira-root .aira-sheet{position:absolute;inset:auto 12px 12px;z-index:6;padding:16px;border-radius:var(--a-r);background:var(--a-glass-solid);border:1px solid var(--a-line);box-shadow:0 -10px 40px -10px var(--a-shadow);font-size:14px;display:flex;flex-direction:column;gap:8px}
+.aira-root .aira-sheet h4{font-weight:800;display:flex;align-items:center;gap:8px;margin:0;font-size:16px}
+.aira-root .aira-sheet h4 svg{width:20px;height:20px;color:var(--a-accent-ink)}
+.aira-root .aira-sheet p{margin:0}
+.aira-root .aira-sheet .aira-btn{align-self:flex-end}
+
+/* playful (pre-school) treatment: same layout, rounder and bouncier */
+.aira-root.aira--playful{--a-r:28px;--a-r-sm:20px;--a-r-xs:16px}
+.aira-root.aira--playful .aira-tile{border-width:2px}
+.aira-root.aira--playful.aira--motion-full .aira-tile:hover .aira-art{animation:aira-bounce .5s}
+.aira-root.aira--playful .aira-hero-name,.aira-root.aira--playful .aira-greet{letter-spacing:0}
+.aira-root.aira--playful .aira-tiles:not(.aira-tiles--explore) .tone-1{background:var(--a-tile1)}.aira-root.aira--playful .aira-tiles:not(.aira-tiles--explore) .tone-2{background:var(--a-tile2)}
+.aira-root.aira--playful .aira-tiles:not(.aira-tiles--explore) .tone-3{background:var(--a-tile3)}.aira-root.aira--playful .aira-tiles:not(.aira-tiles--explore) .tone-4{background:var(--a-tile4)}
+.aira-root.aira--playful .aira-tiles:not(.aira-tiles--explore) .tone-5{background:var(--a-tile5)}.aira-root.aira--playful .aira-tiles:not(.aira-tiles--explore) .tone-6{background:var(--a-tile6)}
+@keyframes aira-bounce{40%{transform:translateY(-6px) rotate(-4deg)}70%{transform:translateY(1px)}}
+
+/* motion preferences */
+.aira-root.aira--motion-none *,.aira-root.aira--motion-none *::before{animation:none !important;transition:none !important}
+.aira-root.aira--motion-reduced .aira-bg i,.aira-root.aira--motion-reduced .aira-hero-avatar{animation:none !important}
+@media (prefers-reduced-motion:reduce){.aira-root *,.aira-root *::before{animation:none !important;transition:none !important}}
+/* portals: on phones the dock's "School AI" button opens Aira, so the floating launcher steps aside */
+@media (max-width:767px){.aira-root[data-scope="portal"] .aira-launch{display:none}}
+/* embedded (admin live preview) */
+.aira-root.aira--inline{position:relative;inset:auto;bottom:auto;right:auto;left:auto;z-index:auto}
+.aira-root.aira--inline .aira-panel{--a-h:640px;height:640px;max-width:100%;width:400px}
+@media (max-width:767px){.aira-root.aira--inline .aira-panel{width:100%;height:600px;border-radius:24px;border:1px solid var(--a-line)}.aira-root.aira--inline:has(.aira-panel.is-open){position:relative;inset:auto}}

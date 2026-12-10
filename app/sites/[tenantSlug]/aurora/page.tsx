@@ -3,6 +3,7 @@ import { loadPublicSite } from "@/lib/public-site/load";
 import { requireSiteContext } from "@/lib/site/context";
 import { canonicalOrigin } from "@/lib/seo/site";
 import { AuroraMicrosite } from "./AuroraMicrosite";
+import { AiraMount } from "@/components/aira/AiraMount";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ tenantSlug: string }> };
@@ -25,6 +26,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AuroraSchoolPage({ params }: Props) {
   const tenantSlug = (await params).tenantSlug;
-  const site = await loadPublicSite(tenantSlug);
-  return <AuroraMicrosite tenantSlug={tenantSlug} profile={site.profile} academics={site.academics} facilities={site.facilities} activities={site.activities} leadership={site.leadership} notices={site.notices} holidays={site.holidays} />;
+  const [site, ctx] = await Promise.all([loadPublicSite(tenantSlug), requireSiteContext(tenantSlug)]);
+  return (
+    <>
+      <AuroraMicrosite tenantSlug={tenantSlug} profile={site.profile} academics={site.academics} facilities={site.facilities} activities={site.activities} leadership={site.leadership} notices={site.notices} holidays={site.holidays} showPublicChatbot={false} />
+      {ctx.isActive("parent_ai") ? <AiraMount tenantId={ctx.tenant.id} tenantSlug={ctx.tenant.slug} schoolName={ctx.tenant.name} sitePaletteId="saffron-navy" /> : null}
+    </>
+  );
 }
