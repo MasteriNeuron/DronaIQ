@@ -2,11 +2,14 @@
 import { useActionState, useId, useState, type ComponentType, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
-import { ArrowRight, Building2, Eye, EyeOff, Lock, Mail, MailCheck, Phone, TriangleAlert, User, KeyRound, type LucideProps } from "lucide-react";
+import { ArrowRight, Building2, Eye, EyeOff, Lock, Mail, MailCheck, TriangleAlert, User, KeyRound, type LucideProps } from "lucide-react";
 import {
-  passwordLoginAction, requestLoginOtpAction, verifyLoginOtpAction, signupAction,
-  forgotPasswordAction, resetPasswordAction, type AuthState,
+  passwordLoginAction, requestLoginOtpAction, verifyLoginOtpAction, signupAction, verifySignupAction, resendSignupAction,
+  forgotPasswordAction, verifyResetCodeAction, resetPasswordAction, type AuthState,
 } from "@/app/(auth)/actions";
+import { checkEmail } from "@/lib/forms/email";
+import { checkPersonName, checkSchoolName } from "@/lib/forms/name";
+import { PhoneField } from "@/components/forms/PhoneField";
 
 type Icon = ComponentType<LucideProps>;
 const inputCls = "dq-neu-input block w-full rounded-full py-3 pl-12 pr-4 text-[15px] text-dq-navy placeholder:text-dq-charcoal/45 focus:outline-none focus:ring-2 focus:ring-dq-saffron/50";
@@ -21,19 +24,32 @@ function Submit({ children }: { children: ReactNode }) {
   );
 }
 
-function Field({ label, icon: I, hint, name, type = "text", ...rest }: { label: string; icon: Icon; hint?: string; name: string; type?: string } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name" | "type">) {
+/**
+ * A labelled input with an icon. `check` runs when the field loses focus (the same rule the server applies), so a
+ * mistake shows next to the field before the form is sent; `error` is the server's answer for this field.
+ */
+function Field({ label, icon: I, hint, name, type = "text", error, check, ...rest }: { label: string; icon: Icon; hint?: string; name: string; type?: string; error?: string; check?: (v: string) => string | null } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name" | "type">) {
   const id = useId();
+  const [local, setLocal] = useState<string | null>(null);
+  const shown = local ?? error;
   return (
     <div>
       <label htmlFor={id} className="ml-4 block text-sm font-semibold text-dq-navy">{label}</label>
       <div className="relative mt-1.5">
         <I className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-dq-navy/55" aria-hidden />
-        <input id={id} name={name} type={type} className={inputCls} {...rest} />
+        <input id={id} name={name} type={type} className={inputCls} aria-invalid={Boolean(shown)} aria-describedby={shown || hint ? `${id}-note` : undefined}
+          onBlur={check ? (e) => setLocal(e.target.value.trim() ? check(e.target.value) : null) : undefined}
+          onInput={check && local ? () => setLocal(null) : undefined} {...rest} />
       </div>
-      {hint ? <p className="mt-1 text-xs text-dq-navy/55">{hint}</p> : null}
+      {shown ? <p id={`${id}-note`} className="ml-4 mt-1 text-xs font-medium text-red-700">{shown}</p> : hint ? <p id={`${id}-note`} className="mt-1 text-xs text-dq-navy/55">{hint}</p> : null}
     </div>
   );
 }
+
+const phoneStyles = { input: "dq-neu-input block w-full rounded-full py-3 px-4 text-[15px] text-dq-navy placeholder:text-dq-charcoal/45 focus:outline-none focus:ring-2 focus:ring-dq-saffron/50", label: "ml-4 mb-1.5 block text-sm font-semibold text-dq-navy", error: "ml-4 mt-1 text-xs font-medium text-red-700" };
+const emailRule = (v: string) => { const r = checkEmail(v); return r.ok ? null : r.error; };
+const nameRule = (v: string) => { const r = checkPersonName(v); return r.ok ? null : r.error; };
+const schoolRule = (v: string) => { const r = checkSchoolName(v); return r.ok ? null : r.error; };
 
 function strength(pw: string): number {
   let n = 0;
@@ -154,28 +170,52 @@ export function LoginPanel({ next }: { next?: string }) {
   );
 }
 
+/** "Didn't get it?" under a code form: sends a fresh code to the same address. */
+function Resend({ action, email }: { action: (p: AuthState, f: FormData) => Promise<AuthState>; email: string }) {
+  const [s, run] = useActionState(action, {});
+  return (
+    <form action={run} className="text-center text-sm text-dq-navy/70">
+      <input type="hidden" name="email" value={email} />
+      No email? Check spam, or <button type="submit" className="font-semibold text-dq-navy underline decoration-dq-saffron underline-offset-4">send a new code</button>.
+      {s.message ? <span role="status" className="mt-1 block text-xs">{s.message}</span> : null}
+    </form>
+  );
+}
+
+function CodeStep({ title, email, children }: { title: string; email: string; children: ReactNode }) {
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2 text-sm text-dq-navy/75">
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-dq-green-soft text-dq-green"><MailCheck className="h-6 w-6" /></span>
+        <p className="text-lg font-bold text-dq-navy">{title}</p>
+        <p>We sent a 6-digit code to <strong className="text-dq-navy">{email}</strong>. It expires in 10 minutes.</p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 export function SignupPanel() {
   const [s, run] = useActionState(signupAction, {});
-  if (s.step === "sent" && s.email) {
+  if (s.step === "code" && s.email) {
     return (
-      <div role="status" className="space-y-3 text-sm text-dq-navy/75">
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-dq-green-soft text-dq-green"><MailCheck className="h-6 w-6" /></span>
-        <p className="text-lg font-bold text-dq-navy">Check your email</p>
-        <p>We sent a confirmation link to <strong className="text-dq-navy">{s.email}</strong>. Open it to verify your email, then set up your school.</p>
-        <p className="text-dq-navy/55">No email? Check spam, or wait a minute and try signing up again with the same address.</p>
-      </div>
+      <CodeStep title="Verify your email" email={s.email}>
+        <CodeForm action={verifySignupAction} email={s.email} label="Verify and continue" />
+        <Resend action={resendSignupAction} email={s.email} />
+      </CodeStep>
     );
   }
+  const fe = s.fields ?? {};
   return (
     <div className="space-y-4">
     <GoogleButton label="Sign up with Google" />
     <OrDivider text="or with email" />
     <form action={run} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-      <Field label="Full name" icon={User} name="fullName" required autoComplete="name" />
-      <Field label="Work email" icon={Mail} name="email" type="email" required autoComplete="email" placeholder="you@school.edu.in" />
-      <Field label="Mobile / WhatsApp" icon={Phone} name="phone" type="tel" required autoComplete="tel" inputMode="tel" placeholder="98765 43210" />
-      <Field label="School name" icon={Building2} name="schoolName" required />
+      <Field label="Full name" icon={User} name="fullName" required autoComplete="name" check={nameRule} error={fe.fullName} />
+      <Field label="Work email" icon={Mail} name="email" type="email" required autoComplete="email" placeholder="you@school.edu.in" check={emailRule} error={fe.email} />
+      <PhoneField styles={phoneStyles} error={fe.phone} />
+      <Field label="School name" icon={Building2} name="schoolName" required check={schoolRule} error={fe.schoolName} />
       </div>
       <PasswordField label="Password" autoComplete="new-password" meter />
       <Msg s={s} />
@@ -187,11 +227,19 @@ export function SignupPanel() {
 
 export function ForgotForm() {
   const [s, run] = useActionState(forgotPasswordAction, {});
+  if (s.step === "code" && s.email) {
+    return (
+      <CodeStep title="Check your email" email={s.email}>
+        <CodeForm action={verifyResetCodeAction} email={s.email} label="Continue to a new password" />
+        <Resend action={forgotPasswordAction} email={s.email} />
+      </CodeStep>
+    );
+  }
   return (
     <form action={run} className="space-y-4">
       <Field label="Work email" icon={Mail} name="email" type="email" required autoComplete="email" placeholder="you@school.edu.in" />
       <Msg s={s} />
-      <Submit>Email me a reset link</Submit>
+      <Submit>Email me a reset code</Submit>
     </form>
   );
 }
