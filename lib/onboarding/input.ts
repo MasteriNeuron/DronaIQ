@@ -2,6 +2,7 @@ import { z } from "zod";
 import { THEME_IDS, type ProvisionInput } from "@/lib/provisioning/provision";
 import { checkSlug } from "./slugs";
 import { TRIAL_PLAN, pluginsFor } from "@/lib/plans/catalog";
+import { LAYOUT_IDS, isPaletteId } from "@/lib/site/design";
 
 export const BOARDS = ["CBSE", "ICSE", "STATE"] as const;
 export const STRENGTH_BANDS = ["Under 300", "300-700", "700-1200", "1200-2000", "2000+"] as const;
@@ -18,6 +19,9 @@ export const OnboardingSchema = z.object({
   /** Checked against India Post in the onboarding action (checkIndianAddress); optional here so older callers still parse. */
   pin: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit PIN code.").optional(),
   district: z.string().trim().min(2).max(60).optional(),
+  /** The school website design: one of the 12 layouts and any of the palettes. Optional so older callers still parse. */
+  layout: z.enum(LAYOUT_IDS as unknown as [string, ...string[]]).optional(),
+  palette: z.string().refine(isPaletteId, "Pick a colour palette.").optional(),
 });
 export type OnboardingInput = z.infer<typeof OnboardingSchema>;
 
@@ -28,7 +32,12 @@ export function onboardingToProvision(i: OnboardingInput, user: { id: string; fu
     slug: i.slug, name: i.schoolName, board: i.board, city: i.city, state: i.state, studentBand: i.strength,
     themeId: i.themeId, status: "trial", planTier: "trial", trialDays: TRIAL_DAYS, plugins,
     contact: { address: [i.city, i.district && i.district !== i.city ? i.district : null, i.pin ? `${i.state} ${i.pin}` : i.state].filter(Boolean).join(", "), whatsapp: user.phone?.replace(/\D/g, "").slice(-10) || undefined, phone: user.phone },
-    principalName: user.fullName, brandConfig: { onboarded: true },
+    principalName: user.fullName,
+    brandConfig: {
+      onboarded: true,
+      ...(i.layout && i.palette ? { design: { layout: i.layout, palette: i.palette } } : {}),
+      location: { district: i.district ?? i.city, state: i.state, pin: i.pin ?? null },
+    },
     actor: { userId: user.id, role: "principal" },
   };
 }
