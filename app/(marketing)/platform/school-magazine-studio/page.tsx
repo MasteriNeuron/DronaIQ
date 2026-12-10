@@ -12,7 +12,8 @@ import { MagazineCover } from "@/components/marketing/MagazineCover";
 
 const SLUG = "school-magazine-studio";
 const PATH = `/platform/${SLUG}`;
-const MAGAZINE_CSS_VERSION = "2";
+/** The page stylesheet (covers and layout). Bump the version when public/magazine/magazine.css changes; it is cached for a year. */
+const MAGAZINE_CSS = "/magazine/magazine.css?v=2";
 
 export const metadata: Metadata = buildMarketingMetadata({
   path: PATH,
@@ -49,7 +50,7 @@ export default function MagazineStudioPage() {
   ];
   return (
     <>
-      <link rel="stylesheet" href={`/magazine/magazine.css?v=${MAGAZINE_CSS_VERSION}`} precedence="magazine" />
+      <link rel="stylesheet" href={MAGAZINE_CSS} precedence="magazine" />
       <JsonLdScript data={schemas} />
 
       {/* ── Hero ── */}
