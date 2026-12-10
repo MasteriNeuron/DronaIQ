@@ -186,10 +186,12 @@ describe("Supabase email templates match the auth flows", () => {
       expect(t(n), n).toContain(`{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=${type}`);
       expect(t(n), n).not.toContain("{{ .ConfirmationURL }}");
     }
-    for (const n of ["otp", "reauth"]) expect(t(n), n).toContain("{{ .Token }}");
+    for (const n of ["otp", "reauth", "signup", "reset_pass"]) expect(t(n), n).toContain("{{ .Token }}");
   });
-  it("signup is link-based (no code step)", () => {
+  it("sign-up and reset are confirmed with the emailed code, and the link in the same email still works", () => {
     const a = readFileSync("app/(auth)/actions.ts", "utf8");
-    expect(a).not.toContain("verifySignupAction"); expect(a).toContain("/auth/callback?next=/onboarding");
+    expect(a).toContain("verifySignupAction"); expect(a).toContain('type: "signup"');
+    expect(a).toContain("verifyResetCodeAction"); expect(a).toContain('type: "recovery"');
+    expect(a).toContain("/auth/callback?next=/onboarding");
   });
 });
