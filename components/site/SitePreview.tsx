@@ -53,8 +53,8 @@ export function SitePreview({ layoutId, paletteId, hindi }: { layoutId: LayoutId
   return (
     <nav aria-label="Theme preview" className="fixed bottom-16 right-3 z-50 md:bottom-5 md:left-5 md:right-auto">
       <details className="site-preview group rounded-2xl border border-line bg-bg shadow-lg">
-        <summary className="dq-press flex cursor-pointer list-none items-center gap-2 rounded-2xl px-4 py-2 text-sm font-semibold text-primary">
-          <PaletteIcon className="h-4 w-4 text-accent" aria-hidden />{layout.name} · {name}
+        <summary className="dq-press flex cursor-pointer list-none items-center gap-2 rounded-2xl p-3 text-sm font-semibold text-primary md:px-4 md:py-2">
+          <PaletteIcon className="h-5 w-5 text-accent md:h-4 md:w-4" aria-hidden /><span className="sr-only md:not-sr-only">{layout.name} · {name}</span>
         </summary>
         <div className="max-h-[70vh] w-80 overflow-y-auto border-t border-line p-3">
           <p className="text-xs text-muted">{LAYOUTS.length} layouts × {ALL_PALETTE_SEEDS.length} colour palettes = {DESIGN_COMBINATIONS.toLocaleString("en-IN")} designs</p>
