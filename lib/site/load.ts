@@ -105,7 +105,7 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
       tenantId, tenantSlug: ctx.tenant.slug, tenantName: ctx.tenant.name, lang, query, basePath: path,
       canEnquire: !mount.demo && ctx.isActive("admission_crm"), sitePrefix: mount.prefix, demo: mount.demo, disclosures, media,
       navPages: pages.filter((p) => p.showInNav).map((p) => ({ slug: p.slug, title: p.title })),
-      whatsappNumber: brand.contact?.whatsapp, enquiryStatus: first(sp.enquiry), layoutHero: design.layout.hero,
+      whatsappNumber: brand.contact?.whatsapp, enquiryStatus: first(sp.enquiry), layoutHero: design.layout.hero, layoutPhoto: design.layout.photo,
     },
     jsonLd: buildJsonLd(ctx.tenant, origin, [{ name: ctx.tenant.name, path: "/" }, ...(innerPath === "/" ? [] : [{ name: title, path: innerPath }])]),
   };

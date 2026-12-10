@@ -21,3 +21,11 @@
 .site-root[data-layout="aurora"] .site-chip { background: color-mix(in srgb, var(--surface) 70%, transparent); }
 .site-root[data-layout="aurora"] .site-art { border-radius: 2rem; }
 .site-root[data-layout="aurora"] > footer { background: linear-gradient(160deg, var(--primary), color-mix(in srgb, var(--primary) 80%, var(--accent))); }
+
+/* ── v2: glassmorphism and an aurora glow ── */
+.site-root[data-layout="aurora"] .is-wash .site-photo-wash::after { content: ""; position: absolute; inset: 0; background: radial-gradient(30% 45% at 8% 88%, color-mix(in srgb, var(--pop1) 26%, transparent), transparent 70%), radial-gradient(26% 40% at 40% 8%, color-mix(in srgb, var(--pop2) 18%, transparent), transparent 70%); animation: aurora-drift 18s ease-in-out infinite alternate; }
+@keyframes aurora-drift { to { transform: translate3d(3%, -2%, 0) scale(1.05); } }
+.site-root[data-layout="aurora"] .site-badge, .site-root[data-layout="aurora"] .site-stat-float dl { background: color-mix(in srgb, var(--surface) 62%, transparent); backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgb(255 255 255 / 0.7); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 30px 60px -36px color-mix(in srgb, var(--primary) 60%, transparent); }
+.site-root[data-layout="aurora"] .site-feature-row svg { border-radius: 999px; background: linear-gradient(135deg, color-mix(in srgb, var(--chip) 28%, #fff), color-mix(in srgb, var(--chip) 8%, #fff)); }
+.site-root[data-layout="aurora"] .site-vm > div, .site-root[data-layout="aurora"] .site-facilities li { background: color-mix(in srgb, var(--surface) 70%, transparent); backdrop-filter: blur(14px); }
+.site-root[data-layout="aurora"] .site-portrait-frame { border-radius: 2rem; box-shadow: 0 0 0 6px rgb(255 255 255 / 0.7), 0 0 60px -10px color-mix(in srgb, var(--pop1) 60%, transparent); }

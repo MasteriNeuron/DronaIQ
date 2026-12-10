@@ -17,3 +17,23 @@
 .site-root[data-layout="gurukul"] .site-chip { border-radius: 999px; border: 1px solid var(--accent); }
 .site-root[data-layout="gurukul"] > footer { position: relative; }
 .site-root[data-layout="gurukul"] > footer::before { content: ""; position: absolute; inset: 0; background: var(--on-primary); opacity: 0.05; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M24 2 46 24 24 46 2 24Z'/%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3Cpath d='M24 2v12M24 34v12M2 24h12M34 24h12'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 48px 48px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M24 2 46 24 24 46 2 24Z'/%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3Cpath d='M24 2v12M24 34v12M2 24h12M34 24h12'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 48px 48px; pointer-events: none; }
+
+/* ── Hero motion: gurukul ── */
+.site-root[data-layout="gurukul"] .site-slides.n2 .site-slide { animation-name: site-m-gurukul2; }
+@keyframes site-m-gurukul2 { 0% { opacity: 0; transform: translateY(12%) scale(1.04); } 10.00% { opacity: 1; transform: translateY(0) scale(1); } 50.00% { opacity: 1; } 60.00%, 100% { opacity: 0; transform: translateY(-8%); } }
+.site-root[data-layout="gurukul"] .site-slides.n3 .site-slide { animation-name: site-m-gurukul3; }
+@keyframes site-m-gurukul3 { 0% { opacity: 0; transform: translateY(12%) scale(1.04); } 6.67% { opacity: 1; transform: translateY(0) scale(1); } 33.33% { opacity: 1; } 40.00%, 100% { opacity: 0; transform: translateY(-8%); } }
+.site-root[data-layout="gurukul"] .site-slides.n4 .site-slide { animation-name: site-m-gurukul4; }
+@keyframes site-m-gurukul4 { 0% { opacity: 0; transform: translateY(12%) scale(1.04); } 5.00% { opacity: 1; transform: translateY(0) scale(1); } 25.00% { opacity: 1; } 30.00%, 100% { opacity: 0; transform: translateY(-8%); } }
+.site-root[data-layout="gurukul"] .site-slides.n5 .site-slide { animation-name: site-m-gurukul5; }
+@keyframes site-m-gurukul5 { 0% { opacity: 0; transform: translateY(12%) scale(1.04); } 4.00% { opacity: 1; transform: translateY(0) scale(1); } 20.00% { opacity: 1; } 24.00%, 100% { opacity: 0; transform: translateY(-8%); } }
+.site-root[data-layout="gurukul"] .site-slides.n6 .site-slide { animation-name: site-m-gurukul6; }
+@keyframes site-m-gurukul6 { 0% { opacity: 0; transform: translateY(12%) scale(1.04); } 3.33% { opacity: 1; transform: translateY(0) scale(1); } 16.67% { opacity: 1; } 20.00%, 100% { opacity: 0; transform: translateY(-8%); } }
+
+/* ── v2: an arch window with a turning mandala ── */
+.site-root[data-layout="gurukul"] .site-media-frame { border-radius: 999px 999px 1.25rem 1.25rem; border: 4px solid var(--accent); box-shadow: 0 0 0 8px var(--bg), 0 0 0 10px color-mix(in srgb, var(--accent) 50%, transparent), 0 30px 60px -30px var(--primary); }
+.site-root[data-layout="gurukul"] .site-media-deco { inset: auto; left: 50%; top: 42%; width: 150%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0.7; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--pop1) 70%, transparent) 0 5deg, transparent 5deg 15deg); -webkit-mask: radial-gradient(closest-side, transparent 66%, #000 67% 76%, transparent 77% 84%, #000 85% 88%, transparent 89%); mask: radial-gradient(closest-side, transparent 66%, #000 67% 76%, transparent 77% 84%, #000 85% 88%, transparent 89%); animation: gurukul-turn 60s linear infinite; }
+@keyframes gurukul-turn { to { rotate: 360deg; } }
+.site-root[data-layout="gurukul"] .site-stat-float dl { border-top: 3px dashed var(--accent); border-radius: 0 0 1.25rem 1.25rem; }
+.site-root[data-layout="gurukul"] .site-feature-row svg { border-radius: 999px 999px 0.6rem 0.6rem; }
+.site-root[data-layout="gurukul"] .site-portrait-frame { border-radius: 999px 999px 1.25rem 1.25rem; border: 4px solid var(--accent); }

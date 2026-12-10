@@ -73,3 +73,15 @@ export function fillWithLabel(fill: string, target = 4.5): { fill: string; label
   }
   return { fill: f, label: onColor(f) };
 }
+
+/** Hue in degrees and saturation 0..1 (HSL), for picking colours that sit apart on the wheel. */
+export function hueSat(hex: string): { h: number; s: number } {
+  const [r, g, b] = hexToRgb(hex).map((v) => v / 255) as RGB;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
+  if (d === 0) return { h: 0, s: 0 };
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (h * 60 + 360) % 360, s };
+}
+
+export const hueGap = (a: number, b: number) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };

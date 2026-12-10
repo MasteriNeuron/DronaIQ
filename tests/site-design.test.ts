@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { contrast } from "@/lib/site/color";
+import { contrast, hueSat } from "@/lib/site/color";
 import { LAYOUTS, designStyle, palettesFor, paletteProblems, resolveDesign } from "@/lib/site/design";
 
 const css = (name: string) => join(process.cwd(), "public", "site-layouts", `${name}.css`);
@@ -31,6 +31,18 @@ describe("school site design system", () => {
 
   it("keeps every palette light and warm", () => {
     for (const l of LAYOUTS) for (const p of palettesFor(l.id)) expect(p.dark, `${l.id}/${p.id}`).toBe(false);
+  });
+
+  it("gives every palette two lively pop colours, one of them warm", () => {
+    for (const l of LAYOUTS) for (const p of palettesFor(l.id)) {
+      expect(p.pop1 === p.pop2, `${l.id}/${p.id}`).toBe(false);
+      const { h } = hueSat(p.pop1);
+      expect(h <= 50 || h >= 345, `${l.id}/${p.id} pop1 hue ${h}`).toBe(true);
+    }
+  });
+
+  it("gives each layout a photo arrangement", () => {
+    for (const l of LAYOUTS) expect(["wash", "frame", "mosaic", "stack"].includes(l.photo), l.id).toBe(true);
   });
 
   it("ships a stylesheet for every layout, with balanced braces", () => {
