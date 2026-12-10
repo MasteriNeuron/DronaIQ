@@ -181,7 +181,7 @@
 .site-root .site-portrait figcaption b { display: block; font-family: var(--site-display); font-size: 1.2rem; color: var(--primary); }
 .site-root .site-portrait figcaption span { font-size: 0.9rem; color: var(--muted); }
 .site-root .site-quote { position: relative; margin: 0; }
-.site-root .site-quote-mark { position: absolute; left: -0.4rem; top: -1.6rem; width: 4.5rem; height: 4.5rem; color: color-mix(in srgb, var(--accent) 28%, transparent); z-index: -1; }
+.site-root .site-quote-mark { display: block; width: 2rem; height: 2rem; margin-bottom: 0.6rem; color: var(--accent-ink); fill: color-mix(in srgb, var(--accent) 22%, transparent); }
 .site-root .site-quote p { font-family: var(--site-display); font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.4; color: var(--fg); white-space: pre-line; }
 .site-root .site-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.4rem 0 0; padding: 0; list-style: none; }
 .site-root .site-tags li { padding: 0.3rem 0.8rem; border-radius: 999px; font-size: 0.82rem; background: var(--tint); color: var(--fg); }
@@ -235,8 +235,6 @@
 }
 
 /* ───────── Shared polish for the content sections ───────── */
-.site-root .site-quote { isolation: isolate; padding-top: 1.4rem; }
-.site-root .site-quote-mark { top: -0.4rem; left: -0.6rem; }
 .site-root [data-block]:not([data-block="hero"]) > section > h2,
 .site-root [data-block]:not([data-block="hero"]) > section > div > h2:first-child { font-family: var(--site-display); font-size: clamp(1.8rem, 3.6vw, 2.6rem); font-weight: 700; line-height: 1.15; }
 .site-root [data-block="notice_board"] > section { position: relative; }
@@ -352,3 +350,8 @@
 .site-root .site-pause-reel { grid-column: 2; grid-row: 1 / span 2; align-self: end; color: var(--on-primary); background: var(--primary); }
 .site-root:is([data-layout="heritage"], [data-layout="prestige"], [data-layout="achiever"], [data-layout="spectrum"], [data-layout="bento"], [data-layout="clarity"]) .site-pause-reel { display: none; }
 @media (prefers-reduced-motion: reduce) { .site-root .site-pause { display: none; } }
+
+/* Numbers line up: serif faces default to old-style figures, which make "1730XXX" bounce. */
+.site-root { font-variant-numeric: lining-nums; }
+.site-root :is(.site-stat-float dd, [data-block="hero"] dd) { font-variant-numeric: lining-nums tabular-nums; }
+.site-root :is(.site-stat-float dd, [data-block="hero"] dd, [data-block="faculty"] .font-display) { font-family: var(--site-numerals, var(--site-display)); }

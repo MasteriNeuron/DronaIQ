@@ -39,7 +39,7 @@ export const SOLUTIONS_NAV: NavItem[] = [
 export const WEBSITES_NAV: NavItem[] = [
   { href: "/demo", label: "Live Demo School", desc: "Try every layout and colour on a sample school.", icon: Sparkles, badge: "Flagship" },
   { href: "/websites/school-website-builder", label: "Website & Admissions CMS", desc: "Publish notices, galleries & forms in-house.", icon: Globe },
-  { href: "/websites/themes", label: "Website Designs", desc: "12 layouts and 120 colour palettes: 1,440 designs.", icon: Landmark },
+  { href: "/websites/themes", label: "Website Designs", desc: "12 layouts and 147 colour palettes: 1,764 designs.", icon: Landmark },
   { href: "/websites/cbse-disclosure-websites", label: "CBSE Appendix IX", desc: "Mandatory disclosure with document expiry alerts.", icon: FileCheck },
   { href: "/platform/school-magazine-studio", label: "Magazine & Social Studio", desc: "School magazine, newsletters and social pages.", icon: Newspaper, badge: "Add-on" },
 ];

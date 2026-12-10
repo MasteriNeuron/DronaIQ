@@ -7,17 +7,17 @@ import { ALL_PALETTE_SEEDS, DESIGN_COMBINATIONS, LAYOUTS, designStyle, palettesF
 const css = (name: string) => join(process.cwd(), "public", "site-layouts", `${name}.css`);
 
 describe("school site design system", () => {
-  it("offers 12 layouts with 10 palettes each", () => {
+  it("offers 12 layouts with at least 12 palettes each", () => {
     expect(LAYOUTS).toHaveLength(12);
-    for (const l of LAYOUTS) expect(l.palettes).toHaveLength(10);
+    for (const l of LAYOUTS) expect(l.palettes.length).toBeGreaterThanOrEqual(12);
   });
 
   it("uses unique layout ids and unique palette ids within a layout", () => {
     expect(new Set(LAYOUTS.map((l) => l.id)).size).toBe(12);
-    for (const l of LAYOUTS) expect(new Set(l.palettes.map((p) => p[0])).size).toBe(10);
+    for (const l of LAYOUTS) expect(new Set(l.palettes.map((p) => p[0])).size).toBe(l.palettes.length);
   });
 
-  it("keeps every one of the 120 palettes readable", () => {
+  it("keeps every one of the 147 palettes readable", () => {
     const failing: string[] = [];
     for (const l of LAYOUTS) {
       for (const p of palettesFor(l.id)) {
@@ -71,11 +71,17 @@ describe("school site design system", () => {
   });
 
   it("pairs any palette with any layout, so the counts on the website are true", () => {
-    expect(ALL_PALETTE_SEEDS).toHaveLength(120);
-    expect(new Set(ALL_PALETTE_SEEDS.map((s) => s[0])).size).toBe(120);
-    expect(DESIGN_COMBINATIONS).toBe(1440);
+    expect(ALL_PALETTE_SEEDS).toHaveLength(147);
+    expect(new Set(ALL_PALETTE_SEEDS.map((s) => s[0])).size).toBe(147);
+    expect(DESIGN_COMBINATIONS).toBe(1764);
     expect(resolveDesign({ layout: "bloom", palette: "oxford-maroon" }).palette.id).toBe("oxford-maroon");
     expect(resolveDesign({ layout: "heritage", palette: "sapphire-sun" }).layout.id).toBe("heritage");
+  });
+
+  it("carries the typeface of a palette's source design into the page", () => {
+    const d = resolveDesign({ layout: "gurukul", palette: "saffron-ivory" });
+    expect(designStyle(d)["--site-display"]).toContain("--font-cormorant");
+    expect(designStyle(resolveDesign({ layout: "gurukul", palette: "kesar" }))["--site-display"]).toBe(LAYOUTS.find((l) => l.id === "gurukul")!.display);
   });
 
   it("drops the old shaped hero frames from every stylesheet", () => {

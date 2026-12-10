@@ -87,8 +87,8 @@ export function PlatformBento() {
     <div className="grid gap-5 lg:grid-cols-12">
       <Tile
         icon={Globe}
-        title="School Websites: 12 Layouts, 120 Colour Palettes"
-        body="Pick from 1,440 ready designs with a moving photo hero, wired directly to admissions enquiries, notice boards, events and CBSE Appendix IX."
+        title="School Websites: 12 Layouts, 147 Colour Palettes"
+        body="Pick from 1,764 ready designs with a moving photo hero, wired directly to admissions enquiries, notice boards, events and CBSE Appendix IX."
         href="/demo"
         className="lg:col-span-7"
         tag="Sample site"
