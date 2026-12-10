@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { checkEmail } from "@/lib/forms/email";
+import { checkPersonName } from "@/lib/forms/name";
+import { checkPhone } from "@/lib/forms/phone";
 import styles from "./aurora.module.css";
 import editorialStyles from "./nalanda-editorial.module.css";
 import type {
@@ -54,7 +57,6 @@ function normalizeIndianMobile(raw: string): string {
 }
 
 const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function AdmissionsInquirySection({
   profile,
@@ -90,24 +92,28 @@ export function AdmissionsInquirySection({
     const normalizedPhone = normalizeIndianMobile(phone.trim());
     const trimmedEmail = email.trim();
 
-    if (trimmedStudent.length < 2) {
-      setErrorMsg("Please enter the student's full name (at least 2 characters).");
+    const studentCheck = checkPersonName(trimmedStudent);
+    if (!studentCheck.ok) {
+      setErrorMsg(`Student's name: ${studentCheck.error}`);
       return;
     }
     if (trimmedClass.length < 1) {
       setErrorMsg("Please specify the target class or grade applying for.");
       return;
     }
-    if (trimmedGuardian.length < 2) {
-      setErrorMsg("Please enter the parent or guardian's full name.");
+    const guardianCheck = checkPersonName(trimmedGuardian);
+    if (!guardianCheck.ok) {
+      setErrorMsg(`Parent or guardian's name: ${guardianCheck.error}`);
       return;
     }
-    if (!INDIAN_MOBILE_REGEX.test(normalizedPhone)) {
-      setErrorMsg("Please enter a valid 10-digit Indian mobile number starting with 6–9.");
+    const phoneCheck = checkPhone(normalizedPhone, "IN");
+    if (!INDIAN_MOBILE_REGEX.test(normalizedPhone) || !phoneCheck.ok) {
+      setErrorMsg(phoneCheck.ok ? "Please enter a valid 10-digit Indian mobile number starting with 6–9." : phoneCheck.error);
       return;
     }
-    if (trimmedEmail && !EMAIL_REGEX.test(trimmedEmail)) {
-      setErrorMsg("Please enter a valid email address or leave it blank.");
+    const emailCheck = trimmedEmail ? checkEmail(trimmedEmail) : null;
+    if (emailCheck && !emailCheck.ok) {
+      setErrorMsg(`${emailCheck.error} Or leave the email blank.`);
       return;
     }
 

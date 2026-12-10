@@ -6,6 +6,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import { ArrowUp, Check, Copy, LifeBuoy, Minus, Send, Ticket, UserRound, X, CalendarCheck, CreditCard, KeyRound, Layers, Lightbulb, MessageCircle, Settings2, Wrench, BadgeIndianRupee } from "lucide-react";
 import { AVATAR_SRC, CATEGORIES, CATEGORY_LABEL, EKLAVYA_NAME, EKLAVYA_TAGLINE, LIMITS, ROLES, ROLE_LABEL, SUPPORT_EMAIL, guessCategory, type EklavyaCategory, type VisitorRole } from "@/lib/eklavya/config";
 import { cleanEmail, cleanName, cleanPhone, parseBlocks, type Piece } from "@/lib/eklavya/validate";
+import { checkSchoolName } from "@/lib/forms/name";
+import type { CountryCode } from "@/lib/forms/phone";
+import { EmailField } from "@/components/forms/EmailField";
+import { PhoneField } from "@/components/forms/PhoneField";
 
 /** The chat window, loaded only when someone opens Eklavya. Server text is always rendered as React text, never as HTML. */
 type Msg = { id: string; role: "user" | "assistant"; text: string; at: number };
@@ -40,6 +44,7 @@ const TILES: { c: EklavyaCategory; icon: ReactNode }[] = [
 ];
 const field = "block w-full rounded-xl border border-dq-line bg-white px-3.5 py-2.5 text-[15px] text-dq-charcoal placeholder:text-dq-charcoal/40 focus:border-dq-saffron focus:outline-none focus:ring-2 focus:ring-dq-saffron/25";
 const label = "mb-1 block text-[13px] font-semibold text-dq-navy";
+const fieldStyles = { input: field, label };
 
 function Inline({ pieces, onNav }: { pieces: Piece[]; onNav: () => void }) {
   return (
@@ -76,8 +81,8 @@ export default function EklavyaWindow({ open, path, onMinimize, onClose }: { ope
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [topic, setTopic] = useState<EklavyaCategory | null>(null);
-  const [form, setForm] = useState({ name: "", email: "", phone: "", school: "", role: "principal" as VisitorRole });
-  const [fieldErr, setFieldErr] = useState<Partial<Record<"name" | "email" | "phone", string>>>({});
+  const [form, setForm] = useState({ name: "", email: "", phone: "", phoneCountry: "IN" as CountryCode, school: "", role: "principal" as VisitorRole });
+  const [fieldErr, setFieldErr] = useState<Partial<Record<"name" | "email" | "phone" | "school", string>>>({});
   const [starting, setStarting] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [draftErr, setDraftErr] = useState("");
@@ -126,8 +131,8 @@ export default function EklavyaWindow({ open, path, onMinimize, onClose }: { ope
 
   async function start(e: FormEvent) {
     e.preventDefault();
-    const n = cleanName(form.name), em = cleanEmail(form.email), ph = cleanPhone(form.phone);
-    const errs = { ...(n.ok ? {} : { name: n.error }), ...(em.ok ? {} : { email: em.error }), ...(ph.ok ? {} : { phone: ph.error }) };
+    const n = cleanName(form.name), em = cleanEmail(form.email), ph = cleanPhone(form.phone, form.phoneCountry), sc = checkSchoolName(form.school, { optional: true });
+    const errs = { ...(n.ok ? {} : { name: n.error }), ...(em.ok ? {} : { email: em.error }), ...(ph.ok ? {} : { phone: ph.error }), ...(sc.ok ? {} : { school: sc.error }) };
     setFieldErr(errs);
     if (Object.keys(errs).length) return;
     setStarting(true);
@@ -267,11 +272,11 @@ export default function EklavyaWindow({ open, path, onMinimize, onClose }: { ope
               <p className="text-[13.5px] text-dq-charcoal/70">So our team can follow up if you need them. {topic && topic !== "general" ? <>Topic: <strong className="text-dq-navy">{CATEGORY_LABEL[topic]}</strong>.</> : null}</p>
             </div>
             <div><label className={label} htmlFor="ek-name">Your name</label><input id="ek-name" ref={nameRef} className={field} autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} aria-invalid={Boolean(fieldErr.name)} />{fieldErr.name && <p className="mt-1 text-xs text-red-700">{fieldErr.name}</p>}</div>
-            <div><label className={label} htmlFor="ek-email">Email</label><input id="ek-email" type="email" className={field} autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} aria-invalid={Boolean(fieldErr.email)} />{fieldErr.email && <p className="mt-1 text-xs text-red-700">{fieldErr.email}</p>}</div>
-            <div><label className={label} htmlFor="ek-phone">Mobile / WhatsApp</label><input id="ek-phone" type="tel" inputMode="tel" className={field} autoComplete="tel" placeholder="98765 43210" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} aria-invalid={Boolean(fieldErr.phone)} />{fieldErr.phone && <p className="mt-1 text-xs text-red-700">{fieldErr.phone}</p>}</div>
+            <EmailField styles={fieldStyles} value={form.email} onChange={(email) => { setForm((f) => ({ ...f, email })); setFieldErr((x) => ({ ...x, email: undefined })); }} error={fieldErr.email} />
+            <PhoneField styles={fieldStyles} value={form.phone} country={form.phoneCountry} onChange={(v) => { setForm((f) => ({ ...f, phone: v.phone, phoneCountry: v.country })); setFieldErr((x) => ({ ...x, phone: undefined })); }} error={fieldErr.phone} />
             <div className="grid grid-cols-2 gap-3">
               <div><label className={label} htmlFor="ek-role">I am a</label><select id="ek-role" className={field} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as VisitorRole })}>{ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select></div>
-              <div><label className={label} htmlFor="ek-school">School <span className="font-normal text-dq-charcoal/70">(optional)</span></label><input id="ek-school" className={field} autoComplete="organization" value={form.school} onChange={(e) => setForm({ ...form, school: e.target.value })} /></div>
+              <div><label className={label} htmlFor="ek-school">School <span className="font-normal text-dq-charcoal/70">(optional)</span></label><input id="ek-school" className={field} autoComplete="organization" value={form.school} onChange={(e) => setForm({ ...form, school: e.target.value })} aria-invalid={Boolean(fieldErr.school)} />{fieldErr.school && <p className="mt-1 text-xs text-red-700">{fieldErr.school}</p>}</div>
             </div>
             {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
             <button type="submit" disabled={starting} className="dq-btn-saffron flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-[15px] font-semibold disabled:opacity-60">{starting ? "Starting…" : "Start chat"}</button>

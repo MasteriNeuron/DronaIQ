@@ -15,6 +15,9 @@ export const OnboardingSchema = z.object({
   strength: z.enum(STRENGTH_BANDS),
   slug: z.string().transform((s) => s.trim().toLowerCase()).refine((s) => checkSlug(s).ok, "Choose a valid web address (letters, numbers, hyphens)."),
   themeId: z.enum(THEME_IDS),
+  /** Checked against India Post in the onboarding action (checkIndianAddress); optional here so older callers still parse. */
+  pin: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit PIN code.").optional(),
+  district: z.string().trim().min(2).max(60).optional(),
 });
 export type OnboardingInput = z.infer<typeof OnboardingSchema>;
 
@@ -24,7 +27,7 @@ export function onboardingToProvision(i: OnboardingInput, user: { id: string; fu
   return {
     slug: i.slug, name: i.schoolName, board: i.board, city: i.city, state: i.state, studentBand: i.strength,
     themeId: i.themeId, status: "trial", planTier: "trial", trialDays: TRIAL_DAYS, plugins,
-    contact: { address: `${i.city}, ${i.state}`, whatsapp: user.phone?.replace(/\D/g, "").slice(-10) || undefined, phone: user.phone },
+    contact: { address: [i.city, i.district && i.district !== i.city ? i.district : null, i.pin ? `${i.state} ${i.pin}` : i.state].filter(Boolean).join(", "), whatsapp: user.phone?.replace(/\D/g, "").slice(-10) || undefined, phone: user.phone },
     principalName: user.fullName, brandConfig: { onboarded: true },
     actor: { userId: user.id, role: "principal" },
   };

@@ -18,12 +18,13 @@ export default async function OnboardingPage() {
   if (isInviteToken((await cookies()).get(INVITE_COOKIE)?.value)) redirect("/invite");
   const { count } = await createAdminClient().from("tenant_memberships").select("tenant_id", { count: "exact", head: true }).eq("user_id", user.id).eq("status", "active");
   if ((count ?? 0) > 0) redirect("/dashboard");
-  const meta = (user.user_metadata ?? {}) as { school_name?: string };
+  const meta = (user.user_metadata ?? {}) as { school_name?: string; full_name?: string; name?: string; phone?: string };
+  const contact = meta.phone && (meta.full_name || meta.name) ? null : { fullName: meta.full_name ?? meta.name ?? "" };
   return (
     <div className="min-h-dvh bg-[#FAF9F6]">
       <header className="border-b border-adm-line bg-white px-5 py-4"><BrandWordmark size="md" /></header>
       <main id="main" className="mx-auto max-w-3xl px-5 py-10">
-        <OnboardingWizard initialName={meta.school_name ?? ""} />
+        <OnboardingWizard initialName={meta.school_name ?? ""} askContact={contact} />
       </main>
     </div>
   );

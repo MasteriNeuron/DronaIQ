@@ -8,6 +8,8 @@ import { entitlementErrorResponse } from "@/lib/entitlements/guard";
 import { createRateLimiter, getClientIp, rateLimitHeaders } from "@/lib/security/rateLimiter";
 import { tenantResolver } from "@/lib/tenant";
 import { redirectToPath } from "@/lib/http/redirect";
+import { checkPersonName } from "@/lib/forms/name";
+import { checkPhone } from "@/lib/forms/phone";
 
 const limiter = createRateLimiter({ limit: 5, windowMs: 10 * 60_000 });
 
@@ -46,6 +48,7 @@ export async function POST(request: NextRequest) {
   const form = await request.formData().catch(() => null);
   const parsed = form ? Enquiry.safeParse(Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string"))) : null;
   if (!parsed?.success) return back(request, "invalid");
+  if (!checkPersonName(parsed.data.parentName).ok || !checkPersonName(parsed.data.childName).ok || !checkPhone(parsed.data.phone, "IN").ok) return back(request, "invalid");
   const d = parsed.data;
   const phone = d.phone.replace(/^(\+91|91|0)/, "");
 

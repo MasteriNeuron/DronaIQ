@@ -38,7 +38,7 @@ Expected: all green (387+ tests).
    - Redirect URLs: `https://dronaiq.in/auth/callback` and, for local testing, `http://localhost:3000/auth/callback`
    - Keep **"Allow new users to sign up" on** and **"Confirm email" on**: schools start their free trial from `/signup` (email or Google), and invited teachers and parents create their login from the invite link. The console sign-in (`/admin/login`) still never creates users.
    - Google: turn on the Google provider and paste the Client ID and Client secret from section 2a.
-   - Email templates (subject → file in `supabase/templates/`): Confirm signup → `signup.html`, Invite user → `invite.html`, Magic link → `otp.html`, Change email address → `change_email.html`, Reset password → `reset_pass.html`, Reauthentication → `reauth.html`. Set the email OTP length to 6.
+   - Email templates (subject → file in `supabase/templates/`): Confirm signup → `signup.html`, Invite user → `invite.html`, Magic link → `otp.html`, Change email address → `change_email.html`, Reset password → `reset_pass.html`, Reauthentication → `reauth.html`. Set the email OTP length to 6. The sign-up and reset templates show the 6-digit code (`{{ .Token }}`) as well as the link: sign-up and "forgot password" now ask for that code on the page, so **paste the updated `signup.html` and `reset_pass.html` into Supabase whenever they change**.
    - SMTP: configure custom SMTP (sender `no-reply@dronaiq.in`) and add SPF, DKIM, DMARC for `dronaiq.in`. The built-in Supabase mailer is rate-limited and not for production.
 4. **Run the migrations**:
    ```bash
