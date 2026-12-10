@@ -1,0 +1,40 @@
+/* DronaIQ school website layout: spectrum */
+/* Spectrum: confident colour, done cleanly. Strong sans type, colour bands, crisp rectangles. */
+.site-root[data-layout="spectrum"] h1, .site-root[data-layout="spectrum"] h2 { font-weight: 800; letter-spacing: -0.025em; }
+.site-root[data-layout="spectrum"] [data-block="hero"] h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1.02; }
+.site-root[data-layout="spectrum"] [data-block] h2 { display: block; }
+.site-root[data-layout="spectrum"] [data-block]:not([data-block="hero"]) > section > h2::after, .site-root[data-layout="spectrum"] .site-section-head h2::after { content: ""; display: block; width: 3.5rem; height: 5px; margin-top: 0.75rem; border-radius: 5px; background: linear-gradient(90deg, var(--accent) 0 50%, var(--pop1) 50%); }
+.site-root[data-layout="spectrum"] .site-hero-bg { background: linear-gradient(115deg, transparent 58%, var(--tint) 58%); }
+.site-root[data-layout="spectrum"] .site-orb { display: none; }
+.site-root[data-layout="spectrum"] .site-btn, .site-root[data-layout="spectrum"] .site-btn-ghost { border-radius: 0.6rem; font-weight: 700; }
+.site-root[data-layout="spectrum"] .site-btn { box-shadow: 0 12px 24px -14px var(--accent); }
+.site-root[data-layout="spectrum"] .site-btn-ghost { background: var(--surface); border: 1.5px solid var(--line); }
+.site-root[data-layout="spectrum"] .surface-paper, .site-root[data-layout="spectrum"] .surface-spotlight, .site-root[data-layout="spectrum"] .surface-recessed { border: 1px solid var(--line); border-radius: 0.9rem; background: var(--surface); box-shadow: 0 16px 34px -28px color-mix(in srgb, var(--primary) 60%, transparent); }
+.site-root[data-layout="spectrum"] .surface-spotlight { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+.site-root[data-layout="spectrum"] .surface-spotlight:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -26px color-mix(in srgb, var(--primary) 60%, transparent); }
+.site-root[data-layout="spectrum"] [data-block="hero"] .aspect-\[4\/5\] { border-radius: 0.9rem; }
+.site-root[data-layout="spectrum"] .site-art { border-radius: 0.9rem; background-color: var(--accent); background-image: linear-gradient(135deg, var(--secondary) 0 32%, transparent 32%), linear-gradient(315deg, var(--primary) 0 22%, transparent 22%); }
+.site-root[data-layout="spectrum"] > header { border-bottom: 1px solid var(--line); }
+.site-root[data-layout="spectrum"] > footer { border-top: 4px solid var(--accent); }
+
+/* ── v2: clean frame with a colour band behind ── */
+.site-root[data-layout="spectrum"] .site-hero-glow { background: linear-gradient(115deg, transparent 62%, color-mix(in srgb, var(--accent) 9%, transparent) 62%); }
+.site-root[data-layout="spectrum"] .site-media-frame { border-radius: 0.9rem; box-shadow: 0 34px 60px -34px color-mix(in srgb, var(--primary) 70%, transparent); }
+.site-root[data-layout="spectrum"] .site-media-deco { inset: 2.2rem -1.4rem -1.4rem 2.2rem; border-radius: 0.9rem; opacity: 1; background: linear-gradient(135deg, var(--accent), var(--pop1)); }
+.site-root[data-layout="spectrum"] .site-badge { border-radius: 0.6rem; border-width: 1.5px; }
+.site-root[data-layout="spectrum"] .site-feature-row svg { border-radius: 0.7rem; }
+.site-root[data-layout="spectrum"] .site-stat-float dl { border-radius: 0.9rem; }
+.site-root[data-layout="spectrum"] .site-portrait-frame { border-radius: 0.9rem; box-shadow: 1.1rem 1.1rem 0 -0.1rem color-mix(in srgb, var(--pop1) 40%, transparent), 0 30px 60px -36px var(--primary); }
+.site-root[data-layout="spectrum"] .site-vm > div { border-radius: 0.9rem; }
+
+/* ── Hero motion: spectrum ── */
+.site-root[data-layout="spectrum"] .site-slides.n2 .site-slide { animation-name: site-m-spectrum2; }
+@keyframes site-m-spectrum2 { 0% { opacity: 1; z-index: 2; clip-path: inset(100% 0 0 0); } 10.00% { clip-path: inset(0 0 0 0); } 50.00% { z-index: 2; clip-path: inset(0 0 0 0); } 50.01% { z-index: 1; } 60.00% { opacity: 1; z-index: 1; clip-path: inset(0 0 0 0); } 60.01%, 100% { opacity: 0; z-index: 1; clip-path: inset(0 0 0 0); } }
+.site-root[data-layout="spectrum"] .site-slides.n3 .site-slide { animation-name: site-m-spectrum3; }
+@keyframes site-m-spectrum3 { 0% { opacity: 1; z-index: 2; clip-path: inset(100% 0 0 0); } 6.67% { clip-path: inset(0 0 0 0); } 33.33% { z-index: 2; clip-path: inset(0 0 0 0); } 33.34% { z-index: 1; } 40.00% { opacity: 1; z-index: 1; clip-path: inset(0 0 0 0); } 40.01%, 100% { opacity: 0; z-index: 1; clip-path: inset(0 0 0 0); } }
+.site-root[data-layout="spectrum"] .site-slides.n4 .site-slide { animation-name: site-m-spectrum4; }
+@keyframes site-m-spectrum4 { 0% { opacity: 1; z-index: 2; clip-path: inset(100% 0 0 0); } 5.00% { clip-path: inset(0 0 0 0); } 25.00% { z-index: 2; clip-path: inset(0 0 0 0); } 25.01% { z-index: 1; } 30.00% { opacity: 1; z-index: 1; clip-path: inset(0 0 0 0); } 30.01%, 100% { opacity: 0; z-index: 1; clip-path: inset(0 0 0 0); } }
+.site-root[data-layout="spectrum"] .site-slides.n5 .site-slide { animation-name: site-m-spectrum5; }
+@keyframes site-m-spectrum5 { 0% { opacity: 1; z-index: 2; clip-path: inset(100% 0 0 0); } 4.00% { clip-path: inset(0 0 0 0); } 20.00% { z-index: 2; clip-path: inset(0 0 0 0); } 20.01% { z-index: 1; } 24.00% { opacity: 1; z-index: 1; clip-path: inset(0 0 0 0); } 24.01%, 100% { opacity: 0; z-index: 1; clip-path: inset(0 0 0 0); } }
+.site-root[data-layout="spectrum"] .site-slides.n6 .site-slide { animation-name: site-m-spectrum6; }
+@keyframes site-m-spectrum6 { 0% { opacity: 1; z-index: 2; clip-path: inset(100% 0 0 0); } 3.33% { clip-path: inset(0 0 0 0); } 16.67% { z-index: 2; clip-path: inset(0 0 0 0); } 16.68% { z-index: 1; } 20.00% { opacity: 1; z-index: 1; clip-path: inset(0 0 0 0); } 20.01%, 100% { opacity: 0; z-index: 1; clip-path: inset(0 0 0 0); } }

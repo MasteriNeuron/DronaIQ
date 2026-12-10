@@ -9,7 +9,7 @@ const day = (now: number, ago: number) => new Date(now - ago * DAY).toISOString(
 function demoSite(now: number) {
   const contact = { address: "Sector 12, Vidyadhar Nagar, Jaipur 302039", phone: "+91 141 400 0000", email: "office@demo-cbse.example", whatsapp: "9876543210" };
   const { homeBlocks, globalBlocks } = flagshipBlocks({
-    name: "Drona Public School", board: "CBSE", city: "Jaipur", state: "Rajasthan", principalName: "Dr. Meera Sharma", contact, hasCbse: true, hasCrm: true, now, affiliationNo: "1730XXX",
+    name: "Drona Public School", board: "CBSE", city: "Jaipur", state: "Rajasthan", principalName: "Dr. R. C. Chaudhary", contact, hasCbse: true, hasCrm: true, now, affiliationNo: "1730XXX",
     extra: {
       hero: {
         headline: { en: "Where curiosity becomes character", hi: "जहाँ जिज्ञासा बनती है चरित्र" },
@@ -17,8 +17,34 @@ function demoSite(now: number) {
         stats: [{ value: "1730XXX", label: { en: "CBSE Affiliation No.", hi: "CBSE सम्बद्धता क्र." } }, { value: "25:1", label: { en: "Student–Teacher Ratio", hi: "विद्यार्थी–शिक्षक अनुपात" } },
                 { value: "28+", label: { en: "Years of Legacy", hi: "वर्षों की विरासत" } }, { value: "100%", label: { en: "Board Results", hi: "बोर्ड परिणाम" } }],
         highlights: ["Atal Tinkering Lab", "24,000-book library", "Inter-house sports league", "Smart classrooms"],
+        motto: { en: "Tamaso mā jyotirgamaya", hi: "तमसो मा ज्योतिर्गमय" },
+        announcement: { label: { en: "Admissions open for 2027–28", hi: "सत्र 2027–28 के लिए प्रवेश प्रारंभ" }, href: "/#admissions" },
+        slides: [
+          { key: "/photos/school/students-campus.webp", alt: "Students walking across the school campus", caption: "Our campus" },
+          { key: "/photos/school/classroom.webp", alt: "A teacher with a primary class", caption: "Small classes" },
+          { key: "/photos/school/robotics.webp", alt: "Students building a robot", caption: "Robotics club" },
+          { key: "/photos/school/sports-triumph.webp", alt: "A student winning a race on sports day", caption: "Annual sports day" },
+          { key: "/photos/school/dance-function.webp", alt: "Students performing a classical dance", caption: "Annual function" },
+        ],
+      },
+      gallery: {
+        heading: { en: "Life at school", hi: "विद्यालय जीवन" },
+        videoTitle: { en: "Take a video tour of our campus", hi: "विद्यालय का वीडियो भ्रमण" },
+        photos: [
+          { key: "/photos/school/science-team.webp", alt: "Students presenting a renewable energy model", caption: "Science exhibition" },
+          { key: "/photos/school/holi.webp", alt: "Students celebrating Holi", caption: "Holi" },
+          { key: "/photos/school/library.webp", alt: "Students reading in the library", caption: "Library" },
+          { key: "/photos/school/football-match.webp", alt: "Inter-house football match", caption: "Inter-house football" },
+          { key: "/photos/school/art-competition.webp", alt: "Students painting at an art competition", caption: "Art competition" },
+          { key: "/photos/school/diwali-rangoli.webp", alt: "Students making a Diwali rangoli", caption: "Diwali" },
+          { key: "/photos/school/debate.webp", alt: "A student speaking at a debate", caption: "Debate" },
+          { key: "/photos/school/eid.webp", alt: "Students celebrating Eid", caption: "Eid" },
+          { key: "/photos/school/quiz.webp", alt: "Inter-house quiz competition", caption: "Quiz" },
+          { key: "/photos/school/school-bus.webp", alt: "Students boarding the school bus", caption: "Safe transport" },
+        ],
       },
       principal: {
+        portraitKey: "/photos/school/principal-chaudhary.webp",
         credentials: ["Ph.D. (Education)", "M.Ed.", "28 years in school leadership"],
         message: { en: "Every child arrives with a spark. Our work is to protect it, feed it and teach it to carry light for others.", hi: "हर बच्चा एक चिंगारी लेकर आता है। हमारा काम उसे सहेजना, संवारना और दूसरों के लिए उजाला बनना सिखाना है।" },
         vision: { en: "To nurture thoughtful, confident citizens who lead with integrity.", hi: "ऐसे विचारशील, आत्मविश्वासी नागरिक गढ़ना जो सत्यनिष्ठा से नेतृत्व करें।" },
@@ -68,7 +94,7 @@ export function demoCbseInput(now = Date.now()): ProvisionInput {
     plugins: ["website_core", "cbse_disclosure", "admission_crm", "whatsapp_hub", "dpdp_vault", "fee_recovery", "principal_pulse"],
     contact: { address: "Sector 12, Vidyadhar Nagar, Jaipur 302039", phone: "+91 141 400 0000", email: "office@demo-cbse.example", whatsapp: "9876543210" },
     brandConfig: { allowThemePreview: true, demo: true, social: [{ label: "YouTube", href: "https://www.youtube.com/@dronaiq" }] },
-    principalName: "Dr. Meera Sharma",
+    principalName: "Dr. R. C. Chaudhary",
     overrides: {
       ...demoSite(now),
       disclosures: [
@@ -76,7 +102,7 @@ export function demoCbseInput(now = Date.now()): ProvisionInput {
         d("general_information", "affiliation_no", "Affiliation / Recognition No.", "1730XXX (demo)", {}, 2),
         d("general_information", "school_code", "School code", "24XXX (demo)", {}, 3),
         d("general_information", "postal_address", "Complete address with PIN code", "Sector 12, Vidyadhar Nagar, Jaipur 302039", {}, 4),
-        d("general_information", "principal_name", "Principal name and qualification", "Dr. Meera Sharma, Ph.D., M.Ed.", {}, 5),
+        d("general_information", "principal_name", "Principal name and qualification", "Dr. R. C. Chaudhary, Ph.D., M.Ed.", {}, 5),
         d("documents_and_information", "affiliation_letter", "Copy of affiliation letter and recent extension", "Valid upto 31 Mar 2030", { document_url: "https://example.com/aff.pdf", self_attested: true }, 101),
         d("documents_and_information", "fire_safety_certificate", "Valid fire safety certificate", "Issued by Rajasthan Fire Services", { document_url: "https://example.com/fire.pdf", self_attested: true, issued_on: "2025-12-01", expiry_date: iso(now, 6) }, 102),
         d("documents_and_information", "building_safety_certificate", "Valid building safety certificate", "Structural engineer certified", { document_url: "https://example.com/bldg.pdf", self_attested: true, expiry_date: iso(now, 25) }, 103),

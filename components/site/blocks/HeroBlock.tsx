@@ -1,17 +1,20 @@
 import Image from "next/image";
 import { ArrowRight, BellRing, GraduationCap, Sparkles } from "lucide-react";
+import { iconFor } from "../icons";
 import { SiteCounter } from "../SiteCounter";
 import type { BlockContent } from "@/lib/site/blocks";
 import { tr } from "@/lib/site/blocks";
 import { safeHref } from "@/lib/security/safeHref";
-import { publicMediaUrl } from "@/lib/site/mediaUrl";
+import { publicMediaUrl, siteImageUrl } from "@/lib/site/mediaUrl";
 import { siteHref, type BlockEnv } from "../types";
+
 
 /** Server-rendered. LCP element is either a priority <Image> (AVIF/WebP via next/image) or pure HTML/SVG. */
 export function HeroBlock({ c, variant, env }: { c: BlockContent<"hero">; variant: string | null; env: BlockEnv }) {
   const t = (v: Parameters<typeof tr>[0]) => tr(v, env.lang);
   const img = publicMediaUrl(env.tenantId, c.imageKey);
-  const v = variant === "full-bleed" || variant === "stat-card" ? variant : "split";
+  const chosen = env.layoutHero ?? variant;
+  const v = chosen === "full-bleed" || chosen === "stat-card" ? chosen : "split";
   const cta = c.ctaLabel && (
     <div className="flex flex-wrap gap-3">
       <a href={siteHref(env, safeHref(c.ctaHref, "#admissions"))} className="site-btn dq-press">{t(c.ctaLabel)}<ArrowRight className="h-4 w-4" /></a>
@@ -44,6 +47,82 @@ export function HeroBlock({ c, variant, env }: { c: BlockContent<"hero">; varian
   const pattern = (
     <div className="site-art h-full w-full" role="img" aria-label={c.imageAlt || "School artwork"} />
   );
+
+  const slides = c.slides.map((s) => ({ ...s, url: siteImageUrl(env.tenantId, s.key) })).filter((s): s is typeof s & { url: string } => Boolean(s.url));
+  if (slides.length > 0) {
+    const arrangement = env.layoutPhoto ?? "wash";
+    const n = slides.length;
+    const stack = (list: typeof slides, extra: string, sizes: string, lead: boolean) => (
+      <div className={`site-slides n${list.length} ${extra}`}>
+        {list.map((s, i) => (
+          <figure key={i} className="site-slide">
+            <Image src={s.url} alt={lead && i === 0 ? s.alt : ""} fill priority={lead && i === 0} fetchPriority={lead && i === 0 ? "high" : "low"} sizes={sizes} className="site-slide-img" />
+            {s.caption ? <figcaption className="site-slide-cap">{s.caption}</figcaption> : null}
+          </figure>
+        ))}
+      </div>
+    );
+    const dots = n > 1 ? <ol className={`site-slide-dots n${n}`} aria-hidden>{slides.map((_, i) => <li key={i} />)}</ol> : null;
+    const copy = (
+      <div id="hero-h" className="site-photo-copy">
+        {c.announcement ? (
+          <a href={siteHref(env, safeHref(c.announcement.href, "#admissions"))} className="site-announce"><span className="site-announce-dot" aria-hidden />{t(c.announcement.label)}<ArrowRight aria-hidden /></a>
+        ) : null}
+        <p className="site-badge"><GraduationCap className="site-badge-icon" aria-hidden /><span><b>{env.tenantName}</b>{c.motto ? <small>{t(c.motto)}</small> : null}</span></p>
+        <h1 className="site-photo-title">{t(c.headline)}</h1>
+        <span className="site-photo-rule" aria-hidden />
+        {c.subheadline && <p className="site-photo-sub">{t(c.subheadline)}</p>}
+        <div className="mt-7">{cta}</div>
+        {c.highlights.length > 0 && (
+          <ul className="site-feature-row">
+            {c.highlights.slice(0, 4).map((h, i) => { const label = t(h); const Icon = iconFor(label); return <li key={i}><Icon aria-hidden />{label}</li>; })}
+          </ul>
+        )}
+      </div>
+    );
+    const stats = c.stats.length > 0 && (
+      <div className="site-stat-float">
+        <dl aria-label="School at a glance">
+          {c.stats.map((s, i) => (
+            <div key={i}><dt>{t(s.label)}</dt><dd><SiteCounter value={s.value} /></dd></div>
+          ))}
+        </dl>
+      </div>
+    );
+    if (arrangement === "wash") {
+      return (<>
+        <section className="site-photo-hero is-wash" aria-labelledby="hero-h">
+          {stack(slides, "", "(min-width:768px) 70vw, 100vw", true)}
+          <div className="site-photo-wash" aria-hidden />
+          <div className="site-photo-inner">{copy}</div>
+          {dots}
+        </section>
+        {stats}
+      </>);
+    }
+    /** Mosaic: three tiles, each cycling a different turn of the photos so they never show the same one at once. */
+    const tiles = arrangement === "mosaic"
+      ? [0, 1, 2].map((k) => slides.map((_, i) => slides[(i + k) % n] as (typeof slides)[number]).slice(0, Math.min(n, 3)))
+      : [];
+    return (<>
+      <section className={`site-photo-hero is-${arrangement}`} aria-labelledby="hero-h">
+        <span className="site-hero-glow" aria-hidden />
+        <div className="site-photo-inner">
+          {copy}
+          {arrangement === "mosaic" ? (
+            <div className="site-mosaic">{tiles.map((list, k) => <div key={k} className={`site-tile t${k}`}>{stack(list, `t${k}`, "(min-width:768px) 30vw, 50vw", k === 0)}</div>)}</div>
+          ) : (
+            <div className="site-hero-media">
+              <span className="site-media-deco" aria-hidden />
+              <div className="site-media-frame">{stack(slides, "", "(min-width:768px) 45vw, 100vw", true)}</div>
+              {dots}
+            </div>
+          )}
+        </div>
+      </section>
+      {stats}
+    </>);
+  }
 
   if (v === "full-bleed") {
     return (<>

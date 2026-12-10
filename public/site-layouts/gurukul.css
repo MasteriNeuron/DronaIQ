@@ -1,0 +1,38 @@
+/* DronaIQ school website layout: gurukul */
+/* Gurukul: warm Indian colours, arched frames and a jaali pattern. */
+.site-root[data-layout="gurukul"] [data-block="hero"] h1 { font-weight: 600; font-size: clamp(2.5rem, 5.8vw, 4.4rem); line-height: 1.08; color: var(--primary); }
+.site-root[data-layout="gurukul"] [data-block] h2 { text-align: center; font-weight: 600; }
+.site-root[data-layout="gurukul"] [data-block] h2::before { content: ""; display: block; width: 0.7rem; height: 0.7rem; margin: 0.4rem auto 1.1rem; transform: rotate(45deg); background: var(--accent); box-shadow: -0.95rem 0.95rem 0 -0.18rem var(--secondary), 0.95rem -0.95rem 0 -0.18rem var(--secondary); }
+.site-root[data-layout="gurukul"] .site-hero-bg { position: relative; background: var(--bg); }
+.site-root[data-layout="gurukul"] .site-hero-bg::before { content: ""; position: absolute; inset: 0; background: var(--accent); opacity: 0.09; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M24 2 46 24 24 46 2 24Z'/%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3Cpath d='M24 2v12M24 34v12M2 24h12M34 24h12'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 48px 48px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M24 2 46 24 24 46 2 24Z'/%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3Cpath d='M24 2v12M24 34v12M2 24h12M34 24h12'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 48px 48px; pointer-events: none; }
+.site-root[data-layout="gurukul"] .site-orb { display: none; }
+.site-root[data-layout="gurukul"] > header { border-bottom: 0; }
+.site-root[data-layout="gurukul"] > header::after { content: ""; display: block; height: 4px; border-top: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); }
+.site-root[data-layout="gurukul"] [data-block="hero"] .aspect-\[4\/5\] { border-radius: 50% 50% 1rem 1rem / 34% 34% 1rem 1rem; border: 6px solid var(--surface); outline: 2px solid var(--accent); outline-offset: 6px; }
+.site-root[data-layout="gurukul"] .site-art { border-radius: inherit; background-color: var(--accent); background-image: radial-gradient(circle at 50% 100%, var(--primary) 0 30%, transparent 30.5%), radial-gradient(circle at 50% 100%, transparent 0 40%, var(--secondary) 40.5% 44%, transparent 44.5%), radial-gradient(circle at 50% 100%, transparent 0 54%, color-mix(in srgb, var(--surface) 55%, transparent) 54.5% 56%, transparent 56.5%); }
+.site-root[data-layout="gurukul"] .site-btn { border-radius: 999px; box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--accent); }
+.site-root[data-layout="gurukul"] .site-btn-ghost { border-radius: 999px; border: 2px solid var(--primary); }
+.site-root[data-layout="gurukul"] .surface-paper, .site-root[data-layout="gurukul"] .surface-spotlight, .site-root[data-layout="gurukul"] .surface-recessed { background: var(--surface); border: 1px solid var(--line); border-radius: 1.25rem 1.25rem 0.5rem 0.5rem; border-top: 3px solid var(--accent); box-shadow: 0 10px 24px -20px color-mix(in srgb, var(--primary) 60%, transparent); }
+.site-root[data-layout="gurukul"] .surface-spotlight:hover { transform: translateY(-3px); }
+.site-root[data-layout="gurukul"] .site-chip { border-radius: 999px; border: 1px solid var(--accent); }
+.site-root[data-layout="gurukul"] > footer { position: relative; }
+.site-root[data-layout="gurukul"] > footer::before { content: ""; position: absolute; inset: 0; background: var(--on-primary); opacity: 0.05; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M24 2 46 24 24 46 2 24Z'/%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3Cpath d='M24 2v12M24 34v12M2 24h12M34 24h12'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 48px 48px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M24 2 46 24 24 46 2 24Z'/%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3Cpath d='M24 2v12M24 34v12M2 24h12M34 24h12'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 48px 48px; pointer-events: none; }
+
+/* ── Hero motion: gurukul ── */
+.site-root[data-layout="gurukul"] .site-slides.n2 .site-slide { animation-name: site-m-gurukul2; }
+@keyframes site-m-gurukul2 { 0% { opacity: 0; transform: translateY(12%) scale(1.04); } 10.00% { opacity: 1; transform: translateY(0) scale(1); } 50.00% { opacity: 1; } 60.00%, 100% { opacity: 0; transform: translateY(-8%); } }
+.site-root[data-layout="gurukul"] .site-slides.n3 .site-slide { animation-name: site-m-gurukul3; }
+@keyframes site-m-gurukul3 { 0% { opacity: 0; transform: translateY(12%) scale(1.04); } 6.67% { opacity: 1; transform: translateY(0) scale(1); } 33.33% { opacity: 1; } 40.00%, 100% { opacity: 0; transform: translateY(-8%); } }
+.site-root[data-layout="gurukul"] .site-slides.n4 .site-slide { animation-name: site-m-gurukul4; }
+@keyframes site-m-gurukul4 { 0% { opacity: 0; transform: translateY(12%) scale(1.04); } 5.00% { opacity: 1; transform: translateY(0) scale(1); } 25.00% { opacity: 1; } 30.00%, 100% { opacity: 0; transform: translateY(-8%); } }
+.site-root[data-layout="gurukul"] .site-slides.n5 .site-slide { animation-name: site-m-gurukul5; }
+@keyframes site-m-gurukul5 { 0% { opacity: 0; transform: translateY(12%) scale(1.04); } 4.00% { opacity: 1; transform: translateY(0) scale(1); } 20.00% { opacity: 1; } 24.00%, 100% { opacity: 0; transform: translateY(-8%); } }
+.site-root[data-layout="gurukul"] .site-slides.n6 .site-slide { animation-name: site-m-gurukul6; }
+@keyframes site-m-gurukul6 { 0% { opacity: 0; transform: translateY(12%) scale(1.04); } 3.33% { opacity: 1; transform: translateY(0) scale(1); } 16.67% { opacity: 1; } 20.00%, 100% { opacity: 0; transform: translateY(-8%); } }
+
+/* ── v2: an arch window with a turning mandala ── */
+.site-root[data-layout="gurukul"] .site-media-frame { border-radius: 999px 999px 1.25rem 1.25rem; border: 4px solid var(--accent); box-shadow: 0 0 0 8px var(--bg), 0 0 0 10px color-mix(in srgb, var(--accent) 50%, transparent), 0 30px 60px -30px var(--primary); }
+.site-root[data-layout="gurukul"] .site-media-deco { inset: -16px; border-radius: 999px 999px 1.6rem 1.6rem; background: none; opacity: 1; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.site-root[data-layout="gurukul"] .site-stat-float dl { border-top: 3px dashed var(--accent); border-radius: 0 0 1.25rem 1.25rem; }
+.site-root[data-layout="gurukul"] .site-feature-row svg { border-radius: 999px 999px 0.6rem 0.6rem; }
+.site-root[data-layout="gurukul"] .site-portrait-frame { border-radius: 999px 999px 1.25rem 1.25rem; border: 4px solid var(--accent); }

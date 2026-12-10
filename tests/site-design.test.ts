@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { contrast, hueSat } from "@/lib/site/color";
+import { LAYOUTS, designStyle, palettesFor, paletteProblems, resolveDesign } from "@/lib/site/design";
+
+const css = (name: string) => join(process.cwd(), "public", "site-layouts", `${name}.css`);
+
+describe("school site design system", () => {
+  it("offers 12 layouts with 10 palettes each", () => {
+    expect(LAYOUTS).toHaveLength(12);
+    for (const l of LAYOUTS) expect(l.palettes).toHaveLength(10);
+  });
+
+  it("uses unique layout ids and unique palette ids within a layout", () => {
+    expect(new Set(LAYOUTS.map((l) => l.id)).size).toBe(12);
+    for (const l of LAYOUTS) expect(new Set(l.palettes.map((p) => p[0])).size).toBe(10);
+  });
+
+  it("keeps every one of the 120 palettes readable", () => {
+    const failing: string[] = [];
+    for (const l of LAYOUTS) {
+      for (const p of palettesFor(l.id)) {
+        const problems = paletteProblems(p);
+        if (problems.length) failing.push(`${l.id}/${p.id}: ${problems.join(", ")}`);
+        expect(contrast(p.fg, p.bg)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    expect(failing).toEqual([]);
+  });
+
+  it("keeps every palette light and warm", () => {
+    for (const l of LAYOUTS) for (const p of palettesFor(l.id)) expect(p.dark, `${l.id}/${p.id}`).toBe(false);
+  });
+
+  it("gives every palette two lively pop colours, one of them warm", () => {
+    for (const l of LAYOUTS) for (const p of palettesFor(l.id)) {
+      expect(p.pop1 === p.pop2, `${l.id}/${p.id}`).toBe(false);
+      const { h } = hueSat(p.pop1);
+      expect(h <= 50 || h >= 345, `${l.id}/${p.id} pop1 hue ${h}`).toBe(true);
+    }
+  });
+
+  it("gives each layout a photo arrangement", () => {
+    for (const l of LAYOUTS) expect(["wash", "frame", "mosaic", "stack"].includes(l.photo), l.id).toBe(true);
+  });
+
+  it("ships a stylesheet for every layout, with balanced braces", () => {
+    for (const name of ["base", ...LAYOUTS.map((l) => l.id)]) {
+      expect(existsSync(css(name)), name).toBe(true);
+      const text = readFileSync(css(name), "utf8");
+      expect(text.split("{").length, name).toBe(text.split("}").length);
+      expect(text.split("(").length, name).toBe(text.split(")").length);
+    }
+  });
+
+  it("maps the five older themes to a new look", () => {
+    expect(resolveDesign(null, "royal-oxford").layout.id).toBe("heritage");
+    expect(resolveDesign(null, "gurukul-terracotta").palette.id).toBe("kesar");
+    expect(resolveDesign(null, "linear-slate").layout.id).toBe("clarity");
+    expect(resolveDesign(null, "unknown").layout.id).toBe("aurora");
+  });
+
+  it("prefers a saved choice and ignores unknown values", () => {
+    expect(resolveDesign({ layout: "nova", palette: "ember" }, "royal-oxford").palette.id).toBe("ember");
+    const d = resolveDesign({ layout: "nova", palette: "nope" });
+    expect(d.layout.id).toBe("nova");
+    expect(d.palette.id).toBe(LAYOUTS.find((l) => l.id === "nova")!.palettes[0]![0]);
+    expect(resolveDesign({ layout: "<script>" }).layout.id).toBe("aurora");
+  });
+
+  it("emits only safe CSS values", () => {
+    for (const l of LAYOUTS) {
+      for (const [k, v] of Object.entries(designStyle(resolveDesign({ layout: l.id })))) {
+        expect(k).toMatch(/^--[a-z0-9-]+$|^color-scheme$/);
+        expect(v).not.toMatch(/[;{}<>]/);
+      }
+    }
+  });
+});
