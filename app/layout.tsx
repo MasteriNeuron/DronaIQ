@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import localFont from "next/font/local";
+import { Baloo_2, DM_Serif_Display, Outfit, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import { SITE_URL } from "@/lib/seo/platform";
 import EklavyaLauncher from "@/components/eklavya/EklavyaLauncher";
 import "./globals.css";
@@ -40,6 +41,12 @@ const devanagariSans = localFont({
   ],
 });
 const fraunces = localFont({ src: "./fonts/Fraunces.woff2", variable: "--font-fraunces", display: "swap", weight: "100 900" });
+// School-website layouts (lib/site/design.ts). Not preloaded: a browser downloads one only on a site whose layout uses it.
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap", preload: false });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap", preload: false });
+const space = Space_Grotesk({ subsets: ["latin"], variable: "--font-space", display: "swap", preload: false });
+const dmserif = DM_Serif_Display({ subsets: ["latin"], weight: "400", variable: "--font-dmserif", display: "swap", preload: false });
+const baloo = Baloo_2({ subsets: ["latin", "devanagari"], variable: "--font-baloo", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -53,7 +60,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Eklavya is DronaIQ's own assistant: never shown on a school's website (tenant hosts carry x-dq-tenant-slug from the proxy)
   const onSchoolSite = Boolean(h.get("x-dq-tenant-slug"));
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable} ${poppins.variable} ${manrope.variable} ${cormorant.variable} ${devanagari.variable} ${devanagariSans.variable}`}>
+    <html lang="en" className={`${inter.variable} ${fraunces.variable} ${poppins.variable} ${manrope.variable} ${cormorant.variable} ${devanagari.variable} ${devanagariSans.variable} ${outfit.variable} ${jakarta.variable} ${space.variable} ${dmserif.variable} ${baloo.variable}`}>
       <body>{children}{onSchoolSite ? null : <EklavyaLauncher />}</body>
     </html>
   );

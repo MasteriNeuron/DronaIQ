@@ -1,0 +1,26 @@
+/* DronaIQ school website layout: bloom */
+/* Bloom: round, bouncy, colourful. Built for pre-schools. */
+.site-root[data-layout="bloom"] { font-size: 1.04rem; }
+.site-root[data-layout="bloom"] h1, .site-root[data-layout="bloom"] h2 { font-weight: 800; }
+.site-root[data-layout="bloom"] [data-block="hero"] h1 { font-size: clamp(2.5rem, 6vw, 4.4rem); line-height: 1.05; color: var(--primary); }
+.site-root[data-layout="bloom"] [data-block] h2::after { content: ""; display: block; width: 7rem; height: 10px; margin-top: 0.5rem; background: var(--accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10' viewBox='0 0 40 10'%3E%3Cpath d='M0 5 Q10 0 20 5 T40 5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 40px 10px; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10' viewBox='0 0 40 10'%3E%3Cpath d='M0 5 Q10 0 20 5 T40 5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x left center / 40px 10px; }
+.site-root[data-layout="bloom"] .site-hero-bg { background: radial-gradient(circle at 10% 20%, color-mix(in srgb, var(--accent) 22%, transparent) 0 12%, transparent 12.5%), radial-gradient(circle at 92% 70%, color-mix(in srgb, var(--secondary) 22%, transparent) 0 9%, transparent 9.5%), radial-gradient(circle at 70% 12%, color-mix(in srgb, var(--primary) 12%, transparent) 0 4%, transparent 4.5%), var(--tint); }
+.site-root[data-layout="bloom"] .site-orb { display: none; }
+.site-root[data-layout="bloom"] [data-block="hero"] .aspect-\[4\/5\] { border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; animation: bloom-morph 14s ease-in-out infinite alternate; border: 6px solid var(--surface); box-shadow: 0 20px 0 -8px var(--accent); }
+@keyframes bloom-morph { to { border-radius: 58% 42% 38% 62% / 55% 60% 40% 45%; } }
+.site-root[data-layout="bloom"] .site-art { border-radius: inherit; background-color: var(--accent);
+  background-image: radial-gradient(circle at 30% 30%, var(--secondary) 0 14%, transparent 14.5%), radial-gradient(circle at 70% 65%, var(--primary) 0 10%, transparent 10.5%), radial-gradient(circle at 75% 25%, var(--surface) 0 6%, transparent 6.5%), radial-gradient(circle at 25% 75%, var(--surface) 0 4%, transparent 4.5%); }
+.site-root[data-layout="bloom"] .site-btn, .site-root[data-layout="bloom"] .site-btn-ghost { border-radius: 1.2rem; font-weight: 800; padding: 0.9rem 1.7rem; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.site-root[data-layout="bloom"] .site-btn { box-shadow: 0 6px 0 color-mix(in srgb, var(--accent) 60%, #000); }
+.site-root[data-layout="bloom"] .site-btn:hover { transform: translateY(-3px) rotate(-1deg); }
+.site-root[data-layout="bloom"] .site-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--accent) 60%, #000); }
+.site-root[data-layout="bloom"] .site-btn-ghost { border: 3px solid var(--primary); }
+.site-root[data-layout="bloom"] .surface-paper, .site-root[data-layout="bloom"] .surface-spotlight, .site-root[data-layout="bloom"] .surface-recessed { border-radius: 1.75rem; border: 3px solid var(--line); background: var(--surface); box-shadow: 0 10px 0 -4px var(--tint); }
+.site-root[data-layout="bloom"] [data-block] li:nth-child(3n+1) > .surface-spotlight { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.site-root[data-layout="bloom"] [data-block] li:nth-child(3n+2) > .surface-spotlight { border-color: color-mix(in srgb, var(--secondary) 60%, var(--line)); }
+.site-root[data-layout="bloom"] .surface-spotlight:hover { transform: translateY(-4px) rotate(-0.6deg); }
+.site-root[data-layout="bloom"] [data-block="faculty"] > section, .site-root[data-layout="bloom"] [data-block="gallery"] > section { background: color-mix(in srgb, var(--secondary) 9%, var(--bg)); border-radius: 3rem; }
+.site-root[data-layout="bloom"] .site-chip { border-radius: 1rem; animation: bloom-wobble 5s ease-in-out infinite; }
+@keyframes bloom-wobble { 50% { transform: rotate(-4deg) translateY(-6px); } }
+.site-root[data-layout="bloom"] > header { border-bottom: 3px dashed var(--line); }
+.site-root[data-layout="bloom"] > footer { border-radius: 3rem 3rem 0 0; }

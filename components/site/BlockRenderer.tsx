@@ -18,12 +18,13 @@ export function BlockRenderer({ blocks, env }: { blocks: RenderableBlock[]; env:
   return (
     <>
       {blocks.map((b): ReactNode => {
-        const wrap = (n: ReactNode) => (b.type === "header" || b.type === "footer" || b.type === "hero" ? n : <Reveal key={b.id}>{n}</Reveal>);
+        // data-block lets each layout (public/site-layouts/*.css) restyle a block without touching its markup.
+        const wrap = (n: ReactNode) => (b.type === "header" || b.type === "footer" || b.type === "hero" ? n : <Reveal key={b.id}><div data-block={b.type}>{n}</div></Reveal>);
         // Casts are safe: selectRenderableBlocks has already parsed content with the matching schema.
         const c = b.content as never;
         switch (b.type) {
           case "header": return <HeaderBlock key={b.id} c={c} env={env} />;
-          case "hero": return <HeroBlock key={b.id} c={c} variant={b.variant} env={env} />;
+          case "hero": return <div key={b.id} data-block="hero"><HeroBlock c={c} variant={b.variant} env={env} /></div>;
           case "principal_desk": return wrap(<PrincipalBlock c={c} env={env} />);
           case "academics": return wrap(<AcademicsBlock c={c} env={env} />);
           case "notice_board": return wrap(<NoticeBoardBlock c={c} env={env} />);

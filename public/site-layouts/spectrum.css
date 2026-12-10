@@ -1,0 +1,19 @@
+/* DronaIQ school website layout: spectrum */
+/* Spectrum: bold blocks of colour, sharp angles, heavy type and hard shadows. */
+.site-root[data-layout="spectrum"] h1, .site-root[data-layout="spectrum"] h2 { font-weight: 800; letter-spacing: -0.03em; }
+.site-root[data-layout="spectrum"] [data-block="hero"] h1 { font-size: clamp(2.7rem, 7vw, 5.4rem); line-height: 0.95; text-transform: uppercase; }
+.site-root[data-layout="spectrum"] [data-block] h2 { display: inline; text-transform: uppercase; background: linear-gradient(transparent 58%, color-mix(in srgb, var(--accent) 45%, transparent) 58%); }
+.site-root[data-layout="spectrum"] .site-hero-bg { background: var(--bg); clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%); background-image: linear-gradient(115deg, transparent 58%, var(--tint) 58%); }
+.site-root[data-layout="spectrum"] .site-orb { display: none; }
+.site-root[data-layout="spectrum"] .site-btn, .site-root[data-layout="spectrum"] .site-btn-ghost { border-radius: 0; border: 3px solid var(--primary); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; box-shadow: 5px 5px 0 var(--primary); transition: transform 0.12s ease, box-shadow 0.12s ease; }
+.site-root[data-layout="spectrum"] .site-btn:hover, .site-root[data-layout="spectrum"] .site-btn-ghost:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--primary); filter: none; }
+.site-root[data-layout="spectrum"] .site-btn:active, .site-root[data-layout="spectrum"] .site-btn-ghost:active { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--primary); }
+.site-root[data-layout="spectrum"] .site-btn-ghost { background: var(--surface); }
+.site-root[data-layout="spectrum"] .surface-paper, .site-root[data-layout="spectrum"] .surface-spotlight, .site-root[data-layout="spectrum"] .surface-recessed { border: 3px solid var(--primary); border-radius: 0; background: var(--surface); box-shadow: 8px 8px 0 var(--accent); }
+.site-root[data-layout="spectrum"] [data-block] li:nth-child(even) > .surface-spotlight { box-shadow: 8px 8px 0 var(--secondary); }
+.site-root[data-layout="spectrum"] .surface-spotlight:hover { transform: translate(-3px, -3px); }
+.site-root[data-layout="spectrum"] [data-block="hero"] .aspect-\[4\/5\] { border-radius: 0; border: 3px solid var(--primary); box-shadow: 14px 14px 0 var(--secondary); transform: rotate(2deg); }
+.site-root[data-layout="spectrum"] .site-art { border-radius: 0; background-color: var(--accent); background-image: linear-gradient(135deg, var(--secondary) 0 30%, transparent 30%), linear-gradient(315deg, var(--primary) 0 22%, transparent 22%), repeating-linear-gradient(45deg, transparent 0 14px, color-mix(in srgb, var(--surface) 25%, transparent) 14px 18px); }
+.site-root[data-layout="spectrum"] .site-chip { border-radius: 0; border: 2px solid var(--primary); transform: rotate(-3deg); }
+.site-root[data-layout="spectrum"] > header { border-bottom: 3px solid var(--primary); }
+.site-root[data-layout="spectrum"] > footer { border-top: 6px solid var(--accent); }

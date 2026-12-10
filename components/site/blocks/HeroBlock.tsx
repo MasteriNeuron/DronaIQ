@@ -11,7 +11,8 @@ import { siteHref, type BlockEnv } from "../types";
 export function HeroBlock({ c, variant, env }: { c: BlockContent<"hero">; variant: string | null; env: BlockEnv }) {
   const t = (v: Parameters<typeof tr>[0]) => tr(v, env.lang);
   const img = publicMediaUrl(env.tenantId, c.imageKey);
-  const v = variant === "full-bleed" || variant === "stat-card" ? variant : "split";
+  const chosen = env.layoutHero ?? variant;
+  const v = chosen === "full-bleed" || chosen === "stat-card" ? chosen : "split";
   const cta = c.ctaLabel && (
     <div className="flex flex-wrap gap-3">
       <a href={siteHref(env, safeHref(c.ctaHref, "#admissions"))} className="site-btn dq-press">{t(c.ctaLabel)}<ArrowRight className="h-4 w-4" /></a>

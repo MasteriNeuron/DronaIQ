@@ -1,0 +1,19 @@
+/* DronaIQ school website layout: campus */
+/* Campus: the campus photo, edge to edge, with cards sitting over it. */
+.site-root[data-layout="campus"] [data-block="hero"] section.bg-primary { min-height: min(86vh, 46rem); display: flex; align-items: center; background: var(--primary); }
+.site-root[data-layout="campus"] [data-block="hero"] section.bg-primary img, .site-root[data-layout="campus"] [data-block="hero"] section.bg-primary .site-art { opacity: 1; animation: campus-pan 24s ease-in-out infinite alternate; }
+@keyframes campus-pan { to { transform: scale(1.08) translate3d(-1.5%, -1%, 0); } }
+.site-root[data-layout="campus"] [data-block="hero"] section.bg-primary::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(100deg, color-mix(in srgb, var(--primary) 92%, transparent) 25%, color-mix(in srgb, var(--primary) 35%, transparent) 70%, transparent), linear-gradient(0deg, color-mix(in srgb, var(--primary) 70%, transparent), transparent 45%); }
+.site-root[data-layout="campus"] [data-block="hero"] section.bg-primary .site-art { background-image: var(--hero-art); background-size: cover; background-position: var(--hero-pos, 50% 50%); border-radius: 0; box-shadow: none; }
+.site-root[data-layout="campus"] [data-block="hero"] h1 { font-weight: 800; font-size: clamp(2.6rem, 6vw, 4.8rem); line-height: 1.02; color: var(--on-primary); }
+.site-root[data-layout="campus"] [data-block="hero"] .site-eyebrow { color: var(--on-primary); }
+.site-root[data-layout="campus"] [data-block="hero"] .site-btn-ghost { color: var(--on-primary); border-color: color-mix(in srgb, var(--on-primary) 55%, transparent); }
+.site-root[data-layout="campus"] [data-block="hero"] > .border-y { position: relative; z-index: 2; margin: -3.5rem auto 0; max-width: 68rem; border: 0; border-radius: 1.25rem; background: var(--surface); box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--primary) 60%, transparent); }
+.site-root[data-layout="campus"] [data-block] h2 { padding-left: 1rem; border-left: 5px solid var(--accent); }
+.site-root[data-layout="campus"] .site-btn { border-radius: 0.75rem; }
+.site-root[data-layout="campus"] .site-btn-ghost { border-radius: 0.75rem; }
+.site-root[data-layout="campus"] .surface-paper, .site-root[data-layout="campus"] .surface-spotlight, .site-root[data-layout="campus"] .surface-recessed { border-radius: 1rem; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 14px 30px -24px color-mix(in srgb, var(--primary) 50%, transparent); border-top: 4px solid var(--accent); }
+.site-root[data-layout="campus"] .surface-spotlight:hover { transform: translateY(-3px); }
+.site-root[data-layout="campus"] > header { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+
+.site-root[data-layout="campus"] [data-block="hero"] #hero-h li { background: color-mix(in srgb, var(--on-primary) 12%, transparent); border-color: color-mix(in srgb, var(--on-primary) 30%, transparent); color: var(--on-primary); }

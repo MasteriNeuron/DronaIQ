@@ -1,0 +1,24 @@
+/* DronaIQ school website layout: heritage */
+/* Heritage: ivory paper, fine rules, a classic serif and square-cut buttons. */
+.site-root[data-layout="heritage"] { background-image: linear-gradient(color-mix(in srgb, var(--line) 18%, transparent) 1px, transparent 1px); background-size: 100% 2.2rem; }
+.site-root[data-layout="heritage"] > header { background: var(--bg); border-top: 4px solid var(--primary); box-shadow: 0 1px 0 var(--line), 0 4px 0 -2px var(--bg), 0 5px 0 -2px var(--accent); }
+.site-root[data-layout="heritage"] h1, .site-root[data-layout="heritage"] h2 { font-weight: 600; }
+.site-root[data-layout="heritage"] [data-block="hero"] h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1.02; font-style: italic; }
+.site-root[data-layout="heritage"] [data-block] h2 { text-align: center; font-size: clamp(1.9rem, 3.6vw, 2.8rem); }
+.site-root[data-layout="heritage"] [data-block] h2::after { content: ""; display: block; width: 7rem; height: 7px; margin: 0.8rem auto 0; border-block: 1px solid var(--accent); }
+.site-root[data-layout="heritage"] .site-eyebrow { font-variant: small-caps; letter-spacing: 0.22em; }
+.site-root[data-layout="heritage"] .site-eyebrow::after { content: ""; width: 2rem; height: 1px; background: var(--accent); }
+.site-root[data-layout="heritage"] .site-eyebrow::before { height: 1px; }
+.site-root[data-layout="heritage"] .site-hero-bg { background: transparent; }
+.site-root[data-layout="heritage"] .site-orb { display: none; }
+.site-root[data-layout="heritage"] .site-btn, .site-root[data-layout="heritage"] .site-btn-ghost { border-radius: 2px; text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.8rem; padding: 0.95rem 1.7rem; }
+.site-root[data-layout="heritage"] .site-btn { background: var(--primary); color: var(--on-primary); box-shadow: inset 0 0 0 1px var(--primary), inset 0 0 0 3px var(--bg), inset 0 0 0 4px var(--accent); }
+.site-root[data-layout="heritage"] .site-btn-ghost { border: 1px solid var(--primary); }
+.site-root[data-layout="heritage"] .surface-paper, .site-root[data-layout="heritage"] .surface-spotlight, .site-root[data-layout="heritage"] .surface-recessed { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+.site-root[data-layout="heritage"] .surface-paper::before, .site-root[data-layout="heritage"] .surface-spotlight::before { content: ""; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); pointer-events: none; }
+.site-root[data-layout="heritage"] .site-art, .site-root[data-layout="heritage"] [data-block="hero"] .aspect-\[4\/5\] { border-radius: 0; }
+.site-root[data-layout="heritage"] [data-block="hero"] .aspect-\[4\/5\] { outline: 1px solid var(--accent); outline-offset: 10px; }
+.site-root[data-layout="heritage"] .site-art { background-color: var(--primary);
+  background-image: repeating-radial-gradient(circle at 50% 45%, transparent 0 22px, color-mix(in srgb, var(--accent) 45%, transparent) 22px 23px), radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 60%); }
+.site-root[data-layout="heritage"] .site-chip { border-radius: 2px; }
+.site-root[data-layout="heritage"] > footer { border-top: 6px double var(--accent); }
