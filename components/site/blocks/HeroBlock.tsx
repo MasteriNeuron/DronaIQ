@@ -1,11 +1,13 @@
 import Image from "next/image";
 import { ArrowRight, BellRing, GraduationCap, Sparkles } from "lucide-react";
+import { iconFor } from "../icons";
 import { SiteCounter } from "../SiteCounter";
 import type { BlockContent } from "@/lib/site/blocks";
 import { tr } from "@/lib/site/blocks";
 import { safeHref } from "@/lib/security/safeHref";
-import { publicMediaUrl } from "@/lib/site/mediaUrl";
+import { publicMediaUrl, siteImageUrl } from "@/lib/site/mediaUrl";
 import { siteHref, type BlockEnv } from "../types";
+
 
 /** Server-rendered. LCP element is either a priority <Image> (AVIF/WebP via next/image) or pure HTML/SVG. */
 export function HeroBlock({ c, variant, env }: { c: BlockContent<"hero">; variant: string | null; env: BlockEnv }) {
@@ -45,6 +47,48 @@ export function HeroBlock({ c, variant, env }: { c: BlockContent<"hero">; varian
   const pattern = (
     <div className="site-art h-full w-full" role="img" aria-label={c.imageAlt || "School artwork"} />
   );
+
+  const slides = c.slides.map((s) => ({ ...s, url: siteImageUrl(env.tenantId, s.key) })).filter((s): s is typeof s & { url: string } => Boolean(s.url));
+  if (slides.length > 0) {
+    const n = slides.length;
+    return (<>
+      <section className="site-photo-hero" aria-labelledby="hero-h">
+        <div className={`site-slides n${n}`}>
+          {slides.map((s, i) => (
+            <figure key={i} className="site-slide">
+              <Image src={s.url} alt={i === 0 ? s.alt : ""} fill priority={i === 0} fetchPriority={i === 0 ? "high" : "low"} sizes="(min-width:768px) 70vw, 100vw" className="site-slide-img" />
+              {s.caption ? <figcaption className="site-slide-cap">{s.caption}</figcaption> : null}
+            </figure>
+          ))}
+        </div>
+        <div className="site-photo-wash" aria-hidden />
+        <div className="site-photo-inner">
+          <div id="hero-h" className="site-photo-copy">
+            <p className="site-badge"><GraduationCap className="site-badge-icon" aria-hidden /><span><b>{env.tenantName}</b>{c.motto ? <small>{t(c.motto)}</small> : null}</span></p>
+            <h1 className="site-photo-title">{t(c.headline)}</h1>
+            <span className="site-photo-rule" aria-hidden />
+            {c.subheadline && <p className="site-photo-sub">{t(c.subheadline)}</p>}
+            <div className="mt-7">{cta}</div>
+            {c.highlights.length > 0 && (
+              <ul className="site-feature-row">
+                {c.highlights.slice(0, 4).map((h, i) => { const label = t(h); const Icon = iconFor(label); return <li key={i}><Icon aria-hidden />{label}</li>; })}
+              </ul>
+            )}
+          </div>
+        </div>
+        {n > 1 ? <ol className={`site-slide-dots n${n}`} aria-hidden>{slides.map((_, i) => <li key={i} />)}</ol> : null}
+      </section>
+      {c.stats.length > 0 && (
+        <div className="site-stat-float">
+          <dl aria-label="School at a glance">
+            {c.stats.map((s, i) => (
+              <div key={i}><dt>{t(s.label)}</dt><dd><SiteCounter value={s.value} /></dd></div>
+            ))}
+          </dl>
+        </div>
+      )}
+    </>);
+  }
 
   if (v === "full-bleed") {
     return (<>

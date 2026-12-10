@@ -29,6 +29,10 @@ describe("school site design system", () => {
     expect(failing).toEqual([]);
   });
 
+  it("keeps every palette light and warm", () => {
+    for (const l of LAYOUTS) for (const p of palettesFor(l.id)) expect(p.dark, `${l.id}/${p.id}`).toBe(false);
+  });
+
   it("ships a stylesheet for every layout, with balanced braces", () => {
     for (const name of ["base", ...LAYOUTS.map((l) => l.id)]) {
       expect(existsSync(css(name)), name).toBe(true);

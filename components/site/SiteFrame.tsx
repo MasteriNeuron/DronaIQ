@@ -10,7 +10,7 @@ import { BlockRenderer } from "./BlockRenderer";
 import { siteHref } from "./types";
 
 /** Bump when public/site-layouts/*.css change, so browsers fetch the new files. */
-const LAYOUT_CSS_VERSION = "1";
+const LAYOUT_CSS_VERSION = "2";
 
 /**
  * The page-root variables for this school's palette and fonts, plus the swatch colours for the preview menu. A <style>
@@ -42,6 +42,20 @@ function MobileActionBar({ site }: { site: LoadedSite }) {
   );
 }
 
+/** Round WhatsApp and call buttons, bottom right, desktop only (phones get MobileActionBar). */
+function FloatingContact({ site }: { site: LoadedSite }) {
+  const header = site.header?.content as { phone?: string; whatsappNumber?: string } | undefined;
+  const tel = header?.phone ? `tel:${header.phone.replace(/[^\d+]/g, "")}` : undefined;
+  const wa = whatsappLink(header?.whatsappNumber ?? site.env.whatsappNumber, `Hello ${site.env.tenantName}, I would like to know about admissions.`);
+  if (!tel && !wa) return null;
+  return (
+    <nav aria-label="Contact the school" className="site-float">
+      {wa ? <a href={wa} rel="noopener" className="wa" aria-label="WhatsApp the school"><MessageCircle aria-hidden /></a> : null}
+      {tel ? <a href={tel} className="call" aria-label="Call the school"><Phone aria-hidden /></a> : null}
+    </nav>
+  );
+}
+
 export async function SiteFrame({ site, children }: { site: LoadedSite; children: ReactNode }) {
   const chrome = (b: typeof site.header) => (b ? <BlockRenderer blocks={[b]} env={{ ...site.env, navPages: site.env.navPages }} /> : null);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
@@ -62,7 +76,7 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
       <main id="main">{children}</main>
       {chrome(site.footer)}
       {site.previewEnabled && (
-        <nav aria-label="Theme preview" className="fixed bottom-16 right-3 z-50 md:bottom-5 md:right-5">
+        <nav aria-label="Theme preview" className="fixed bottom-16 right-3 z-50 md:bottom-5 md:left-5 md:right-auto">
           <details className="site-preview group rounded-2xl border border-line bg-bg shadow-lg">
             <summary className="dq-press flex cursor-pointer list-none items-center gap-2 rounded-2xl px-4 py-2 text-sm font-semibold text-primary"><Palette className="h-4 w-4 text-accent" />{layout.name} · {palette.name}</summary>
             <div className="max-h-[70vh] w-72 overflow-y-auto border-t border-line p-3">
@@ -84,6 +98,7 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
           </details>
         </nav>
       )}
+      <FloatingContact site={site} />
       <MobileActionBar site={site} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(site.jsonLd) }} />
     </div>

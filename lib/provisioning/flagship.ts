@@ -51,12 +51,12 @@ export function flagshipBlocks(o: FlagshipOpts): { homeBlocks: Blk[]; globalBloc
       highlights: [en("NEP 2020 aligned 5+3+3+4 structure", "NEP 2020 के अनुरूप 5+3+3+4 संरचना"), en("Competency-based assessment", "योग्यता-आधारित मूल्यांकन")], ...o.extra?.academics } },
     { block_type: "notice_board", variant: null, position: 40, enabled: true, content: { notices: o.extra?.notices ?? [
       { id: "welcome", title: en(`Admissions open for ${session}`, `सत्र ${session} के लिए प्रवेश प्रारम्भ`), date: today, category: "Admissions", classes: [], pinned: true }] } },
-    ...(o.hasCbse ? [{ block_type: "cbse_disclosure" as const, variant: null, position: 50, enabled: true, content: {} }] : []),
+    ...(o.hasCbse ? [{ block_type: "cbse_disclosure" as const, variant: null, position: 65, enabled: true, content: {} }] : []),
     { block_type: "admissions", variant: null, position: 60, enabled: true, content: {
       eligibility: en(`Admissions for ${session} are open as per the school's age criteria and seat availability.`, `सत्र ${session} के प्रवेश आयु मानदंड और उपलब्ध सीटों के अनुसार खुले हैं।`),
       ageCriteria: [], steps: [en("Submit the enquiry form", "पूछताछ फ़ॉर्म भरें"), en("Campus visit and counselling", "परिसर भ्रमण और परामर्श"), en("Student interaction", "विद्यार्थी से बातचीत"), en("Document verification and fee payment", "दस्तावेज़ सत्यापन और शुल्क")], feeOverview: [], classesOpen: [] } },
-    { block_type: "faculty", variant: null, position: 70, enabled: true, content: { members: [], achievements: [], toppers: [], testimonials: [], ...o.extra?.faculty } },
-    { block_type: "gallery", variant: null, position: 80, enabled: true, content: {
+    { block_type: "faculty", variant: null, position: 38, enabled: true, content: { members: [], achievements: [], toppers: [], testimonials: [], ...o.extra?.faculty } },
+    { block_type: "gallery", variant: null, position: 35, enabled: true, content: {
       heading: en("Campus Life & Facilities", "कैंपस जीवन एवं सुविधाएँ"),
       facilities: [
         { id: "labs", label: "Labs", summary: en("Science, computer and language labs for hands-on learning.", "प्रयोग-आधारित शिक्षा के लिए विज्ञान, कंप्यूटर और भाषा प्रयोगशालाएँ।") },

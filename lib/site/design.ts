@@ -108,19 +108,19 @@ export const LAYOUTS: readonly LayoutDef[] = [
     ],
   },
   {
-    id: "prestige", name: "Prestige", blurb: "Dark, glossy and gold-edged. For international and premium schools.",
+    id: "prestige", name: "Prestige", blurb: "Ivory, deep jewel tones and a gold edge. For international and premium schools.",
     display: F.dmserif, body: F.manrope, hero: "full-bleed",
     palettes: [
-      ["onyx-gold", "Onyx & Gold", "#E9D9A6", "#D4AF37", "#8C7A4F", "#0E0E10"],
-      ["midnight-champagne", "Midnight Champagne", "#F1E3C4", "#CDAF7D", "#5B6B8C", "#0B1220"],
-      ["emerald-gold", "Emerald & Gold", "#EAD8A2", "#C9A227", "#3FA47E", "#07261D"],
-      ["navy-platinum", "Navy & Platinum", "#E5E7EB", "#A7B4C8", "#C9A227", "#0A1630"],
-      ["aubergine-gold", "Aubergine & Gold", "#F0DDB0", "#D4A64A", "#B07FE8", "#1C0F24"],
-      ["charcoal-copper", "Charcoal & Copper", "#F2D7C4", "#C97B4A", "#7F95A8", "#141414"],
-      ["black-teal", "Black & Teal", "#CFF5F2", "#2EC4B6", "#E9C46A", "#0A0F0F"],
-      ["oxford-rose", "Oxford & Rose Gold", "#F4D6D1", "#D4927F", "#C9A227", "#0D1B2E"],
-      ["graphite-sky", "Graphite & Sky", "#E0EEFF", "#6CB4FF", "#FFD166", "#121417"],
-      ["maroon-gold", "Maroon & Gold", "#F3DEB0", "#D9A93C", "#C25A6A", "#1A0B0E"],
+      ["onyx-gold", "Ivory & Onyx", "#1C1A17", "#C9A227", "#8C6D3F", "#FBF7EE"],
+      ["midnight-champagne", "Champagne & Navy", "#14213D", "#C8A165", "#5B6B8C", "#FAF6EF"],
+      ["emerald-gold", "Emerald & Gold", "#0E7A5A", "#C9A227", "#2F6FA3", "#F7FAF4"],
+      ["navy-platinum", "Navy & Platinum", "#0F2A5C", "#8FA3BF", "#C9A227", "#F7F9FC"],
+      ["aubergine-gold", "Aubergine & Gold", "#4A1D5C", "#D4A64A", "#9B5DE5", "#FBF7FC"],
+      ["charcoal-copper", "Pearl & Copper", "#2B2522", "#C9733F", "#6E8BA3", "#FBF6F1"],
+      ["black-teal", "Pearl & Teal", "#0F3D3E", "#1FB5A6", "#E9B949", "#F4FBFA"],
+      ["oxford-rose", "Oxford & Rose Gold", "#1B2A4A", "#D4927F", "#C9A227", "#FCF6F4"],
+      ["graphite-sky", "Graphite & Sky", "#1F2933", "#3B9EFF", "#F2B33D", "#F7FAFD"],
+      ["maroon-gold", "Maroon & Gold", "#6B1A2A", "#D9A93C", "#C25A6A", "#FCF6F1"],
     ],
   },
   {
@@ -188,19 +188,19 @@ export const LAYOUTS: readonly LayoutDef[] = [
     ],
   },
   {
-    id: "nova", name: "Nova", blurb: "Dark mode, grid lines and a soft neon glow. For STEM, robotics and tech-led schools.",
+    id: "nova", name: "Nova", blurb: "Bright and clean with grid lines and soft colour glows. For STEM, robotics and tech-led schools.",
     display: F.space, body: F.inter, hero: "split",
     palettes: [
-      ["terminal", "Terminal", "#E6FFF5", "#22C55E", "#38BDF8", "#0A0F0D"],
-      ["cyber-blue", "Cyber Blue", "#E0F2FE", "#38BDF8", "#A78BFA", "#070B14"],
-      ["plasma", "Plasma", "#FCE7F3", "#F472B6", "#818CF8", "#0E0A14"],
-      ["solar", "Solar", "#FEF3C7", "#FBBF24", "#F97316", "#0F0B05"],
-      ["quantum", "Quantum", "#EDE9FE", "#A78BFA", "#22D3EE", "#0B0916"],
-      ["aqua-lab", "Aqua Lab", "#CCFBF1", "#2DD4BF", "#FBBF24", "#061412"],
-      ["ion", "Ion", "#E0E7FF", "#818CF8", "#22D3EE", "#080A16"],
-      ["ember", "Ember", "#FFE4E6", "#FB7185", "#FBBF24", "#120809"],
-      ["matrix-lime", "Matrix Lime", "#ECFCCB", "#A3E635", "#22D3EE", "#0A0D05"],
-      ["arctic", "Arctic", "#F0F9FF", "#7DD3FC", "#F0ABFC", "#0A1018"],
+      ["cyber-blue", "Sky Lab", "#0B3B8C", "#0EA5E9", "#8B5CF6", "#F3F8FF"],
+      ["terminal", "Mint Lab", "#065F46", "#10B981", "#0EA5E9", "#F2FBF7"],
+      ["plasma", "Bubblegum", "#6D1A5B", "#EC4899", "#6366F1", "#FFF5FA"],
+      ["solar", "Sunrise", "#7A3E00", "#F59E0B", "#F97316", "#FFFAF0"],
+      ["quantum", "Lavender", "#3B1F7A", "#8B5CF6", "#06B6D4", "#F8F5FF"],
+      ["aqua-lab", "Aqua", "#0F4C5C", "#14B8A6", "#F59E0B", "#F0FBFA"],
+      ["ion", "Ion", "#1E2A78", "#6366F1", "#06B6D4", "#F5F6FF"],
+      ["ember", "Coral", "#7F1D2D", "#FB7185", "#F59E0B", "#FFF6F5"],
+      ["matrix-lime", "Lime", "#2F4A0A", "#84CC16", "#06B6D4", "#F8FDEF"],
+      ["arctic", "Arctic", "#0C4A6E", "#38BDF8", "#E879F9", "#F3FAFF"],
     ],
   },
   {
@@ -251,8 +251,10 @@ export interface Palette {
 }
 
 export function buildPalette(seed: PaletteSeed): Palette {
-  const [id, name, primarySeed, accentSeed, secondarySeed, bg] = seed;
-  const dark = isDark(bg);
+  const [id, name, primarySeed, accentSeed, secondarySeed, seedBg] = seed;
+  const dark = isDark(seedBg);
+  /** Every light page leans a little warm: schools read as friendly, never clinical. */
+  const bg = dark ? seedBg : mix(seedBg, "#FFF6E8", 0.22);
   const pri = fillWithLabel(inkOn(primarySeed, bg, 4.5)), acc = fillWithLabel(accentSeed), sec = fillWithLabel(secondarySeed);
   const primary = pri.fill, accent = acc.fill, secondary = sec.fill;
   const fg = dark ? mix("#F4F6FA", primary, 0.12) : mix("#0E1116", primary, 0.22);

@@ -33,6 +33,10 @@ export const blockSchemas = {
     imageKey: z.string().max(300).optional(), imageAlt: z.string().max(200).default(""),
     stats: z.array(z.object({ value: z.string().max(20), label: L })).max(4).default([]),
     highlights: z.array(L).max(6).default([]),
+    /** Moving photos at the top of the home page: up to six, crossfading with a slow zoom. */
+    slides: z.array(z.object({ key: z.string().max(300), alt: z.string().max(200).default(""), caption: z.string().max(60).optional() })).max(6).default([]),
+    /** One line under the school name in the hero badge, such as the school motto. */
+    motto: L.optional(),
   }),
   principal_desk: z.object({
     name: z.string().max(120), title: z.string().max(120).default("Principal"),
@@ -69,6 +73,8 @@ export const blockSchemas = {
   gallery: z.object({
     heading: L.optional(),
     facilities: z.array(z.object({ id: z.string().regex(/^[a-z0-9-]{2,30}$/), label: L, summary: L })).max(8).default([]),
+    /** Photos picked for the moving strip, besides the consented media library. */
+    photos: z.array(z.object({ key: z.string().max(300), alt: z.string().max(200).default(""), caption: z.string().max(60).optional() })).max(24).default([]),
   }),
   footer: z.object({
     transport: z.object({ summary: L, safetyPoints: z.array(L).max(10).default([]) }).optional(),
