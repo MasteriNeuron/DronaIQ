@@ -65,6 +65,9 @@ export function HeroBlock({ c, variant, env }: { c: BlockContent<"hero">; varian
     const dots = n > 1 ? <ol className={`site-slide-dots n${n}`} aria-hidden>{slides.map((_, i) => <li key={i} />)}</ol> : null;
     const copy = (
       <div id="hero-h" className="site-photo-copy">
+        {c.announcement ? (
+          <a href={siteHref(env, safeHref(c.announcement.href, "#admissions"))} className="site-announce"><span className="site-announce-dot" aria-hidden />{t(c.announcement.label)}<ArrowRight aria-hidden /></a>
+        ) : null}
         <p className="site-badge"><GraduationCap className="site-badge-icon" aria-hidden /><span><b>{env.tenantName}</b>{c.motto ? <small>{t(c.motto)}</small> : null}</span></p>
         <h1 className="site-photo-title">{t(c.headline)}</h1>
         <span className="site-photo-rule" aria-hidden />

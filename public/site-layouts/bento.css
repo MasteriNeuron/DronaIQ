@@ -26,18 +26,6 @@
 .site-root[data-layout="bento"] > header { background: color-mix(in srgb, var(--bg) 92%, transparent); }
 .site-root[data-layout="bento"] > footer { margin: 1rem; border-radius: 1.75rem; }
 
-/* ── Hero motion: bento ── */
-.site-root[data-layout="bento"] .site-slides.n2 .site-slide { animation-name: site-m-bento2; }
-@keyframes site-m-bento2 { 0% { opacity: 0; transform: scale(0.85); } 7.00% { transform: scale(1.03); } 10.00% { opacity: 1; transform: scale(1); } 50.00% { opacity: 1; } 60.00%, 100% { opacity: 0; transform: scale(1.06); } }
-.site-root[data-layout="bento"] .site-slides.n3 .site-slide { animation-name: site-m-bento3; }
-@keyframes site-m-bento3 { 0% { opacity: 0; transform: scale(0.85); } 4.67% { transform: scale(1.03); } 6.67% { opacity: 1; transform: scale(1); } 33.33% { opacity: 1; } 40.00%, 100% { opacity: 0; transform: scale(1.06); } }
-.site-root[data-layout="bento"] .site-slides.n4 .site-slide { animation-name: site-m-bento4; }
-@keyframes site-m-bento4 { 0% { opacity: 0; transform: scale(0.85); } 3.50% { transform: scale(1.03); } 5.00% { opacity: 1; transform: scale(1); } 25.00% { opacity: 1; } 30.00%, 100% { opacity: 0; transform: scale(1.06); } }
-.site-root[data-layout="bento"] .site-slides.n5 .site-slide { animation-name: site-m-bento5; }
-@keyframes site-m-bento5 { 0% { opacity: 0; transform: scale(0.85); } 2.80% { transform: scale(1.03); } 4.00% { opacity: 1; transform: scale(1); } 20.00% { opacity: 1; } 24.00%, 100% { opacity: 0; transform: scale(1.06); } }
-.site-root[data-layout="bento"] .site-slides.n6 .site-slide { animation-name: site-m-bento6; }
-@keyframes site-m-bento6 { 0% { opacity: 0; transform: scale(0.85); } 2.33% { transform: scale(1.03); } 3.33% { opacity: 1; transform: scale(1); } 16.67% { opacity: 1; } 20.00%, 100% { opacity: 0; transform: scale(1.06); } }
-
 /* ── v2: bento tiles everywhere ── */
 .site-root[data-layout="bento"] .site-tile { border-radius: 1.5rem; }
 .site-root[data-layout="bento"] .site-mosaic { grid-template-columns: 1fr 1fr; grid-template-rows: 1.3fr 1fr; }

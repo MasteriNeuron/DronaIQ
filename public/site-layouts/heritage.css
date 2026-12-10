@@ -23,23 +23,23 @@
 .site-root[data-layout="heritage"] .site-chip { border-radius: 2px; }
 .site-root[data-layout="heritage"] > footer { border-top: 6px double var(--accent); }
 
-/* ── Hero motion: heritage ── */
-.site-root[data-layout="heritage"] .site-slides.n2 .site-slide { animation-name: site-m-heritage2; }
-@keyframes site-m-heritage2 { 0% { opacity: 1; z-index: 2; clip-path: circle(0% at 68% 42%); } 10.00% { clip-path: circle(85% at 68% 42%); } 50.00% { z-index: 2; clip-path: circle(85% at 68% 42%); } 50.01% { z-index: 1; } 60.00% { opacity: 1; z-index: 1; clip-path: circle(85% at 68% 42%); } 60.01%, 100% { opacity: 0; z-index: 1; clip-path: circle(85% at 68% 42%); } }
-.site-root[data-layout="heritage"] .site-slides.n3 .site-slide { animation-name: site-m-heritage3; }
-@keyframes site-m-heritage3 { 0% { opacity: 1; z-index: 2; clip-path: circle(0% at 68% 42%); } 6.67% { clip-path: circle(85% at 68% 42%); } 33.33% { z-index: 2; clip-path: circle(85% at 68% 42%); } 33.34% { z-index: 1; } 40.00% { opacity: 1; z-index: 1; clip-path: circle(85% at 68% 42%); } 40.01%, 100% { opacity: 0; z-index: 1; clip-path: circle(85% at 68% 42%); } }
-.site-root[data-layout="heritage"] .site-slides.n4 .site-slide { animation-name: site-m-heritage4; }
-@keyframes site-m-heritage4 { 0% { opacity: 1; z-index: 2; clip-path: circle(0% at 68% 42%); } 5.00% { clip-path: circle(85% at 68% 42%); } 25.00% { z-index: 2; clip-path: circle(85% at 68% 42%); } 25.01% { z-index: 1; } 30.00% { opacity: 1; z-index: 1; clip-path: circle(85% at 68% 42%); } 30.01%, 100% { opacity: 0; z-index: 1; clip-path: circle(85% at 68% 42%); } }
-.site-root[data-layout="heritage"] .site-slides.n5 .site-slide { animation-name: site-m-heritage5; }
-@keyframes site-m-heritage5 { 0% { opacity: 1; z-index: 2; clip-path: circle(0% at 68% 42%); } 4.00% { clip-path: circle(85% at 68% 42%); } 20.00% { z-index: 2; clip-path: circle(85% at 68% 42%); } 20.01% { z-index: 1; } 24.00% { opacity: 1; z-index: 1; clip-path: circle(85% at 68% 42%); } 24.01%, 100% { opacity: 0; z-index: 1; clip-path: circle(85% at 68% 42%); } }
-.site-root[data-layout="heritage"] .site-slides.n6 .site-slide { animation-name: site-m-heritage6; }
-@keyframes site-m-heritage6 { 0% { opacity: 1; z-index: 2; clip-path: circle(0% at 68% 42%); } 3.33% { clip-path: circle(85% at 68% 42%); } 16.67% { z-index: 2; clip-path: circle(85% at 68% 42%); } 16.68% { z-index: 1; } 20.00% { opacity: 1; z-index: 1; clip-path: circle(85% at 68% 42%); } 20.01%, 100% { opacity: 0; z-index: 1; clip-path: circle(85% at 68% 42%); } }
-
 /* ── v2: an engraved, editorial frame ── */
 .site-root[data-layout="heritage"] .site-media-frame { border-radius: 0.25rem; box-shadow: 0 0 0 1px var(--accent), 0 0 0 9px var(--bg), 0 0 0 10px var(--accent), 0 36px 60px -36px var(--primary); }
-.site-root[data-layout="heritage"] .site-media-deco { inset: 2rem -1.6rem -1.6rem 2rem; border-radius: 0.25rem; background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--pop1) 55%, transparent) 0 2px, transparent 2px 10px); opacity: 1; }
+.site-root[data-layout="heritage"] .site-media-deco { inset: 2rem -1.6rem -1.6rem 2rem; border-radius: 0.25rem; background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 40%, transparent) 0 1px, transparent 1px 9px); opacity: 1; }
 .site-root[data-layout="heritage"] .site-badge { border-radius: 0.25rem; border-style: double; border-width: 4px; }
 .site-root[data-layout="heritage"] .site-stat-float dl { border-radius: 0; border-width: 3px 0; border-style: double; border-color: var(--accent); box-shadow: none; background: var(--surface); }
 .site-root[data-layout="heritage"] .site-feature-row svg { border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--chip); }
 .site-root[data-layout="heritage"] .site-portrait-frame { border-radius: 0.25rem; box-shadow: 0 0 0 1px var(--accent), 0 0 0 9px var(--bg), 0 0 0 10px var(--accent); }
 .site-root[data-layout="heritage"] .site-vm > div { border-radius: 0.25rem; }
+
+/* ── Hero motion: heritage ── */
+.site-root[data-layout="heritage"] .site-slides.n2 .site-slide { animation-name: site-m-heritage2; }
+@keyframes site-m-heritage2 { 0% { opacity: 0; transform: scale(1.03); } 10.00% { opacity: 1; transform: scale(1); } 50.00% { opacity: 1; } 60.00%, 100% { opacity: 0; transform: scale(1); } }
+.site-root[data-layout="heritage"] .site-slides.n3 .site-slide { animation-name: site-m-heritage3; }
+@keyframes site-m-heritage3 { 0% { opacity: 0; transform: scale(1.03); } 6.67% { opacity: 1; transform: scale(1); } 33.33% { opacity: 1; } 40.00%, 100% { opacity: 0; transform: scale(1); } }
+.site-root[data-layout="heritage"] .site-slides.n4 .site-slide { animation-name: site-m-heritage4; }
+@keyframes site-m-heritage4 { 0% { opacity: 0; transform: scale(1.03); } 5.00% { opacity: 1; transform: scale(1); } 25.00% { opacity: 1; } 30.00%, 100% { opacity: 0; transform: scale(1); } }
+.site-root[data-layout="heritage"] .site-slides.n5 .site-slide { animation-name: site-m-heritage5; }
+@keyframes site-m-heritage5 { 0% { opacity: 0; transform: scale(1.03); } 4.00% { opacity: 1; transform: scale(1); } 20.00% { opacity: 1; } 24.00%, 100% { opacity: 0; transform: scale(1); } }
+.site-root[data-layout="heritage"] .site-slides.n6 .site-slide { animation-name: site-m-heritage6; }
+@keyframes site-m-heritage6 { 0% { opacity: 0; transform: scale(1.03); } 3.33% { opacity: 1; transform: scale(1); } 16.67% { opacity: 1; } 20.00%, 100% { opacity: 0; transform: scale(1); } }

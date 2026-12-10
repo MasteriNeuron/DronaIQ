@@ -78,8 +78,8 @@ export const LAYOUTS: readonly LayoutDef[] = [
     ],
   },
   {
-    id: "bloom", name: "Bloom", blurb: "Round, bouncy and full of colour. Made for pre-schools and junior wings.",
-    display: F.baloo, body: F.baloo, hero: "split", photo: "frame",
+    id: "bloom", name: "Bloom", blurb: "Warm, soft and friendly. Made for pre-schools and junior wings.",
+    display: F.jakarta, body: F.manrope, hero: "split", photo: "frame",
     palettes: [
       ["sunshine", "Sunshine", "#1E3A8A", "#F59E0B", "#EC4899", "#FFFBEB"],
       ["bubblegum", "Bubblegum", "#6D28D9", "#EC4899", "#22D3EE", "#FFF5FA"],

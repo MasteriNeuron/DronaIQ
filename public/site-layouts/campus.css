@@ -20,10 +20,7 @@
 
 /* ── v2: a photo mosaic with white borders ── */
 .site-root[data-layout="campus"] .site-tile { border: 5px solid #fff; border-radius: 1.4rem; }
-.site-root[data-layout="campus"] .site-tile.t1 { transform: rotate(1.5deg); }
-.site-root[data-layout="campus"] .site-tile.t2 { transform: rotate(-1.5deg); }
 .site-root[data-layout="campus"] .site-stat-float dl { background: var(--primary); border: 0; }
 .site-root[data-layout="campus"] .site-stat-float dt { color: color-mix(in srgb, var(--on-primary) 80%, transparent); }
 .site-root[data-layout="campus"] .site-stat-float dd, .site-root[data-layout="campus"] .site-stat-float dl > div:first-child dd { color: var(--on-primary); }
 .site-root[data-layout="campus"] .site-stat-float dl > div { border-color: color-mix(in srgb, var(--on-primary) 20%, transparent) !important; }
-.site-root[data-layout="campus"] .site-stat-float dl > div::before { content: ""; display: block; order: 3; width: 2rem; height: 4px; margin: 0 auto 0.5rem; border-radius: 4px; background: var(--chip); }

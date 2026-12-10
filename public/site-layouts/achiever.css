@@ -37,7 +37,5 @@
 /* ── v2: bold colour tiles ── */
 .site-root[data-layout="achiever"] .is-wash .site-slides { clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); }
 @media (max-width: 767px) { .site-root[data-layout="achiever"] .is-wash .site-slides { clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%); } }
-.site-root[data-layout="achiever"] .site-feature-row svg { border-radius: 0.9rem; color: var(--on-chip); background: linear-gradient(145deg, var(--chip), color-mix(in srgb, var(--chip) 70%, #000)); box-shadow: 0 10px 20px -10px var(--chip); }
 .site-root[data-layout="achiever"] .site-stat-float dl > div { border-left: 0 !important; }
-.site-root[data-layout="achiever"] .site-stat-float dl > div::after { content: ""; order: -1; display: block; width: 100%; height: 5px; margin-top: 0.6rem; border-radius: 5px; background: var(--chip); }
 .site-root[data-layout="achiever"] .site-badge { border-width: 2px; border-radius: 0.75rem; }

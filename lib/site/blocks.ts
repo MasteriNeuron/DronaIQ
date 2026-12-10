@@ -37,6 +37,8 @@ export const blockSchemas = {
     slides: z.array(z.object({ key: z.string().max(300), alt: z.string().max(200).default(""), caption: z.string().max(60).optional() })).max(6).default([]),
     /** One line under the school name in the hero badge, such as the school motto. */
     motto: L.optional(),
+    /** A quiet announcement above the hero (in place of a pop-up), such as "Admissions open for 2027–28". */
+    announcement: z.object({ label: L, href: href.optional() }).optional(),
   }),
   principal_desk: z.object({
     name: z.string().max(120), title: z.string().max(120).default("Principal"),
@@ -75,6 +77,9 @@ export const blockSchemas = {
     facilities: z.array(z.object({ id: z.string().regex(/^[a-z0-9-]{2,30}$/), label: L, summary: L })).max(8).default([]),
     /** Photos picked for the moving strip, besides the consented media library. */
     photos: z.array(z.object({ key: z.string().max(300), alt: z.string().max(200).default(""), caption: z.string().max(60).optional() })).max(24).default([]),
+    /** A YouTube campus tour. The player loads on YouTube only when a visitor clicks, so the page stays light. */
+    videoUrl: z.string().max(200).regex(/^https:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/)[\w-]{6,20}$/).optional(),
+    videoTitle: L.optional(),
   }),
   footer: z.object({
     transport: z.object({ summary: L, safetyPoints: z.array(L).max(10).default([]) }).optional(),
