@@ -28,6 +28,12 @@
   "browser_findings": [
     {
       "mode": "inspect",
+      "url": "https://dronaiq.in (live, build 3ad49b9a)",
+      "date": "2026-12-10",
+      "summary": "Deployed. Marketing pages 160-200 ms; magazine page 0.87 s load, 496 KB, 59 covers. School sites /s/<slug> ~540 ms (database read on every visit). Stylesheets cached 1 year, photos 1 week. /sitemap.xml serves an older 75-URL copy although the build has 78."
+    },
+    {
+      "mode": "inspect",
       "url": "demo-cbse home (aurora/sapphire-sun)",
       "date": "2026-12-10",
       "summary": "Accessibility audit: lang, alt text, landmarks, single h1, no duplicate IDs, 3px focus outlines and reduced-motion rules pass. Fixed: pause switches (WCAG 2.2.2), skip link first, 24px tap targets, ghost border contrast."
@@ -38,5 +44,8 @@
       "date": "2026-12-10",
       "score": 91
     }
-  ]
+  ],
+  "release": {
+    "latest_build": "prod-build 3ad49b9a from main 88fc13e (2026-12-10): 12x10 school layouts, accessibility fixes, Magazine & Social Studio add-on"
+  }
 }
