@@ -36,20 +36,25 @@ export function PhoneField({
     <div>
       <label className={styles.label} htmlFor={id}>{label}</label>
       <div className="flex gap-2">
-        <select
-          name={`${name}Country`} aria-label="Country code" value={cur.country}
-          onChange={(e) => { set({ ...cur, country: e.target.value as CountryCode }); setErr(null); }}
-          className={`${styles.input} w-[6.75rem] shrink-0 pr-1`}
-        >
-          {PHONE_COUNTRIES.map((x) => <option key={x.code} value={x.code}>{x.flag} +{x.dial}</option>)}
-        </select>
+        {/* fixed-width wrappers: the shared input classes carry w-full, which would otherwise win over a width set here */}
+        <div className="w-[7.25rem] shrink-0">
+          <select
+            name={`${name}Country`} aria-label="Country code" value={cur.country}
+            onChange={(e) => { set({ ...cur, country: e.target.value as CountryCode }); setErr(null); }}
+            className={`${styles.input} pr-1`}
+          >
+            {PHONE_COUNTRIES.map((x) => <option key={x.code} value={x.code}>{x.flag} +{x.dial}</option>)}
+          </select>
+        </div>
+        <div className="min-w-0 flex-1">
         <input
           id={id} name={name} type="tel" inputMode="tel" autoComplete="tel-national" required={required} autoFocus={autoFocus}
           placeholder={c.example} value={cur.phone} maxLength={18}
           onChange={(e) => { set({ ...cur, phone: e.target.value }); if (err) setErr(null); }}
           onBlur={blur} aria-invalid={Boolean(shown)} aria-describedby={shown ? `${id}-err` : undefined}
-          className={`${styles.input} min-w-0 flex-1`}
+          className={styles.input}
         />
+        </div>
       </div>
       {shown ? <p id={`${id}-err`} className={styles.error ?? "mt-1 text-xs text-red-700"}>{shown}</p> : null}
     </div>
