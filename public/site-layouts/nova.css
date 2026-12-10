@@ -2,7 +2,7 @@
 /* Nova: bright lab. White page, fine grid, soft colour glows, crisp geometric type. */
 .site-root[data-layout="nova"] { background-color: var(--bg); background-image: linear-gradient(color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px); background-size: 44px 44px; }
 .site-root[data-layout="nova"] h1, .site-root[data-layout="nova"] h2 { font-weight: 700; letter-spacing: -0.03em; }
-.site-root[data-layout="nova"] [data-block="hero"] h1 { font-size: clamp(2.6rem, 6.2vw, 4.9rem); line-height: 1.02; background: linear-gradient(100deg, var(--primary) 35%, var(--accent-ink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.site-root[data-layout="nova"] [data-block="hero"] h1 { font-size: clamp(2.6rem, 6.2vw, 4.9rem); line-height: 1.02; color: var(--primary); }
 .site-root[data-layout="nova"] .site-eyebrow { font-family: var(--site-display); letter-spacing: 0.08em; }
 .site-root[data-layout="nova"] .site-eyebrow::before { content: "//"; width: auto; height: auto; background: none; color: var(--accent-ink); }
 .site-root[data-layout="nova"] .site-hero-bg { position: relative; background: radial-gradient(45% 55% at 78% 30%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%), radial-gradient(35% 45% at 15% 85%, color-mix(in srgb, var(--secondary) 14%, transparent), transparent 70%); overflow: hidden; }

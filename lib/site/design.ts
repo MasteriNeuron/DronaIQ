@@ -6,7 +6,7 @@
  * CSS variables on the page root, so 120 palettes cost no CSS at all. Every derived colour is contrast-checked
  * (tests/site-design.test.ts): body text, headings, muted text, button labels and accent text all meet WCAG AA.
  */
-import { contrast, fillWithLabel, hueGap, hueSat, inkOn, isDark, mix, withAlpha } from "./color";
+import { contrast, fillWithLabel, hueGap, hueSat, inkOn, isDark, luminance, mix, withAlpha } from "./color";
 
 export type LayoutId =
   | "aurora" | "heritage" | "bloom" | "clarity" | "prestige" | "campus"
@@ -252,6 +252,8 @@ export interface Palette {
   bg: string; fg: string; muted: string; surface: string; line: string; tint: string; glow: string;
   /** Two extra lively colours for icons, numbers and glows: one warm, one that contrasts with the rest. */
   pop1: string; onPop1: string; pop1Ink: string; pop2: string; onPop2: string; pop2Ink: string;
+  /** The main button colour: the accent when it is deep enough to carry white text, otherwise the deep primary. */
+  cta: string; onCta: string;
 }
 
 const WARM_POPS = ["#FF8A00", "#FFC21A", "#FF5A5F"] as const; // saffron, sunshine, coral
@@ -284,7 +286,10 @@ export function buildPalette(seed: PaletteSeed): Palette {
   const pop1Seed = farthest(WARM_POPS, [primarySeed, accentSeed, secondarySeed]);
   const pop2Seed = farthest(ALL_POPS.filter((c) => c !== pop1Seed), [primarySeed, accentSeed, secondarySeed, pop1Seed]);
   const p1 = fillWithLabel(pop1Seed), p2 = fillWithLabel(pop2Seed);
+  const ctaFromAccent = acc.label.toUpperCase() === "#FFFFFF" && luminance(acc.fill) > 0.035;
+  const cta = ctaFromAccent ? acc.fill : primary, onCta = ctaFromAccent ? acc.label : pri.label;
   return {
+    cta, onCta,
     pop1: p1.fill, onPop1: p1.label, pop1Ink: inkOn(pop1Seed, surface, 4.5), pop2: p2.fill, onPop2: p2.label, pop2Ink: inkOn(pop2Seed, surface, 4.5),
     id, name, dark, primary, onPrimary: pri.label, accent, onAccent: acc.label, accentInk: inkOn(accentSeed, bg, 4.5),
     secondary, onSecondary: sec.label, secondaryInk: inkOn(secondarySeed, bg, 4.5),
@@ -321,6 +326,7 @@ export function designStyle({ layout, palette: p }: Design): Record<string, stri
   return {
     "--primary": p.primary, "--on-primary": p.onPrimary, "--accent": p.accent, "--on-accent": p.onAccent, "--accent-ink": p.accentInk,
     "--secondary": p.secondary, "--on-secondary": p.onSecondary, "--secondary-ink": p.secondaryInk,
+    "--cta": p.cta, "--on-cta": p.onCta,
     "--pop1": p.pop1, "--on-pop1": p.onPop1, "--pop1-ink": p.pop1Ink, "--pop2": p.pop2, "--on-pop2": p.onPop2, "--pop2-ink": p.pop2Ink,
     "--bg": p.bg, "--fg": p.fg, "--muted": p.muted, "--surface": p.surface, "--line": p.line, "--tint": p.tint, "--glow": p.glow,
     "--site-display": layout.display, "--site-body": layout.body,
@@ -341,6 +347,7 @@ export function paletteProblems(p: Palette): string[] {
   need("button label on accent", p.onAccent, p.accent, 4.5);
   need("accent text on page", p.accentInk, p.bg, 4.5);
   need("secondary label", p.onSecondary, p.secondary, 4.5);
+  need("button label", p.onCta, p.cta, 4.5);
   need("pop 1 label", p.onPop1, p.pop1, 4.5);
   need("pop 2 label", p.onPop2, p.pop2, 4.5);
   need("pop 1 text on cards", p.pop1Ink, p.surface, 4.5);

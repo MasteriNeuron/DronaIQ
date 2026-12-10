@@ -59,7 +59,7 @@
 .site-root .site-slide { position: absolute; inset: 0; margin: 0; opacity: 0; transform-origin: 62% 42%; }
 .site-root .site-slide:first-child { opacity: 1; }
 .site-root .site-slide-img { object-fit: cover; }
-.site-root .site-slide-cap { position: absolute; right: 1rem; bottom: 2.6rem; z-index: 2; padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: #fff; background: rgb(15 23 42 / 0.42); backdrop-filter: blur(8px); }
+.site-root .site-slide-cap { position: absolute; right: 1rem; bottom: 2.6rem; z-index: 2; padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; color: #fff; background: rgb(15 23 42 / 0.8); backdrop-filter: blur(8px); }
 .site-root .is-wash .site-photo-wash { position: absolute; left: 0; right: 0; top: calc(min(68vw, 460px) - 6rem); height: 6rem; pointer-events: none; background: linear-gradient(transparent, var(--bg)); }
 .site-root .site-photo-inner { position: relative; z-index: 1; width: 100%; max-width: 72rem; margin: 0 auto; padding: 2rem 1rem 2.5rem; }
 .site-root .is-wash .site-photo-inner { margin-top: -2rem; padding-top: 0; }
@@ -140,7 +140,7 @@
 @media print { .site-root .site-slide:not(:first-child), .site-root .site-slide-dots { display: none; } }
 
 /* ───────── Section heads ───────── */
-.site-root .site-kicker { display: flex; width: fit-content; align-items: center; gap: 0.5rem; margin: 0 0 0.6rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent-ink); }
+.site-root .site-kicker { display: flex; width: fit-content; align-items: center; gap: 0.5rem; margin: 0 0 0.6rem; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; color: var(--primary); }
 .site-root .site-kicker::before { content: ""; width: 1.6rem; height: 3px; border-radius: 3px; background: var(--accent); }
 .site-root .site-section-head { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
 .site-root .site-section-head h2 { font-family: var(--site-display); font-size: clamp(1.8rem, 3.6vw, 2.6rem); font-weight: 700; line-height: 1.15; color: var(--primary); }
@@ -184,7 +184,7 @@
 @keyframes site-reel { to { transform: translateX(calc(-50% - 0.5rem)); } }
 .site-root .site-reel-tile { position: relative; flex: none; width: clamp(220px, 26vw, 340px); aspect-ratio: 3 / 2; overflow: hidden; border-radius: 1.1rem; background: var(--surface); box-shadow: 0 18px 36px -26px color-mix(in srgb, var(--primary) 70%, transparent); }
 .site-root .site-reel-img { width: 100%; height: 100%; object-fit: cover; }
-.site-root .site-reel-cap { position: absolute; left: 0.7rem; bottom: 0.7rem; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; color: #fff; background: rgb(15 23 42 / 0.45); backdrop-filter: blur(6px); }
+.site-root .site-reel-cap { position: absolute; left: 0.7rem; bottom: 0.7rem; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; color: #fff; background: rgb(15 23 42 / 0.8); backdrop-filter: blur(6px); }
 .site-root .site-reel-static { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; max-width: 72rem; margin: 2rem auto 0; padding: 0 1rem; list-style: none; }
 .site-root .site-reel-static .site-reel-tile { width: auto; transform: none; }
 .site-root .site-facilities { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; max-width: 72rem; margin: 2.5rem auto 0; padding: 0 1rem; list-style: none; }
@@ -323,3 +323,10 @@
 .site-root .site-video-text b { display: block; font-family: var(--site-display); font-size: clamp(1.2rem, 2.4vw, 1.6rem); }
 .site-root .site-video-text small { font-size: 0.85rem; opacity: 0.85; }
 @media (prefers-reduced-motion: reduce) { .site-root .site-announce-dot::after { animation: none; } }
+
+
+/* ───────── Buttons: one deep, readable colour per palette ───────── */
+.site-root .site-btn { background: var(--cta); color: var(--on-cta); box-shadow: 0 14px 26px -16px var(--cta), inset 0 1px 0 #ffffff40; }
+.site-root .site-btn:hover { filter: brightness(1.08); }
+.site-root .site-btn-ghost { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 28%, transparent); }
+.site-root .site-video-play { background: var(--cta); color: var(--on-cta); }

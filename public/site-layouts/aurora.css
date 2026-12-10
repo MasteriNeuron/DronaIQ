@@ -11,9 +11,9 @@
 .site-root[data-layout="aurora"] > header { background: color-mix(in srgb, var(--surface) 62%, transparent); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border-bottom-color: color-mix(in srgb, var(--line) 60%, transparent); }
 .site-root[data-layout="aurora"] .site-hero-bg { background: transparent; }
 .site-root[data-layout="aurora"] .site-orb { display: none; }
-.site-root[data-layout="aurora"] [data-block="hero"] h1 { font-weight: 700; background: linear-gradient(100deg, var(--primary) 30%, var(--accent-ink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.site-root[data-layout="aurora"] .site-btn { position: relative; overflow: hidden; border-radius: 999px; background: linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 70%, var(--secondary))); box-shadow: 0 14px 30px -14px var(--accent), inset 0 1px 0 rgb(255 255 255 / 0.35); }
-.site-root[data-layout="aurora"] .site-btn::after { content: ""; position: absolute; inset: 0 0 55% 0; background: linear-gradient(rgb(255 255 255 / 0.28), transparent); pointer-events: none; }
+.site-root[data-layout="aurora"] [data-block="hero"] h1 { font-weight: 700; color: var(--primary); }
+.site-root[data-layout="aurora"] .site-btn { position: relative; overflow: hidden; border-radius: 999px; background: linear-gradient(135deg, var(--cta), color-mix(in srgb, var(--cta) 82%, #000)); color: var(--on-cta); box-shadow: 0 14px 30px -14px var(--accent), inset 0 1px 0 rgb(255 255 255 / 0.35); }
+.site-root[data-layout="aurora"] .site-btn::after { content: ""; position: absolute; inset: 0 0 55% 0; background: linear-gradient(rgb(255 255 255 / 0.16), transparent); pointer-events: none; }
 .site-root[data-layout="aurora"] .site-btn-ghost { border-radius: 999px; background: color-mix(in srgb, var(--surface) 55%, transparent); backdrop-filter: blur(8px); }
 .site-root[data-layout="aurora"] .surface-paper, .site-root[data-layout="aurora"] .surface-spotlight, .site-root[data-layout="aurora"] .surface-recessed { background: color-mix(in srgb, var(--surface) 66%, transparent); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); border: 1px solid color-mix(in srgb, #fff 55%, var(--line)); border-radius: 1.25rem; box-shadow: 0 20px 40px -28px color-mix(in srgb, var(--primary) 55%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.5); }
 .site-root[data-layout="aurora"] .surface-spotlight:hover { transform: translateY(-3px); }

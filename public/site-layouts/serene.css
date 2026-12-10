@@ -10,7 +10,7 @@
 .site-root[data-layout="serene"] [data-block="hero"] .aspect-\[4\/5\] { border-radius: 999px 999px 2rem 2rem; box-shadow: 0 40px 80px -40px color-mix(in srgb, var(--primary) 45%, transparent); animation: serene-float 9s ease-in-out infinite; }
 @keyframes serene-float { 50% { transform: translateY(-10px); } }
 .site-root[data-layout="serene"] .site-art { border-radius: inherit; background-color: var(--tint); background-image: radial-gradient(circle at 35% 40%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 45%), radial-gradient(circle at 65% 65%, color-mix(in srgb, var(--secondary) 50%, transparent), transparent 45%); }
-.site-root[data-layout="serene"] .site-btn { border-radius: 999px; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 80%, var(--secondary))); box-shadow: 0 18px 36px -18px var(--accent); }
+.site-root[data-layout="serene"] .site-btn { border-radius: 999px; background: linear-gradient(135deg, var(--cta), color-mix(in srgb, var(--cta) 82%, #000)); color: var(--on-cta); box-shadow: 0 18px 36px -18px var(--cta); }
 .site-root[data-layout="serene"] .site-btn-ghost { border-radius: 999px; background: var(--surface); border-color: var(--line); }
 .site-root[data-layout="serene"] .surface-paper, .site-root[data-layout="serene"] .surface-spotlight, .site-root[data-layout="serene"] .surface-recessed { background: var(--surface); border: 0; border-radius: 1.75rem; box-shadow: 0 30px 60px -40px color-mix(in srgb, var(--primary) 45%, transparent), 0 0 0 1px color-mix(in srgb, var(--line) 60%, transparent); }
 .site-root[data-layout="serene"] .surface-spotlight:hover { transform: translateY(-4px); }

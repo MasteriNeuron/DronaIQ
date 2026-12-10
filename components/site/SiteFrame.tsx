@@ -10,7 +10,7 @@ import { BlockRenderer } from "./BlockRenderer";
 import { siteHref } from "./types";
 
 /** Bump when public/site-layouts/*.css change, so browsers fetch the new files. */
-const LAYOUT_CSS_VERSION = "4";
+const LAYOUT_CSS_VERSION = "5";
 
 /**
  * The page-root variables for this school's palette and fonts, plus the swatch colours for the preview menu. A <style>
