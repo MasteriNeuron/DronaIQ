@@ -1,0 +1,17 @@
+/* 27 Leaf Shape: photos cut as leaves with a few small leaves drifting around, for green and nature-led campuses. */
+.site-root .hd-leaf-shape .hd-backdrop { background: radial-gradient(45% 60% at 80% 40%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%), var(--bg); }
+.site-root .hd-leaf-shape .hd-title { max-width: 12ch; }
+.site-root .hd-leaf-shape .hd-media { width: 100%; max-width: 38rem; justify-self: center; }
+.site-root .hd-leaf-shape .hd-slides { aspect-ratio: 1 / 0.9; }
+.site-root .hd-leaf-shape .hd-slide:is([data-k="0"], [data-k="1"], [data-k="2"]) { display: block; position: absolute; height: auto; box-shadow: 0 20px 36px -22px color-mix(in srgb, var(--primary) 80%, transparent); }
+.site-root .hd-leaf-shape .hd-slide[data-k="0"] { left: 0; top: 14%; width: 55%; aspect-ratio: 0.8; border-radius: 0 78% 0 78%; z-index: 2; }
+.site-root .hd-leaf-shape .hd-slide[data-k="1"] { right: 2%; top: 0; width: 42%; aspect-ratio: 1; border-radius: 78% 0 78% 0; }
+.site-root .hd-leaf-shape .hd-slide[data-k="2"] { right: 6%; top: 50%; width: 38%; aspect-ratio: 1; border-radius: 0 78% 0 78%; }
+.site-root .hd-leaf-shape .hd-frame { display: block; position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.site-root .hd-leaf-shape .hd-frame::before, .site-root .hd-leaf-shape .hd-frame::after { content: ""; position: absolute; border-radius: 0 78% 0 78%; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 80%, #fff), var(--accent)); }
+.site-root .hd-leaf-shape .hd-frame::before { left: 49%; top: 4%; width: 2.6rem; height: 2.6rem; transform: rotate(20deg); }
+.site-root .hd-leaf-shape .hd-frame::after { left: 52%; bottom: 4%; width: 1.8rem; height: 1.8rem; transform: rotate(-30deg); opacity: 0.75; }
+.site-root .hd-leaf-shape .hd-cap { display: none; }
+@media (min-width: 900px) {
+  .site-root .hd-leaf-shape .hd-inner { grid-template-columns: 0.9fr 1.1fr; align-items: center; min-height: clamp(34rem, 80svh, 46rem); }
+}

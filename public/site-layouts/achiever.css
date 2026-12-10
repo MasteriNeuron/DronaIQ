@@ -1,16 +1,16 @@
 /* DronaIQ school website layout: achiever */
 /* Achiever: results and toppers up front, stats big and bold. */
 .site-root[data-layout="achiever"] h1, .site-root[data-layout="achiever"] h2 { font-weight: 700; }
-.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero)) > section { background: linear-gradient(150deg, var(--primary), color-mix(in srgb, var(--primary) 78%, var(--secondary))); color: var(--on-primary); max-width: none; padding-inline: max(1rem, calc((100% - 72rem) / 2)); }
-.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero)) h1 { color: var(--on-primary); font-size: clamp(2.5rem, 6vw, 4.6rem); line-height: 1.04; }
-.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero)) h1 strong, .site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero)) .site-eyebrow { color: var(--accent); }
-.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero)) p { color: color-mix(in srgb, var(--on-primary) 82%, transparent); }
-.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero)) .site-btn-ghost { color: var(--on-primary); border-color: color-mix(in srgb, var(--on-primary) 50%, transparent); }
-.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero)) .surface-paper { background: color-mix(in srgb, var(--on-primary) 8%, transparent); border: 1px solid color-mix(in srgb, var(--on-primary) 22%, transparent); border-radius: 1.25rem; box-shadow: none; position: relative; overflow: hidden; }
-.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero)) .surface-paper::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.14) 50%, transparent 60%); transform: translateX(-100%); animation: ach-shine 6s ease-in-out 1.2s infinite; pointer-events: none; }
+.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero, .hd)) > section { background: linear-gradient(150deg, var(--primary), color-mix(in srgb, var(--primary) 78%, var(--secondary))); color: var(--on-primary); max-width: none; padding-inline: max(1rem, calc((100% - 72rem) / 2)); }
+.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero, .hd)) h1 { color: var(--on-primary); font-size: clamp(2.5rem, 6vw, 4.6rem); line-height: 1.04; }
+.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero, .hd)) h1 strong, .site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero, .hd)) .site-eyebrow { color: var(--accent); }
+.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero, .hd)) p { color: color-mix(in srgb, var(--on-primary) 82%, transparent); }
+.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero, .hd)) .site-btn-ghost { color: var(--on-primary); border-color: color-mix(in srgb, var(--on-primary) 50%, transparent); }
+.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero, .hd)) .surface-paper { background: color-mix(in srgb, var(--on-primary) 8%, transparent); border: 1px solid color-mix(in srgb, var(--on-primary) 22%, transparent); border-radius: 1.25rem; box-shadow: none; position: relative; overflow: hidden; }
+.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero, .hd)) .surface-paper::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.14) 50%, transparent 60%); transform: translateX(-100%); animation: ach-shine 6s ease-in-out 1.2s infinite; pointer-events: none; }
 @keyframes ach-shine { 40%, 100% { transform: translateX(100%); } }
-.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero)) .surface-paper dt { color: color-mix(in srgb, var(--on-primary) 75%, transparent); }
-.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero)) .surface-paper dd { color: var(--accent); font-weight: 800; }
+.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero, .hd)) .surface-paper dt { color: color-mix(in srgb, var(--on-primary) 75%, transparent); }
+.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero, .hd)) .surface-paper dd { color: var(--accent); font-weight: 800; }
 .site-root[data-layout="achiever"] [data-block] h2 { position: relative; padding-bottom: 0.9rem; }
 .site-root[data-layout="achiever"] [data-block] h2::after { content: ""; position: absolute; left: 0; bottom: 0; width: 3.5rem; height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) 60%, var(--secondary) 60%); }
 .site-root[data-layout="achiever"] .site-btn { border-radius: 999px; font-weight: 700; box-shadow: 0 12px 24px -12px var(--accent); }
@@ -20,7 +20,7 @@
 .site-root[data-layout="achiever"] > header .bg-primary { background: var(--accent); color: var(--on-accent); }
 .site-root[data-layout="achiever"] > footer { background: var(--primary); }
 
-.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero)) #hero-h li { background: color-mix(in srgb, var(--on-primary) 12%, transparent); border-color: color-mix(in srgb, var(--on-primary) 30%, transparent); color: var(--on-primary); }
+.site-root[data-layout="achiever"] [data-block="hero"]:not(:has(.site-photo-hero, .hd)) #hero-h li { background: color-mix(in srgb, var(--on-primary) 12%, transparent); border-color: color-mix(in srgb, var(--on-primary) 30%, transparent); color: var(--on-primary); }
 
 /* ── Hero motion: achiever ── */
 .site-root[data-layout="achiever"] .site-slides.n2 .site-slide { animation-name: site-m-achiever2; }

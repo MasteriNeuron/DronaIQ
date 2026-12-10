@@ -1,0 +1,22 @@
+/* 22 Heritage Scroll: the words and the school's values on an unrolled parchment scroll, the campus behind it. */
+.site-root .hd-heritage-scroll .hd-backdrop { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, var(--bg)), var(--bg)); }
+.site-root .hd-heritage-scroll .hd-inner { position: static; padding-top: 0; }
+.site-root .hd-heritage-scroll .hd-media { order: -1; height: 16rem; margin: 0 -1rem; }
+.site-root .hd-heritage-scroll .hd-copy { margin: -2.6rem 0.4rem 1rem; padding: 2rem 1.5rem; color: #3b2a14; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 24%, #f1ddb4), #fbf3df 10% 90%, color-mix(in srgb, var(--accent) 24%, #f1ddb4)); box-shadow: 0 30px 50px -30px rgb(60 40 10 / 0.55); }
+.site-root .hd-heritage-scroll .hd-copy::before, .site-root .hd-heritage-scroll .hd-copy::after { content: ""; position: absolute; left: -0.8rem; right: -0.8rem; height: 1.3rem; border-radius: 999px; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 45%, #7a4d18), color-mix(in srgb, var(--accent) 20%, #f3ddb0) 45%, color-mix(in srgb, var(--accent) 50%, #5f3a10)); box-shadow: 0 6px 10px -6px rgb(60 40 10 / 0.6); }
+.site-root .hd-heritage-scroll .hd-copy::before { top: -0.65rem; }
+.site-root .hd-heritage-scroll .hd-copy::after { bottom: -0.65rem; }
+.site-root .hd-heritage-scroll .hd-title { font-weight: 600; color: color-mix(in srgb, var(--primary) 80%, #000); }
+.site-root .hd-heritage-scroll :is(.hd-sub, .hd-eyebrow small) { color: #5b4630; }
+.site-root .hd-heritage-scroll .hd-announce { background: #fffaf0; }
+.site-root .hd-heritage-scroll .hd-rule { width: 100%; max-width: 14rem; height: 2px; background: linear-gradient(90deg, var(--accent), transparent); }
+.site-root .hd-heritage-scroll .hd-list { color: #3b2a14; }
+.site-root .hd-heritage-scroll .hd-cap { display: none; }
+.site-root .hd-heritage-scroll .hd-ctl { justify-content: flex-end; right: 1rem; left: auto; top: 1rem; bottom: auto; }
+@media (min-width: 900px) {
+  .site-root .hd-heritage-scroll { min-height: clamp(36rem, 86svh, 48rem); display: grid; }
+  .site-root .hd-heritage-scroll .hd-inner { align-content: center; padding: 4rem 1.5rem; }
+  .site-root .hd-heritage-scroll .hd-copy { max-width: 31rem; margin: 0; padding: 2.6rem 2.4rem; }
+  .site-root .hd-heritage-scroll .hd-media { position: absolute; top: 0; bottom: 0; right: 0; width: 68%; height: auto; margin: 0; -webkit-mask: linear-gradient(90deg, transparent, #000 22%); mask: linear-gradient(90deg, transparent, #000 22%); }
+  .site-root .hd-heritage-scroll .hd-ctl { top: auto; bottom: 2rem; right: 2rem; }
+}

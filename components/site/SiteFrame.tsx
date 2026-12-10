@@ -11,9 +11,9 @@ import { SitePreview } from "./SitePreview";
 import { siteHref } from "./types";
 
 /** Bump when public/site-layouts/*.css change, so browsers fetch the new files. */
-const LAYOUT_CSS_VERSION = "7";
+const LAYOUT_CSS_VERSION = "8";
 /** Bump when public/site-heroes/*.css change. */
-const HERO_CSS_VERSION = "1";
+const HERO_CSS_VERSION = "2";
 
 /**
  * The page-root variables for this school's palette and fonts, plus the swatch colours for the preview menu. A <style>

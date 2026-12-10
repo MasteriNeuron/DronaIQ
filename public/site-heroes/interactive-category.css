@@ -1,0 +1,15 @@
+/* 18 Interactive Category: four category buttons under the words; each one brings up its photo in a ringed circle. */
+.site-root .hd-interactive-category .hd-backdrop { background: radial-gradient(45% 60% at 80% 45%, color-mix(in srgb, var(--pop1) 10%, transparent), transparent 70%), var(--bg); }
+.site-root .hd-interactive-category .hd-media { order: -1; width: min(80vw, 22rem); aspect-ratio: 1; justify-self: center; margin: 1rem 0 3.2rem; }
+.site-root .hd-interactive-category .hd-slides { overflow: hidden; border-radius: 50%; box-shadow: 0 30px 60px -32px color-mix(in srgb, var(--primary) 80%, transparent); }
+.site-root .hd-interactive-category .hd-frame { display: block; position: absolute; inset: -1.1rem; border-radius: 50%; background: conic-gradient(from 200deg, var(--pop1) 0 24%, transparent 24% 30%, var(--accent) 30% 52%, transparent 52%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 0.7rem), #000 calc(100% - 0.7rem)); mask: radial-gradient(farthest-side, transparent calc(100% - 0.7rem), #000 calc(100% - 0.7rem)); }
+.site-root .hd-interactive-category .hd-cap { left: 50%; bottom: 1.4rem; transform: translateX(-50%); white-space: nowrap; }
+.site-root .hd-interactive-category .hd-ctl { bottom: -3.4rem; }
+.site-root .hd-interactive-category .hd-dots { background: none; }
+.site-root .hd-interactive-category .hd-dots button::after { background: color-mix(in srgb, var(--primary) 28%, transparent); }
+.site-root .hd-interactive-category .hd-dots button[aria-current]::after { background: var(--accent); }
+.site-root .hd-interactive-category :is(.hd-arrow, .hd-pause) { color: var(--on-primary); background: var(--primary); }
+@media (min-width: 900px) {
+  .site-root .hd-interactive-category .hd-inner { grid-template-columns: 1fr 1fr; align-items: center; min-height: clamp(36rem, 84svh, 48rem); }
+  .site-root .hd-interactive-category .hd-media { order: 0; width: min(30rem, 36vw); margin: 0 0 3rem; }
+}

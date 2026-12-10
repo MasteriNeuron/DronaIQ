@@ -1,5 +1,5 @@
 /**
- * The hero design library: 54 compositions for the top of a school's home page. A design is data (how the slider behaves,
+ * The hero design library: 33 compositions for the top of a school's home page. A design is data (how the slider behaves,
  * where the words sit, which extras it shows); its look lives in public/site-heroes/<id>.css, loaded only on sites that use
  * it. Colours and type come from the school's palette and layout, so any hero pairs with any palette.
  *
@@ -24,8 +24,12 @@ export const HERO_CATEGORIES: readonly { id: HeroCategory; name: string }[] = [
 /** stage: one photo at a time. deck: several visible, the active one in front. grid: photos rotate through fixed tiles. */
 export type SlideMode = "stage" | "deck" | "grid";
 export type Transition = "fade" | "zoom" | "slide" | "wipe" | "curtain" | "coverflow" | "stack" | "rotate";
-/** What sits beside the words: highlight icons, stat counters, a tick list, small chips. */
-export type HeroExtra = "icons" | "stats" | "list" | "chips";
+/**
+ * What sits with the words, all filled from the school's highlights (up to four) or stats:
+ * icons (a row under the hero), stats (numbers in the words column), list (ticks), chips (a short line), cards (icon cards in
+ * the words column), tabs (icon buttons that switch the photo), orbit (labels around the photo).
+ */
+export type HeroExtra = "icons" | "stats" | "list" | "chips" | "cards" | "tabs" | "orbit";
 
 export interface HeroDesign {
   id: string;
@@ -63,51 +67,30 @@ export const HERO_DESIGNS: readonly HeroDesign[] = [
   D(7, "student-life", "Student Life", "student-life", "Deep colour, students up front and four round icons for life at school.", "stage", "fade", "dark", ["icons"], s("sports-day", "kids-football", "holi", "quiz"), true),
   D(8, "gurukul-traditional", "Gurukul Traditional", "heritage", "Parchment warmth, a tree-of-learning emblem and a cusped temple arch.", "stage", "fade", "light", ["chips"], s("library", "spell-bee", "diwali-rangoli", "ganesh"), true),
   D(9, "parallax-layered", "Parallax Layered", "cinematic", "Campus photo in depth as the page scrolls, with a frosted facility strip.", "stage", "curtain", "dark", ["icons"], s("students-campus", "science-fair", "library", "sports-finish"), true),
-  D(10, "glassmorphism-modern", "Glassmorphism Modern", "experimental", "A frosted glass card over the photo, with stats along its foot.", "stage", "fade", "dark", ["stats"], s("students-campus", "debate", "science-team")),
-  D(11, "circular-focus", "Circular Focus", "geometric", "One large round photo ringed by smaller circles.", "grid", "fade", "light", [], s("science-fair", "kids-football", "dance-function", "students-campus"), false, 4),
-  D(12, "multi-panel", "Multi Panel Slider", "carousel", "Three slanted panels, one per part of school life.", "grid", "fade", "light", ["chips"], s("library", "kids-football", "dance-function"), false, 3),
-  D(13, "vertical-slide", "Vertical Slide", "motion", "Tall numbered panels that move up and down.", "deck", "slide", "dark", [], s("students-campus", "sports-day", "dance-function"), false, 3),
-  D(14, "masonry-gallery", "Masonry Gallery", "student-life", "A tick list beside a masonry wall of school photos.", "grid", "fade", "light", ["list"], s("students-campus", "debate", "kids-football", "science-fair", "library", "cultural-fest"), false, 6),
-  D(15, "curved-wave", "Curved Wave", "editorial", "Photo held in a sweeping wave with round icons.", "stage", "wipe", "light", ["icons"], s("students-campus", "spell-bee", "holi")),
-  D(16, "split-content", "Split Content", "geometric", "Colour panel and photo split by a bright slanted band.", "stage", "slide", "dark", [], s("library", "science-team", "students-campus")),
-  D(17, "frame-texture", "Frame & Texture", "heritage", "A tilted, textured photo frame and a handwritten feel.", "stage", "fade", "light", [], s("library", "spell-bee", "debate")),
-  D(18, "interactive-category", "Interactive Category", "student-life", "Tap a category and the photo changes to match.", "stage", "fade", "light", ["icons"], s("sports-day", "quiz", "science-fair", "holi")),
-  D(19, "glass-card-overlay", "Glass Card Overlay", "experimental", "A wide glass card with numbers over a portrait photo.", "stage", "zoom", "dark", ["stats"], s("debate", "students-campus", "science-team")),
-  D(20, "filmstrip", "Filmstrip Carousel", "carousel", "School moments rolling along a film strip.", "deck", "slide", "light", ["chips"], s("library", "kids-football", "dance-function", "science-fair", "debate"), false, 5),
-  D(21, "stacked-cards", "Stacked Card Slider", "carousel", "Cards stacked in depth, the front one large.", "deck", "stack", "light", [], s("students-campus", "kids-football", "dance-function", "science-fair"), false, 4),
-  D(22, "hexagon-grid", "Hexagon Grid", "geometric", "Photos in a honeycomb with a tick list.", "grid", "fade", "dark", ["list"], s("students-campus", "debate", "science-fair", "kids-football", "dance-function"), false, 5),
-  D(23, "circular-wave", "Circular Wave", "motion", "A round photo with a dotted orbit and bold words.", "stage", "rotate", "light", [], s("library", "students-campus", "debate")),
-  D(24, "parallax-depth", "Parallax Depth", "cinematic", "Campus in depth with a handwritten headline.", "stage", "curtain", "dark", ["icons"], s("students-campus", "sports-finish", "library")),
-  D(25, "heritage-scroll", "Heritage Scroll", "heritage", "An unrolled scroll of values beside the campus.", "stage", "fade", "light", ["list"], s("students-campus", "library", "diwali-lanterns")),
-  D(26, "bento-tiles", "Bento Tiles", "experimental", "Colourful category tiles beside a student portrait.", "stage", "fade", "dark", ["icons"], s("debate", "science-team", "quiz")),
-  D(27, "watercolor-art", "Watercolor Art", "typography", "Soft watercolour washes behind a confident headline.", "stage", "fade", "light", [], s("students-campus", "spell-bee", "holi")),
-  D(28, "floating-icons", "Floating Icons", "student-life", "Students up front with a floating icon bar.", "stage", "fade", "dark", ["icons"], s("students-campus", "debate", "science-team")),
-  D(29, "brush-circle", "Brush Circle", "editorial", "Campus in a brushed gold circle.", "stage", "rotate", "light", [], s("library", "students-campus", "science-fair")),
-  D(30, "collage-overlay", "Collage Overlay", "student-life", "Overlapping tilted photos of every activity.", "grid", "fade", "light", [], s("science-fair", "kids-football", "dance-function", "students-campus", "sports-day"), false, 5),
-  D(31, "video-hero", "Video Hero", "cinematic", "A campus film with a play button.", "stage", "zoom", "dark", [], s("students-campus", "sports-finish", "library")),
-  D(32, "book-style", "Book Style", "heritage", "An open book: values on the left page, photos on the right.", "grid", "fade", "light", [], s("students-campus", "science-fair", "kids-football", "dance-function"), false, 4),
-  D(33, "stats-banner", "Stats Banner", "cinematic", "A photo banner with a bold numbers bar.", "stage", "zoom", "dark", ["stats"], s("debate", "students-campus", "science-team")),
-  D(34, "arch-frame", "Arch Frame", "heritage", "A sandstone arch framing the campus, icons below.", "stage", "fade", "light", ["icons"], s("students-campus", "library", "diwali-rangoli")),
-  D(35, "dual-panel", "Dual Panel", "geometric", "Words on colour beside three slanted photo panels.", "grid", "fade", "dark", [], s("science-fair", "kids-football", "dance-function"), false, 3),
-  D(36, "hexagon-cluster", "Hexagon Cluster", "geometric", "A cluster of hexagon photos with a tick list.", "grid", "fade", "light", ["list"], s("debate", "library", "science-fair", "kids-football", "students-campus", "dance-function"), false, 6),
-  D(37, "gradient-wave", "Gradient Wave", "motion", "A gold wave sweeping under the headline.", "stage", "slide", "dark", [], s("debate", "students-campus", "science-team")),
-  D(38, "leaf-shape", "Leaf Shape", "experimental", "Photos in leaf shapes for green campuses.", "grid", "fade", "light", [], s("students-campus", "kids-football", "science-fair"), false, 3),
-  D(39, "tech-modern", "Tech Modern", "experimental", "Neon lines and STEM icons for tech-led schools.", "stage", "fade", "dark", ["icons"], s("robotics", "science-team", "quiz")),
-  D(40, "artistic-brush", "Artistic Brush", "typography", "A painted brush stroke holding a performance photo.", "stage", "wipe", "light", ["icons"], s("dance-function", "cultural-fest", "holi")),
-  D(41, "achievement-showcase", "Achievement Showcase", "typography", "Trophies, results and awards up front.", "stage", "fade", "dark", ["stats"], s("sports-triumph", "spell-bee", "quiz")),
-  D(42, "diamond-grid", "Diamond Grid", "geometric", "Diamond tiles for every activity.", "grid", "fade", "light", [], s("kids-football", "debate", "science-fair", "students-campus", "sports-day"), false, 5),
-  D(43, "film-reel", "Film Reel", "carousel", "A curving reel of school moments.", "deck", "slide", "dark", [], s("kids-football", "library", "sports-day", "science-fair", "dance-function"), false, 5),
-  D(44, "triple-arch", "Triple Arch", "heritage", "Three arches: learn, grow, lead.", "grid", "fade", "light", [], s("library", "students-campus", "kids-football"), false, 3),
-  D(45, "motivational-journey", "Motivational Journey", "typography", "A dusk sky and a journey to the summit.", "stage", "zoom", "dark", [], s("sports-finish", "students-campus", "debate")),
-  D(46, "cinematic-storytelling", "Cinematic Storytelling", "cinematic", "Golden-hour campus storytelling.", "stage", "zoom", "dark", [], s("students-campus", "sports-day", "library")),
-  D(47, "polaroid-collage", "Polaroid Collage", "student-life", "Pinned instant photos of memories and milestones.", "grid", "fade", "light", [], s("science-fair", "kids-football", "dance-function", "students-campus"), false, 4),
-  D(48, "stats-with-student", "Stats with Student", "cinematic", "A student portrait beside a stats panel.", "stage", "fade", "dark", ["stats"], s("debate", "spell-bee", "science-team")),
-  D(49, "scroll-illustration", "Scroll & Illustration", "heritage", "A parchment scroll of vision beside the campus.", "stage", "fade", "light", [], s("students-campus", "library", "diwali-lanterns")),
-  D(50, "glassmorphism-cards", "Glassmorphism Cards", "experimental", "Glass cards fanned over a vivid gradient.", "deck", "stack", "dark", [], s("robotics", "science-team", "library"), false, 3),
-  D(51, "split-diagonal", "Split Diagonal", "motion", "A sports moment cut on a sharp diagonal.", "stage", "slide", "dark", [], s("kids-football", "sports-triumph", "football-match")),
-  D(52, "circular-hub", "Circular Hub", "experimental", "Campus at the centre, activities around it.", "stage", "rotate", "light", ["icons"], s("students-campus", "library", "science-fair")),
-  D(53, "floating-layers", "Floating Layers", "experimental", "Photos floating in tilted layers with a tick list.", "grid", "fade", "light", ["list"], s("science-fair", "debate", "kids-football", "students-campus"), false, 4),
-  D(54, "royal-heritage", "Royal Heritage", "heritage", "A royal arch at dusk with gold words.", "stage", "fade", "dark", ["icons"], s("students-campus", "diwali-lanterns", "library")),
+  D(10, "glassmorphism-modern", "Glassmorphism Modern", "experimental", "A frosted glass card over the photo, with your numbers along its foot.", "stage", "fade", "dark", ["stats"], s("students-campus", "debate", "science-team"), true),
+  D(11, "circular-focus", "Circular Focus", "geometric", "One large round photo ringed by smaller circles.", "grid", "fade", "light", [], s("science-fair", "kids-football", "dance-function", "students-campus"), true, 4),
+  D(12, "multi-panel", "Multi Panel", "carousel", "Three slanted panels, one for each part of school life.", "grid", "fade", "light", [], s("library", "kids-football", "dance-function", "science-team"), true, 3),
+  D(13, "vertical-slide", "Vertical Slide", "motion", "Tall numbered panels that rise into place.", "grid", "slide", "dark", [], s("debate", "sports-day", "cultural-fest", "robotics"), true, 3),
+  D(14, "masonry-gallery", "Masonry Gallery", "student-life", "A tick list beside a masonry wall of school photos.", "grid", "fade", "light", ["list"], s("students-campus", "debate", "kids-football", "science-fair", "library", "cultural-fest"), true, 6),
+  D(15, "curved-wave", "Curved Wave", "editorial", "The photo held in a sweeping wave, with icon cards under the words.", "stage", "wipe", "light", ["cards"], s("students-campus", "spell-bee", "holi"), true),
+  D(16, "split-content", "Split Content", "geometric", "A colour panel and the campus, split by a bright slanted band.", "stage", "slide", "dark", ["chips"], s("library", "science-team", "sports-triumph"), true),
+  D(17, "frame-texture", "Frame & Texture", "heritage", "A tilted, deckle-edged photo frame on warm paper.", "stage", "fade", "light", [], s("spell-bee", "library", "debate"), true),
+  D(18, "interactive-category", "Interactive Category", "student-life", "Tap a category and the photo changes to match.", "stage", "fade", "light", ["tabs"], s("robotics", "library", "sports-day", "quiz"), true),
+  D(19, "filmstrip", "Filmstrip", "carousel", "School moments rolling along a film strip.", "deck", "slide", "light", ["chips"], s("library", "kids-football", "dance-function", "science-fair", "debate"), true, 5),
+  D(20, "stacked-cards", "Stacked Cards", "carousel", "Photo cards stacked in depth, the front one large.", "deck", "stack", "light", [], s("students-campus", "kids-football", "dance-function", "science-fair"), true, 4),
+  D(21, "hexagon-grid", "Hexagon Grid", "geometric", "Photos in a honeycomb beside a tick list.", "grid", "fade", "dark", ["list"], s("students-campus", "debate", "science-fair", "kids-football", "dance-function"), true, 5),
+  D(22, "heritage-scroll", "Heritage Scroll", "heritage", "Your values on an unrolled scroll beside the campus.", "stage", "fade", "light", ["list"], s("students-campus", "library", "diwali-lanterns"), true),
+  D(23, "bento-tiles", "Bento Tiles", "experimental", "Bright category tiles over a student portrait.", "stage", "fade", "dark", ["cards"], s("debate", "science-team", "quiz"), true),
+  D(24, "book-style", "Book Style", "heritage", "An open book: the words on the left page, photos on the right.", "grid", "fade", "light", [], s("students-campus", "science-fair", "kids-football", "dance-function"), true, 3),
+  D(25, "stats-banner", "Stats Banner", "cinematic", "A photo banner with a bold bar of numbers.", "stage", "zoom", "dark", ["stats"], s("debate", "students-campus", "science-team"), true),
+  D(26, "arch-frame", "Arch Frame", "heritage", "A sandstone arch framing the words, the campus all around.", "stage", "fade", "light", ["cards"], s("students-campus", "library", "diwali-rangoli"), true),
+  D(27, "leaf-shape", "Leaf Shape", "experimental", "Photos in leaf shapes, for green campuses.", "grid", "fade", "light", [], s("students-campus", "kids-football", "science-fair", "sports-day"), true, 3),
+  D(28, "tech-modern", "Tech Modern", "experimental", "Neon lines and STEM cards for tech-led schools.", "stage", "fade", "dark", ["cards"], s("robotics", "science-team", "quiz"), true),
+  D(29, "achievement-showcase", "Achievement Showcase", "typography", "Your proudest moment in a spotlight, results beside it.", "stage", "fade", "dark", ["stats"], s("sports-triumph", "spell-bee", "quiz"), true),
+  D(30, "diamond-grid", "Diamond Grid", "geometric", "Diamond tiles for every activity.", "grid", "fade", "light", [], s("kids-football", "debate", "science-fair", "students-campus", "sports-day"), true, 5),
+  D(31, "triple-arch", "Triple Arch", "heritage", "Three carved arches over your campus and its people.", "grid", "fade", "light", [], s("library", "students-campus", "kids-football", "dance-function"), true, 3),
+  D(32, "polaroid-collage", "Polaroid Collage", "student-life", "Pinned instant photos of memories and milestones.", "grid", "fade", "light", [], s("science-fair", "kids-football", "dance-function", "students-campus"), true, 4),
+  D(33, "circular-hub", "Circular Hub", "experimental", "The campus at the centre, school life around it.", "stage", "fade", "light", ["orbit"], s("students-campus", "library", "science-fair"), true),
 ];
 
 const BY_ID = new Map(HERO_DESIGNS.map((d) => [d.id, d]));

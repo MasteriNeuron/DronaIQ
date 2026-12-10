@@ -42,7 +42,23 @@ export function HeroSlider({ count, interval = 6000, label, hindi, controls = tr
       el.setAttribute("aria-hidden", pos === 0 ? "false" : "true");
     });
     root.current?.setAttribute("data-ready", "true");
+    // Category buttons elsewhere in the hero (data-hd-go) show which photo is up.
+    root.current?.closest(".hd")?.querySelectorAll<HTMLElement>("[data-hd-go]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.hdGo) === index)));
   }, [index, count]);
+
+  // Category buttons rendered on the server outside the slider: a click shows their photo and stops autoplay taking it away.
+  useEffect(() => {
+    const hero = root.current?.closest(".hd");
+    if (!hero) return;
+    const onClick = (e: Event) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>("[data-hd-go]");
+      if (!b || !hero.contains(b)) return;
+      setPaused(true);
+      go(Number(b.dataset.hdGo), true);
+    };
+    hero.addEventListener("click", onClick);
+    return () => hero.removeEventListener("click", onClick);
+  }, [go]);
 
   // Autoplay: never with reduced motion, never in a hidden tab, never while held (hover/focus) or switched off.
   useEffect(() => {

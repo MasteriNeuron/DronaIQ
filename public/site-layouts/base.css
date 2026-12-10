@@ -8,7 +8,7 @@
 .site-root :focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
 .site-root [data-block]:not([data-block="hero"]) > section { padding-block: clamp(3rem, 6vw, 5.5rem); }
 .site-root [data-block] h2 { font-size: clamp(1.65rem, 3.2vw, 2.5rem); line-height: 1.15; letter-spacing: -0.015em; }
-.site-root [data-block="hero"] h1 { letter-spacing: -0.02em; }
+.site-root [data-block="hero"]:not(:has(.hd)) h1 { letter-spacing: -0.02em; }
 
 /* Hero artwork drawn from the palette (no image download) when the school has no photo yet. */
 .site-root .site-art {
@@ -21,15 +21,15 @@
 
 /* The old themes darken the bottom of the art; the new layouts draw their own. */
 .site-root .site-art::before { display: none; }
-.site-root [data-block="hero"] .site-hero-bg > div { padding-block: clamp(2.5rem, 5vw, 4.5rem); }
+.site-root [data-block="hero"]:not(:has(.hd)) .site-hero-bg > div { padding-block: clamp(2.5rem, 5vw, 4.5rem); }
 
 /* One orchestrated entrance: the hero text rises in, line by line. Everything else stays still. */
 @keyframes site-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-.site-root [data-block="hero"] #hero-h > * { animation: site-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.site-root [data-block="hero"] #hero-h > :nth-child(2) { animation-delay: calc(var(--tile-delay, 0s) + 0.08s); }
-.site-root [data-block="hero"] #hero-h > :nth-child(3) { animation-delay: calc(var(--tile-delay, 0s) + 0.16s); }
-.site-root [data-block="hero"] #hero-h > :nth-child(4) { animation-delay: calc(var(--tile-delay, 0s) + 0.24s); }
-.site-root [data-block="hero"] #hero-h > :nth-child(n+5) { animation-delay: calc(var(--tile-delay, 0s) + 0.3s); }
+.site-root [data-block="hero"]:not(:has(.hd)) #hero-h > * { animation: site-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.site-root [data-block="hero"]:not(:has(.hd)) #hero-h > :nth-child(2) { animation-delay: calc(var(--tile-delay, 0s) + 0.08s); }
+.site-root [data-block="hero"]:not(:has(.hd)) #hero-h > :nth-child(3) { animation-delay: calc(var(--tile-delay, 0s) + 0.16s); }
+.site-root [data-block="hero"]:not(:has(.hd)) #hero-h > :nth-child(4) { animation-delay: calc(var(--tile-delay, 0s) + 0.24s); }
+.site-root [data-block="hero"]:not(:has(.hd)) #hero-h > :nth-child(n+5) { animation-delay: calc(var(--tile-delay, 0s) + 0.3s); }
 
 /* Glass costs GPU time on small phones: plain surfaces there. */
 @media (max-width: 640px) {
@@ -46,9 +46,9 @@
 }
 
 /* Stat cards: long values (affiliation numbers) must never collide. */
-.site-root [data-block="hero"] dl dd { overflow-wrap: anywhere; min-width: 0; }
-.site-root [data-block="hero"] dl > div { min-width: 0; }
-@media (max-width: 639px) { .site-root [data-block="hero"] .surface-paper dd { font-size: 1.6rem; } }
+.site-root [data-block="hero"]:not(:has(.hd)) dl dd { overflow-wrap: anywhere; min-width: 0; }
+.site-root [data-block="hero"]:not(:has(.hd)) dl > div { min-width: 0; }
+@media (max-width: 639px) { .site-root [data-block="hero"]:not(:has(.hd)) .surface-paper dd { font-size: 1.6rem; } }
 /* Header buttons stay on one line. */
 .site-root > header a.site-btn, .site-root > header .site-btn { white-space: nowrap; }
 
@@ -353,5 +353,5 @@
 
 /* Numbers line up: serif faces default to old-style figures, which make "1730XXX" bounce. */
 .site-root { font-variant-numeric: lining-nums; }
-.site-root :is(.site-stat-float dd, [data-block="hero"] dd) { font-variant-numeric: lining-nums tabular-nums; }
-.site-root :is(.site-stat-float dd, [data-block="hero"] dd, [data-block="faculty"] .font-display) { font-family: var(--site-numerals, var(--site-display)); }
+.site-root :is(.site-stat-float dd, [data-block="hero"]:not(:has(.hd)) dd) { font-variant-numeric: lining-nums tabular-nums; }
+.site-root :is(.site-stat-float dd, [data-block="hero"]:not(:has(.hd)) dd, [data-block="faculty"] .font-display) { font-family: var(--site-numerals, var(--site-display)); }

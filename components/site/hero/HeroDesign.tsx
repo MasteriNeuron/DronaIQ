@@ -58,7 +58,18 @@ export function HeroDesign({ design, c, env }: { design: Design; c: BlockContent
           {c.subheadline ? <p className="hd-sub">{t(c.subheadline)}</p> : null}
           {design.extras.includes("chips") && labels.length ? <p className="hd-chips">{labels.map((l, i) => <span key={i}>{l}</span>)}</p> : null}
           {design.extras.includes("list") && labels.length ? <ul className="hd-list">{labels.map((l, i) => <li key={i}><Check aria-hidden />{l}</li>)}</ul> : null}
+          {design.extras.includes("cards") && labels.length ? (
+            <ul className="hd-cards">{labels.map((l, i) => { const Icon = iconFor(l); return <li key={i}><Icon aria-hidden /><span>{l}</span></li>; })}</ul>
+          ) : null}
+          {design.extras.includes("tabs") && labels.length ? (
+            <div className="hd-tabs" role="group" aria-label={hindi ? "श्रेणी चुनें" : "Choose a part of school life"}>
+              {labels.slice(0, photos.length).map((l, i) => { const Icon = iconFor(l); return <button key={i} type="button" className="hd-tab" data-hd-go={i} aria-pressed={i === 0}><Icon aria-hidden /><span>{l}</span></button>; })}
+            </div>
+          ) : null}
           {cta}
+          {design.extras.includes("stats") && c.stats.length ? (
+            <dl className="hd-stats">{c.stats.slice(0, 4).map((s, i) => <div key={i}><dt>{t(s.label)}</dt><dd>{s.value}</dd></div>)}</dl>
+          ) : null}
         </div>
 
         <HeroSlider count={photos.length} label={hindi ? "विद्यालय की तस्वीरें" : `${env.tenantName} photos`} hindi={hindi}>
@@ -71,14 +82,14 @@ export function HeroDesign({ design, c, env }: { design: Design; c: BlockContent
               </li>
             ))}
           </ul>
+          {design.extras.includes("orbit") && labels.length ? (
+            <ul className="hd-orbit">{labels.map((l, i) => { const Icon = iconFor(l); return <li key={i} data-i={i}><Icon aria-hidden /><span>{l}</span></li>; })}</ul>
+          ) : null}
         </HeroSlider>
       </div>
 
       {design.extras.includes("icons") && labels.length ? (
         <ul className="hd-icons">{labels.map((l, i) => { const Icon = iconFor(l); return <li key={i}><Icon aria-hidden /><span>{l}</span></li>; })}</ul>
-      ) : null}
-      {design.extras.includes("stats") && c.stats.length ? (
-        <dl className="hd-stats">{c.stats.map((s, i) => <div key={i}><dt>{t(s.label)}</dt><dd>{s.value}</dd></div>)}</dl>
       ) : null}
     </section>
   );

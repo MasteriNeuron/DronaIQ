@@ -1,0 +1,22 @@
+/* 31 Triple Arch: three carved arches, the tallest in the middle, the words centred beneath. */
+.site-root .hd-triple-arch { --arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'%3E%3Cpath d='M0 140V46C0 26 14 16 28 12C38 9 46 5 50 0C54 5 62 9 72 12C86 16 100 26 100 46V140Z'/%3E%3C/svg%3E"); }
+.site-root .hd-triple-arch .hd-backdrop { background: radial-gradient(60% 60% at 50% 30%, color-mix(in srgb, var(--accent) 10%, var(--bg)), var(--bg) 70%); }
+.site-root .hd-triple-arch .hd-inner { justify-items: center; text-align: center; gap: 1.4rem; }
+.site-root .hd-triple-arch .hd-copy { display: flex; flex-direction: column; align-items: center; }
+.site-root .hd-triple-arch .hd-title { font-weight: 600; font-size: clamp(2rem, 4.2vw, 3.4rem); max-width: 20ch; }
+.site-root .hd-triple-arch .hd-accent { font-style: italic; }
+.site-root .hd-triple-arch .hd-rule { margin-inline: auto; width: 6rem; height: 2px; background: var(--accent); }
+.site-root .hd-triple-arch .hd-sub { margin-inline: auto; }
+.site-root .hd-triple-arch .hd-ctas { justify-content: center; margin-top: 1.2rem; }
+.site-root .hd-triple-arch .hd-media { order: -1; width: 100%; max-width: 56rem; }
+.site-root .hd-triple-arch .hd-slides { display: grid; grid-template-columns: 1fr 1.25fr 1fr; align-items: end; gap: 0.6rem; height: 14rem; filter: drop-shadow(3px 0 0 var(--accent)) drop-shadow(-3px 0 0 var(--accent)) drop-shadow(0 -3px 0 var(--accent)) drop-shadow(0 14px 18px rgb(0 0 0 / 0.25)); }
+.site-root .hd-triple-arch .hd-slide:is([data-k="0"], [data-k="1"], [data-k="2"]) { display: block; border-radius: 0; -webkit-mask: var(--arch) center / 100% 100% no-repeat; mask: var(--arch) center / 100% 100% no-repeat; }
+.site-root .hd-triple-arch .hd-slide[data-k="0"] { grid-column: 1; height: 82%; }
+.site-root .hd-triple-arch .hd-slide[data-k="1"] { grid-column: 2; height: 100%; }
+.site-root .hd-triple-arch .hd-slide[data-k="2"] { grid-column: 3; height: 82%; }
+.site-root .hd-triple-arch .hd-cap { display: none; }
+@media (min-width: 900px) {
+  .site-root .hd-triple-arch .hd-inner { padding-top: 2rem; gap: 1.2rem; }
+  .site-root .hd-triple-arch .hd-slides { height: 20rem; gap: 1.4rem; }
+  .site-root .hd-triple-arch .hd-announce { margin-bottom: 0.6rem; }
+}

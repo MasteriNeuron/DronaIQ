@@ -6,10 +6,18 @@ import { HERO_CATEGORIES, HERO_DESIGNS, READY_HEROES, readyHero } from "@/lib/si
 const pub = (p: string) => join(process.cwd(), "public", p);
 
 describe("hero design library", () => {
-  it("lists 54 designs with unique ids and numbers 1 to 54", () => {
-    expect(HERO_DESIGNS).toHaveLength(54);
-    expect(new Set(HERO_DESIGNS.map((d) => d.id)).size).toBe(54);
-    expect(HERO_DESIGNS.map((d) => d.n)).toEqual(Array.from({ length: 54 }, (_, i) => i + 1));
+  it("lists 33 designs with unique ids, numbered 1 to 33, all built", () => {
+    expect(HERO_DESIGNS).toHaveLength(33);
+    expect(new Set(HERO_DESIGNS.map((d) => d.id)).size).toBe(33);
+    expect(HERO_DESIGNS.map((d) => d.n)).toEqual(Array.from({ length: 33 }, (_, i) => i + 1));
+    expect(READY_HEROES).toHaveLength(33);
+  });
+  it("gives tile and deck designs enough tiles, and never uses the old classroom photo", () => {
+    for (const d of HERO_DESIGNS) {
+      if (d.mode !== "stage") expect(d.visible, d.id).toBeGreaterThan(1);
+      expect(d.samples.length, d.id).toBeGreaterThan(2);
+      expect(d.samples.some((x) => x.includes("classroom")), d.id).toBe(false);
+    }
   });
   it("uses all nine categories", () => {
     const used = new Set(HERO_DESIGNS.map((d) => d.category));
@@ -29,7 +37,8 @@ describe("hero design library", () => {
   });
   it("only renders designs that are built", () => {
     expect(readyHero("cinematic-fullscreen")?.n).toBe(1);
-    expect(readyHero("glassmorphism-modern")).toBeUndefined();
+    expect(readyHero("circular-hub")?.n).toBe(33);
+    expect(readyHero("video-hero")).toBeUndefined();
     expect(readyHero("nope")).toBeUndefined();
     expect(readyHero(undefined)).toBeUndefined();
   });

@@ -1,0 +1,25 @@
+/* 29 Achievement Showcase: the proudest moment in a gold spotlight on a podium, the results in cards beside it. */
+.site-root .hd-achievement-showcase { --gold: color-mix(in srgb, var(--pop1) 55%, #f5c542); background: color-mix(in srgb, var(--primary) 70%, #04060f); }
+.site-root .hd-achievement-showcase .hd-backdrop { background:
+  radial-gradient(35% 50% at 55% 45%, color-mix(in srgb, var(--gold) 26%, transparent), transparent 70%),
+  radial-gradient(1.5px 1.5px at 20% 30%, rgb(255 255 255 / 0.6), transparent), radial-gradient(1.5px 1.5px at 70% 15%, rgb(255 255 255 / 0.5), transparent),
+  radial-gradient(1.5px 1.5px at 85% 70%, rgb(255 255 255 / 0.5), transparent), radial-gradient(1.5px 1.5px at 40% 80%, rgb(255 255 255 / 0.4), transparent),
+  linear-gradient(160deg, color-mix(in srgb, var(--primary) 55%, #04060f), color-mix(in srgb, var(--primary) 80%, #000)); }
+.site-root .hd-achievement-showcase .hd-accent { color: var(--gold); }
+.site-root .hd-achievement-showcase .hd-btn { color: #1a1300; background: var(--gold); }
+.site-root .hd-achievement-showcase .hd-media { height: 18rem; margin: 0.5rem 0.5rem 1.6rem; }
+.site-root .hd-achievement-showcase .hd-slides { overflow: hidden; border-radius: 1.4rem; box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 60%, transparent), 0 30px 60px -30px rgb(0 0 0 / 0.9); }
+.site-root .hd-achievement-showcase .hd-frame { display: block; position: absolute; left: 8%; right: 8%; bottom: -1.2rem; height: 1.6rem; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 70%, transparent), transparent); }
+.site-root .hd-achievement-showcase .hd-stats { gap: 0.7rem; }
+.site-root .hd-achievement-showcase .hd-stats div { padding: 0.8rem 1rem; border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); border-radius: 1rem; background: rgb(255 255 255 / 0.05); }
+.site-root .hd-achievement-showcase .hd-stats dd { color: var(--gold); }
+.site-root .hd-achievement-showcase .hd-cap { left: 50%; bottom: 1rem; transform: translateX(-50%); white-space: nowrap; }
+@media (min-width: 1000px) {
+  .site-root .hd-achievement-showcase .hd-inner { grid-template-columns: 1fr 1fr 13rem; column-gap: 2.4rem; row-gap: 0; align-items: center; align-content: center; min-height: clamp(36rem, 84svh, 48rem); }
+  .site-root .hd-achievement-showcase .hd-copy { display: contents; }
+  .site-root .hd-achievement-showcase .hd-copy > * { grid-column: 1; position: relative; z-index: 2; }
+  .site-root .hd-achievement-showcase .hd-announce { justify-self: start; }
+  .site-root .hd-achievement-showcase .hd-media { grid-column: 2; grid-row: 1 / span 8; height: min(30rem, 66vh); margin: 0; }
+  .site-root .hd-achievement-showcase .hd-stats { grid-column: 3; grid-row: 1 / span 8; grid-template-columns: 1fr; margin: 0; }
+  .site-root .hd-achievement-showcase .hd-title { font-size: clamp(2.2rem, 3.6vw, 3.4rem); }
+}

@@ -1,0 +1,18 @@
+/* 32 Polaroid Collage: instant photos with handwritten captions, taped to the page at easy angles. */
+.site-root .hd-polaroid-collage .hd-backdrop { background: radial-gradient(1px 1px at 50% 50%, color-mix(in srgb, var(--primary) 18%, transparent) 50%, transparent 51%) 0 0 / 1.4rem 1.4rem, radial-gradient(50% 60% at 80% 40%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), var(--bg); }
+.site-root .hd-polaroid-collage .hd-title { max-width: 11ch; }
+.site-root .hd-polaroid-collage .hd-media { width: 100%; max-width: 36rem; justify-self: center; }
+.site-root .hd-polaroid-collage .hd-slides { aspect-ratio: 1 / 0.92; }
+.site-root .hd-polaroid-collage .hd-slide:is([data-k="0"], [data-k="1"], [data-k="2"], [data-k="3"]) { display: block; position: absolute; width: 46%; height: auto; aspect-ratio: 0.86; border-radius: 0.2rem; background: #fff; box-shadow: 0 16px 30px -16px rgb(0 0 0 / 0.45); overflow: visible; }
+.site-root .hd.hd-polaroid-collage .hd-img { inset: 0.55rem 0.55rem 2.6rem !important; width: calc(100% - 1.1rem) !important; height: calc(100% - 3.15rem) !important; }
+.site-root .hd-polaroid-collage .hd-slide::before { content: ""; position: absolute; z-index: 3; left: 50%; top: -0.6rem; width: 4.2rem; height: 1.3rem; transform: translateX(-50%) rotate(-3deg); background: color-mix(in srgb, var(--accent) 35%, rgb(255 255 255 / 0.6)); box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
+.site-root .hd-polaroid-collage .hd-slide[data-k="0"] { left: 2%; top: 3%; transform: rotate(-6deg); z-index: 2; }
+.site-root .hd-polaroid-collage .hd-slide[data-k="1"] { left: 52%; top: 0; transform: rotate(5deg); z-index: 1; }
+.site-root .hd-polaroid-collage .hd-slide[data-k="2"] { left: 8%; top: 47%; transform: rotate(3deg); z-index: 3; }
+.site-root .hd-polaroid-collage .hd-slide[data-k="3"] { left: 52%; top: 45%; transform: rotate(-4deg); z-index: 4; }
+.site-root .hd-polaroid-collage .hd-cap { left: 0.55rem; right: 0.55rem; bottom: 0.55rem; padding: 0; overflow: hidden; text-align: center; white-space: nowrap; text-overflow: ellipsis; font-family: var(--site-display); font-style: italic; font-size: 0.85rem; font-weight: 600; color: #2b2b2b; background: none; }
+@media (min-width: 900px) {
+  .site-root .hd-polaroid-collage .hd-inner { grid-template-columns: 0.9fr 1.1fr; align-items: center; min-height: clamp(34rem, 80svh, 46rem); }
+  .site-root .hd-polaroid-collage .hd-cap { font-size: 1rem; }
+}
+.site-root .hd.hd-polaroid-collage .hd-ctl { margin-top: 2.2rem; }

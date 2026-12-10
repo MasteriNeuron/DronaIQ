@@ -1,0 +1,17 @@
+/* 15 Curved Wave: the photo held in a sweeping wave with a colour ribbon on its edge, icon cards under the words. */
+.site-root .hd-curved-wave { --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100V84C70 100 38 74 0 94Z'/%3E%3C/svg%3E"); }
+.site-root .hd-curved-wave .hd-backdrop { background: radial-gradient(50% 60% at 0 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), var(--bg); }
+.site-root .hd-curved-wave .hd-inner { position: static; padding-top: 0; }
+.site-root .hd-curved-wave .hd-media { order: -1; height: 17rem; margin: 0 -1rem; }
+.site-root .hd-curved-wave .hd-slides { -webkit-mask: var(--wave) center / 100% 100% no-repeat; mask: var(--wave) center / 100% 100% no-repeat; }
+.site-root .hd-curved-wave .hd-frame { display: block; position: absolute; inset: 0.7rem 0 -0.7rem; background: linear-gradient(90deg, var(--primary), var(--accent)); -webkit-mask: var(--wave) center / 100% 100% no-repeat; mask: var(--wave) center / 100% 100% no-repeat; }
+.site-root .hd-curved-wave .hd-cap { display: none; }
+.site-root .hd-curved-wave .hd-ctl { justify-content: flex-end; right: 1rem; left: auto; top: 1rem; bottom: auto; }
+@media (min-width: 900px) {
+  .site-root .hd-curved-wave { --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M24 0C6 26 30 58 10 100H100V0Z'/%3E%3C/svg%3E"); min-height: clamp(36rem, 84svh, 48rem); display: grid; }
+  .site-root .hd-curved-wave .hd-inner { align-content: center; padding: 4rem 1.5rem; }
+  .site-root .hd-curved-wave .hd-copy { max-width: min(32rem, 44%); }
+  .site-root .hd-curved-wave .hd-media { position: absolute; top: 0; bottom: 0; right: 0; width: 60%; height: auto; margin: 0; }
+  .site-root .hd-curved-wave .hd-frame { inset: 0 0 0 -1.1rem; }
+  .site-root .hd-curved-wave .hd-ctl { top: auto; bottom: 2rem; right: 2rem; }
+}
