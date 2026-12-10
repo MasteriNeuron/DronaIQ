@@ -87,6 +87,7 @@ export const PAGE_SEO: Record<string, PageSeo> = {
 
   // modules
   "/platform/admission-management": { title: "Admission Management Software for Schools", keywords: ["admission management software", "school admission CRM", "online admission system for schools", "enquiry management school"] },
+  "/platform/school-magazine-studio": { title: "School Magazine Design & Social Media Management for Schools", keywords: ["school magazine design", "school newsletter", "school social media management", "school LinkedIn page", "school annual magazine India"] },
   "/platform/role-portals": { title: "Principal, Teacher, Student & Parent Portals", keywords: ["parent portal for schools", "teacher portal", "student portal", "school parent app India"] },
   "/platform/student-management": { title: "Student Information System for Schools", keywords: ["student information system", "student records software", "school student database", "SIS India"] },
   "/platform/attendance-management": { title: "School Attendance Management Software", keywords: ["school attendance software", "student attendance system", "staff attendance app", "biometric attendance school"] },

@@ -65,6 +65,7 @@ const FOOT: { title: string; links: [string, string][] }[] = [
       ["Ops Early-Warning", "/platform/ops-intelligence"],
       ["ClearPay & Fees", "/platform/fee-management"],
       ["Admissions & CRM", "/platform/admission-management"],
+      ["Magazine & Social Studio", "/platform/school-magazine-studio"],
       ["Aurora Website Demo", "/demo/school"],
       ["Integrations", "/integrations"],
     ],

@@ -1,4 +1,4 @@
-import { BookOpen, Bot, Brain, ClipboardList, Compass, FileCheck, Globe, GraduationCap, HelpCircle, Landmark, LayoutDashboard, LifeBuoy, Lock, Radar, Receipt, Route, Sparkles, UserCheck, UserPlus, Users, Wallet, type LucideIcon } from "lucide-react";
+import { BookOpen, Bot, Newspaper, Brain, ClipboardList, Compass, FileCheck, Globe, GraduationCap, HelpCircle, Landmark, LayoutDashboard, LifeBuoy, Lock, Radar, Receipt, Route, Sparkles, UserCheck, UserPlus, Users, Wallet, type LucideIcon } from "lucide-react";
 
 /**
  * The marketing menu content as plain data. It lives outside any "use client" file so the server-rendered header and the client
@@ -41,6 +41,7 @@ export const WEBSITES_NAV: NavItem[] = [
   { href: "/websites/school-website-builder", label: "Website & Admissions CMS", desc: "Publish notices, galleries & forms in-house.", icon: Globe },
   { href: "/websites/themes", label: "Classic 5 Themes", desc: "Compare Evergreen, Royal Ivory, Gurukul, Linear & Scholar.", icon: Landmark },
   { href: "/websites/cbse-disclosure-websites", label: "CBSE Appendix IX", desc: "Mandatory disclosure with document expiry alerts.", icon: FileCheck },
+  { href: "/platform/school-magazine-studio", label: "Magazine & Social Studio", desc: "School magazine, newsletters and social pages.", icon: Newspaper, badge: "Add-on" },
 ];
 
 export const PHILOSOPHY_NAV: NavItem[] = [
