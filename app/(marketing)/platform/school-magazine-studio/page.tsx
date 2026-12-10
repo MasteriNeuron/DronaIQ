@@ -71,9 +71,9 @@ export default function MagazineStudioPage() {
             </ul>
           </div>
           <div className="mz-stack" aria-label="Sample magazine covers">
-            {hero[1] && <MagazineCover style={hero[1]} className="mz-stack-back" masthead="The Chronicle" issue="Alumni Edition" headline="Fifty years of friendships" chip="Alumni" photo={{ src: "/photos/school/dance-function.webp", alt: "" }} />}
-            {hero[2] && <MagazineCover style={hero[2]} className="mz-stack-mid" masthead="Little Lotus" issue="Term Newsletter" headline="Our first science fair" chip="Junior wing" photo={{ src: "/photos/school/science-fair.webp", alt: "" }} />}
-            {hero[0] && <MagazineCover style={hero[0]} className="mz-stack-front" masthead="The Chronicle" headline="Where curiosity becomes character" chip="Annual Day special" photo={{ src: "/photos/school/students-campus.webp", alt: "" }} priority />}
+            {hero[1] && <MagazineCover look={hero[1]} className="mz-stack-back" masthead="The Chronicle" issue="Alumni Edition" headline="Fifty years of friendships" chip="Alumni" photo={{ src: "/photos/school/dance-function.webp", alt: "" }} />}
+            {hero[2] && <MagazineCover look={hero[2]} className="mz-stack-mid" masthead="Little Lotus" issue="Term Newsletter" headline="Our first science fair" chip="Junior wing" photo={{ src: "/photos/school/science-fair.webp", alt: "" }} />}
+            {hero[0] && <MagazineCover look={hero[0]} className="mz-stack-front" masthead="The Chronicle" headline="Where curiosity becomes character" chip="Annual Day special" photo={{ src: "/photos/school/students-campus.webp", alt: "" }} priority />}
           </div>
         </div>
       </section>
@@ -119,7 +119,7 @@ export default function MagazineStudioPage() {
                 <ul className="mz-grid">
                   {list.map((s) => (
                     <li key={s.id} className={`mz-${s.id}`}>
-                      <MagazineCover style={s} headline="Where curiosity becomes character" chip={mood === "Dark" ? "Special edition" : undefined} />
+                      <MagazineCover look={s} headline="Where curiosity becomes character" chip={mood === "Dark" ? "Special edition" : undefined} />
                       <p className="mz-name">{s.name}</p>
                       <p className="mz-meta">{s.font.heading} and {s.font.body}{s.font.hindi ? <span className="mz-hi"><Languages aria-hidden />Hindi</span> : null}</p>
                       <p className="mz-dots" aria-hidden><i className="d1" /><i className="d2" /><i className="d3" /><i className="d4" /><i className="d5" /></p>

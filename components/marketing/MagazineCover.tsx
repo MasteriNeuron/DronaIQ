@@ -6,12 +6,12 @@ import type { MagazineStyle } from "@/lib/magazine/styles";
  * public/magazine/magazine.css, so no inline styles are needed. With a photo it is a full cover; without,
  * a light abstract cover for the style gallery.
  */
-export function MagazineCover({ style, masthead = "The Chronicle", issue = "Annual Magazine", year = "2026–27", headline, chip, photo, priority = false, className = "" }: {
-  style: MagazineStyle; masthead?: string; issue?: string; year?: string; headline: string; chip?: string;
+export function MagazineCover({ look, masthead = "The Chronicle", issue = "Annual Magazine", year = "2026–27", headline, chip, photo, priority = false, className = "" }: {
+  look: MagazineStyle; masthead?: string; issue?: string; year?: string; headline: string; chip?: string;
   photo?: { src: string; alt: string }; priority?: boolean; className?: string;
 }) {
   return (
-    <div className={`mz-cover mz-${style.id} ${className}`} role="img" aria-label={`${style.name} magazine cover: ${headline}`}>
+    <div className={`mz-cover mz-${look.id} ${className}`} role="img" aria-label={`${look.name} magazine cover: ${headline}`}>
       <div className="mz-band" aria-hidden><span className="mz-seal">DPS</span><span className="mz-mast">{masthead}</span></div>
       <div className="mz-issue" aria-hidden><span>{issue}</span><span>{year}</span></div>
       <div className="mz-art" aria-hidden>
