@@ -123,7 +123,7 @@ export function buildSystemPrompt(o: { context: EklavyaContext; firstName: strin
   const chosen = [...docs.filter((d) => d.id !== "pricing"), ...(/(price|pricing|cost|plan|fee|₹|rupee|charge|trial|quote|budget|kitna|paisa)/i.test(o.question) || o.context === "pricing" ? [pricing] : [])];
   const core = [
     `DronaIQ in short: a School Operating System for Indian K-12 schools (CBSE, ICSE, State, IB) with a school website, a staff admin console at /dashboard, and four role portals (Principal, Teacher, Student, Parent).`,
-    `Start: [Start free trial](/signup) (Google or email) → set up the school in three steps → ${TRIAL_DAYS}-day free trial with the school website at your-school.dronaiq.in. Live demo: [/demo](/demo). Book a demo: [contact](/company/contact). Full FAQ: [/faq](/faq).`,
+    `Start: [Start free trial](/signup) (Google or email) → set up the school in three steps → ${TRIAL_DAYS}-day free trial with the school website at dronaiq.in/s/your-school. Live demo: [/demo](/demo). Book a demo: [contact](/company/contact). Full FAQ: [/faq](/faq).`,
     `Price summary: annual plans from ₹${PLANS.website.offerYearly!.toLocaleString("en-IN")} (website) and ₹${PLANS.foundation.offerYearly!.toLocaleString("en-IN")} (full ERP, up to 400 students) a year; Growth ₹${PLANS.growth.offerYearly!.toLocaleString("en-IN")}; Scholar Pro ₹${PLANS.scholar_pro.offerYearly!.toLocaleString("en-IN")}. Upgrades from Plan & Billing in the dashboard.`,
     `Support: ${SUPPORT_EMAIL}.`,
   ];

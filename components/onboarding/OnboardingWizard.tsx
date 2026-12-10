@@ -116,8 +116,8 @@ export function OnboardingWizard({ initialName, askContact }: { initialName: str
           <div>
             <label className="block text-sm font-medium" htmlFor="sub">Your web address</label>
             <div className="mt-1 flex items-center gap-1">
+              <span className="shrink-0 text-sm text-adm-mute">dronaiq.in/s/</span>
               <input id="sub" value={v.slug} onChange={(e) => { touched.current = true; set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")); }} className={input + " mt-0"} aria-describedby="sub-h" />
-              <span className="shrink-0 text-sm text-adm-mute">.dronaiq.in</span>
             </div>
             <p id="sub-h" role="status" className={`mt-1 text-xs ${slug.state === "ok" ? "text-emerald-700" : slug.state === "checking" || slug.state === "idle" ? "text-adm-mute" : "text-red-700"}`}>{hint}</p>
           </div>
@@ -153,7 +153,7 @@ export function OnboardingWizard({ initialName, askContact }: { initialName: str
             <div><dt className="text-adm-mute">School</dt><dd className="font-medium">{v.schoolName}</dd></div>
             <div><dt className="text-adm-mute">Location</dt><dd className="font-medium">{v.city}, {v.district && v.district !== v.city ? `${v.district}, ` : ""}{v.state} {v.pin}</dd></div>
             <div><dt className="text-adm-mute">Board · strength</dt><dd className="font-medium">{v.board} · {v.strength}</dd></div>
-            <div><dt className="text-adm-mute">Website</dt><dd className="font-medium">{v.slug}.dronaiq.in</dd></div>
+            <div><dt className="text-adm-mute">Website</dt><dd className="font-medium">dronaiq.in/s/{v.slug}</dd></div>
           </dl>
           <p className="text-sm text-adm-mute">We will build your full school website and start your 14-day free trial. No card needed.</p>
           {s.message ? <p role="alert" className="text-sm text-red-700">{s.message}</p> : null}

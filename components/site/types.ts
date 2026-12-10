@@ -4,6 +4,8 @@ import type { MediaRecord } from "@/lib/gallery/guard";
 
 export interface BlockEnv {
   tenantId: string;
+  /** Sent with forms posted from the platform host (/s/<slug>), where the host alone does not name the school. */
+  tenantSlug?: string;
   tenantName: string;
   lang: Lang;
   /** Raw query params, used for server-side tab/filter state (zero client JS). */
@@ -15,7 +17,7 @@ export interface BlockEnv {
   navPages: { slug: string; title: string }[];
   whatsappNumber?: string;
   enquiryStatus?: string;
-  /** "" on a school's own host; "/demo" when the sandbox is served from the platform host. */
+  /** "" on a school's own host; "/s/<slug>" for a school, or "/demo" for the sandbox, served from the platform host. */
   sitePrefix?: string;
   demo?: boolean;
 }

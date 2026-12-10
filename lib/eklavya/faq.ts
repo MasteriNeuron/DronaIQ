@@ -41,7 +41,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         id: "start-trial",
         q: "How do I start the free trial?",
-        a: `Choose [Start free trial](/signup), sign up with Google or your work email, then set up your school in three short steps: your school (name, city, board, size and your web address), choose a look for your website, and launch. Your school gets its own website at your-school.dronaiq.in and a ${TRIAL_DAYS}-day free trial. No card is needed to start.`,
+        a: `Choose [Start free trial](/signup), sign up with Google or your work email, then set up your school in three short steps: your school (name, city, board, size and your web address), choose a look for your website, and launch. Your school gets its own website at dronaiq.in/s/your-school and a ${TRIAL_DAYS}-day free trial. No card is needed to start.`,
       },
       {
         id: "trial-includes",
@@ -157,7 +157,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         id: "website-address",
         q: "What will my school website's address be?",
-        a: "You choose it during set-up: your-school.dronaiq.in. Your own domain (for example www.yourschool.edu.in) can be connected later; [contact us](/company/contact) and we will help you verify it.",
+        a: "You choose it during set-up: dronaiq.in/s/your-school. Your own domain (for example www.yourschool.edu.in) can be connected later; [contact us](/company/contact) and we will help you verify it.",
       },
       {
         id: "themes",

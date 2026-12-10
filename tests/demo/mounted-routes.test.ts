@@ -54,7 +54,7 @@ describe("the public microsite reads only what a stranger may see", () => {
     expect(canServePublicSite(t({ status: "suspended" }), "t1")).toBe(false);
     expect(canServePublicSite(t(), "t2")).toBe(false);          // the host belongs to another school
     expect(canServePublicSite(t(), "t1")).toBe(true);
-    expect(canServePublicSite(t(), null)).toBe(false);          // platform host: a real school is not readable by guessing its slug
+    expect(canServePublicSite(t(), null)).toBe(true);           // platform host: every live school is public at dronaiq.in/s/<slug>
     expect(canServePublicSite(t({ brandConfig: { demo: true } }), null)).toBe(true);
     expect(canServePublicSite(t({ status: "suspended", brandConfig: { demo: true } }), null)).toBe(false);
   });

@@ -38,7 +38,7 @@ export function InteractiveThemeStage({ dark = true }: { dark?: boolean }) {
       <div className="dq-paper overflow-hidden rounded-2xl">
         <div className="flex items-center gap-2 border-b border-dq-navy/10 bg-dq-ivory px-4 py-3">
           <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" /><span className="h-2.5 w-2.5 rounded-full bg-amber-300/90" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-500/70" />
-          <span className="tabular ml-3 flex-1 truncate rounded-md bg-white px-3 py-1 text-xs text-dq-charcoal/70 ring-1 ring-dq-navy/10">demo-cbse.dronaiq.in</span>
+          <span className="tabular ml-3 flex-1 truncate rounded-md bg-white px-3 py-1 text-xs text-dq-charcoal/70 ring-1 ring-dq-navy/10">dronaiq.in/s/demo-cbse</span>
         </div>
         <div data-theme={id} className="dq-theme-stage bg-bg text-fg">
           <div className="flex items-center justify-between bg-primary px-6 py-3.5 text-on-primary">

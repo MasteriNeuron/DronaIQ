@@ -105,6 +105,7 @@ Required:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon key (build time) |
 | `SUPABASE_SERVICE_ROLE_KEY` | service-role key. Server only. |
 | `PLATFORM_ROOT_DOMAIN` | `dronaiq.in` |
+| `SCHOOL_SUBDOMAINS` | leave unset on MilesWeb: school websites are served at `dronaiq.in/s/<school>` because shared hosting has no wildcard subdomain. Set `1` only on hosting with `*.dronaiq.in` pointed at the app, to use `<school>.dronaiq.in` instead. |
 | `NEXT_PUBLIC_PLATFORM_URL` | `https://dronaiq.in` (build time) |
 | `NEXT_PUBLIC_DEMO_URL` | `https://demo-cbse.dronaiq.in` (build time) |
 | `TRUSTED_PROXY_HOPS` | `1`. Requires that a proxy in front of Node **appends** the real client IP to `X-Forwarded-For`. If none does, rate limits and audit IP hashes fall into one shared "unknown" bucket (safe but coarse). Never set it higher than the number of proxies you really have. |
