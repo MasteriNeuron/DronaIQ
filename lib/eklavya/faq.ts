@@ -81,6 +81,11 @@ export const FAQ_GROUPS: FaqGroup[] = [
         a: `Each plan includes the one before it. ${priced.map((p) => `${p.name}: ${p.highlights.filter((h) => !h.startsWith("Everything in")).join("; ")}`).join(". ")}.`,
       },
       {
+        id: "magazine-studio",
+        q: "Can DronaIQ make our school magazine and handle our social media pages?",
+        a: "Yes, as an optional add-on priced separately from your plan. Our editors design your annual magazine and termly newsletters in one of 56 professional styles, and keep your school's LinkedIn, Facebook, Instagram, YouTube, X and Google Business Profile pages active on a planned calendar. Your school owns every account, nothing is posted without the principal's approval, and only photos with parental consent are used. You get a written quote before any work starts. [See the Magazine & Social Studio](/platform/school-magazine-studio)",
+      },
+      {
         id: "add-ons",
         q: "What extras are there, and what do they cost?",
         a: `${EXTRAS.map((x) => `${x.name}: ${x.price}`).join("; ")}. A single module outside your plan can also be added on request. [See the pricing page](/pricing)`,
