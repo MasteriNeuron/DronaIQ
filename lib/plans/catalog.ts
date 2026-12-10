@@ -48,7 +48,7 @@ export const PLANS: Readonly<Record<PlanId, Plan>> = {
     id: "website", name: "Website + Admissions", maxStudents: null, standardYearly: 6_999, offerYearly: 6_999,
     tagline: "A CBSE-ready school website with online admission enquiries.",
     plugins: WEBSITE,
-    highlights: ["School website, 5 themes, Hindi + English", "CBSE Appendix IX disclosure with expiry reminders", "Admission enquiry pipeline", "DPDP consent vault"],
+    highlights: ["School website, 12 layouts and 120 palettes, Hindi + English", "CBSE Appendix IX disclosure with expiry reminders", "Admission enquiry pipeline", "DPDP consent vault"],
   },
   foundation: {
     id: "foundation", name: "Foundation", maxStudents: 400, standardYearly: 39_999, offerYearly: 35_999,

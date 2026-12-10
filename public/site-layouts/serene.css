@@ -4,7 +4,7 @@
 .site-root[data-layout="serene"] h1, .site-root[data-layout="serene"] h2 { font-weight: 500; }
 .site-root[data-layout="serene"] [data-block="hero"] h1 { font-size: clamp(2.5rem, 5.8vw, 4.4rem); line-height: 1.08; }
 .site-root[data-layout="serene"] [data-block] h2 { font-style: italic; }
-.site-root[data-layout="serene"] [data-block] > section { padding-block: clamp(3.5rem, 8vw, 7rem); }
+.site-root[data-layout="serene"] [data-block] > section:not(.site-photo-hero) { padding-block: clamp(3.5rem, 8vw, 7rem); }
 .site-root[data-layout="serene"] .site-hero-bg { background: radial-gradient(60% 70% at 85% 20%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%), radial-gradient(50% 60% at 0% 90%, color-mix(in srgb, var(--secondary) 18%, transparent), transparent 70%); }
 .site-root[data-layout="serene"] .site-orb { opacity: 0.6; }
 .site-root[data-layout="serene"] [data-block="hero"] .aspect-\[4\/5\] { border-radius: 999px 999px 2rem 2rem; box-shadow: 0 40px 80px -40px color-mix(in srgb, var(--primary) 45%, transparent); animation: serene-float 9s ease-in-out infinite; }
@@ -19,8 +19,6 @@
 .site-root[data-layout="serene"] > footer { border-radius: 2.5rem 2.5rem 0 0; }
 
 /* ── v2: neumorphism and soft halos ── */
-.site-root[data-layout="serene"] .site-media-frame { border-radius: 12rem 12rem 2.5rem 2.5rem; box-shadow: 18px 18px 40px color-mix(in srgb, var(--primary) 16%, transparent), -18px -18px 40px rgb(255 255 255 / 0.9); }
-.site-root[data-layout="serene"] .site-media-deco { inset: -10% -14% auto auto; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--pop1) 55%, transparent), transparent); filter: blur(8px); opacity: 0.6; }
 @keyframes serene-float { to { transform: translate(-10%, 12%) scale(1.1); } }
 .site-root[data-layout="serene"] .site-stat-float dl, .site-root[data-layout="serene"] .site-vm > div, .site-root[data-layout="serene"] .site-facilities li { border: 0; background: var(--bg); box-shadow: 12px 12px 28px color-mix(in srgb, var(--primary) 12%, transparent), -12px -12px 28px rgb(255 255 255 / 0.95); backdrop-filter: none; }
 .site-root[data-layout="serene"] .site-feature-row svg { border-radius: 999px; background: var(--bg); box-shadow: 6px 6px 14px color-mix(in srgb, var(--primary) 14%, transparent), -6px -6px 14px #fff; }

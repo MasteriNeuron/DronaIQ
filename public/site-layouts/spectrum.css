@@ -19,8 +19,6 @@
 
 /* ── v2: clean frame with a colour band behind ── */
 .site-root[data-layout="spectrum"] .site-hero-glow { background: linear-gradient(115deg, transparent 62%, color-mix(in srgb, var(--accent) 9%, transparent) 62%); }
-.site-root[data-layout="spectrum"] .site-media-frame { border-radius: 0.9rem; box-shadow: 0 34px 60px -34px color-mix(in srgb, var(--primary) 70%, transparent); }
-.site-root[data-layout="spectrum"] .site-media-deco { inset: 2.2rem -1.4rem -1.4rem 2.2rem; border-radius: 0.9rem; opacity: 1; background: linear-gradient(135deg, var(--accent), var(--pop1)); }
 .site-root[data-layout="spectrum"] .site-badge { border-radius: 0.6rem; border-width: 1.5px; }
 .site-root[data-layout="spectrum"] .site-feature-row svg { border-radius: 0.7rem; }
 .site-root[data-layout="spectrum"] .site-stat-float dl { border-radius: 0.9rem; }

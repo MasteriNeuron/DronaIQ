@@ -22,8 +22,6 @@
 .site-root[data-layout="nova"] > footer { background: var(--primary); color: var(--on-primary); }
 
 /* ── v2: a fine gradient edge and a soft glow ── */
-.site-root[data-layout="nova"] .site-media-deco { inset: -1px; z-index: 0; border-radius: calc(1.25rem + 1px); opacity: 1; background: linear-gradient(135deg, var(--accent), var(--pop2)); box-shadow: 0 30px 70px -30px color-mix(in srgb, var(--accent) 60%, transparent); }
-.site-root[data-layout="nova"] .site-media-frame { border-radius: 1.25rem; }
 .site-root[data-layout="nova"] .site-feature-row svg { border-radius: 0.7rem; }
 .site-root[data-layout="nova"] .site-stat-float dl { box-shadow: 0 0 0 1px var(--line), 0 24px 50px -30px var(--accent); }
 .site-root[data-layout="nova"] .site-portrait-frame { border-radius: 1.25rem; box-shadow: 0 0 0 1px var(--line), 0 30px 60px -30px var(--accent); }

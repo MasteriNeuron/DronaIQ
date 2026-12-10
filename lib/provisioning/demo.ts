@@ -20,11 +20,10 @@ function demoSite(now: number) {
         motto: { en: "Tamaso mā jyotirgamaya", hi: "तमसो मा ज्योतिर्गमय" },
         announcement: { label: { en: "Admissions open for 2027–28", hi: "सत्र 2027–28 के लिए प्रवेश प्रारंभ" }, href: "/#admissions" },
         slides: [
+          { key: "/photos/school/dance-function.webp", alt: "Students performing a classical dance", caption: "Annual function" },
           { key: "/photos/school/students-campus.webp", alt: "Students walking across the school campus", caption: "Our campus" },
-          { key: "/photos/school/classroom.webp", alt: "A teacher with a primary class", caption: "Small classes" },
           { key: "/photos/school/robotics.webp", alt: "Students building a robot", caption: "Robotics club" },
           { key: "/photos/school/sports-triumph.webp", alt: "A student winning a race on sports day", caption: "Annual sports day" },
-          { key: "/photos/school/dance-function.webp", alt: "Students performing a classical dance", caption: "Annual function" },
         ],
       },
       gallery: {

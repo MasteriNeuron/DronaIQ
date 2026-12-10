@@ -18,9 +18,6 @@
 .site-root[data-layout="bloom"] > footer { border-radius: 2rem 2rem 0 0; }
 
 /* ── v2: soft rounded frame and pastel tints ── */
-.site-root[data-layout="bloom"] .site-media-frame { border-radius: 2rem; box-shadow: 0 30px 60px -34px color-mix(in srgb, var(--accent) 55%, transparent); }
-.site-root[data-layout="bloom"] .site-media-deco { inset: -1.2rem -1.2rem 2rem 2rem; border-radius: 2.4rem; opacity: 1; background: color-mix(in srgb, var(--pop1) 26%, var(--bg)); }
-.site-root[data-layout="bloom"] .site-hero-media::after { content: ""; position: absolute; z-index: 0; left: -1.5rem; bottom: -1.5rem; width: 6rem; height: 6rem; border-radius: 50%; background: color-mix(in srgb, var(--pop2) 22%, var(--bg)); }
 .site-root[data-layout="bloom"] .site-feature-row svg { border-radius: 1rem; }
 .site-root[data-layout="bloom"] .site-stat-float dl { border-radius: 1.5rem; }
 .site-root[data-layout="bloom"] .site-vm > div, .site-root[data-layout="bloom"] .site-facilities li { border-radius: 1.5rem; }

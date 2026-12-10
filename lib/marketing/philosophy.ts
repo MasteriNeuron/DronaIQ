@@ -166,11 +166,11 @@ export const PHILOSOPHY_EXTRA: Record<string, PhilosophyExtra> = {
   },
   "guru-shishya-tradition": {
     verse: "gushabda",
-    hero: { src: "/photos/school/classroom.webp", alt: "A smiling teacher in a yellow saree reading to a class of young students with their hands raised" },
+    hero: { src: "/photos/school/spell-bee.webp", alt: "A student speaking at an inter-school spell bee, with classmates seated behind her" },
     images: {
       1: { src: "/photos/school/debate.webp", alt: "A student speaking confidently at a school debate competition" },
       3: { src: "/photos/school/library.webp", alt: "Students reading together in a bright school library" },
-      4: { src: "/photos/school/classroom.webp", alt: "A teacher reading to an eager class of young students" },
+      4: { src: "/photos/school/science-fair.webp", alt: "Students explaining their science fair models to each other" },
     },
     values: {
       title: "What the teacher gives, what the student brings",
@@ -190,7 +190,7 @@ export const PHILOSOPHY_EXTRA: Record<string, PhilosophyExtra> = {
     verse: "bhadra",
     hero: { src: "/photos/school/robotics.webp", alt: "Students building a robot together at a school robotics competition" },
     images: {
-      0: { src: "/photos/school/classroom.webp", alt: "A teacher reading to a class of young students with their hands raised" },
+      0: { src: "/photos/school/science-team.webp", alt: "Students presenting a renewable energy model at a science exhibition" },
       2: { src: "/photos/product/ai-assistant.webp", alt: "The DronaIQ AI assistant answering a teacher, with shortcuts for lesson plans, question papers and notices" },
       3: { src: "/photos/product/principal-command-centre.webp", alt: "The DronaIQ Principal Command Centre on a desktop screen" },
       4: { src: "/photos/school/students-campus.webp", alt: "A group of smiling students walking together across a school campus" },

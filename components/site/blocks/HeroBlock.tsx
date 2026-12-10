@@ -98,36 +98,17 @@ export function HeroBlock({ c, variant, env }: { c: BlockContent<"hero">; varian
         </dl>
       </div>
     );
-    if (arrangement === "wash") {
-      return (<>
-        <section className="site-photo-hero is-wash" aria-labelledby="hero-h">
-          {stack(slides, "", "(min-width:768px) 70vw, 100vw", true)}
-          <div className="site-photo-wash" aria-hidden />
-          <div className="site-photo-inner">{copy}</div>
-          {dots}
-        </section>
-        {stats}
-      </>);
-    }
-    /** Mosaic: three tiles, each cycling a different turn of the photos so they never show the same one at once. */
-    const tiles = arrangement === "mosaic"
-      ? [0, 1, 2].map((k) => slides.map((_, i) => slides[(i + k) % n] as (typeof slides)[number]).slice(0, Math.min(n, 3)))
-      : [];
+    /** One structure for every layout; the stylesheet places the photo (wash, curve, cover or split). */
+    const sizes = arrangement === "cover" ? "100vw" : arrangement === "split" ? "(min-width:768px) 48vw, 100vw" : arrangement === "curve" ? "(min-width:768px) 54vw, 100vw" : "(min-width:768px) 68vw, 100vw";
     return (<>
       <section className={`site-photo-hero is-${arrangement}`} aria-labelledby="hero-h">
-        <span className="site-hero-glow" aria-hidden />
-        <div className="site-photo-inner">
-          {copy}
-          {arrangement === "mosaic" ? (
-            <div className="site-mosaic">{tiles.map((list, k) => <div key={k} className={`site-tile t${k}`}>{stack(list, `t${k}`, "(min-width:768px) 30vw, 50vw", k === 0)}</div>)}</div>
-          ) : (
-            <div className="site-hero-media">
-              <span className="site-media-deco" aria-hidden />
-              <div className="site-media-frame">{stack(slides, "", "(min-width:768px) 45vw, 100vw", true)}</div>
-              {dots}
-            </div>
-          )}
+        <div className="site-photo-media">
+          {arrangement === "curve" ? <><span className="site-curve-band b2" aria-hidden /><span className="site-curve-band b1" aria-hidden /></> : null}
+          {stack(slides, "", sizes, true)}
+          {dots}
         </div>
+        <div className="site-photo-wash" aria-hidden />
+        <div className="site-photo-inner">{copy}</div>
       </section>
       {stats}
     </>);

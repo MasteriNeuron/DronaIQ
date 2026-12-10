@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { COMPANY, HOME_FAQS, MODULES, PHILOSOPHY, QUOTES, RESOURCES, WEBSITES, type Editorial } from "@/lib/marketing/catalog";
 import { Hero, FaqList, Section } from "@/components/marketing/PageParts";
-import { InteractiveThemeStage } from "@/components/marketing/InteractiveThemeStage";
+import { DesignGallery } from "@/components/marketing/DesignGallery";
 import { QuoteCard } from "@/components/marketing/QuoteCard";
 import { InlineDemoForm } from "@/components/marketing/InlineDemoForm";
 import { waLink } from "@/lib/marketing/site";
@@ -12,7 +12,6 @@ export type Kind = "websites" | "resources" | "company" | "philosophy";
 export const KINDS: Record<Kind, { label: string; list: Editorial[] }> = {
   websites: { label: "Websites", list: WEBSITES }, resources: { label: "Resources", list: RESOURCES }, company: { label: "Company", list: COMPANY }, philosophy: { label: "Our Philosophy", list: PHILOSOPHY },
 };
-const THEMES = [["evergreen-heritage", "Evergreen Heritage"], ["royal-oxford", "Royal Ivory"], ["gurukul-terracotta", "Gurukul Amber"], ["linear-slate", "Linear Teal"], ["scholar-burgundy", "Scholar Royal"]] as const;
 
 /** Clean editorial layout shared by /websites, /resources and /company detail pages. */
 export function EditorialPage({ kind, page }: { kind: Kind; page: Editorial }) {
@@ -37,14 +36,7 @@ export function EditorialPage({ kind, page }: { kind: Kind; page: Editorial }) {
         </Band>
       ) : null}
       {page.faqs?.length ? <Section tone="white" eyebrow="Questions" title="Frequently asked questions"><FaqList faqs={page.faqs} /></Section> : null}
-      {page.embed === "themes" ? <section className="dq-band-bg text-white"><div className="mx-auto max-w-6xl px-4 py-14 md:py-20"><InteractiveThemeStage /></div></section> : null}
-      {page.embed === "demos" ? (
-        <Section tone="ivory" title="Open the demo in a theme">
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {THEMES.map(([id, name]) => (<li key={id}><Link href={`/demo?theme=${id}`} className="dq-glass-light dq-sheen flex items-center justify-between rounded-2xl p-5 font-bold text-dq-navy">{name}<ArrowRight className="h-4 w-4 text-dq-saffron" /></Link></li>))}
-          </ul>
-        </Section>
-      ) : null}
+      {page.embed === "themes" || page.embed === "demos" ? <Section tone="ivory" eyebrow="School website designs" title="Pick a layout, then a colour. Open any of them live."><DesignGallery /></Section> : null}
       {page.embed === "tour" ? (
         <Section tone="ivory" title="Where to start">
           <ul className="grid gap-4 sm:grid-cols-3">

@@ -24,8 +24,6 @@
 .site-root[data-layout="heritage"] > footer { border-top: 6px double var(--accent); }
 
 /* ── v2: an engraved, editorial frame ── */
-.site-root[data-layout="heritage"] .site-media-frame { border-radius: 0.25rem; box-shadow: 0 0 0 1px var(--accent), 0 0 0 9px var(--bg), 0 0 0 10px var(--accent), 0 36px 60px -36px var(--primary); }
-.site-root[data-layout="heritage"] .site-media-deco { inset: 2rem -1.6rem -1.6rem 2rem; border-radius: 0.25rem; background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 40%, transparent) 0 1px, transparent 1px 9px); opacity: 1; }
 .site-root[data-layout="heritage"] .site-badge { border-radius: 0.25rem; border-style: double; border-width: 4px; }
 .site-root[data-layout="heritage"] .site-stat-float dl { border-radius: 0; border-width: 3px 0; border-style: double; border-color: var(--accent); box-shadow: none; background: var(--surface); }
 .site-root[data-layout="heritage"] .site-feature-row svg { border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--chip); }

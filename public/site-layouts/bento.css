@@ -27,9 +27,6 @@
 .site-root[data-layout="bento"] > footer { margin: 1rem; border-radius: 1.75rem; }
 
 /* ── v2: bento tiles everywhere ── */
-.site-root[data-layout="bento"] .site-tile { border-radius: 1.5rem; }
-.site-root[data-layout="bento"] .site-mosaic { grid-template-columns: 1fr 1fr; grid-template-rows: 1.3fr 1fr; }
-.site-root[data-layout="bento"] .site-tile.t0 { grid-row: auto; grid-column: span 2; }
 .site-root[data-layout="bento"] .site-stat-float dl { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; padding: 0; gap: 0.8rem; }
 .site-root[data-layout="bento"] .site-stat-float dl > div { padding: 1.2rem 0.75rem; border: 1px solid var(--line) !important; border-radius: 1.25rem; background: color-mix(in srgb, var(--chip) 12%, var(--surface)); }
 .site-root[data-layout="bento"] .site-feature-row svg { border-radius: 0.8rem; }

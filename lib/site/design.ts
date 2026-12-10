@@ -25,8 +25,8 @@ export interface LayoutDef {
   body: string;
   /** The hero arrangement this layout is drawn for. */
   hero: "split" | "full-bleed" | "stat-card";
-  /** How school photos sit in the hero: over the whole width, in a shaped frame, as a tile mosaic, or as a dealt card stack. */
-  photo: "wash" | "frame" | "mosaic" | "stack";
+  /** How the hero photo slider sits: fading in from the right, behind a curved edge, across the whole hero, or filling the right half. */
+  photo: PhotoArrangement;
   palettes: readonly PaletteSeed[];
 }
 
@@ -44,9 +44,11 @@ const F = {
   devanagari: "var(--font-devanagari), var(--font-fraunces), Georgia, serif",
 } as const;
 
+export type PhotoArrangement = "wash" | "curve" | "cover" | "split";
+
 export const LAYOUTS: readonly LayoutDef[] = [
   {
-    id: "aurora", name: "Aurora", blurb: "Frosted glass over a slowly moving colour glow. Modern, bright, premium.",
+    id: "aurora", name: "Aurora", blurb: "Frosted glass over a soft colour glow. Modern, bright, premium.",
     display: F.outfit, body: F.inter, hero: "split", photo: "wash",
     palettes: [
       ["indigo-dawn", "Indigo Dawn", "#2B2A7A", "#7C5CFF", "#22C3E6", "#F5F4FF"],
@@ -63,7 +65,7 @@ export const LAYOUTS: readonly LayoutDef[] = [
   },
   {
     id: "heritage", name: "Heritage", blurb: "Ivory paper, fine rules and a classic serif. For schools with a long history.",
-    display: F.cormorant, body: F.inter, hero: "split", photo: "frame",
+    display: F.cormorant, body: F.inter, hero: "split", photo: "curve",
     palettes: [
       ["oxford-maroon", "Oxford Maroon", "#5C1A1B", "#9C7A2E", "#2F4A3A", "#FBF7EE"],
       ["bottle-brass", "Bottle Green & Brass", "#1E3A2F", "#9A7228", "#6B2D2D", "#F8F5EC"],
@@ -79,7 +81,7 @@ export const LAYOUTS: readonly LayoutDef[] = [
   },
   {
     id: "bloom", name: "Bloom", blurb: "Warm, soft and friendly. Made for pre-schools and junior wings.",
-    display: F.jakarta, body: F.manrope, hero: "split", photo: "frame",
+    display: F.jakarta, body: F.manrope, hero: "split", photo: "split",
     palettes: [
       ["sunshine", "Sunshine", "#1E3A8A", "#F59E0B", "#EC4899", "#FFFBEB"],
       ["bubblegum", "Bubblegum", "#6D28D9", "#EC4899", "#22D3EE", "#FFF5FA"],
@@ -95,7 +97,7 @@ export const LAYOUTS: readonly LayoutDef[] = [
   },
   {
     id: "clarity", name: "Clarity", blurb: "White space, big type and one strong colour. Calm, confident, modern.",
-    display: F.manrope, body: F.manrope, hero: "stat-card", photo: "frame",
+    display: F.manrope, body: F.manrope, hero: "stat-card", photo: "split",
     palettes: [
       ["cobalt", "Cobalt", "#0A0A0A", "#2D5BFF", "#475569", "#FFFFFF"],
       ["verde", "Verde", "#0B0F0E", "#0F9D58", "#4B5563", "#FFFFFF"],
@@ -111,7 +113,7 @@ export const LAYOUTS: readonly LayoutDef[] = [
   },
   {
     id: "prestige", name: "Prestige", blurb: "Ivory, deep jewel tones and a gold edge. For international and premium schools.",
-    display: F.dmserif, body: F.manrope, hero: "full-bleed", photo: "wash",
+    display: F.dmserif, body: F.manrope, hero: "full-bleed", photo: "curve",
     palettes: [
       ["onyx-gold", "Ivory & Onyx", "#1C1A17", "#C9A227", "#8C6D3F", "#FBF7EE"],
       ["midnight-champagne", "Champagne & Navy", "#14213D", "#C8A165", "#5B6B8C", "#FAF6EF"],
@@ -127,7 +129,7 @@ export const LAYOUTS: readonly LayoutDef[] = [
   },
   {
     id: "campus", name: "Campus", blurb: "Your campus photo, edge to edge, with cards that sit over it.",
-    display: F.jakarta, body: F.jakarta, hero: "full-bleed", photo: "mosaic",
+    display: F.jakarta, body: F.jakarta, hero: "full-bleed", photo: "cover",
     palettes: [
       ["terracotta-sand", "Terracotta & Sand", "#3D2216", "#C2562F", "#2F6B5E", "#FBF7F2"],
       ["pine-stone", "Pine & Stone", "#1C3328", "#2F8F5B", "#B8941F", "#F6F7F3"],
@@ -143,7 +145,7 @@ export const LAYOUTS: readonly LayoutDef[] = [
   },
   {
     id: "spectrum", name: "Spectrum", blurb: "Bold blocks of colour, sharp angles and heavy type. Energetic and young.",
-    display: F.outfit, body: F.inter, hero: "split", photo: "stack",
+    display: F.outfit, body: F.inter, hero: "split", photo: "cover",
     palettes: [
       ["primary-pop", "Primary Pop", "#111827", "#2563EB", "#F59E0B", "#FFFFFF"],
       ["electric", "Electric", "#0F0A2E", "#7C3AED", "#22D3EE", "#FAFAFF"],
@@ -159,7 +161,7 @@ export const LAYOUTS: readonly LayoutDef[] = [
   },
   {
     id: "achiever", name: "Achiever", blurb: "Results and toppers up front, stats in bold. For coaching and senior secondary.",
-    display: F.poppins, body: F.poppins, hero: "stat-card", photo: "wash",
+    display: F.poppins, body: F.poppins, hero: "stat-card", photo: "cover",
     palettes: [
       ["royal-yellow", "Royal & Yellow", "#1E1B4B", "#FBBF24", "#4338CA", "#FAF8FF"],
       ["navy-gold", "Navy & Gold", "#0B1F4B", "#F5B700", "#1E5EFF", "#F6F8FC"],
@@ -174,8 +176,8 @@ export const LAYOUTS: readonly LayoutDef[] = [
     ],
   },
   {
-    id: "gurukul", name: "Gurukul", blurb: "Warm Indian colours, arched frames and a jaali pattern. Rooted and proud.",
-    display: F.devanagari, body: F.poppins, hero: "split", photo: "frame",
+    id: "gurukul", name: "Gurukul", blurb: "Warm Indian colours, a curved photo edge and a jaali pattern. Rooted and proud.",
+    display: F.devanagari, body: F.poppins, hero: "split", photo: "curve",
     palettes: [
       ["kesar", "Kesar", "#4A1C0A", "#D96A12", "#1F6F50", "#FFF8EE"],
       ["haldi", "Haldi", "#3F2A0A", "#C98F00", "#A2331B", "#FFFAEB"],
@@ -191,7 +193,7 @@ export const LAYOUTS: readonly LayoutDef[] = [
   },
   {
     id: "nova", name: "Nova", blurb: "Bright and clean with grid lines and soft colour glows. For STEM, robotics and tech-led schools.",
-    display: F.space, body: F.inter, hero: "split", photo: "frame",
+    display: F.space, body: F.inter, hero: "split", photo: "wash",
     palettes: [
       ["cyber-blue", "Sky Lab", "#0B3B8C", "#0EA5E9", "#8B5CF6", "#F3F8FF"],
       ["terminal", "Mint Lab", "#065F46", "#10B981", "#0EA5E9", "#F2FBF7"],
@@ -207,7 +209,7 @@ export const LAYOUTS: readonly LayoutDef[] = [
   },
   {
     id: "serene", name: "Serene", blurb: "Soft pastels, gentle curves and plenty of air. Calm and caring.",
-    display: F.fraunces, body: F.inter, hero: "split", photo: "frame",
+    display: F.fraunces, body: F.inter, hero: "split", photo: "wash",
     palettes: [
       ["blush", "Blush", "#5B3A4A", "#C9708A", "#7FAF9C", "#FFF8FA"],
       ["sage", "Sage", "#2F4A3E", "#5E9A7E", "#D49A62", "#F6FAF7"],
@@ -223,7 +225,7 @@ export const LAYOUTS: readonly LayoutDef[] = [
   },
   {
     id: "bento", name: "Bento", blurb: "Everything in tidy tiles of different sizes, like a well-packed tiffin.",
-    display: F.manrope, body: F.inter, hero: "stat-card", photo: "mosaic",
+    display: F.manrope, body: F.inter, hero: "stat-card", photo: "split",
     palettes: [
       ["graphite-blue", "Graphite & Blue", "#111827", "#3B82F6", "#F59E0B", "#F3F4F6"],
       ["sand-teal", "Sand & Teal", "#1F2A2A", "#0D9488", "#F97316", "#F5F3EE"],
@@ -300,6 +302,17 @@ export function buildPalette(seed: PaletteSeed): Palette {
 
 export const palettesFor = (layout: LayoutId): Palette[] => layoutDef(layout).palettes.map(buildPalette);
 
+/** Every palette, from every layout. Each one is built to read well (see paletteProblems), so it can pair with any layout. */
+export const ALL_PALETTE_SEEDS: readonly PaletteSeed[] = LAYOUTS.flatMap((l) => l.palettes);
+const SEED_BY_ID = new Map(ALL_PALETTE_SEEDS.map((s) => [s[0], s]));
+export const isPaletteId = (v: unknown): v is string => typeof v === "string" && SEED_BY_ID.has(v);
+export const paletteById = (id: string): Palette | undefined => { const s = SEED_BY_ID.get(id); return s ? buildPalette(s) : undefined; };
+
+/** The honest counts used on marketing pages: 12 layouts, 120 palettes, every pairing allowed. */
+export const LAYOUT_COUNT = LAYOUTS.length;
+export const PALETTE_COUNT = ALL_PALETTE_SEEDS.length;
+export const DESIGN_COMBINATIONS = LAYOUT_COUNT * PALETTE_COUNT;
+
 export interface Design { layout: LayoutDef; palette: Palette }
 
 /** Older schools picked one of five themes; each maps to the nearest new look. */
@@ -317,7 +330,8 @@ export function resolveDesign(choice: { layout?: unknown; palette?: unknown } | 
   const layout = layoutDef(layoutId);
   const seeds = layout.palettes;
   const wanted = typeof choice?.palette === "string" ? choice.palette : layoutId === fallback[0] ? fallback[1] : undefined;
-  const seed = seeds.find((s) => s[0] === wanted) ?? (seeds[0] as PaletteSeed);
+  // A layout's own palettes come first, but any of the 120 palettes works with any layout.
+  const seed = seeds.find((s) => s[0] === wanted) ?? (wanted ? SEED_BY_ID.get(wanted) : undefined) ?? (seeds[0] as PaletteSeed);
   return { layout, palette: buildPalette(seed) };
 }
 

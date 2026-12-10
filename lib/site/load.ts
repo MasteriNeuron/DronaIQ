@@ -6,7 +6,8 @@ import { selectRenderableBlocks, type RenderableBlock } from "./blocks";
 import { parseLang, requireSiteContext, resolveTheme, siteMount, type SiteContext } from "./context";
 import { supabaseTenantStore } from "@/lib/tenant/store";
 import { isEntitlementActive } from "@/lib/tenant/resolver";
-import { supabaseSiteRepository, type SiteRepository, type PageRecord } from "./repository";
+import { cachedSiteRepository, type SiteRepository, type PageRecord } from "./repository";
+import { memo } from "./memo";
 import { buildJsonLd, canonicalOrigin, pagePath } from "@/lib/seo/site";
 import { resolveDesign, type Design } from "./design";
 
@@ -37,7 +38,7 @@ export async function loadSite(
   tenantSlug: string,
   pageSlug: string | "disclosure",
   sp: SearchParams,
-  repo: SiteRepository = supabaseSiteRepository,
+  repo: SiteRepository = cachedSiteRepository,
 ): Promise<LoadedSite> {
   const prefix = await siteMount(tenantSlug);
   return assembleSite(await requireSiteContext(tenantSlug), pageSlug, sp, repo, prefix ? { prefix, demo: false } : OWN_HOST);
@@ -50,11 +51,11 @@ export async function loadSite(
 export async function loadDemoSite(
   pageSlug: string | "disclosure",
   sp: SearchParams,
-  repo: SiteRepository = supabaseSiteRepository,
+  repo: SiteRepository = cachedSiteRepository,
 ): Promise<LoadedSite> {
-  const tenant = await supabaseTenantStore.findTenantBySlug(DEMO_TENANT_SLUG);
+  const tenant = await memo(`tenant:${DEMO_TENANT_SLUG}`, () => supabaseTenantStore.findTenantBySlug(DEMO_TENANT_SLUG));
   if (!tenant || tenant.status === "suspended" || (tenant.brandConfig as { demo?: boolean }).demo !== true) notFound();
-  const rows = await supabaseTenantStore.listEntitlements(tenant.id);
+  const rows = await memo(`entitlements:${tenant.id}`, () => supabaseTenantStore.listEntitlements(tenant.id));
   const entitlements = Object.fromEntries(rows.map((e) => [e.pluginKey, e]));
   const now = new Date();
   const ctx: SiteContext = { tenant, themeId: tenant.themeId, entitlements, isActive: (k) => isEntitlementActive(entitlements[k], now) };

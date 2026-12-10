@@ -31,8 +31,6 @@
 @keyframes site-m-gurukul6 { 0% { opacity: 0; transform: translateY(12%) scale(1.04); } 3.33% { opacity: 1; transform: translateY(0) scale(1); } 16.67% { opacity: 1; } 20.00%, 100% { opacity: 0; transform: translateY(-8%); } }
 
 /* ── v2: an arch window with a turning mandala ── */
-.site-root[data-layout="gurukul"] .site-media-frame { border-radius: 999px 999px 1.25rem 1.25rem; border: 4px solid var(--accent); box-shadow: 0 0 0 8px var(--bg), 0 0 0 10px color-mix(in srgb, var(--accent) 50%, transparent), 0 30px 60px -30px var(--primary); }
-.site-root[data-layout="gurukul"] .site-media-deco { inset: -16px; border-radius: 999px 999px 1.6rem 1.6rem; background: none; opacity: 1; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); }
 .site-root[data-layout="gurukul"] .site-stat-float dl { border-top: 3px dashed var(--accent); border-radius: 0 0 1.25rem 1.25rem; }
 .site-root[data-layout="gurukul"] .site-feature-row svg { border-radius: 999px 999px 0.6rem 0.6rem; }
 .site-root[data-layout="gurukul"] .site-portrait-frame { border-radius: 999px 999px 1.25rem 1.25rem; border: 4px solid var(--accent); }

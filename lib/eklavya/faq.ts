@@ -167,7 +167,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         id: "themes",
         q: "Can I choose how the website looks?",
-        a: "Yes. Pick one of five classic themes when you set up, or see the flagship Aurora design in the [demo](/demo/school). [Compare themes](/websites/themes)",
+        a: "Yes. Pick one of 12 layouts and any of 120 colour palettes when you set up, and change it later without losing content. Try them on the [demo school](/demo). [See all designs](/websites/themes)",
       },
       {
         id: "cbse-disclosure",

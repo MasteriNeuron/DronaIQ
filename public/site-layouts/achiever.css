@@ -35,7 +35,5 @@
 @keyframes site-m-achiever6 { 0% { opacity: 1; z-index: 2; clip-path: polygon(110% 0, 150% 0, 130% 100%, 90% 100%); } 3.33% { clip-path: polygon(-40% 0, 150% 0, 130% 100%, -60% 100%); } 16.67% { z-index: 2; clip-path: polygon(-40% 0, 150% 0, 130% 100%, -60% 100%); } 16.68% { z-index: 1; } 20.00% { opacity: 1; z-index: 1; clip-path: polygon(-40% 0, 150% 0, 130% 100%, -60% 100%); } 20.01%, 100% { opacity: 0; z-index: 1; clip-path: polygon(-40% 0, 150% 0, 130% 100%, -60% 100%); } }
 
 /* ── v2: bold colour tiles ── */
-.site-root[data-layout="achiever"] .is-wash .site-slides { clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); }
-@media (max-width: 767px) { .site-root[data-layout="achiever"] .is-wash .site-slides { clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%); } }
 .site-root[data-layout="achiever"] .site-stat-float dl > div { border-left: 0 !important; }
 .site-root[data-layout="achiever"] .site-badge { border-width: 2px; border-radius: 0.75rem; }

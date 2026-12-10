@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { contrast, hueSat } from "@/lib/site/color";
-import { LAYOUTS, designStyle, palettesFor, paletteProblems, resolveDesign } from "@/lib/site/design";
+import { ALL_PALETTE_SEEDS, DESIGN_COMBINATIONS, LAYOUTS, designStyle, palettesFor, paletteProblems, resolveDesign } from "@/lib/site/design";
 
 const css = (name: string) => join(process.cwd(), "public", "site-layouts", `${name}.css`);
 
@@ -41,8 +41,9 @@ describe("school site design system", () => {
     }
   });
 
-  it("gives each layout a photo arrangement", () => {
-    for (const l of LAYOUTS) expect(["wash", "frame", "mosaic", "stack"].includes(l.photo), l.id).toBe(true);
+  it("gives each layout one of the four full-height photo sliders, and uses all four", () => {
+    for (const l of LAYOUTS) expect(["wash", "curve", "cover", "split"].includes(l.photo), l.id).toBe(true);
+    expect(new Set(LAYOUTS.map((l) => l.photo)).size).toBe(4);
   });
 
   it("ships a stylesheet for every layout, with balanced braces", () => {
@@ -67,6 +68,20 @@ describe("school site design system", () => {
     expect(d.layout.id).toBe("nova");
     expect(d.palette.id).toBe(LAYOUTS.find((l) => l.id === "nova")!.palettes[0]![0]);
     expect(resolveDesign({ layout: "<script>" }).layout.id).toBe("aurora");
+  });
+
+  it("pairs any palette with any layout, so the counts on the website are true", () => {
+    expect(ALL_PALETTE_SEEDS).toHaveLength(120);
+    expect(new Set(ALL_PALETTE_SEEDS.map((s) => s[0])).size).toBe(120);
+    expect(DESIGN_COMBINATIONS).toBe(1440);
+    expect(resolveDesign({ layout: "bloom", palette: "oxford-maroon" }).palette.id).toBe("oxford-maroon");
+    expect(resolveDesign({ layout: "heritage", palette: "sapphire-sun" }).layout.id).toBe("heritage");
+  });
+
+  it("drops the old shaped hero frames from every stylesheet", () => {
+    for (const name of ["base", ...LAYOUTS.map((l) => l.id)]) {
+      expect(readFileSync(css(name), "utf8"), name).not.toMatch(/site-media-frame|site-mosaic|site-tile\b|site-hero-media/);
+    }
   });
 
   it("emits only safe CSS values", () => {

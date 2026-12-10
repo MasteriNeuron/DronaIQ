@@ -12,7 +12,6 @@ export const STATUS_LABEL: Record<Status, string> = {
   planned: "Planned",
 };
 
-export const THEME_COUNT = 5;
 export const TRIAL_DAYS = 14;
 
 export type CategoryId =
@@ -1498,14 +1497,14 @@ export interface Editorial {
 export const WEBSITES: Editorial[] = [
   {
     slug: "school-website-builder",
-    name: "DronaIQ Aurora & Website Factory",
+    name: "School Website Builder",
     icon: "Globe",
-    tagline: "Flagship Aurora school site + 5 classic themes with built-in AI concierge and CBSE disclosure.",
+    tagline: "12 layouts and 120 colour palettes, with a moving photo hero, AI concierge and CBSE disclosure built in.",
     sections: [
       {
-        h: "DronaIQ Aurora Flagship + Five Classic Themes",
+        h: "12 layouts, 120 colour palettes, 1,440 ready designs",
         p: [
-          "Launch a refined digital campus in an afternoon. Choose our flagship DronaIQ Aurora design—featuring an admissions enquiry desk, academic and campus showcases, notices and holiday calendars, and a public School AI Concierge—or pick from five classic institutional themes.",
+          "Launch a refined digital campus in an afternoon. Pick a layout (Aurora, Heritage, Gurukul, Campus, Clarity and seven more), then a colour palette. Every design has a moving photo hero, an admissions enquiry desk, academic and campus showcases, notices and holiday calendars, and a public School AI Concierge.",
         ],
       },
       {
@@ -1519,35 +1518,35 @@ export const WEBSITES: Editorial[] = [
         p: ["School websites, disclosures, and the website AI concierge support both English and हिन्दी cleanly."],
       },
     ],
-    cta: { label: "Explore Aurora Demo School", href: "/demo/school" },
+    cta: { label: "Open the live demo school", href: "/demo" },
   },
   {
     slug: "themes",
-    name: "Aurora & Five Classic Themes",
+    name: "School Website Designs",
     icon: "Palette",
-    tagline: "Flagship DronaIQ Aurora plus Evergreen Heritage, Royal Ivory, Gurukul Amber, Linear Teal, and Scholar Royal.",
+    tagline: "12 layouts and 120 colour palettes: 1,440 designs, every one ready to open live.",
     embed: "themes",
     sections: [
       {
         h: "Switch the design without touching school records",
         p: [
-          "Move smoothly between themes or choose the flagship DronaIQ Aurora experience while your notices, events, Appendix IX disclosures, and admissions enquiries remain safely intact.",
+          "Change the layout or the colours whenever you like. Your notices, events, photos, Appendix IX disclosures and admissions enquiries stay exactly as they are. Every palette is checked so text stays readable on its background.",
         ],
       },
     ],
-    cta: { label: "Open Aurora Live Demo", href: "/demo/school" },
+    cta: { label: "Open the live demo school", href: "/demo" },
   },
   {
     slug: "live-demos",
     name: "Live Demos",
     icon: "MonitorPlay",
-    tagline: "Preview both the flagship DronaIQ Aurora campus site and the five classic themes.",
+    tagline: "Open the sample school in any of the 12 layouts and 120 colour palettes.",
     embed: "demos",
     sections: [
       {
         h: "Interactive school previews",
         p: [
-          "Open our live DronaIQ Aurora demo school with its integrated public AI assistant, or compare all five classic website presets interactively. Every demo shows clearly labelled sample school data.",
+          "Open the sample school in any layout, then change its colours from the palette button on the page. Every demo shows clearly labelled sample school data.",
         ],
       },
     ],
@@ -2238,7 +2237,7 @@ export const editorialBySlug = (list: Editorial[], s: string) =>
 export const HOME_FAQS: Faq[] = [
   {
     q: "Does DronaIQ cover Teachers, Students, Parents, and full School ERP—or only websites?",
-    a: "It covers both. Alongside the flagship Aurora school site and five classic website themes, DronaIQ provides four dedicated portals (Principal, Teacher, Student, Parent), Admissions & One-Click Enrolment, Attendance, Timetable, Homework, Exams & A4 Report Cards, ClearPay Fee Collection, Double-Entry Accounting, HR & Payroll, Library/Welfare/Gate/Assets, Bilingual School AI Companion, and Campus Operational Intelligence.",
+    a: "It covers both. Alongside the school website (12 layouts, 120 colour palettes), DronaIQ provides four dedicated portals (Principal, Teacher, Student, Parent), Admissions & One-Click Enrolment, Attendance, Timetable, Homework, Exams & A4 Report Cards, ClearPay Fee Collection, Double-Entry Accounting, HR & Payroll, Library/Welfare/Gate/Assets, Bilingual School AI Companion, and Campus Operational Intelligence.",
   },
   {
     q: "How does DronaIQ keep AI safe around children's data?",
