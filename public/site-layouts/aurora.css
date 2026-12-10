@@ -1,30 +1,30 @@
 /* DronaIQ school website layout: aurora */
-/* Aurora: frosted glass over a slow-moving colour glow. */
+/* Aurora: frosted glass over a soft colour glow. */
 .site-root[data-layout="aurora"] { background: var(--bg); isolation: isolate; }
 .site-root[data-layout="aurora"]::before { content: ""; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none;
   background:
     radial-gradient(28vmax 28vmax at 18% 22%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 70%),
     radial-gradient(30vmax 30vmax at 82% 30%, color-mix(in srgb, var(--secondary) 34%, transparent), transparent 70%),
     radial-gradient(26vmax 26vmax at 55% 85%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%);
-  animation: aurora-drift 26s ease-in-out infinite alternate; will-change: transform; }
-@keyframes aurora-drift { to { transform: translate3d(4vmax, -3vmax, 0) rotate(8deg); } }
+  transform: translate3d(2vmax, -1.5vmax, 0) rotate(4deg); }
+/* The glow stays still: a moving full-screen layer under the frosted header made the browser redraw the blur on every frame. */
 .site-root[data-layout="aurora"] > header { background: color-mix(in srgb, var(--surface) 62%, transparent); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); border-bottom-color: color-mix(in srgb, var(--line) 60%, transparent); }
 .site-root[data-layout="aurora"] .site-hero-bg { background: transparent; }
 .site-root[data-layout="aurora"] .site-orb { display: none; }
-.site-root[data-layout="aurora"] [data-block="hero"] h1 { font-weight: 700; color: var(--primary); }
+.site-root[data-layout="aurora"] [data-block="hero"]:not(:has(.hd)) h1 { font-weight: 700; color: var(--primary); }
 .site-root[data-layout="aurora"] .site-btn { position: relative; overflow: hidden; border-radius: 999px; background: linear-gradient(135deg, var(--cta), color-mix(in srgb, var(--cta) 82%, #000)); color: var(--on-cta); box-shadow: 0 14px 30px -14px var(--accent), inset 0 1px 0 rgb(255 255 255 / 0.35); }
 .site-root[data-layout="aurora"] .site-btn::after { content: ""; position: absolute; inset: 0 0 55% 0; background: linear-gradient(rgb(255 255 255 / 0.16), transparent); pointer-events: none; }
-.site-root[data-layout="aurora"] .site-btn-ghost { border-radius: 999px; background: color-mix(in srgb, var(--surface) 55%, transparent); backdrop-filter: blur(8px); }
-.site-root[data-layout="aurora"] .surface-paper, .site-root[data-layout="aurora"] .surface-spotlight, .site-root[data-layout="aurora"] .surface-recessed { background: color-mix(in srgb, var(--surface) 66%, transparent); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); border: 1px solid color-mix(in srgb, #fff 55%, var(--line)); border-radius: 1.25rem; box-shadow: 0 20px 40px -28px color-mix(in srgb, var(--primary) 55%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.5); }
+.site-root[data-layout="aurora"] .site-btn-ghost { border-radius: 999px; background: color-mix(in srgb, var(--surface) 90%, transparent); }
+.site-root[data-layout="aurora"] .surface-paper, .site-root[data-layout="aurora"] .surface-spotlight, .site-root[data-layout="aurora"] .surface-recessed { background: color-mix(in srgb, var(--surface) 66%, transparent); border: 1px solid color-mix(in srgb, #fff 55%, var(--line)); border-radius: 1.25rem; box-shadow: 0 20px 40px -28px color-mix(in srgb, var(--primary) 55%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.5); }
 .site-root[data-layout="aurora"] .surface-spotlight:hover { transform: translateY(-3px); }
-.site-root[data-layout="aurora"] [data-block="hero"] .border-y { background: color-mix(in srgb, var(--surface) 55%, transparent); backdrop-filter: blur(12px); border-color: color-mix(in srgb, var(--line) 50%, transparent); }
+.site-root[data-layout="aurora"] [data-block="hero"]:not(:has(.hd)) .border-y { background: color-mix(in srgb, var(--surface) 90%, transparent); border-color: color-mix(in srgb, var(--line) 50%, transparent); }
 .site-root[data-layout="aurora"] .site-chip { background: color-mix(in srgb, var(--surface) 70%, transparent); }
 .site-root[data-layout="aurora"] .site-art { border-radius: 2rem; }
 .site-root[data-layout="aurora"] > footer { background: linear-gradient(160deg, var(--primary), color-mix(in srgb, var(--primary) 80%, var(--accent))); }
 
 /* ── v2: glassmorphism and an aurora glow ── */
 .site-root[data-layout="aurora"] .is-wash .site-photo-wash::after { content: ""; position: absolute; inset: 0; background: radial-gradient(30% 45% at 8% 88%, color-mix(in srgb, var(--pop1) 26%, transparent), transparent 70%), radial-gradient(26% 40% at 40% 8%, color-mix(in srgb, var(--pop2) 18%, transparent), transparent 70%); }
-.site-root[data-layout="aurora"] .site-badge, .site-root[data-layout="aurora"] .site-stat-float dl { background: color-mix(in srgb, var(--surface) 62%, transparent); backdrop-filter: blur(18px) saturate(1.6); border: 1px solid rgb(255 255 255 / 0.7); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 30px 60px -36px color-mix(in srgb, var(--primary) 60%, transparent); }
+.site-root[data-layout="aurora"] .site-badge, .site-root[data-layout="aurora"] .site-stat-float dl { background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid rgb(255 255 255 / 0.7); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 30px 60px -36px color-mix(in srgb, var(--primary) 60%, transparent); }
 .site-root[data-layout="aurora"] .site-feature-row svg { border-radius: 999px; background: linear-gradient(135deg, color-mix(in srgb, var(--chip) 28%, #fff), color-mix(in srgb, var(--chip) 8%, #fff)); }
-.site-root[data-layout="aurora"] .site-vm > div, .site-root[data-layout="aurora"] .site-facilities li { background: color-mix(in srgb, var(--surface) 70%, transparent); backdrop-filter: blur(14px); }
+.site-root[data-layout="aurora"] .site-vm > div, .site-root[data-layout="aurora"] .site-facilities li { background: color-mix(in srgb, var(--surface) 90%, transparent); }
 .site-root[data-layout="aurora"] .site-portrait-frame { border-radius: 2rem; box-shadow: 0 0 0 6px rgb(255 255 255 / 0.7), 0 0 60px -10px color-mix(in srgb, var(--pop1) 60%, transparent); }

@@ -1,0 +1,23 @@
+/* 04 3D Coverflow: photos fan out in depth on a deep colour field; the front one tells the story of the moment. */
+.site-root .hd-coverflow-3d { background: color-mix(in srgb, var(--primary) 88%, #000); }
+.site-root .hd-coverflow-3d .hd-backdrop { z-index: 0; background: radial-gradient(60% 55% at 50% 70%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 70%), radial-gradient(40% 40% at 15% 10%, color-mix(in srgb, var(--pop1) 18%, transparent), transparent 70%); }
+.site-root .hd-coverflow-3d .hd-inner { justify-items: center; text-align: center; padding-top: 2.5rem; }
+.site-root .hd-coverflow-3d .hd-copy { display: flex; flex-direction: column; align-items: center; max-width: 44rem; }
+.site-root .hd-coverflow-3d .hd-title { font-size: clamp(2rem, 4vw, 3rem); }
+.site-root .hd-coverflow-3d .hd-announce { margin-bottom: 0.6rem; }
+.site-root .hd-coverflow-3d .hd-rule, .site-root .hd-coverflow-3d .hd-sub { margin-inline: auto; }
+.site-root .hd-coverflow-3d .hd-ctas { justify-content: center; }
+.site-root .hd-coverflow-3d .hd-media { width: 100%; height: 19rem; margin-bottom: 3.2rem; }
+.site-root .hd-coverflow-3d .hd-slide { width: min(72%, 24rem); }
+.site-root .hd-coverflow-3d .hd-slide::after { content: ""; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(transparent, rgb(0 0 0 / 0.35)); pointer-events: none; }
+.site-root .hd-coverflow-3d .hd-ctl { bottom: -3.2rem; }
+.site-root .hd-coverflow-3d .hd-arrow { color: #fff; background: rgb(255 255 255 / 0.14); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35); }
+.site-root .hd-coverflow-3d .hd-pause { color: #fff; background: rgb(255 255 255 / 0.14); }
+@media (min-width: 768px) {
+  .site-root .hd-coverflow-3d .hd-inner { padding-top: 2rem; gap: 2rem; }
+  .site-root .hd-coverflow-3d .hd-media { height: 24rem; }
+  .site-root .hd-coverflow-3d .hd-rule { margin-block: 0.8rem 0.7rem; }
+  .site-root .hd-coverflow-3d .hd-ctas { margin-top: 1.2rem; }
+  .site-root .hd-coverflow-3d .hd-slide { width: min(36%, 24rem); }
+  .site-root .hd-coverflow-3d .hd-ctl { left: 0; right: 0; }
+}

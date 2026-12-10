@@ -23,7 +23,7 @@ export default async function OnboardingPage() {
   return (
     <div className="min-h-dvh bg-[#FAF9F6]">
       <header className="border-b border-adm-line bg-white px-5 py-4"><BrandWordmark size="md" /></header>
-      <main id="main" className="mx-auto max-w-3xl px-5 py-10">
+      <main id="main" className="mx-auto max-w-5xl px-5 py-10">
         <OnboardingWizard initialName={meta.school_name ?? ""} askContact={contact} />
       </main>
     </div>

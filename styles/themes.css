@@ -69,7 +69,11 @@
 .dq-ticker-track { display: inline-flex; white-space: nowrap; animation: dq-ticker 40s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-  .dq-ticker-track { white-space: normal; flex-wrap: wrap; }
+  /* No scrolling: show each notice once, on one line the visitor can swipe, instead of a tall stack of repeated notices. */
+  .dq-ticker { overflow-x: auto; scrollbar-width: none; }
+  .dq-ticker::-webkit-scrollbar { display: none; }
+  .dq-ticker-track { flex-wrap: nowrap; white-space: nowrap; gap: 1.5rem; }
+  .dq-ticker-track > [aria-hidden="true"] { display: none; }
 }
 
 /* ---- Platform marketing theme (dronaiq.in): Dark Navy + Burnished Gold, from the badge ---- */

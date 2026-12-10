@@ -167,7 +167,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         id: "themes",
         q: "Can I choose how the website looks?",
-        a: "Yes. Pick one of five classic themes when you set up, or see the flagship Aurora design in the [demo](/demo/school). [Compare themes](/websites/themes)",
+        a: "Yes. Pick one of 12 layouts and a colour palette when you set up, and change it later without losing content. Foundation and above include all 147 palettes and 33 premium hero designs; Website + Admissions includes 120 palettes and three of the premium designs. Try them on the [demo school](/demo). [See all designs](/websites/themes)",
       },
       {
         id: "cbse-disclosure",

@@ -1,0 +1,19 @@
+/* 06 Magazine Style: a large serif headline beside a photo with a painted brush edge and a colour splash behind it. */
+.site-root .hd-magazine-style { --brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M9 13C22 4 46 2 70 5C86 7 96 11 98 21L94 29L99 41L93 52L98 64L92 76C89 91 70 97 46 95C26 94 11 90 5 80L9 70L3 59L8 47L2 35L7 24Z'/%3E%3C/svg%3E"); --splash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M14 18C30 6 60 4 82 12C96 18 99 34 94 50C99 66 92 84 74 91C54 99 28 96 14 86C2 76 1 58 6 46C0 34 4 24 14 18Z'/%3E%3C/svg%3E"); }
+.site-root .hd-magazine-style .hd-backdrop { background: linear-gradient(180deg, color-mix(in srgb, #FFF8EE 60%, var(--bg)), var(--bg)); }
+.site-root .hd-magazine-style .hd-title { font-size: clamp(2.4rem, 6vw, 4.6rem); font-weight: 600; line-height: 1.02; }
+.site-root .hd-magazine-style .hd-accent { font-style: italic; }
+.site-root .hd-magazine-style .hd-rule { width: 3rem; height: 3px; background: var(--accent); }
+.site-root .hd-magazine-style .hd-chips { color: var(--accent-ink); }
+.site-root .hd-magazine-style .hd-media { order: -1; height: 19rem; margin-bottom: 2.6rem; }
+.site-root .hd-magazine-style .hd-slides { -webkit-mask: var(--brush) center / 100% 100% no-repeat; mask: var(--brush) center / 100% 100% no-repeat; }
+.site-root .hd-magazine-style .hd-frame { display: block; position: absolute; inset: 6% -4% -6% 8%; background: linear-gradient(135deg, var(--pop1), var(--accent)); opacity: 0.85; transform: rotate(-4deg); -webkit-mask: var(--splash) center / 100% 100% no-repeat; mask: var(--splash) center / 100% 100% no-repeat; }
+.site-root .hd-magazine-style .hd-cap { left: auto; right: 14%; bottom: 14%; }
+.site-root .hd-magazine-style .hd-ctl { bottom: -2.8rem; }
+.site-root .hd-magazine-style .hd-dots { background: none; }
+.site-root .hd-magazine-style .hd-dots button::after { background: color-mix(in srgb, var(--primary) 30%, transparent); }
+.site-root .hd-magazine-style .hd-dots button[aria-current]::after { background: var(--accent); }
+@media (min-width: 900px) {
+  .site-root .hd-magazine-style .hd-inner { grid-template-columns: 0.9fr 1.1fr; align-items: center; min-height: clamp(34rem, 80svh, 46rem); }
+  .site-root .hd-magazine-style .hd-media { order: 0; height: min(32rem, 66vh); }
+}

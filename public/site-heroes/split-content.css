@@ -1,0 +1,23 @@
+/* 16 Split Content: a solid colour panel, a thick bright band on a steep slant, the campus filling the rest. */
+.site-root .hd-split-content { background: var(--primary); }
+.site-root .hd-split-content .hd-backdrop { z-index: 0; background: radial-gradient(60% 80% at 0 100%, color-mix(in srgb, var(--primary) 60%, #000), transparent 70%), var(--primary); }
+.site-root .hd-split-content .hd-inner { padding-top: 0; }
+.site-root .hd-split-content .hd-media { order: -1; height: 16rem; margin: 0 -1rem; }
+.site-root .hd-split-content .hd-frame { display: block; position: absolute; z-index: 3; left: 0; right: 0; bottom: -0.25rem; height: 0.5rem; background: var(--pop1); box-shadow: 0 -3px 0 rgb(255 255 255 / 0.85); }
+.site-root .hd-split-content .hd-slides { overflow: hidden; }
+.site-root .hd-split-content .hd-title { font-size: clamp(2.1rem, 4.6vw, 3.8rem); color: var(--on-primary); }
+.site-root .hd-split-content .hd-rule { width: 3rem; background: var(--pop1); }
+.site-root .hd-split-content .hd-btn { color: var(--on-pop1); background: var(--pop1); }
+.site-root .hd-split-content .hd-cap { display: none; }
+.site-root .hd-split-content .hd-ctl { bottom: 1.2rem; }
+@media (min-width: 900px) {
+  .site-root .hd-split-content { min-height: clamp(34rem, 82svh, 46rem); display: grid; }
+  .site-root .hd-split-content .hd-inner { position: static; align-content: center; padding: 4rem 1.5rem; }
+  .site-root .hd-split-content .hd-copy { max-width: min(30rem, 40%); }
+  .site-root .hd-split-content .hd-media { position: absolute; top: 0; bottom: 0; right: 0; width: 58%; height: auto; margin: 0; }
+  .site-root .hd-split-content .hd-slides { clip-path: polygon(11% 0, 100% 0, 100% 100%, 0 100%); }
+  .site-root .hd-split-content .hd-frame { inset: 0 auto 0 -1.4rem; width: calc(11% + 2.6rem); height: auto; background: none; box-shadow: none; }
+  .site-root .hd-split-content .hd-frame::before { content: ""; position: absolute; inset: 0; background: var(--pop1); clip-path: polygon(calc(100% - 2.3rem) 0, 100% 0, 1.4rem 100%, 0 100%); }
+  .site-root .hd-split-content .hd-frame::after { content: ""; position: absolute; inset: 0; background: rgb(255 255 255 / 0.9); clip-path: polygon(calc(100% - 0.35rem) 0, 100% 0, 1.75rem 100%, 1.4rem 100%); }
+  .site-root .hd-split-content .hd-ctl { bottom: 2rem; left: 15%; }
+}

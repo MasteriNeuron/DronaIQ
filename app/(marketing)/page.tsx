@@ -14,7 +14,8 @@ import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { Reveal } from "@/components/marketing/Reveal";
 import { OrnamentDivider } from "@/components/marketing/HeritageArt";
 import { PlatformBento } from "@/components/marketing/PlatformBento";
-import { InteractiveThemeStage } from "@/components/marketing/InteractiveThemeStage";
+import { DesignGallery } from "@/components/marketing/DesignGallery";
+import { DESIGN_COMBINATIONS, LAYOUT_COUNT, PALETTE_COUNT } from "@/lib/site/design";
 import { PulsePhone } from "@/components/marketing/PulsePhone";
 import { ContactCard } from "@/components/marketing/ContactCard";
 import { ProductShowcase } from "@/components/marketing/ProductShowcase";
@@ -43,7 +44,7 @@ const STAGES: { roman: string; photo: string; fit: string; icon: LucideIcon; tit
   { roman: "I", photo: "/photos/charan.webp", fit: "contain", icon: Flame, title: "The Guru and the Shishya", body: "Learning began in a relationship. The teacher taught by example, and the student learned by attention." },
   { roman: "II", photo: "/photos/lotus.jpg", fit: "cover", icon: BookOpen, title: "The value of knowledge", body: "Vidya was never only about information. It shaped judgement, humility and the freedom to think." },
   { roman: "III", photo: "/photos/school/students-campus.webp", fit: "cover", icon: GraduationCap, title: "The modern school", body: "Today's schools serve hundreds of families, with records, fees, admissions and public obligations to manage." },
-  { roman: "IV", photo: "/photos/school/classroom.webp", fit: "cover", icon: Network, title: "The connected institution", body: "One workspace joins the website, enquiries, payments, accounts and compliance, so nothing depends on memory." },
+  { roman: "IV", photo: "/photos/school/science-team.webp", fit: "cover", icon: Network, title: "The connected institution", body: "One workspace joins the website, enquiries, payments, accounts and compliance, so nothing depends on memory." },
   { roman: "V", photo: "/photos/school/robotics.webp", fit: "cover", icon: Sparkles, title: "The future of school operations", body: "Leaders spend less time chasing numbers and more time with teachers and children. This is what DronaIQ works toward." },
 ];
 
@@ -190,14 +191,14 @@ export default function Home() {
       {/* 06 Themes */}
       <section id="themes" className="dq-sec-ivory">
         <div className="mx-auto max-w-[84rem] px-5 py-24 md:py-32">
-          <Reveal className="mx-auto max-w-3xl text-center"><p className="dq-eyebrow text-dq-saffron-hover">DronaIQ Aurora &amp; five website themes</p><h2 className="dq-h2 mt-3 text-dq-navy">Every institution has a story. Give it a digital identity.</h2>
-            <p className="dq-lead mx-auto mt-4 text-dq-charcoal/80">Launch our flagship editorial Aurora campus microsite with live admissions inquiries, or switch between five heritage and modern presets — content stays exactly as you wrote it.</p>
+          <Reveal className="mx-auto max-w-3xl text-center"><p className="dq-eyebrow text-dq-saffron-hover">School websites: {LAYOUT_COUNT} layouts, {PALETTE_COUNT} colour palettes</p><h2 className="dq-h2 mt-3 text-dq-navy">Every institution has a story. Give it a digital identity.</h2>
+            <p className="dq-lead mx-auto mt-4 text-dq-charcoal/80">Pick a layout, then a colour: {DESIGN_COMBINATIONS.toLocaleString("en-IN")} ready designs, each with a moving photo hero, Hindi and English, and the CBSE disclosure built in. Change the design any time; your notices, photos and admissions stay as they are.</p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/demo/school" className="dq-btn-saffron dq-sheen inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm">Open Aurora campus demo<ArrowRight className="h-4 w-4" /></Link>
-              <Link href="/websites/school-website-builder" className="dq-btn-outline inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold">Website &amp; admissions CMS</Link>
+              <Link href="/demo" className="dq-btn-saffron dq-sheen inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm">Open the live demo school<ArrowRight className="h-4 w-4" /></Link>
+              <Link href="/websites/themes" className="dq-btn-outline inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold">See all {LAYOUT_COUNT} layouts</Link>
             </div>
           </Reveal>
-          <Reveal delay={1} className="mt-12"><InteractiveThemeStage dark={false} /></Reveal>
+          <Reveal delay={1} className="mt-12"><DesignGallery only={["aurora", "heritage", "campus", "clarity", "gurukul", "bloom"]} /></Reveal>
         </div>
       </section>
 

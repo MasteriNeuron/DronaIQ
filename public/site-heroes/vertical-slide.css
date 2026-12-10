@@ -1,0 +1,29 @@
+/* 13 Vertical Slide: deep colour, three tall numbered panels that rise into place, up and down controls. */
+.site-root .hd-vertical-slide { background: color-mix(in srgb, var(--primary) 88%, #000); }
+.site-root .hd-vertical-slide .hd-backdrop { background: radial-gradient(60% 70% at 85% 30%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%), linear-gradient(135deg, color-mix(in srgb, var(--primary) 70%, #000), var(--primary)); }
+.site-root .hd-vertical-slide .hd-btn { color: var(--on-pop1); background: var(--pop1); }
+.site-root .hd-vertical-slide .hd-slides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; height: 17rem; }
+.site-root .hd-vertical-slide .hd-slide:is([data-k="0"], [data-k="1"], [data-k="2"]) { display: block; height: 100%; border-radius: 1rem; clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%); }
+.site-root .hd.hd-vertical-slide .hd-slide[data-k="0"] { grid-column: 1; animation-name: hd-rise-0; }
+.site-root .hd.hd-vertical-slide .hd-slide[data-k="1"] { grid-column: 2; animation-name: hd-rise-1; }
+.site-root .hd.hd-vertical-slide .hd-slide[data-k="2"] { grid-column: 3; animation-name: hd-rise-2; }
+@keyframes hd-rise-0 { from { opacity: 0; transform: translateY(14%); } }
+@keyframes hd-rise-1 { from { opacity: 0; transform: translateY(14%); } }
+@keyframes hd-rise-2 { from { opacity: 0; transform: translateY(14%); } }
+.site-root .hd-vertical-slide .hd-slide::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(0deg, rgb(10 6 20 / 0.85), transparent); }
+.site-root .hd-vertical-slide .hd-cap { left: 0; right: 0; bottom: 0.7rem; display: flex; flex-direction: column; align-items: center; padding: 0; font-size: 0.72rem; background: none; text-align: center; }
+.site-root .hd-vertical-slide .hd-cap::before { font-family: var(--site-numerals, var(--site-display)); font-size: 1.3rem; font-weight: 700; color: color-mix(in srgb, var(--pop1) 65%, #fff); }
+.site-root .hd-vertical-slide .hd-slide[data-k="0"] .hd-cap::before { content: "01"; }
+.site-root .hd-vertical-slide .hd-slide[data-k="1"] .hd-cap::before { content: "02"; }
+.site-root .hd-vertical-slide .hd-slide[data-k="2"] .hd-cap::before { content: "03"; }
+@media (min-width: 900px) {
+  .site-root .hd-vertical-slide .hd-inner { grid-template-columns: 0.75fr 1.25fr; align-items: center; min-height: clamp(34rem, 80svh, 46rem); }
+  .site-root .hd-vertical-slide .hd-media { padding-right: 3.6rem; }
+  .site-root .hd-vertical-slide .hd-slides { height: 30rem; gap: 0; }
+  .site-root .hd-vertical-slide .hd-slide:is([data-k="0"], [data-k="1"], [data-k="2"]) { margin-inline: -3%; }
+  .site-root .hd-vertical-slide .hd-cap { bottom: 1.4rem; font-size: 0.95rem; }
+  .site-root .hd-vertical-slide .hd-cap::before { font-size: 2rem; }
+  .site-root .hd-vertical-slide .hd-ctl { position: absolute; top: 50%; right: 0; left: auto; bottom: auto; margin: 0; flex-direction: column; transform: translateY(-50%); }
+  .site-root .hd-vertical-slide .hd-ctl .hd-arrow svg { transform: rotate(90deg); }
+  .site-root .hd-vertical-slide .hd-dots { flex-direction: column; }
+}

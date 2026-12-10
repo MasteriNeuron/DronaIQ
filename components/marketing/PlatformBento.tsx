@@ -87,9 +87,9 @@ export function PlatformBento() {
     <div className="grid gap-5 lg:grid-cols-12">
       <Tile
         icon={Globe}
-        title="Aurora Microsite & 5 Website Themes"
-        body="Editorial DronaIQ Aurora campus websites alongside five classic presets — wired directly to admissions CRM, notice boards, events and CBSE Appendix IX."
-        href="/demo/school"
+        title="School Websites: 12 Layouts, 147 Colour Palettes"
+        body="Pick from 1,764 ready designs with a moving photo hero, wired directly to admissions enquiries, notice boards, events and CBSE Appendix IX."
+        href="/demo"
         className="lg:col-span-7"
         tag="Sample site"
       >
@@ -100,7 +100,7 @@ export function PlatformBento() {
               <span className="h-2 w-2 rounded-full bg-amber-300" />
               <span className="h-2 w-2 rounded-full bg-emerald-500/70" />
               <span className="ml-2 flex-1 truncate rounded-md bg-bg px-2.5 py-0.5 text-[10px] text-muted ring-1 ring-line">
-                dronaiq.in/demo/school
+                dronaiq.in/demo
               </span>
             </div>
             <div className="flex items-center justify-between bg-primary px-4 py-2 text-[11px] text-on-primary">

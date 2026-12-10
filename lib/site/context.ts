@@ -1,4 +1,5 @@
 import "server-only";
+import { memo, forgetSite } from "./memo";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { tenantResolver } from "@/lib/tenant";
@@ -32,9 +33,11 @@ export async function requireSiteContext(tenantSlug: string): Promise<SiteContex
   }
   // Platform host: only through the /s/<slug> mount, which the proxy marks (clients cannot set this header).
   if (h.get("x-dq-site-mount") !== `/s/${tenantSlug}`) notFound();
-  const tenant = await supabaseTenantStore.findTenantBySlug(tenantSlug);
+  const tenant = await memo(`tenant:${tenantSlug}`, () => supabaseTenantStore.findTenantBySlug(tenantSlug));
+  // A school that is not found yet (or was just created) is looked up again on the next visit.
+  if (!tenant) forgetSite(`tenant:${tenantSlug}`);
   if (!tenant || tenant.status === "suspended") notFound();
-  const rows = await supabaseTenantStore.listEntitlements(tenant.id);
+  const rows = await memo(`entitlements:${tenant.id}`, () => supabaseTenantStore.listEntitlements(tenant.id));
   const entitlements = Object.fromEntries(rows.map((e) => [e.pluginKey, e]));
   return { tenant, themeId: tenant.themeId, entitlements, isActive: (k) => isEntitlementActive(entitlements[k], now) };
 }

@@ -124,7 +124,7 @@ function FeatureCard({ kind, onNavigate }: { kind: MenuKind; onNavigate: () => v
     return (
       <div className={base}>
         <div>
-          <p className="dq-eyebrow text-dq-gold-soft">Aurora + 5 themes</p>
+          <p className="dq-eyebrow text-dq-gold-soft">12 layouts, 147 palettes</p>
           <ul className="mt-3 grid grid-cols-5 gap-1.5">
             {THEME_SWATCHES.map((id) => (
               <li key={id} data-theme={id} className="overflow-hidden rounded-md border border-white/20">
@@ -138,15 +138,15 @@ function FeatureCard({ kind, onNavigate }: { kind: MenuKind; onNavigate: () => v
             ))}
           </ul>
           <p className="mt-3 text-[13px] text-white/75">
-            Launch flagship DronaIQ Aurora or switch classic themes in one click while keeping all school content intact.
+            Moving photo heroes, Hindi and English, CBSE disclosure built in. Change the design any time; your content stays.
           </p>
         </div>
         <Link
-          href="/demo/school"
+          href="/demo"
           onClick={onNavigate}
           className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-dq-gold-soft hover:underline"
         >
-          Open Aurora demo
+          Try the live demo school
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>

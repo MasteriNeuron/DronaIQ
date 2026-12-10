@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { filterPublicGallery, type MediaRecord } from "@/lib/gallery/guard";
 import type { BlockRow } from "./blocks";
+import { memo } from "./memo";
 
 export interface PageRecord { id: string; slug: string; title: string; seo: { title?: string; description?: string; ogImage?: string }; showInNav: boolean; sortOrder: number; updatedAt: string }
 export interface DisclosureRecord {
@@ -72,4 +73,13 @@ export const supabaseSiteRepository: SiteRepository = {
     // Belt and braces: the DB CHECK already forbids this state, the renderer refuses it too.
     return filterPublicGallery(rows);
   },
+};
+
+/** The same reads, kept for a minute per school (lib/site/memo.ts). Only published, public content passes through here. */
+export const cachedSiteRepository: SiteRepository = {
+  listPublishedPages: (t) => memo(`pages:${t}`, () => supabaseSiteRepository.listPublishedPages(t)),
+  getPublishedPage: (t, slug) => memo(`page:${t}:${slug}`, () => supabaseSiteRepository.getPublishedPage(t, slug)),
+  getGlobalBlocks: (t) => memo(`globals:${t}`, () => supabaseSiteRepository.getGlobalBlocks(t)),
+  getPublicDisclosures: (t) => memo(`disclosures:${t}`, () => supabaseSiteRepository.getPublicDisclosures(t)),
+  getPublicMedia: (t) => memo(`media:${t}`, () => supabaseSiteRepository.getPublicMedia(t)),
 };

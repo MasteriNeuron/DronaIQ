@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightLeft, Gauge, IndianRupee, LayoutDashboard, Plug, ReceiptIndianRupee, ShieldCheck, UserPlus, Users, type LucideIcon } from "lucide-react";
+import { ArrowRightLeft, Gauge, Globe, IndianRupee, LayoutDashboard, Plug, ReceiptIndianRupee, ShieldCheck, UserPlus, Users, type LucideIcon } from "lucide-react";
 import { DronaDock, type DockItem } from "@/components/nav/DronaDock";
 
 /** Short phone labels and icons for the console pages (the sidebar keeps the full names). */
@@ -18,9 +18,10 @@ const ICONS: Record<string, { short: string; Icon: LucideIcon }> = {
  * The school console on a phone: the same DronaIQ dock as the role portals. The first four pages this role can open are the tabs; the rest,
  * the link to the role's portal, help and sign out are under More. Locked pages (a module not switched on) stay in More with a lock.
  */
-export function ConsoleDock({ items, portal, tenantName, roleLabel }: {
+export function ConsoleDock({ items, portal, website, tenantName, roleLabel }: {
   items: { href: string; label: string; locked: boolean }[];
   portal: { href: string; label: string } | null;
+  website?: string;
   tenantName: string;
   roleLabel: string;
 }) {
@@ -33,7 +34,10 @@ export function ConsoleDock({ items, portal, tenantName, roleLabel }: {
   };
   const groups = [
     { title: "School console", items: items.filter((i) => !inTabs.has(i.href)).map((i) => ({ href: i.href, label: i.label, icon: icon(i.href), locked: i.locked })) },
-    ...(portal ? [{ title: "Switch workspace", items: [{ href: portal.href, label: portal.label, icon: <ArrowRightLeft size={18} aria-hidden="true" /> }] }] : []),
+    { title: "Switch workspace", items: [
+      ...(website ? [{ href: website, label: "View your website", icon: <Globe size={18} aria-hidden="true" /> }] : []),
+      ...(portal ? [{ href: portal.href, label: portal.label, icon: <ArrowRightLeft size={18} aria-hidden="true" /> }] : []),
+    ] },
   ];
   return <DronaDock items={tabs} home="/dashboard" groups={groups} title={tenantName} badge={roleLabel} />;
 }

@@ -16,6 +16,8 @@ export interface TenantRecord {
   status: TenantStatus;
   themeId: ThemeId;
   brandConfig: Record<string, unknown>;
+  /** The school's plan (lib/plans/catalog.ts); null for schools set up before plans. */
+  plan?: string | null;
 }
 
 export interface EntitlementRecord {

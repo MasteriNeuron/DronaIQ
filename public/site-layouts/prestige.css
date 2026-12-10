@@ -2,12 +2,12 @@
 /* Prestige: ivory page, deep jewel ink, a fine gold edge. Light and premium. */
 .site-root[data-layout="prestige"] { background: radial-gradient(80% 45% at 50% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), var(--bg); }
 .site-root[data-layout="prestige"] h1, .site-root[data-layout="prestige"] h2 { font-weight: 400; letter-spacing: -0.01em; }
-.site-root[data-layout="prestige"] [data-block="hero"] h1 { font-size: clamp(2.7rem, 6vw, 4.9rem); line-height: 1.04; color: var(--primary); }
+.site-root[data-layout="prestige"] [data-block="hero"]:not(:has(.hd)) h1 { font-size: clamp(2.7rem, 6vw, 4.9rem); line-height: 1.04; color: var(--primary); }
 .site-root[data-layout="prestige"] [data-block] h2::after { content: ""; display: block; width: 4.5rem; height: 2px; margin-top: 0.8rem; background: linear-gradient(90deg, var(--accent), transparent); }
-.site-root[data-layout="prestige"] [data-block="hero"] section.bg-primary { background: var(--bg); color: var(--fg); }
-.site-root[data-layout="prestige"] [data-block="hero"] section.bg-primary img { opacity: 0.5; }
-.site-root[data-layout="prestige"] [data-block="hero"] section.bg-primary::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--bg) 25%, transparent 85%); }
-.site-root[data-layout="prestige"] [data-block="hero"] section.bg-primary p { color: var(--muted); }
+.site-root[data-layout="prestige"] [data-block="hero"]:not(:has(.hd)) section.bg-primary { background: var(--bg); color: var(--fg); }
+.site-root[data-layout="prestige"] [data-block="hero"]:not(:has(.hd)) section.bg-primary img { opacity: 0.5; }
+.site-root[data-layout="prestige"] [data-block="hero"]:not(:has(.hd)) section.bg-primary::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--bg) 25%, transparent 85%); }
+.site-root[data-layout="prestige"] [data-block="hero"]:not(:has(.hd)) section.bg-primary p { color: var(--muted); }
 .site-root[data-layout="prestige"] > header { background: color-mix(in srgb, var(--bg) 86%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); backdrop-filter: blur(12px); }
 .site-root[data-layout="prestige"] .site-eyebrow { letter-spacing: 0.28em; color: var(--accent-ink); }
 .site-root[data-layout="prestige"] .site-btn { position: relative; overflow: hidden; border-radius: 999px; background: var(--primary); color: var(--on-primary); box-shadow: 0 0 0 1px var(--accent), 0 14px 30px -16px var(--primary); }
@@ -17,8 +17,8 @@
 .site-root[data-layout="prestige"] .surface-paper, .site-root[data-layout="prestige"] .surface-spotlight, .site-root[data-layout="prestige"] .surface-recessed { border: 1px solid transparent; border-radius: 1.25rem; box-shadow: 0 24px 48px -32px color-mix(in srgb, var(--primary) 45%, transparent);
   background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(135deg, color-mix(in srgb, var(--accent) 75%, transparent), color-mix(in srgb, var(--accent) 12%, transparent) 45%, color-mix(in srgb, var(--accent) 55%, transparent)) border-box; }
 .site-root[data-layout="prestige"] .surface-spotlight:hover { transform: translateY(-3px); }
-.site-root[data-layout="prestige"] [data-block="hero"] .border-y { background: var(--surface); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
-.site-root[data-layout="prestige"] [data-block="hero"] dd { color: var(--primary); }
+.site-root[data-layout="prestige"] [data-block="hero"]:not(:has(.hd)) .border-y { background: var(--surface); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.site-root[data-layout="prestige"] [data-block="hero"]:not(:has(.hd)) dd { color: var(--primary); }
 .site-root[data-layout="prestige"] .site-art { background-color: var(--primary); background-image: repeating-linear-gradient(115deg, transparent 0 18px, color-mix(in srgb, var(--accent) 28%, transparent) 18px 19px), radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--accent) 50%, transparent), transparent 60%); }
 .site-root[data-layout="prestige"] > footer { background: var(--primary); color: var(--on-primary); border-top: 3px solid var(--accent); }
 

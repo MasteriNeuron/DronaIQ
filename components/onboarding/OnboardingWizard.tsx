@@ -9,14 +9,9 @@ import { checkPersonName, checkSchoolName } from "@/lib/forms/name";
 import { checkPhone, type CountryCode } from "@/lib/forms/phone";
 import { IndiaAddressFields } from "@/components/forms/IndiaAddressFields";
 import { PhoneField } from "@/components/forms/PhoneField";
+import { LookPicker } from "./LookPicker";
+import { LAYOUT_COUNT, PALETTE_COUNT } from "@/lib/site/design";
 
-const THEMES = [
-  { id: "evergreen-heritage", name: "Evergreen Heritage", blurb: "Olive green, white and charcoal. Calm and established." },
-  { id: "royal-oxford", name: "Royal Ivory", blurb: "Ivory white with fine gold. Elegant and premium." },
-  { id: "gurukul-terracotta", name: "Gurukul Amber", blurb: "Amber yellow on charcoal. Warm and energetic." },
-  { id: "linear-slate", name: "Linear Teal", blurb: "Black and turquoise. Modern and crisp." },
-  { id: "scholar-burgundy", name: "Scholar Royal", blurb: "Royal blue, saffron, green and cream. Lively and trustworthy." },
-] as const;
 
 const input = "mt-1 block w-full rounded-lg border border-adm-line bg-white px-3 py-2.5 text-sm focus:border-adm-navy focus:outline-none focus:ring-2 focus:ring-adm-gold/50";
 type Slug = { state: "idle" | "checking" | "ok" | "taken" | "reserved" | "invalid" };
@@ -31,7 +26,7 @@ const fieldStyles = { input: input, label: "block text-sm font-medium", error: "
 /** askContact: the person joined with Google and we have no mobile number (or full name) for them yet. */
 export function OnboardingWizard({ initialName, askContact }: { initialName: string; askContact: { fullName: string } | null }) {
   const [step, setStep] = useState(1);
-  const [v, setV] = useState({ schoolName: initialName, city: "", state: "", district: "", pin: "", board: "CBSE", strength: "300-700", slug: slugify(initialName), themeId: "royal-oxford" });
+  const [v, setV] = useState({ schoolName: initialName, city: "", state: "", district: "", pin: "", board: "CBSE", strength: "300-700", slug: slugify(initialName), themeId: "royal-oxford", layout: "aurora", palette: "sapphire-sun" });
   const [who, setWho] = useState({ fullName: askContact?.fullName ?? "", phone: "", phoneCountry: "IN" as CountryCode });
   const [shown, setShown] = useState(false);
   const [result, setResult] = useState<{ slug: string; state: Slug["state"] } | null>(null);
@@ -73,7 +68,7 @@ export function OnboardingWizard({ initialName, askContact }: { initialName: str
     <form action={run} className="space-y-8">
       {(Object.keys(v) as (keyof typeof v)[]).map((k) => <input key={k} type="hidden" name={k} value={v[k]} />)}
       {askContact ? (Object.keys(who) as (keyof typeof who)[]).map((k) => <input key={k} type="hidden" name={k} value={who[k]} />) : null}
-      <ol className="flex items-center gap-3 text-sm" aria-label="Progress">
+      <ol className="mx-auto flex max-w-3xl items-center gap-3 text-sm" aria-label="Progress">
         {["Your school", "Choose a look", "Launch"].map((l, i) => (
           <li key={l} aria-current={step === i + 1 || undefined} className={`flex items-center gap-2 ${step === i + 1 ? "font-semibold text-adm-navy" : "text-adm-mute"}`}>
             <span className={`grid h-6 w-6 place-items-center rounded-full text-xs ${step >= i + 1 ? "bg-adm-navy text-white" : "bg-slate-200"}`}>{i + 1}</span>{l}{i < 2 ? <span aria-hidden className="mx-1 text-adm-line">—</span> : null}
@@ -82,7 +77,7 @@ export function OnboardingWizard({ initialName, askContact }: { initialName: str
       </ol>
 
       {step === 1 && (
-        <section className="space-y-4" aria-labelledby="s1">
+        <section className="mx-auto max-w-3xl space-y-4" aria-labelledby="s1">
           <h1 id="s1" className="font-display text-3xl font-semibold text-adm-navy">Tell us about your school</h1>
           {askContact ? (
             <div className="grid gap-4 rounded-xl border border-adm-line bg-white p-4 sm:grid-cols-2">
@@ -129,31 +124,21 @@ export function OnboardingWizard({ initialName, askContact }: { initialName: str
       {step === 2 && (
         <section aria-labelledby="s2">
           <h1 id="s2" className="font-display text-3xl font-semibold text-adm-navy">Pick your school&apos;s look</h1>
-          <p className="mt-1 text-sm text-adm-mute">You can change this any time.</p>
-          <div role="radiogroup" aria-label="Theme" className="mt-5 grid gap-4 sm:grid-cols-2">
-            {THEMES.map((t) => (
-              <button key={t.id} type="button" role="radio" aria-checked={v.themeId === t.id} onClick={() => set("themeId", t.id)}
-                className={`overflow-hidden rounded-xl border-2 text-left ${v.themeId === t.id ? "border-adm-gold ring-2 ring-adm-gold/40" : "border-adm-line"}`}>
-                <div data-theme={t.id} className="bg-bg p-3">
-                  <div className="rounded-md bg-primary px-3 py-1.5 text-[11px] text-on-primary">Admissions Open 2027–28</div>
-                  <div className="mt-2 grid grid-cols-[1fr_auto] items-center gap-2"><div><div className="h-2.5 w-24 rounded bg-primary" /><div className="mt-1.5 h-2 w-32 rounded bg-line" /></div><div className="rounded-full bg-accent px-2.5 py-1 text-[10px] font-medium text-on-accent">Apply</div></div>
-                </div>
-                <div className="bg-white p-3"><p className="text-sm font-semibold text-adm-navy">{t.name}</p><p className="text-xs text-adm-mute">{t.blurb}</p></div>
-              </button>
-            ))}
-          </div>
+          <p className="mt-1 text-sm text-adm-mute">{LAYOUT_COUNT} layouts and {PALETTE_COUNT} colour palettes. Take your time: open any look as a full website before you choose. You can change it later.</p>
+          <LookPicker layout={v.layout} palette={v.palette} district={v.district || v.city} state={v.state} onChange={(d) => setV((p) => ({ ...p, ...d }))} />
           <div className="mt-6 flex gap-3"><button type="button" onClick={() => setStep(1)} className="rounded-lg border border-adm-line px-5 py-2.5 text-sm">Back</button><button type="button" onClick={() => setStep(3)} className="rounded-lg bg-adm-navy px-5 py-2.5 text-sm font-semibold text-white">Continue</button></div>
         </section>
       )}
 
       {step === 3 && (
-        <section className="space-y-4" aria-labelledby="s3">
+        <section className="mx-auto max-w-3xl space-y-4" aria-labelledby="s3">
           <h1 id="s3" className="font-display text-3xl font-semibold text-adm-navy">Ready to launch</h1>
           <dl className="grid gap-3 rounded-xl border border-adm-line bg-white p-5 text-sm sm:grid-cols-2">
             <div><dt className="text-adm-mute">School</dt><dd className="font-medium">{v.schoolName}</dd></div>
             <div><dt className="text-adm-mute">Location</dt><dd className="font-medium">{v.city}, {v.district && v.district !== v.city ? `${v.district}, ` : ""}{v.state} {v.pin}</dd></div>
             <div><dt className="text-adm-mute">Board · strength</dt><dd className="font-medium">{v.board} · {v.strength}</dd></div>
             <div><dt className="text-adm-mute">Website</dt><dd className="font-medium">dronaiq.in/s/{v.slug}</dd></div>
+            <div><dt className="text-adm-mute">Design</dt><dd className="font-medium">{v.layout.charAt(0).toUpperCase() + v.layout.slice(1)} · {v.palette.replace(/-/g, " ")}</dd></div>
           </dl>
           <p className="text-sm text-adm-mute">We will build your full school website and start your 14-day free trial. No card needed.</p>
           {s.message ? <p role="alert" className="text-sm text-red-700">{s.message}</p> : null}

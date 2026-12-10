@@ -1,0 +1,19 @@
+/* 30 Diamond Grid: diamond tiles for every activity, a few pale diamonds as pattern. */
+.site-root .hd-diamond-grid .hd-backdrop { background: radial-gradient(45% 60% at 80% 40%, color-mix(in srgb, var(--pop1) 12%, transparent), transparent 70%), var(--bg); }
+.site-root .hd-diamond-grid .hd-title { max-width: 11ch; }
+.site-root .hd-diamond-grid .hd-media { width: 100%; max-width: 46rem; justify-self: center; }
+.site-root .hd-diamond-grid .hd-slides { aspect-ratio: 1 / 0.8; }
+.site-root .hd-diamond-grid .hd-frame { display: block; position: absolute; inset: 0; pointer-events: none; }
+.site-root .hd-diamond-grid .hd-frame::before, .site-root .hd-diamond-grid .hd-frame::after { content: ""; position: absolute; width: 36%; aspect-ratio: 1; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.site-root .hd-diamond-grid .hd-frame::before { left: 61%; top: 50%; }
+.site-root .hd-diamond-grid .hd-frame::after { left: 79%; top: 27.5%; width: 18%; background: color-mix(in srgb, var(--pop1) 30%, transparent); }
+.site-root .hd-diamond-grid .hd-slide:is([data-k="0"], [data-k="1"], [data-k="2"], [data-k="3"], [data-k="4"]) { display: block; position: absolute; width: 36%; height: auto; aspect-ratio: 1; border-radius: 0; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); transform: scale(0.95); }
+.site-root .hd-diamond-grid .hd-slide[data-k="0"] { left: 7%; top: 27.5%; }
+.site-root .hd-diamond-grid .hd-slide[data-k="1"] { left: 25%; top: 5%; }
+.site-root .hd-diamond-grid .hd-slide[data-k="2"] { left: 43%; top: 27.5%; }
+.site-root .hd-diamond-grid .hd-slide[data-k="3"] { left: 25%; top: 50%; }
+.site-root .hd-diamond-grid .hd-slide[data-k="4"] { left: 61%; top: 5%; }
+.site-root .hd-diamond-grid .hd-cap { display: none; }
+@media (min-width: 900px) {
+  .site-root .hd-diamond-grid .hd-inner { grid-template-columns: 0.85fr 1.15fr; align-items: center; min-height: clamp(34rem, 80svh, 46rem); }
+}

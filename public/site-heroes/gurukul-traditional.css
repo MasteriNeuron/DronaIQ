@@ -1,0 +1,29 @@
+/* 08 Gurukul Traditional: parchment warmth, a tree-of-learning emblem over centred words, a scalloped temple arch. */
+.site-root .hd-gurukul-traditional { --arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130' preserveAspectRatio='none'%3E%3Cpath d='M0 130V56Q0 46 7 43A8 8 0 0 1 14 31A9 9 0 0 1 26 19A10 10 0 0 1 40 10Q46 7 50 0Q54 7 60 10A10 10 0 0 1 74 19A9 9 0 0 1 86 31A8 8 0 0 1 93 43Q100 46 100 56V130Z'/%3E%3C/svg%3E"); --tree: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90' preserveAspectRatio='none'%3E%3Ccircle cx='50' cy='30' r='20'/%3E%3Ccircle cx='30' cy='40' r='15'/%3E%3Ccircle cx='70' cy='40' r='15'/%3E%3Ccircle cx='42' cy='18' r='12'/%3E%3Ccircle cx='58' cy='18' r='12'/%3E%3Cpath d='M46 46h8v30h-8z'/%3E%3Cpath d='M30 82q20-10 40 0v4q-20-8-40 0z'/%3E%3C/svg%3E"); }
+.site-root .hd-gurukul-traditional .hd-backdrop { background:
+  radial-gradient(70% 90% at 20% 30%, color-mix(in srgb, #F6E7C8 70%, var(--bg)), transparent 70%),
+  radial-gradient(60% 70% at 90% 90%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%),
+  repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 4%, transparent) 0 2px, transparent 2px 6px), var(--bg); }
+.site-root .hd-gurukul-traditional .hd-inner { justify-items: center; text-align: center; }
+.site-root .hd-gurukul-traditional .hd-copy { display: flex; flex-direction: column; align-items: center; max-width: 34rem; }
+.site-root .hd-gurukul-traditional .hd-emblem { display: block; width: 4.5rem; height: 4rem; margin: 0 auto 0.6rem; background: var(--accent-ink); -webkit-mask: var(--tree) center / contain no-repeat; mask: var(--tree) center / contain no-repeat; }
+.site-root .hd-gurukul-traditional .hd-eyebrow { align-items: center; }
+.site-root .hd-gurukul-traditional .hd-title { font-weight: 600; }
+.site-root .hd-gurukul-traditional .hd-rule { margin-inline: auto; width: 7rem; height: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+.site-root .hd-gurukul-traditional .hd-chips { justify-content: center; color: var(--accent-ink); }
+.site-root .hd-gurukul-traditional .hd-chips span + span::before { content: "•"; width: auto; height: auto; margin: 0 0.6rem; background: none; opacity: 0.7; }
+.site-root .hd-gurukul-traditional .hd-ctas { justify-content: center; }
+.site-root .hd-gurukul-traditional .hd-media { order: -1; width: min(82vw, 23rem); height: min(96vw, 27rem); margin-bottom: 3rem; }
+.site-root .hd-gurukul-traditional .hd-slides { -webkit-mask: var(--arch) center / 100% 100% no-repeat; mask: var(--arch) center / 100% 100% no-repeat; }
+.site-root .hd-gurukul-traditional .hd-frame { display: block; position: absolute; inset: -1.1rem; -webkit-mask: var(--arch) center / 100% 100% no-repeat; mask: var(--arch) center / 100% 100% no-repeat;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 50%, #FFF3D6), var(--accent) 50%, color-mix(in srgb, var(--accent) 65%, #3B2208)); }
+.site-root .hd-gurukul-traditional .hd-frame::after { content: ""; position: absolute; inset: 0.45rem; -webkit-mask: var(--arch) center / 100% 100% no-repeat; mask: var(--arch) center / 100% 100% no-repeat; background: color-mix(in srgb, #F6E7C8 60%, var(--bg)); }
+.site-root .hd-gurukul-traditional .hd-cap { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.site-root .hd-gurukul-traditional .hd-ctl { bottom: -3.3rem; }
+.site-root .hd-gurukul-traditional .hd-dots { background: none; }
+.site-root .hd-gurukul-traditional .hd-dots button::after { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+.site-root .hd-gurukul-traditional .hd-dots button[aria-current]::after { background: var(--accent); }
+@media (min-width: 900px) {
+  .site-root .hd-gurukul-traditional .hd-inner { grid-template-columns: 0.95fr 1.05fr; align-items: center; min-height: clamp(34rem, 82svh, 48rem); }
+  .site-root .hd-gurukul-traditional .hd-media { order: 0; width: min(30rem, 38vw); height: min(36rem, 70vh); }
+}

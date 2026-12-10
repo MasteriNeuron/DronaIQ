@@ -66,7 +66,7 @@ const FOOT: { title: string; links: [string, string][] }[] = [
       ["ClearPay & Fees", "/platform/fee-management"],
       ["Admissions & CRM", "/platform/admission-management"],
       ["Magazine & Social Studio", "/platform/school-magazine-studio"],
-      ["Aurora Website Demo", "/demo/school"],
+      ["Live Demo School", "/demo"],
       ["Integrations", "/integrations"],
     ],
   },

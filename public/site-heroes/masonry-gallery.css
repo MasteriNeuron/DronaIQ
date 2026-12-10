@@ -1,0 +1,16 @@
+/* 14 Masonry Gallery: a tick list beside a masonry wall of six school photos. */
+.site-root .hd-masonry-gallery .hd-backdrop { background: radial-gradient(50% 60% at 100% 0, color-mix(in srgb, var(--pop2) 9%, transparent), transparent 70%), var(--bg); }
+.site-root .hd-masonry-gallery .hd-title { max-width: 13ch; }
+.site-root .hd-masonry-gallery .hd-slides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(6, 3rem); gap: 0.5rem; }
+.site-root .hd-masonry-gallery .hd-slide:is([data-k="0"], [data-k="1"], [data-k="2"], [data-k="3"], [data-k="4"], [data-k="5"]) { display: block; border-radius: 0.9rem; }
+.site-root .hd-masonry-gallery .hd-slide[data-k="0"] { grid-area: 1 / 1 / 4 / 2; }
+.site-root .hd-masonry-gallery .hd-slide[data-k="1"] { grid-area: 4 / 1 / 7 / 2; }
+.site-root .hd-masonry-gallery .hd-slide[data-k="2"] { grid-area: 1 / 2 / 3 / 3; }
+.site-root .hd-masonry-gallery .hd-slide[data-k="3"] { grid-area: 3 / 2 / 7 / 3; }
+.site-root .hd-masonry-gallery .hd-slide[data-k="4"] { grid-area: 1 / 3 / 5 / 4; }
+.site-root .hd-masonry-gallery .hd-slide[data-k="5"] { grid-area: 5 / 3 / 7 / 4; }
+.site-root .hd-masonry-gallery .hd-cap { display: none; }
+@media (min-width: 900px) {
+  .site-root .hd-masonry-gallery .hd-inner { grid-template-columns: 0.8fr 1.2fr; align-items: center; min-height: clamp(34rem, 80svh, 46rem); }
+  .site-root .hd-masonry-gallery .hd-slides { grid-template-rows: repeat(6, 4.6rem); gap: 0.75rem; }
+}

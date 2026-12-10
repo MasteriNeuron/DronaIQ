@@ -13,7 +13,7 @@ const ROWS: { icon: LucideIcon; label: string; href: string }[] = [
 export function ContactCard({ className = "" }: { className?: string }) {
   return (
     <div className={`dq-bizcard grid items-center gap-10 px-8 py-12 md:grid-cols-[22rem_1fr] md:px-14 md:py-14 ${className}`}>
-      <div className="dq-card-photo hidden lg:block" aria-hidden><Image src="/photos/school/classroom.webp" alt="" fill quality={90} sizes="30rem" className="object-cover" /></div>
+      <div className="dq-card-photo hidden lg:block" aria-hidden><Image src="/photos/school/library.webp" alt="" fill quality={90} sizes="30rem" className="object-cover" /></div>
       <span className="dq-orange-half -left-28 top-1/2 hidden h-60 w-60 -translate-y-1/2 md:block" aria-hidden />
       <div className="relative mx-auto grid h-64 w-64 place-items-center md:h-72 md:w-72 md:justify-self-end">
         <div className="dq-disc absolute inset-0" />

@@ -23,7 +23,7 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
         <div className="bg-primary text-on-primary text-xs sm:text-sm" role="region" aria-label="Utility and compliance">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-1.5">
             {ticker.length > 0 && (
-              <div className="min-w-0 flex-1 basis-56 overflow-hidden" aria-label="Admissions">
+              <div className="dq-ticker min-w-0 flex-1 basis-56 overflow-hidden" aria-label="Admissions">
                 <div className="dq-ticker-track gap-12">
                   {[...ticker, ...ticker].map((a, i) => (
                     <span key={i} aria-hidden={i >= ticker.length || undefined} className="inline-flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />{t(a)}</span>
@@ -32,8 +32,8 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
               </div>
             )}
             <ul className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1">
-              {tel && <li><a href={tel} className="hover:underline">{c.phone}</a></li>}
-              {wa && <li><a href={wa} rel="noopener" className="hover:underline">WhatsApp</a></li>}
+              {tel && <li className="hidden sm:list-item"><a href={tel} className="hover:underline">{c.phone}</a></li>}
+              {wa && <li className="hidden sm:list-item"><a href={wa} rel="noopener" className="hover:underline">WhatsApp</a></li>}
               <li><a href={disclosure} className="hover:underline">{hi ? "CBSE अनिवार्य प्रकटीकरण" : "CBSE Mandatory Disclosure"}</a></li>
               {c.bilingual && (
                 <li><a hrefLang={other} href={qs(env, { lang: other === "hi" ? "hi" : undefined })} className="rounded-full border border-on-primary/40 px-2 py-0.5 hover:bg-on-primary/10"

@@ -1,0 +1,23 @@
+/* 23 Bento Tiles: deep gradient, the words, a tall arched portrait and four bright category tiles. */
+.site-root .hd-bento-tiles { background: color-mix(in srgb, var(--primary) 80%, #000); }
+.site-root .hd-bento-tiles .hd-backdrop { background: radial-gradient(45% 60% at 60% 30%, color-mix(in srgb, var(--pop2) 40%, transparent), transparent 70%), linear-gradient(135deg, color-mix(in srgb, var(--primary) 75%, #000), color-mix(in srgb, var(--pop2) 45%, var(--primary))); }
+.site-root .hd-bento-tiles .hd-media { order: -1; height: 18rem; }
+.site-root .hd-bento-tiles .hd-slides { overflow: hidden; border-radius: 9rem 9rem 1.4rem 1.4rem; box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.2); }
+.site-root .hd-bento-tiles .hd-cap { display: none; }
+.site-root .hd.hd-bento-tiles .hd-cards li { min-height: 6.4rem; border: 0; font-size: 0.85rem; background-image: linear-gradient(145deg, rgb(255 255 255 / 0.3), transparent 55%); box-shadow: 0 18px 30px -20px rgb(0 0 0 / 0.7); }
+.site-root .hd.hd-bento-tiles .hd-cards li:nth-child(1) { color: var(--on-accent); background-color: var(--accent); }
+.site-root .hd.hd-bento-tiles .hd-cards li:nth-child(2) { color: var(--on-pop1); background-color: var(--pop1); }
+.site-root .hd.hd-bento-tiles .hd-cards li:nth-child(3) { color: var(--on-pop2); background-color: var(--pop2); }
+.site-root .hd.hd-bento-tiles .hd-cards li:nth-child(4) { color: #fff; background-color: rgb(255 255 255 / 0.14); }
+.site-root .hd.hd-bento-tiles .hd-cards svg { width: 2rem; height: 2rem; color: inherit; }
+@media (min-width: 900px) {
+  .site-root .hd-bento-tiles .hd-inner { grid-template-columns: 1.05fr 0.75fr 0.9fr; column-gap: 2.2rem; row-gap: 0; align-items: center; align-content: center; min-height: clamp(36rem, 84svh, 48rem); }
+  .site-root .hd-bento-tiles .hd-copy { display: contents; }
+  .site-root .hd-bento-tiles .hd-copy > * { grid-column: 1; position: relative; z-index: 2; }
+  .site-root .hd-bento-tiles .hd-announce { justify-self: start; }
+  .site-root .hd-bento-tiles .hd-media { order: 0; grid-column: 2; grid-row: 1 / span 8; height: min(32rem, 70vh); }
+  .site-root .hd-bento-tiles .hd-cards { grid-column: 3; grid-row: 1 / span 8; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 0; }
+  .site-root .hd.hd-bento-tiles .hd-cards li { min-height: 10rem; font-size: 1rem; border-radius: 1.4rem; }
+  .site-root .hd.hd-bento-tiles .hd-cards svg { width: 2.6rem; height: 2.6rem; }
+  .site-root .hd-bento-tiles .hd-title { font-size: clamp(2.2rem, 3.6vw, 3.4rem); }
+}

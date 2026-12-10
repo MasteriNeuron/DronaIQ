@@ -1,0 +1,30 @@
+/* 02 Heritage Editorial: an ivory page, classic serif words, the campus inside a pointed Mughal arch with a double gold frame. */
+.site-root .hd-heritage-editorial { --arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130' preserveAspectRatio='none'%3E%3Cpath d='M0 130V52C0 30 18 20 32 15C42 11 47 6 50 0C53 6 58 11 68 15C82 20 100 30 100 52V130Z'/%3E%3C/svg%3E"); }
+.site-root .hd-heritage-editorial .hd-backdrop { background:
+  radial-gradient(60% 80% at 100% 0, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%),
+  radial-gradient(50% 60% at 0 100%, color-mix(in srgb, var(--pop1) 8%, transparent), transparent 60%), var(--bg); }
+.site-root .hd-heritage-editorial .hd-backdrop::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; border-top: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); }
+.site-root .hd-heritage-editorial .hd-inner { justify-items: center; text-align: center; }
+.site-root .hd-heritage-editorial .hd-copy { display: flex; flex-direction: column; align-items: center; }
+.site-root .hd-heritage-editorial .hd-media { order: -1; width: min(78vw, 21rem); height: min(100vw, 27rem); }
+.site-root .hd-heritage-editorial .hd-slides { -webkit-mask: var(--arch) center / 100% 100% no-repeat; mask: var(--arch) center / 100% 100% no-repeat; }
+.site-root .hd-heritage-editorial .hd-frame { display: block; position: absolute; inset: -0.9rem; -webkit-mask: var(--arch) center / 100% 100% no-repeat; mask: var(--arch) center / 100% 100% no-repeat;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, #fff), var(--accent) 45%, color-mix(in srgb, var(--accent) 70%, #000)); }
+.site-root .hd-heritage-editorial .hd-frame::after { content: ""; position: absolute; inset: 0.3rem; -webkit-mask: var(--arch) center / 100% 100% no-repeat; mask: var(--arch) center / 100% 100% no-repeat; background: var(--bg); }
+.site-root .hd-heritage-editorial .hd-title { font-weight: 600; }
+.site-root .hd-heritage-editorial .hd-accent { font-style: italic; }
+.site-root .hd-heritage-editorial .hd-rule { margin-inline: auto; width: 6rem; height: 2px; background: var(--accent); }
+.site-root .hd-heritage-editorial .hd-ctas { justify-content: center; }
+.site-root .hd-heritage-editorial .hd-cap { left: 50%; transform: translateX(-50%); bottom: 1.2rem; white-space: nowrap; }
+.site-root .hd-heritage-editorial .hd-ctl { bottom: -3.2rem; }
+.site-root .hd-heritage-editorial .hd-dots { background: none; }
+.site-root .hd-heritage-editorial .hd-dots button::after { background: color-mix(in srgb, var(--primary) 30%, transparent); }
+.site-root .hd-heritage-editorial .hd-dots button[aria-current]::after { background: var(--accent); }
+.site-root .hd-heritage-editorial .hd-media { margin-bottom: 3rem; }
+@media (min-width: 900px) {
+  .site-root .hd-heritage-editorial .hd-inner { grid-template-columns: 1.1fr 0.9fr; align-items: center; justify-items: start; text-align: left; min-height: clamp(34rem, 80svh, 46rem); }
+  .site-root .hd-heritage-editorial .hd-copy { align-items: flex-start; }
+  .site-root .hd-heritage-editorial .hd-rule { margin-inline: 0; }
+  .site-root .hd-heritage-editorial .hd-ctas { justify-content: flex-start; }
+  .site-root .hd-heritage-editorial .hd-media { order: 0; justify-self: center; width: min(28rem, 34vw); height: min(36rem, 70vh); }
+}

@@ -233,7 +233,7 @@ export function NalandaEditorialMicrosite({
 
         <section className={styles.about} id="about" aria-labelledby="about-title">
           <div className={styles.aboutPhoto}>
-            <CampusImage src="/photos/school/classroom.webp" alt="Teacher and students learning together in a classroom" className={styles.editorialImage} />
+            <CampusImage src="/photos/school/library.webp" alt="Students reading together in the school library" className={styles.editorialImage} />
             <p className={styles.photoCaption}>Learning grows through attention, curiosity and care.</p>
           </div>
           <div className={styles.aboutCopy}>
