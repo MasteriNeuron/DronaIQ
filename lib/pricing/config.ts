@@ -42,7 +42,7 @@ export const SWITCH_CREDIT_MAX_MONTHS = 6;
 
 export const INCLUDED_IN_BASE = [
   "Core ERP",
-  "School website: 10 blocks, 12 layouts, 147 colour palettes, Hindi + English",
+  "School website: 10 blocks, 12 layouts, 147 colour palettes and 33 premium hero designs, Hindi + English",
   "CBSE Appendix IX disclosure with expiry reminders",
   "DPDP May 2027 Consent Vault (bundled, not a paid add-on)",
   "Per-school SEO: sitemap, robots, structured data",

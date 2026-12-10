@@ -1,4 +1,5 @@
 "use client";
+import { isPremiumPalette } from "@/lib/site/premium";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ExternalLink } from "lucide-react";
@@ -38,10 +39,12 @@ export function LookPicker({ layout, palette, district, state, onChange }: {
   const swatch = (id: string, name: string) => {
     const p = buildPalette(ALL_PALETTE_SEEDS.find((s) => s[0] === id)!);
     const off = isTaken(layout, id);
+    const premium = isPremiumPalette(id);
+    const label = `${name}${premium ? " (premium)" : ""}`;
     return (
-      <li key={id}>
+      <li key={id} className="relative">
         <button type="button" role="radio" aria-checked={palette === id} disabled={off} onClick={() => onChange({ layout, palette: id })}
-          title={off ? `${name}: used by a school in your district` : name} aria-label={off ? `${name}, used by a school in your district` : name}
+          title={off ? `${label}: used by a school in your district` : label} aria-label={off ? `${label}, used by a school in your district` : label}
           className={`grid h-10 w-10 place-items-center rounded-full ${palette === id ? "ring-2 ring-adm-gold ring-offset-2" : ""} ${off ? "cursor-not-allowed opacity-40" : ""}`}>
           <svg viewBox="0 0 20 20" className="h-9 w-9" aria-hidden>
             <circle cx="10" cy="10" r="9.5" fill={p.primary} />
@@ -50,6 +53,7 @@ export function LookPicker({ layout, palette, district, state, onChange }: {
             {off ? <path d="M4 16 16 4" stroke="#fff" strokeWidth="2" /> : null}
           </svg>
         </button>
+        {premium ? <span aria-hidden className="pointer-events-none absolute -right-0.5 -top-0.5 grid h-4 w-4 place-items-center rounded-full bg-adm-gold text-[0.55rem] font-bold text-white ring-2 ring-white">★</span> : null}
       </li>
     );
   };
@@ -89,6 +93,7 @@ export function LookPicker({ layout, palette, district, state, onChange }: {
           Open it as a full website<ExternalLink className="h-4 w-4" aria-hidden />
         </a>
       </div>
+      <p className="mt-2 text-xs text-adm-mute">★ Premium colours come with Foundation and above, and with your free trial. The Website + Admissions plan includes three of them.</p>
       {taken.length > 0 ? <p className="mt-2 text-xs text-adm-mute">Faded colours are already used by a school in your district, so yours stays unique.</p> : null}
       {chosenTaken ? <p role="alert" className="mt-2 text-sm text-red-700">A school in your district already uses this exact design. Pick another colour.</p> : null}
     </div>

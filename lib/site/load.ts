@@ -1,3 +1,4 @@
+import { allowedLooks, hasPremiumLooks } from "./premium";
 import "server-only";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -67,8 +68,9 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
   const tenantId = ctx.tenant.id;
   const lang = parseLang(sp.lang);
   const theme = resolveTheme(ctx, sp.theme);
-  const brandDesign = (ctx.tenant.brandConfig as { design?: { layout?: string; palette?: string; hero?: string } }).design;
   const canPreview = (ctx.tenant.brandConfig as { allowThemePreview?: boolean }).allowThemePreview === true;
+  // Premium looks need a premium plan; the sandbox shows them all so visitors can try every one.
+  const brandDesign = allowedLooks((ctx.tenant.brandConfig as { design?: { layout?: string; palette?: string; hero?: string } }).design, canPreview || hasPremiumLooks(ctx.tenant.plan, ctx.tenant.status));
   const design = resolveDesign(canPreview && first(sp.layout) ? { layout: first(sp.layout), palette: first(sp.palette) } : brandDesign, theme);
   // The hero design is the school's own choice; sandbox schools may preview any built design with ?hero=.
   const heroDesign = readyHero(canPreview && first(sp.hero) ? first(sp.hero) : brandDesign?.hero)?.id;

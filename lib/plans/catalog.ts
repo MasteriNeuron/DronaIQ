@@ -48,13 +48,13 @@ export const PLANS: Readonly<Record<PlanId, Plan>> = {
     id: "website", name: "Website + Admissions", maxStudents: null, standardYearly: 6_999, offerYearly: 6_999,
     tagline: "A CBSE-ready school website with online admission enquiries.",
     plugins: WEBSITE,
-    highlights: ["School website, 12 layouts and 147 palettes, Hindi + English", "CBSE Appendix IX disclosure with expiry reminders", "Admission enquiry pipeline", "DPDP consent vault"],
+    highlights: ["School website: 12 layouts, 120 palettes and 3 premium hero designs, Hindi + English", "CBSE Appendix IX disclosure with expiry reminders", "Admission enquiry pipeline", "DPDP consent vault"],
   },
   foundation: {
     id: "foundation", name: "Foundation", maxStudents: 400, standardYearly: 39_999, offerYearly: 35_999,
     tagline: "The full school ERP for schools up to 400 students.",
     plugins: FOUNDATION,
-    highlights: ["Everything in Website + Admissions", "Students, staff, attendance, timetable, homework, exams and report cards", "Fees with UPI QR / AutoPay and reminders", "Principal, teacher, parent and student portals", "WhatsApp messages (prepaid wallet)"],
+    highlights: ["Everything in Website + Admissions", "Premium website looks: all 33 hero designs and 147 palettes", "Students, staff, attendance, timetable, homework, exams and report cards", "Fees with UPI QR / AutoPay and reminders", "Principal, teacher, parent and student portals", "WhatsApp messages (prepaid wallet)"],
   },
   growth: {
     id: "growth", name: "Growth", maxStudents: 1_000, standardYearly: 97_499, offerYearly: 77_999,
