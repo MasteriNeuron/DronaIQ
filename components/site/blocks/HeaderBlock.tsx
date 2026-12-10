@@ -18,6 +18,7 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
   const initial = env.tenantName.replace(/^(The|St\.?|Saint)\s+/i, "").charAt(0).toUpperCase();
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur">
+      <a href="#main" className="skip-link">Skip to content</a>
       {c.utility && (
         <div className="bg-primary text-on-primary text-xs sm:text-sm" role="region" aria-label="Utility and compliance">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-1.5">
@@ -44,7 +45,6 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
         </div>
       )}
       <nav className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3" aria-label="Main">
-        <a href="#main" className="skip-link">Skip to content</a>
         <Link href={env.sitePrefix || "/"} className="flex items-center gap-3 font-display text-lg font-semibold text-primary sm:text-xl">
           <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-on-primary">{initial}</span>
           <span className="leading-tight">{env.tenantName}{c.affiliationNo ? <span className="block font-sans text-[11px] font-normal text-muted">CBSE Affiliation No. {c.affiliationNo}</span> : null}</span>

@@ -74,7 +74,8 @@
 .site-root .site-feature-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; max-width: 34rem; margin: 2rem 0 0; padding: 0; list-style: none; }
 .site-root .site-feature-row li { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; font-size: 0.78rem; font-weight: 600; line-height: 1.25; color: var(--fg); }
 .site-root .site-feature-row svg { width: 2.75rem; height: 2.75rem; padding: 0.65rem; border-radius: 0.9rem; color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent); }
-.site-root .site-slide-dots { position: absolute; z-index: 3; right: 1rem; top: calc(min(68vw, 460px) - 1.6rem); display: flex; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.site-root .site-slide-ctl { position: absolute; z-index: 3; left: 1rem; top: calc(min(68vw, 460px) - 2.6rem); display: flex; align-items: center; gap: 0.6rem; }
+.site-root .site-slide-dots { display: flex; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
 .site-root .site-slide-dots li { position: relative; width: 1.6rem; height: 4px; overflow: hidden; border-radius: 4px; background: rgb(255 255 255 / 0.6); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
 .site-root .site-slide-dots li::after { content: ""; position: absolute; inset: 0; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 .site-root .site-stat-float { position: relative; z-index: 2; max-width: 68rem; margin: 0 auto; padding: 0 1rem; }
@@ -87,8 +88,8 @@
   .site-root .is-wash .site-slides { position: absolute; inset: 0 0 0 32%; height: auto; }
   .site-root .is-wash .site-photo-wash { inset: 0; top: 0; height: auto; background: linear-gradient(90deg, var(--bg) 0 35%, color-mix(in srgb, var(--bg) 90%, transparent) 45%, color-mix(in srgb, var(--bg) 40%, transparent) 60%, transparent 76%), linear-gradient(0deg, var(--bg), transparent 20%); }
   .site-root .is-wash .site-photo-inner { margin-top: 0; padding: 4rem 1.5rem 7rem; }
-  .site-root .is-wash .site-slide-cap { bottom: 7.9rem; right: 1.5rem; }
-  .site-root .is-wash .site-slide-dots { top: auto; bottom: 6.6rem; right: 1.5rem; }
+  .site-root .is-wash .site-slide-cap { bottom: 9rem; right: 1.5rem; }
+  .site-root .is-wash .site-slide-ctl { top: auto; left: auto; bottom: 6.2rem; right: 1.5rem; }
   .site-root .site-stat-float { margin-top: -4.5rem; padding: 0 1.5rem; }
   .site-root .site-stat-float dl { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 1.5rem 1rem; }
   .site-root .site-stat-float dl > div + div { border-left: 1px solid var(--line); }
@@ -234,7 +235,7 @@
 .site-root .site-media-frame .site-slides, .site-root .site-tile .site-slides { position: absolute; inset: 0; }
 .site-root .site-media-deco { position: absolute; inset: 1.1rem -1.1rem -1.1rem 1.1rem; z-index: 0; border-radius: 1.75rem; background: linear-gradient(135deg, var(--pop1), var(--pop2)); opacity: 0.85; }
 .site-root .site-hero-media .site-slide-cap { bottom: 1rem; }
-.site-root .site-hero-media .site-slide-dots { top: auto; right: auto; bottom: 1.15rem; left: 1rem; }
+.site-root .site-hero-media .site-slide-ctl { top: auto; right: auto; bottom: 0.8rem; left: 1rem; }
 .site-root .site-mosaic { order: -1; display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: 1fr 1fr; gap: 0.8rem; height: min(72vw, 520px); }
 .site-root .site-tile { position: relative; overflow: hidden; border-radius: 1.25rem; background: var(--tint); box-shadow: 0 22px 44px -30px color-mix(in srgb, var(--primary) 70%, transparent); }
 .site-root .site-tile.t0 { grid-row: span 2; }
@@ -328,5 +329,26 @@
 /* ───────── Buttons: one deep, readable colour per palette ───────── */
 .site-root .site-btn { background: var(--cta); color: var(--on-cta); box-shadow: 0 14px 26px -16px var(--cta), inset 0 1px 0 #ffffff40; }
 .site-root .site-btn:hover { filter: brightness(1.08); }
-.site-root .site-btn-ghost { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 28%, transparent); }
+.site-root .site-btn-ghost { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 62%, transparent); }
 .site-root .site-video-play { background: var(--cta); color: var(--on-cta); }
+
+
+/* ───────── Tap targets: every standalone link at least 24px tall (WCAG 2.5.8) ───────── */
+.site-root > header a, .site-root > header button, .site-root > footer a, .site-root [data-block="notice_board"] a { min-height: 24px; display: inline-flex; align-items: center; }
+
+
+/* ───────── Pause switches for moving photos (WCAG 2.2.2) ───────── */
+.site-root .site-pause { position: relative; display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; flex: none; border-radius: 999px; cursor: pointer; color: #fff; background: rgb(15 23 42 / 0.72); backdrop-filter: blur(6px); }
+.site-root .site-pause input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.site-root .site-pause:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.site-root .site-pause svg { width: 1rem; height: 1rem; pointer-events: none; }
+.site-root .site-pause .site-pause-on, .site-root .site-pause:has(input:checked) .site-pause-off { display: none; }
+.site-root .site-pause:has(input:checked) .site-pause-on { display: block; }
+.site-root .site-photo-hero:has(.site-pause input:checked) .site-slide { animation-play-state: paused; }
+.site-root .site-photo-hero:has(.site-pause input:checked) .site-slide-dots li::after { animation-play-state: paused; }
+.site-root .site-life:has(.site-pause input:checked) .site-reel-track { animation-play-state: paused; }
+.site-root .site-section-head:has(.site-pause-reel) { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: 1rem; }
+.site-root .site-section-head:has(.site-pause-reel) > :not(.site-pause-reel) { grid-column: 1; }
+.site-root .site-pause-reel { grid-column: 2; grid-row: 1 / span 2; align-self: end; color: var(--on-primary); background: var(--primary); }
+.site-root:is([data-layout="heritage"], [data-layout="prestige"], [data-layout="achiever"], [data-layout="spectrum"], [data-layout="bento"], [data-layout="clarity"]) .site-pause-reel { display: none; }
+@media (prefers-reduced-motion: reduce) { .site-root .site-pause { display: none; } }

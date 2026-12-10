@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRight, BellRing, GraduationCap, Sparkles } from "lucide-react";
+import { ArrowRight, BellRing, GraduationCap, Pause, Play, Sparkles } from "lucide-react";
 import { iconFor } from "../icons";
 import { SiteCounter } from "../SiteCounter";
 import type { BlockContent } from "@/lib/site/blocks";
@@ -62,7 +62,16 @@ export function HeroBlock({ c, variant, env }: { c: BlockContent<"hero">; varian
         ))}
       </div>
     );
-    const dots = n > 1 ? <ol className={`site-slide-dots n${n}`} aria-hidden>{slides.map((_, i) => <li key={i} />)}</ol> : null;
+    /** Dots plus a pause switch (WCAG 2.2.2). A styled checkbox: no script needed. */
+    const dots = n > 1 ? (
+      <div className="site-slide-ctl">
+        <label className="site-pause">
+          <input type="checkbox" role="switch" aria-label={env.lang === "hi" ? "तस्वीरें रोकें" : "Pause moving photos"} />
+          <Pause className="site-pause-off" aria-hidden /><Play className="site-pause-on" aria-hidden />
+        </label>
+        <ol className={`site-slide-dots n${n}`} aria-hidden>{slides.map((_, i) => <li key={i} />)}</ol>
+      </div>
+    ) : null;
     const copy = (
       <div id="hero-h" className="site-photo-copy">
         {c.announcement ? (

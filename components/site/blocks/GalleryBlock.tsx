@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Play } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import type { BlockContent } from "@/lib/site/blocks";
 import { tr } from "@/lib/site/blocks";
 import { selectGalleryItems } from "@/lib/gallery/items";
@@ -27,6 +27,12 @@ export function GalleryBlock({ c, env }: { c: BlockContent<"gallery">; env: Bloc
       <div className="site-section-head">
         <p className="site-kicker">{hi ? "हमारा परिसर" : "Our campus"}</p>
         <h2 id="gal-h">{tr(c.heading, env.lang) || (hi ? "विद्यालय जीवन" : "Life at school")}</h2>
+        {photos.length > 2 && (
+          <label className="site-pause site-pause-reel">
+            <input type="checkbox" role="switch" aria-label={hi ? "तस्वीरों की पट्टी रोकें" : "Pause the photo strip"} />
+            <Pause className="site-pause-off" aria-hidden /><Play className="site-pause-on" aria-hidden />
+          </label>
+        )}
       </div>
       {c.videoUrl && (
         <a href={c.videoUrl} target="_blank" rel="noopener noreferrer" className="site-video">
