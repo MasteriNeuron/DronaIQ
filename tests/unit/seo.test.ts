@@ -124,7 +124,7 @@ describe("6.2 & 6.4 route indexability registry and sitemap integrity", () => {
     const registryEntries = getSitemapEntries();
     expect(entries).toEqual(registryEntries);
     expect(entries.length).toBe(INDEXABLE_ROUTES.length);
-    expect(entries.length).toBe(77);
+    expect(entries.length).toBe(78);
 
     const seen = new Set<string>();
     for (const item of entries) {
