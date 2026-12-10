@@ -1,3 +1,4 @@
+import { canonicalOrigin } from "@/lib/seo/site";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAdminData } from "@/core/wiring";
@@ -15,7 +16,7 @@ export default async function CommandCentre({ searchParams }: { searchParams: Pr
   const ctx = await requireAdmin("/admin");
   const sp = await searchParams;
   const denied = sp.denied;
-  const live = `https://${ctx.tenantSlug}.${process.env.PLATFORM_ROOT_DOMAIN ?? "dronaiq.in"}`;
+  const live = canonicalOrigin({ slug: ctx.tenantSlug, customDomain: null }, process.env.PLATFORM_ROOT_DOMAIN ?? "dronaiq.in");
   const data = getAdminData(ctx.tenantId);
   const today = istToday();
   const wantsPulse = can(ctx.role, "pulse.view");

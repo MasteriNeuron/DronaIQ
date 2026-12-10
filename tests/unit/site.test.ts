@@ -170,9 +170,12 @@ describe("per-tenant SEO", () => {
     studentBand: null, status: "active", themeId: "royal-oxford", brandConfig: { contact: { phone: "+91 1", email: "a@b.in", address: "Road 1" }, social: [{ href: "https://youtube.com/x" }, { href: "javascript:alert(1)" }] },
   });
   it("canonical origin is the verified custom domain, else the platform subdomain", () => {
-    expect(canonicalOrigin(t("alpha"))).toBe("https://alpha.dronaiq.in");
+    // MilesWeb has no wildcard subdomains: schools live at dronaiq.in/s/<slug> unless SCHOOL_SUBDOMAINS=1
+    expect(canonicalOrigin(t("alpha"))).toBe("https://dronaiq.in/s/alpha");
     expect(canonicalOrigin(t("alpha", "alpha.edu.in"))).toBe("https://alpha.edu.in");
-    expect(canonicalOrigin(t("alpha", "alpha.edu.in"), "dronaiq.in", false)).toBe("https://alpha.dronaiq.in");
+    expect(canonicalOrigin(t("alpha", "alpha.edu.in"), "dronaiq.in", false)).toBe("https://dronaiq.in/s/alpha");
+    process.env.SCHOOL_SUBDOMAINS = "1";
+    try { expect(canonicalOrigin(t("alpha"))).toBe("https://alpha.dronaiq.in"); } finally { delete process.env.SCHOOL_SUBDOMAINS; }
   });
   it("sitemaps contain only that tenant's origin, with escaped URLs", () => {
     const xml = buildSitemapXml("https://alpha.dronaiq.in", [{ path: pagePath(""), lastmod: "2026-11-01T00:00:00Z" }, { path: "/a&b" }]);

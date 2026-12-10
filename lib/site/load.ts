@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { BlockEnv } from "@/components/site/types";
 import { selectRenderableBlocks, type RenderableBlock } from "./blocks";
-import { parseLang, requireSiteContext, resolveTheme, type SiteContext } from "./context";
+import { parseLang, requireSiteContext, resolveTheme, siteMount, type SiteContext } from "./context";
 import { supabaseTenantStore } from "@/lib/tenant/store";
 import { isEntitlementActive } from "@/lib/tenant/resolver";
 import { supabaseSiteRepository, type SiteRepository, type PageRecord } from "./repository";
@@ -27,7 +27,7 @@ export interface LoadedSite {
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export const DEMO_TENANT_SLUG = "demo-cbse";
-export interface Mount { prefix: "" | "/demo"; demo: boolean }
+export interface Mount { prefix: string; demo: boolean }
 const OWN_HOST: Mount = { prefix: "", demo: false };
 
 export async function loadSite(
@@ -36,7 +36,8 @@ export async function loadSite(
   sp: SearchParams,
   repo: SiteRepository = supabaseSiteRepository,
 ): Promise<LoadedSite> {
-  return assembleSite(await requireSiteContext(tenantSlug), pageSlug, sp, repo, OWN_HOST);
+  const prefix = await siteMount(tenantSlug);
+  return assembleSite(await requireSiteContext(tenantSlug), pageSlug, sp, repo, prefix ? { prefix, demo: false } : OWN_HOST);
 }
 
 /**
@@ -95,7 +96,7 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
     blocks,
     previewEnabled: (ctx.tenant.brandConfig as { allowThemePreview?: boolean }).allowThemePreview === true,
     env: {
-      tenantId, tenantName: ctx.tenant.name, lang, query, basePath: path,
+      tenantId, tenantSlug: ctx.tenant.slug, tenantName: ctx.tenant.name, lang, query, basePath: path,
       canEnquire: !mount.demo && ctx.isActive("admission_crm"), sitePrefix: mount.prefix, demo: mount.demo, disclosures, media,
       navPages: pages.filter((p) => p.showInNav).map((p) => ({ slug: p.slug, title: p.title })),
       whatsappNumber: brand.contact?.whatsapp, enquiryStatus: first(sp.enquiry),

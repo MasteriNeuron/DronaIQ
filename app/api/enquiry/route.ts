@@ -8,6 +8,8 @@ import { entitlementErrorResponse } from "@/lib/entitlements/guard";
 import { createRateLimiter, getClientIp, rateLimitHeaders } from "@/lib/security/rateLimiter";
 import { tenantResolver } from "@/lib/tenant";
 import { redirectToPath } from "@/lib/http/redirect";
+import { supabaseTenantStore } from "@/lib/tenant/store";
+import { PUBLIC_SLUG } from "@/lib/public-site/data";
 import { checkPersonName } from "@/lib/forms/name";
 import { checkPhone } from "@/lib/forms/phone";
 
@@ -21,9 +23,9 @@ const Enquiry = z.object({
   website: z.string().max(0).optional(), // honeypot
 });
 
-function back(request: NextRequest, status: "sent" | "invalid") {
-  void request;
-  return redirectToPath(`/?enquiry=${status}#admissions`);
+/** Back to the form: on the school's own host that is "/", on the platform host it is the school's /s/<slug> page. */
+function back(prefix: string, status: "sent" | "invalid") {
+  return redirectToPath(`${prefix || ""}/?enquiry=${status}#admissions`);
 }
 
 export async function POST(request: NextRequest) {
@@ -35,7 +37,19 @@ export async function POST(request: NextRequest) {
     catch { return new NextResponse("Forbidden", { status: 403 }); }
   }
 
-  const ctx = await tenantResolver.resolve(host);
+  // The school: from its own host, or (on dronaiq.in/s/<slug>, where the host names no school) from the form.
+  const form = await request.formData().catch(() => null);
+  let ctx = await tenantResolver.resolve(host);
+  let prefix = "";
+  if (!ctx) {
+    const slug = String(form?.get("school") ?? "");
+    const tenant = PUBLIC_SLUG.test(slug) ? await supabaseTenantStore.findTenantBySlug(slug) : null;
+    if (tenant) {
+      const rows = await supabaseTenantStore.listEntitlements(tenant.id);
+      ctx = { tenant, themeId: tenant.themeId, entitlements: Object.fromEntries(rows.map((r) => [r.pluginKey, r])) };
+      prefix = `/s/${tenant.slug}`;
+    }
+  }
   if (!ctx || ctx.tenant.status === "suspended") return new NextResponse("Not found", { status: 404 });
 
   const ip = getClientIp(request.headers);
@@ -45,10 +59,9 @@ export async function POST(request: NextRequest) {
   try { await requirePlugin(ctx.tenant.id, "admission_crm"); }
   catch (e) { const r = entitlementErrorResponse(e); if (r) return r as NextResponse; throw e; }
 
-  const form = await request.formData().catch(() => null);
   const parsed = form ? Enquiry.safeParse(Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string"))) : null;
-  if (!parsed?.success) return back(request, "invalid");
-  if (!checkPersonName(parsed.data.parentName).ok || !checkPersonName(parsed.data.childName).ok || !checkPhone(parsed.data.phone, "IN").ok) return back(request, "invalid");
+  if (!parsed?.success) return back(prefix, "invalid");
+  if (!checkPersonName(parsed.data.parentName).ok || !checkPersonName(parsed.data.childName).ok || !checkPhone(parsed.data.phone, "IN").ok) return back(prefix, "invalid");
   const d = parsed.data;
   const phone = d.phone.replace(/^(\+91|91|0)/, "");
 
@@ -70,5 +83,5 @@ export async function POST(request: NextRequest) {
       ip_hash: hashIp(ip, secret), metadata: { channel: "website_form" },
     });
   }
-  return back(request, "sent");
+  return back(prefix, "sent");
 }

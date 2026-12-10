@@ -38,6 +38,7 @@ export async function proxy(request: NextRequest) {
   headers.set("x-nonce", nonce);
   headers.set("content-security-policy", csp);
   headers.delete("x-dq-tenant-slug");
+  headers.delete("x-dq-site-mount");
 
   const { pathname, search } = request.nextUrl;
   const isApi = pathname === "/api" || pathname.startsWith("/api/");
@@ -116,6 +117,17 @@ export async function proxy(request: NextRequest) {
         res.cookies.set(INVITE_COOKIE, t, inviteCookieOptions(forwardedProto === "https" || request.nextUrl.protocol === "https:"));
         return res;
       }
+    }
+
+    // A school's website on the platform host: /s/<slug>/... (wildcard subdomains are not available on this hosting).
+    // The page still checks that the school exists and is not suspended; API calls never go through this mount.
+    const mount = /^\/s\/([a-z0-9][a-z0-9-]{1,61}[a-z0-9])(\/.*)?$/.exec(pathname);
+    if (mount) {
+      const slug = mount[1] as string, rest = mount[2] ?? "/";
+      if (rest.startsWith("/api/") || rest.startsWith("/_next/")) return rewrite(UNKNOWN);
+      headers.set("x-dq-tenant-slug", slug);
+      headers.set("x-dq-site-mount", `/s/${slug}`);
+      return rewrite(tenantRewritePath(slug, rest), search);
     }
 
     const alias = platformAlias(pathname, search);

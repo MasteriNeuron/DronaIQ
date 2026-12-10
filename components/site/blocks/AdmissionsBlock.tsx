@@ -20,6 +20,7 @@ export function AdmissionsBlock({ c, env }: { c: BlockContent<"admissions">; env
         {env.demo && <DemoEnquiry />}
         {env.canEnquire && !env.demo && (
           <form method="post" action="/api/enquiry" className="surface-recessed space-y-3 p-6">
+            {env.sitePrefix && env.tenantSlug ? <input type="hidden" name="school" value={env.tenantSlug} /> : null}
             <h3 className="text-lg font-semibold">Enquire now</h3>
             {env.enquiryStatus === "sent" && <p role="status" className="rounded bg-accent/20 p-2 text-sm">Thank you. We will call you shortly.</p>}
             {env.enquiryStatus === "invalid" && <p role="alert" className="rounded bg-red-100 p-2 text-sm text-red-900">Please check the details and try again.</p>}
