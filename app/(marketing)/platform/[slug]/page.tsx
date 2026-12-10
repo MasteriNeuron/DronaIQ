@@ -19,7 +19,8 @@ export const dynamicParams = false;
 
 const CAP_ICONS = ["Zap", "Workflow", "ShieldCheck", "BarChart3", "BellRing", "Users"];
 const FLOW_ICONS = ["ClipboardList", "Workflow", "CheckCircle2", "BarChart3", "BellRing", "Rocket"];
-export const generateStaticParams = () => MODULES.map((m) => ({ slug: m.slug }));
+/** School Magazine Studio has its own showcase page at app/(marketing)/platform/school-magazine-studio. */
+export const generateStaticParams = () => MODULES.filter((m) => m.slug !== "school-magazine-studio").map((m) => ({ slug: m.slug }));
 
 type P = { params: Promise<{ slug: string }> };
 

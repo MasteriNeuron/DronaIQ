@@ -62,3 +62,11 @@ Our edge: zero client JavaScript for the site, two small stylesheets, CBSE discl
 ## Previewing locally
 
 Render real blocks with esbuild into static HTML (aliases for `server-only`, `next/link`, `next/image`), link the live compiled CSS plus `public/site-layouts/base.css` and the layout file, then screenshot with Playwright at 1366px and 390px. Check all 120 looks before pushing.
+
+## Add-on: School Magazine & Social Media Studio
+
+- Page: `app/(marketing)/platform/school-magazine-studio/page.tsx` (its own showcase; excluded from the generic module page). Catalog entry with status `addon` in `lib/marketing/catalog.ts`.
+- 56 magazine styles from the owner's style workbook live in `lib/magazine/styles.ts`: five colours plus a font pair, grouped by mood. Readable text colours are derived, not hand-picked.
+- Covers are drawn in CSS (`components/marketing/MagazineCover.tsx`); colours come from one class per style in `public/magazine/magazine.css` (the site blocks inline styles). Regenerate the stylesheet from the data when styles change; `tests/magazine-styles.test.ts` fails if they drift.
+- Marketing pages keep DronaIQ's navy, saffron, ivory and gold. Shared components made for dark heroes (breadcrumbs, `dq-btn-ghost`) need light-background overrides on ivory heroes.
+- Copy rules: always say the add-on is priced separately with a written quote; the school owns its social accounts; nothing is published without the principal's approval; only consented photos are used (DPDP). No invented statistics.
