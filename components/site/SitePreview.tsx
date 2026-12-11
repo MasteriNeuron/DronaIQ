@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useState, type MouseEvent } from "react";
-import Link from "next/link";
 import { Palette as PaletteIcon } from "lucide-react";
 import { ALL_PALETTE_SEEDS, DESIGN_COMBINATIONS, LAYOUTS, buildPalette, designStyle, layoutDef, type LayoutId } from "@/lib/site/design";
 
 /**
  * The theme picker on sandbox schools (brand_config.allowThemePreview). Colours change instantly in the browser: the page-root
  * variables are set through the CSS object model (allowed by the Content-Security-Policy) and the address bar is updated, with
- * no page reload. Changing layout is a soft navigation, because each layout has its own markup and stylesheet.
+ * no page reload. Changing layout is a full page load (a plain link, never next/link): the page's colours sit in a <style>
+ * carrying the request's CSP nonce, and a client-side navigation would bring a new nonce that the already-loaded page's
+ * policy rejects, leaving the swatches and the school's colours blank.
  * Every swatch is also a plain link, so the picker still works without JavaScript.
  */
 export function SitePreview({ layoutId, paletteId, hindi }: { layoutId: LayoutId; paletteId: string; hindi: boolean }) {
@@ -73,8 +74,8 @@ export function SitePreview({ layoutId, paletteId, hindi }: { layoutId: LayoutId
           <ul className="mt-2 space-y-1">
             {LAYOUTS.map((l) => (
               <li key={l.id}>
-                <Link href={href(l.id, current)} prefetch={false} scroll={false} aria-current={l.id === layoutId || undefined}
-                  className={`dq-press block rounded-lg px-3 py-1.5 text-sm ${l.id === layoutId ? "bg-primary text-on-primary" : "hover:bg-surface"}`}>{l.name}</Link>
+                <a href={href(l.id, current)} aria-current={l.id === layoutId || undefined}
+                  className={`dq-press block rounded-lg px-3 py-1.5 text-sm ${l.id === layoutId ? "bg-primary text-on-primary" : "hover:bg-surface"}`}>{l.name}</a>
               </li>
             ))}
           </ul>
