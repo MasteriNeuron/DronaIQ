@@ -31,6 +31,6 @@ describe("links that change a page's design do full page loads", () => {
   it("the school header has a menu for phones", () => {
     const h = src("components/site/blocks/HeaderBlock.tsx");
     expect(h).toMatch(/<details className="site-menu[^"]*md:hidden"/);
-    expect(src("public/site-layouts/base.css")).toMatch(/\.site-menu-panel/);
+    expect(src("public/site-layouts/base.css")).toMatch(/\.site-mnav-panel/);
   });
 });
