@@ -251,3 +251,20 @@
 @media (max-width:767px){.aira-root.aira--inline .aira-panel{width:100%;height:600px;border-radius:24px;border:1px solid var(--a-line)}.aira-root.aira--inline:has(.aira-panel.is-open){position:relative;inset:auto}}
 /* phones: 16px input text stops iOS from zooming into the composer */
 @media (max-width:767px){.aira-root .aira-composer textarea{font-size:16px}}
+
+/* Tricolour ribbon (saffron, white, green): a quiet accent at the top of the chat, with a slow shimmer. Not the flag: no
+   Ashoka Chakra, since the national flag may not be used for trade (Emblems and Names Act, 1950). */
+.aira-root .aira-tricolour{display:block;height:4px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#ff9933 0 33.33%,#ffffff 33.33% 66.66%,#138808 66.66% 100%);box-shadow:inset 0 -1px 0 rgba(15,23,42,.08);position:relative;overflow:hidden}
+.aira-root .aira-head .aira-tricolour{position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:0}
+.aira-root .aira-welcome .aira-tricolour{margin:-10px -18px 8px}
+.aira-root .aira-tricolour::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.75) 50%,transparent 80%);transform:translateX(-100%);animation:aira-tri 5.5s ease-in-out infinite}
+@keyframes aira-tri{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.aira-root .aira-tricolour::after{animation:none;display:none}}
+
+/* End this chat? / Are you still there? */
+.aira-root .aira-endbar,.aira-root .aira-idle{display:flex;flex-direction:column;gap:10px;padding:12px 14px;border:1px solid var(--a-line);border-radius:var(--a-r);background:var(--a-glass-solid);box-shadow:0 14px 30px -18px var(--a-shadow);color:var(--a-fg)}
+.aira-root .aira-endbar{margin:10px 12px 0}
+.aira-root .aira-idle{margin:4px 0 4px 42px}
+.aira-root .aira-endbar p,.aira-root .aira-idle p{margin:0;font-size:14px;line-height:1.5}
+.aira-root .aira-endbar>div,.aira-root .aira-idle>div{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.aira-root .aira-ended{margin:6px 0 4px;padding:9px 12px;border-radius:var(--a-r-sm);background:var(--a-chip);color:var(--a-fg);font-size:13px;line-height:1.45}

@@ -7,6 +7,7 @@
  * connect the visitor to the school; it never fills a gap with a guess about fees, dates or holidays.
  */
 import { CLOSURE_CATEGORIES, noticeCategoryLabel, quickAction, type FactTopic } from "./catalog";
+import { personalKind, type PersonalKind } from "./personal";
 
 // ---------------------------------------------------------------------------
 // Pack
@@ -30,7 +31,7 @@ export type Block =
   | { type: "contact"; phone?: string | null; email?: string | null; whatsapp?: string | null; address?: string | null; mapUrl?: string | null; hours?: string | null }
   | { type: "dates"; title: string; items: { label: string; date: string }[] }
   | { type: "link"; label: string; href: string }
-  | { type: "handover"; reason: string };
+  | { type: "handover"; reason: string; kind?: "fees" | "complaint" | "general" };
 export interface Source { kind: "notice" | "fact" | "calendar" | "handbook" | "contact"; label: string; official: boolean }
 export interface Answer {
   text: string; blocks: Block[]; sources: Source[]; suggestions: string[];
@@ -267,12 +268,30 @@ const UNKNOWN = [
 ];
 const pickUnknown = (q: string) => UNKNOWN[[...q].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % UNKNOWN.length]!;
 
+/** A question about one person's own records: never answered from data, always routed to the school (lib/aira/personal.ts). */
+function personalAnswer(pack: KnowledgePack, viewer: Viewer, kind: PersonalKind, hi: boolean): Answer {
+  const c = contactBlock(pack.contact);
+  const parent = viewer === "parent" || viewer === "student";
+  const text = parent
+    ? (hi ? `आपके बच्चे की फ़ीस, उपस्थिति और परिणाम आपके डैशबोर्ड पर हैं। किसी और बात के लिए ${pack.schoolName} को अनुरोध भेजें, कार्यालय आपसे संपर्क करेगा।`
+          : `Your child's fees, attendance and results are on your dashboard. For anything else, send ${pack.schoolName} a request and the office will get back to you.`)
+    : (hi ? `यह आपकी निजी जानकारी से जुड़ा है, इसलिए मैं इसे यहाँ नहीं देख सकती। अपना नाम, मोबाइल नंबर, ईमेल और ज़रूरत बताइए, ${pack.schoolName} का कार्यालय आपसे संपर्क करेगा। अभिभावक पोर्टल में लॉगिन करके भी फ़ीस और उपस्थिति देख सकते हैं।`
+          : `That's about your own records, so I can't look it up in this chat: I only have ${pack.schoolName}'s public information and never show a child's details here. Share your name, mobile number, email and what you need, and the school office will get back to you. Parents can also see fees and attendance after signing in to the parent portal.`);
+  return {
+    text, blocks: [...(pack.handover ? [{ type: "handover" as const, reason: "personal", kind }] : []), ...(c ? [c] : [])],
+    sources: [], suggestions: suggestFor(pack, viewer, "unknown"), grounded: true, topic: "personal", official: false, matchedIds: [],
+  };
+}
+
 export function answer(pack: KnowledgePack, index: PackIndex, question: string, viewer: Viewer, opts: { lang?: string; now?: Date } = {}): Answer {
   const now = opts.now ?? new Date();
   const q = question.trim();
   const hi = opts.lang === "hi";
   if (GREETING.test(q)) return { text: hi ? `नमस्ते! मैं ${pack.assistantName} हूँ। प्रवेश, फ़ीस, समय या स्कूल के बारे में कुछ भी पूछिए।` : `Namaste! I'm ${pack.assistantName}. Ask me about admissions, fees, timings or anything else about ${pack.schoolName}.`, blocks: [], sources: [], suggestions: suggestFor(pack, viewer, "greeting"), grounded: true, topic: "greeting", official: false, matchedIds: [] };
   if (THANKS.test(q)) return { text: hi ? "आपका स्वागत है! और कुछ पूछना हो तो बताइए।" : "You're welcome! Is there anything else you'd like to know?", blocks: [], sources: [], suggestions: suggestFor(pack, viewer, "greeting"), grounded: true, topic: "greeting", official: false, matchedIds: [] };
+
+  const personal = personalKind(q);
+  if (personal) return personalAnswer(pack, viewer, personal, hi);
 
   const special = closureAnswer(pack, viewer, q, now) ?? examsAnswer(pack, viewer, q, now) ?? noticesAnswer(pack, index, viewer, q, now) ?? (/\b(phone|number|email|whatsapp|address|contact|location|where is|map)\b|संपर्क|पता|फोन/i.test(q) && !/\b(bus|transport|fee|fees|admission)\b/i.test(q) ? contactAnswer(pack, viewer, q) : null);
   if (special) return special;

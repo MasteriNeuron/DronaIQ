@@ -534,16 +534,19 @@ export async function handover(who: Who, input: unknown, opts: { admissionsCrm: 
     }).select("id").maybeSingle();
     leadId = (data?.id as string) ?? null;
   }
-  const { error } = await db.from("chatbot_handover_requests").insert({
+  const { data: row, error } = await db.from("chatbot_handover_requests").insert({
     tenant_id: who.tenantId, session_id: p.session_id ?? null, kind: p.kind, department: DEPT[p.kind], contact_name: p.name, phone: p.phone,
     email: p.email ?? null, child_class: p.child_class ?? null, preferred_time: p.preferred_time ?? null, message: p.message ?? null,
     consent: true, consent_text: HANDOVER_CONSENT, admission_lead_id: leadId,
-  });
-  if (error) throw new ApiError(500, "server_error");
+  }).select("id").single();
+  if (error || !row) throw new ApiError(500, "server_error");
   bump(who.tenantId, { handovers: 1, leads: leadId ? 1 : 0 }, undefined, `handover_${p.kind}`);
   if (settings.notify_admins) await notifyAdmins(db, who.tenantId, `New ${p.kind === "visit" ? "campus visit" : p.kind} request from Aira`, `${p.name} would like the school to call back.`);
-  return { ok: true };
+  // a short reference the parent can quote; it is the start of the request's own id, so the school can find it
+  return { ok: true, reference: requestReference(row.id as string) };
 }
+
+export const requestReference = (id: string) => `R-${id.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 
 /** Sizes of the in-memory structures (for the load test and health checks). */
 export function airaMemoryStats() {
