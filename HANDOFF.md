@@ -35,15 +35,15 @@ _Last updated: 11 Dec 2026._
   outside studios (`dq-*`) and the header; buttons keep the school's own button design. Fonts are only the faces the site
   already ships (CSP allows fonts from the site itself); to add one, add its .woff2 to `app/fonts`, register it in
   `app/layout.tsx` and `lib/site/look/fonts.ts`.
-- Migration `20261211000052` (NOT applied): `school_set_site_design` accepts the seven new section keys and the five
-  Look keys. Apply it only after the owner's yes, before the build that saves those keys is deployed.
+- Migration `20261211000052` (applied 11 Dec 2026): `school_set_site_design` accepts the seven new section keys and the five
+  Look keys.
 - Website content editor for the DronaIQ team, in Founder HQ: `/hq/schools/<id>/website` (linked from the schools list).
   A photo library (upload, album, caption, description, students and consent, show or hide) and an editor for every
   section and field of the site (`lib/site/editor/fields.ts` covers every key in `lib/site/blocks.ts`, a test checks it),
   English and Hindi side by side, photos picked from the library. Saves are checked against the block schema and go
-  through migration `20261211000053` (NOT applied): `hq_set_site_block`, `hq_add_media`, `hq_update_media`,
+  through migration `20261211000053` (applied 11 Dec 2026): `hq_set_site_block`, `hq_add_media`, `hq_update_media`,
   `hq_delete_media`, platform admins only, audited. Uploads use `POST /api/v1/hq/media/upload-url` (platform admin,
-  same origin, rate limited, images only, into the school's public folder). Apply 053 with the owner's yes, before deploy.
+  same origin, rate limited, images only, into the school's public folder). Deployed 11 Dec 2026 (PR #32, build `0628f9f`); checked live on /demo with every new section, Look and accent choice.
 - Check-up (11 Dec): section and Look stylesheets now cache for a year (always linked with `?v=`), Look fonts for a month;
   public school pages add only 5 KB of new script; `npm audit --omit=dev` clean; photo keys cannot climb out of the
   school's folder. The design pickers are about 130 KB of script (names of every design and font), on setup pages only.
@@ -142,6 +142,7 @@ _Last updated: 11 Dec 2026._
 
 | Date | Work |
 |---|---|
+| 11 Dec 2026 | Seven section studios, Look layer, accent colours, HQ website editor (#32, migrations 052–053); Hindi demo form |
 | 11 Dec 2026 | Assistant name faces (295 names and faces, default Vidya, migration 049) |
 | 11 Dec 2026 | Aira as a super-admin-granted paid service (048); security review; demo hero; merged #24–#27; guides |
 | 11 Dec 2026 | Aira (#23), handover in `claude2.md` (folded into this file) |
