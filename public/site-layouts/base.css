@@ -372,3 +372,24 @@
   .site-root .dq-reveal { transition-duration: 380ms, 380ms; }
   .site-root .dq-reveal:not([data-visible="true"]) { transform: translateY(8px); }
 }
+
+/* Drop-down menus in the school header (HeaderBlock): a link with sub-links opens on hover and on keyboard focus, CSS only.
+   The ":not(#dq)" adds weight so the nav bar designs (public/site-sections/nav.css style every "ul.site-nav-links a")
+   never restyle the drop-down's own links. */
+.site-root .site-dd { position: relative; }
+.site-root .site-dd > a { white-space: nowrap; } /* the label and its arrow stay together */
+.site-root .site-dd-chev { display: inline-block; width: 14px; height: 14px; margin-left: 3px; vertical-align: -2px; transition: transform .2s ease; }
+.site-root .site-dd:is(:hover, :focus-within) .site-dd-chev { transform: rotate(180deg); }
+.site-root .site-dd-panel { position: absolute; left: 50%; top: calc(100% + 10px); z-index: 60; min-width: 230px; margin: 0; padding: 8px; list-style: none;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 22px 44px -22px color-mix(in srgb, var(--primary) 45%, transparent), 0 2px 6px rgba(15, 23, 42, .06);
+  opacity: 0; visibility: hidden; transform: translate(-50%, 6px); transition: opacity .16s ease, transform .16s ease, visibility .16s; }
+.site-root .site-dd-panel::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; } /* keeps hover alive across the gap */
+.site-root .site-dd:is(:hover, :focus-within) > .site-dd-panel { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.site-root header ul.site-nav-links .site-dd-panel a.site-dd-link:not(#dq) { display: block; margin: 0; padding: 9px 12px; border: 0; border-radius: 10px;
+  background: none; color: var(--fg); font-size: 14px; font-weight: 500; line-height: 1.35; white-space: nowrap; text-align: left; }
+.site-root header ul.site-nav-links .site-dd-panel a.site-dd-link:not(#dq):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--primary) 9%, transparent); color: var(--primary); }
+.site-root header ul.site-nav-links .site-dd-panel li:not(#dq) { display: block; }
+.site-root .site-mnav-sub { margin: -6px 0 10px; padding-left: 14px; border-left: 2px solid var(--line); list-style: none; }
+.site-root .site-mnav-sub a { display: block; padding: 7px 0; font-size: 14px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .site-root .site-dd-panel, .site-root .site-dd-chev { transition: none; } }

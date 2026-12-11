@@ -11,6 +11,7 @@ import { HeroBlock } from "./blocks/HeroBlock";
 import { NoticeBoardBlock } from "./blocks/NoticeBoardBlock";
 import { PrincipalBlock } from "./blocks/PrincipalBlock";
 import { Reveal } from "@/components/marketing/Reveal";
+import { MissionVision, AchievementsBoard } from "./sections/Showcase";
 import type { BlockEnv } from "./types";
 import { FacilitiesSection, NumbersStrip, WhySection, whyItems } from "./sections/Sections";
 import { AdmissionsBento, ClubsBento, EventsBento } from "./sections/Bento";
@@ -49,10 +50,16 @@ export function BlockRenderer({ blocks, env }: { blocks: RenderableBlock[]; env:
             const hero = <div key={b.id} data-block="hero"><HeroBlock c={c} variant={b.variant} env={env} /></div>;
             return s.nums || s.why ? <div key={b.id}>{hero}{afterHero(c)}</div> : hero;
           }
-          case "principal_desk": return wrap(s.desk ? <PrincipalStudio c={c} design={s.desk} env={env} /> : <PrincipalBlock c={c} env={env} />);
+          case "principal_desk": {
+            // with the mission and vision section, the desk leaves out its own vision and mission boxes
+            const p = c as BlockContent<"principal_desk">, d = s.mv ? { ...p, vision: undefined, mission: undefined } : p;
+            const desk = wrap(s.desk ? <PrincipalStudio c={d} design={s.desk} env={env} /> : <PrincipalBlock c={d} env={env} />);
+            return s.mv ? <div key={b.id}>{desk}<Reveal early><MissionVision c={p} design={s.mv} env={env} /></Reveal></div> : desk;
+          }
           case "academics": { const acad = s.acad ? <AcademicsStudio c={c} design={s.acad} env={env} /> : <AcademicsBlock c={c} env={env} />;
             return s.clubs ? <div key={b.id}>{wrap(acad)}<ClubsBento c={c} design={s.clubs} env={env} /></div> : wrap(acad); }
-          case "notice_board": { const board = s.notice ? <NoticeStudio c={c} design={s.notice} env={env} /> : <NoticeBoardBlock c={c} env={env} />;
+          case "notice_board": { const board = s.achv ? <AchievementsBoard notices={c} faculty={find("faculty")} design={s.achv} env={env} />
+              : s.notice ? <NoticeStudio c={c} design={s.notice} env={env} /> : <NoticeBoardBlock c={c} env={env} />;
             return s.events || s.news ? <div key={b.id}>{wrap(board)}
             {s.events ? <EventsBento c={c} design={s.events} env={env} /> : null}
             {s.news ? <NewsStudio notices={c} faculty={find("faculty")} design={s.news} env={env} /> : null}</div> : wrap(board); }
@@ -67,7 +74,10 @@ export function BlockRenderer({ blocks, env }: { blocks: RenderableBlock[]; env:
             return <div key={b.id}>{bento}{form ? wrap(form) : bento ? null : wrap(<AdmissionsBlock c={c} env={env} />)}
               {bento && !s.contact && !form ? <section id="enquire" className="mx-auto max-w-xl px-4 pb-14"><EnquiryForm env={env} classes={a.classesOpen} /></section> : null}{faq}</div>;
           }
-          case "faculty": { const fac = s.facu ? <FacultyStudio c={c} design={s.facu} env={env} /> : <FacultyBlock c={c} env={env} />;
+          case "faculty": {
+            // the achievements board shows the toppers, so the faculty section leaves them out
+            const f = s.achv ? { ...(c as BlockContent<"faculty">), toppers: [] } : (c as BlockContent<"faculty">);
+            const fac = s.facu ? <FacultyStudio c={f} design={s.facu} env={env} /> : <FacultyBlock c={f} env={env} />;
             return s.accr ? <div key={b.id}>{wrap(fac)}<AccreditationsStudio faculty={c} hero={find("hero")} design={s.accr} env={env} /></div> : wrap(fac); }
           case "gallery": {
             const g = c as BlockContent<"gallery">;

@@ -93,7 +93,8 @@ export function parseBento(v: unknown): BentoDesign | undefined {
 export const bentoId = (d: BentoDesign) => `L${d.layout}-S${d.style}-G${d.graphic}`;
 
 // ------------------------------------------------------------------- 60-design studios: 10 layouts x 6 finishes
-export type StudioKind = "faq" | "tour" | "accr" | "news" | "contact" | "foot" | "desk" | "acad" | "notice" | "admf" | "facu" | "gal" | "topbar";
+export type StudioKind = "faq" | "tour" | "accr" | "news" | "contact" | "foot" | "desk" | "acad" | "notice" | "admf" | "facu" | "gal" | "topbar" | "mv" | "achv";
+const SHOWCASE_FINISHES = ["As designed", "Glass", "Double rule", "Neo brutal", "Soft clay", "Colour edge"] as const;
 export const STUDIOS: Record<StudioKind, { name: string; layouts: readonly string[]; finishes: readonly string[] }> = {
   faq: { name: "Questions parents ask", layouts: ["School diary", "Help desk", "Chat", "Reading room", "File folder", "Arch flip cards", "Pinboard", "Timeline", "Two columns", "Big Q"], finishes: ["As designed", "Glass", "Double line", "Neo brutal", "Soft clay", "Colour edges"] },
   tour: { name: "Campus tour", layouts: ["Theatre", "Film strip", "Grand arch", "Campus map", "Index", "Widescreen", "Retro screen", "Phone story", "Porthole", "Photo wall"], finishes: ["As designed", "Glass", "Double line", "Neo brutal", "Soft clay", "Colour edges"] },
@@ -108,6 +109,10 @@ export const STUDIOS: Record<StudioKind, { name: string; layouts: readonly strin
   facu: { name: "Faculty and achievements", layouts: ["Stacked blocks", "Tabbed", "Scoreboard split", "Topper band", "Podium bars", "Editorial", "Glass card", "Bento tiles", "Yearbook", "Scroll rails"], finishes: ["As designed", "Glass", "Triple ring", "Neo brutal", "Soft clay", "Colour edges"] },
   gal: { name: "Photo gallery", layouts: ["Photo strip", "Masonry", "Caption grid", "Featured and thumbs", "Two-row band", "Editorial collage", "Glass card", "Bento mosaic", "Polaroid wall", "Snap carousel"], finishes: ["As designed", "Glass", "Triple ring", "Neo brutal", "Soft clay", "Colour edges"] },
   topbar: { name: "Top bar", layouts: ["Solid strip", "Ink strip", "Light hairline", "Floating glass pill", "Two-tier", "Gradient flow strip", "Centred ticker", "Badge-led", "Split with dividers", "Ribbon with panel"], finishes: ["As designed", "Glass", "Triple ring", "Neo brutal", "Soft clay", "Colour edges"] },
+  /** Mission and vision as their own section (components/site/sections/Showcase.tsx), from the principal's desk text. */
+  mv: { name: "Mission and vision", layouts: ["Twin cards", "Side bars", "Split band", "Numbered rows", "Quote cards", "Centred stack", "Offset cards", "Labelled panels", "Dark banner", "Connected"], finishes: SHOWCASE_FINISHES },
+  /** Notices beside board toppers grouped by class, in place of the notice board (Showcase.tsx). */
+  achv: { name: "News and achievements board", layouts: ["Colour headers", "Soft headers", "Wide notices", "Minimal", "Dark band", "Timeline and medals", "Stacked rows", "Bento", "Underlined tabs", "Ticket"], finishes: SHOWCASE_FINISHES },
 };
 export interface StudioDesign { n: number; layout: number; finish: number; /** Top bar only: ticker mode 1-5 and light effect 1-6. */ ticker?: number; effect?: number }
 /** The top bar file's ticker modes and light effects (design/owner/topbar.html). */
@@ -133,14 +138,14 @@ export interface SiteSections {
   nav?: NavDesign; button?: string; nums?: SectionDesign; why?: SectionDesign; fac?: SectionDesign;
   adm?: BentoDesign; events?: BentoDesign; clubs?: BentoDesign;
   faq?: StudioDesign; tour?: StudioDesign; accr?: StudioDesign; news?: StudioDesign; contact?: StudioDesign; foot?: StudioDesign;
-  desk?: StudioDesign; acad?: StudioDesign; notice?: StudioDesign; admf?: StudioDesign; facu?: StudioDesign; gal?: StudioDesign; topbar?: StudioDesign;
+  desk?: StudioDesign; acad?: StudioDesign; notice?: StudioDesign; admf?: StudioDesign; facu?: StudioDesign; gal?: StudioDesign; topbar?: StudioDesign; mv?: StudioDesign; achv?: StudioDesign;
   /** The Look layer (card style, background, motion, fonts): lib/site/look. */
   look?: LookChoice;
   /** Soft accent colours (lib/site/design.ts): "off", or a family and strength. Unset = Classic pastels, Subtle. */
   acc?: AccentChoiceParsed | "off";
 }
 /** Every design option key, as it appears in brand_config.design and (for the demo) in the page address. */
-export const SECTION_KEYS = ["nav", "btn", "nums", "why", "fac", "adm", "events", "clubs", "faq", "tour", "accr", "news", "contact", "foot", "desk", "acad", "notice", "admf", "facu", "gal", "topbar", ...LOOK_KEYS, "acc"] as const;
+export const SECTION_KEYS = ["nav", "btn", "nums", "why", "fac", "adm", "events", "clubs", "faq", "tour", "accr", "news", "contact", "foot", "desk", "acad", "notice", "admf", "facu", "gal", "topbar", "mv", "achv", ...LOOK_KEYS, "acc"] as const;
 export function resolveSections(choice: Record<string, unknown> | undefined, preview: Record<string, string | undefined> = {}): SiteSections {
   const pick = (k: string) => preview[k] ?? choice?.[k === "btn" ? "button" : k];
   const button = pick("btn");
@@ -151,12 +156,13 @@ export function resolveSections(choice: Record<string, unknown> | undefined, pre
     faq: parseStudio(pick("faq")), tour: parseStudio(pick("tour")), accr: parseStudio(pick("accr")), news: parseStudio(pick("news")), contact: parseStudio(pick("contact")), foot: parseStudio(pick("foot")),
     desk: parseStudio(pick("desk")), acad: parseStudio(pick("acad")), notice: parseStudio(pick("notice")), admf: parseStudio(pick("admf")),
     facu: parseStudio(pick("facu")), gal: parseStudio(pick("gal")), topbar: parseTopbar(pick("topbar")),
+    mv: parseStudio(pick("mv")), achv: parseStudio(pick("achv")),
     look: parseLook((k) => pick(k)),
     acc: parseAccent(pick("acc")),
   };
 }
 /** Total number of design choices a school has, for the pages that say so. */
-export const DESIGN_OPTION_COUNT = NAV_COUNT + BUTTON_STYLES.length + 3 * 400 + 3 * BENTO_LAYOUTS.length * BENTO_STYLES.length * BENTO_GRAPHICS.length + 13 * 60;
+export const DESIGN_OPTION_COUNT = NAV_COUNT + BUTTON_STYLES.length + 3 * 400 + 3 * BENTO_LAYOUTS.length * BENTO_STYLES.length * BENTO_GRAPHICS.length + 15 * 60;
 
 /** Keeps only valid design choices, keyed as brand_config.design stores them ("btn" is saved as "button"). */
 export function cleanSectionChoices(raw: Record<string, unknown> | undefined): Record<string, string> {
@@ -166,7 +172,7 @@ export function cleanSectionChoices(raw: Record<string, unknown> | undefined): R
   if (s.button) out.button = s.button;
   for (const k of ["nums", "why", "fac"] as const) { const d = s[k]; if (d) out[k] = sectionId(d); }
   for (const k of ["adm", "events", "clubs"] as const) { const d = s[k]; if (d) out[k] = bentoId(d); }
-  for (const k of ["faq", "tour", "accr", "news", "contact", "foot", "desk", "acad", "notice", "admf", "facu", "gal"] as const) { const d = s[k]; if (d) out[k] = `D${d.n}`; }
+  for (const k of ["faq", "tour", "accr", "news", "contact", "foot", "desk", "acad", "notice", "admf", "facu", "gal", "mv", "achv"] as const) { const d = s[k]; if (d) out[k] = `D${d.n}`; }
   if (s.topbar) out.topbar = topbarId(s.topbar);
   if (s.acc) out.acc = s.acc === "off" ? "off" : accentId(s.acc);
   for (const k of LOOK_KEYS) { const n = s.look?.[LOOK_AXES[k].field]; if (n) out[k] = String(n); }

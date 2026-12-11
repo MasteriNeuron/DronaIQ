@@ -30,7 +30,8 @@ export const SECTION_FIELDS: Record<BlockType, Field[]> = {
     { k: "announcements", label: "Scrolling notices in the top bar", t: "loclist", max: 8 },
     { k: "utility", label: "Show the top bar", t: "bool", def: true },
     { k: "bilingual", label: "Show the हिन्दी / English switch", t: "bool", def: true },
-    { k: "nav", label: "Menu links", t: "items", max: 12, item: "Link", of: [{ k: "label", label: "Label", t: "loc" }, { k: "href", label: "Link (for example /#admissions)", t: "text" }] },
+    { k: "nav", label: "Menu links", t: "items", max: 12, item: "Link", of: [{ k: "label", label: "Label", t: "loc" }, { k: "href", label: "Link (for example /#admissions)", t: "text" },
+      { k: "children", label: "Drop-down links (optional: these make the link a drop-down)", t: "items", max: 8, item: "Sub-link", of: [{ k: "label", label: "Label", t: "loc" }, { k: "href", label: "Link", t: "text" }] }] },
   ],
   hero: [
     { k: "headline", label: "Headline", t: "loc" },

@@ -16,11 +16,13 @@ export function tr(v: LocalizedText | undefined, lang: Lang): string {
 
 const href = z.string().max(500);
 const hrefLabel = z.object({ label: L, href });
+/** A header menu link. Sub-links (up to 8) turn it into a drop-down on laptops and an indented list on phones. */
+const navItem = hrefLabel.extend({ children: z.array(hrefLabel).max(8).default([]) });
 
 export const blockSchemas = {
   header: z.object({
     tagline: L.optional(),
-    nav: z.array(hrefLabel).max(12).default([]),
+    nav: z.array(navItem).max(12).default([]),
     announcements: z.array(L).max(8).default([]),
     whatsappNumber: z.string().max(20).optional(),
     bilingual: z.boolean().default(true),

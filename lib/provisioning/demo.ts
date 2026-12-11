@@ -74,7 +74,22 @@ function demoSite(now: number) {
       safetyPoints: [{ en: "Speed governors and CCTV in every bus", hi: "हर बस में स्पीड गवर्नर और CCTV" }, { en: "Female attendant on all routes", hi: "सभी मार्गों पर महिला परिचारिका" }, { en: "Verified drivers; annual medical checks", hi: "सत्यापित चालक; वार्षिक स्वास्थ्य जांच" }] },
     contact: { ...(footer.content.contact as object), mapUrl: "https://maps.google.com/?q=Vidyadhar+Nagar+Jaipur" },
     legalLinks: [{ label: "Privacy Policy", href: "/privacy" }, { label: "Terms", href: "/terms" }], social: [{ label: "YouTube", href: "https://www.youtube.com/@dronaiq" }] };
-  header.content = { ...header.content, announcements: [{ en: "Parent–teacher meeting on Saturday", hi: "शनिवार को अभिभावक-शिक्षक बैठक" }] };
+  header.content = { ...header.content, announcements: [{ en: "Parent–teacher meeting on Saturday", hi: "शनिवार को अभिभावक-शिक्षक बैठक" }],
+    // Links with sub-links show as drop-downs on laptops and as indented lists in the phone menu.
+    nav: [
+      { label: { en: "About us", hi: "हमारे बारे में" }, href: "/#principal", children: [
+        { label: { en: "Principal's message", hi: "प्रधानाचार्य का संदेश" }, href: "/#principal" },
+        { label: { en: "Mission and vision", hi: "लक्ष्य और दृष्टि" }, href: "/#mission" },
+        { label: { en: "Our teachers", hi: "हमारे शिक्षक" }, href: "/#faculty" },
+        { label: { en: "What parents say", hi: "अभिभावकों के विचार" }, href: "/#testimonials" }] },
+      { label: { en: "Academics", hi: "शैक्षणिक" }, href: "/#academics", children: [
+        { label: { en: "Learning stages", hi: "सीखने के चरण" }, href: "/#academics" },
+        { label: { en: "Board toppers", hi: "बोर्ड टॉपर्स" }, href: "/#toppers" },
+        { label: { en: "Notices", hi: "सूचनाएँ" }, href: "/#notices" }] },
+      { label: { en: "Admissions", hi: "प्रवेश" }, href: "/#admissions" },
+      { label: { en: "Gallery", hi: "गैलरी" }, href: "/#gallery" },
+      { label: { en: "Mandatory Disclosure", hi: "अनिवार्य प्रकटीकरण" }, href: "/mandatory-public-disclosure" },
+      { label: { en: "Contact", hi: "संपर्क" }, href: "/#contact" }] };
   const admissions = homeBlocks.find((b) => b.block_type === "admissions")!;
   admissions.content = { ...admissions.content,
     ageCriteria: [{ grade: "Nursery", minAge: { en: "3 years by 31 March", hi: "31 मार्च तक 3 वर्ष" } }, { grade: "Class I", minAge: { en: "6 years by 31 March", hi: "31 मार्च तक 6 वर्ष" } }],

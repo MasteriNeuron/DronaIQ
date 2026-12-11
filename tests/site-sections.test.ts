@@ -55,7 +55,7 @@ describe("nav bar, button and section designs for school websites", () => {
     expect(parseStudio("D60")).toMatchObject({ n: 60, layout: 9, finish: 5 });
     expect(parseStudio("D1")).toMatchObject({ n: 1, layout: 0, finish: 0 });
     for (const bad of ["D0", "D61", "d5", 7]) expect(parseStudio(bad)).toBeUndefined();
-    expect(Object.keys(STUDIOS).sort()).toEqual(["acad", "accr", "admf", "contact", "desk", "facu", "faq", "foot", "gal", "news", "notice", "topbar", "tour"]);
+    expect(Object.keys(STUDIOS).sort()).toEqual(["acad", "accr", "achv", "admf", "contact", "desk", "facu", "faq", "foot", "gal", "mv", "news", "notice", "topbar", "tour"]);
   });
 
   it("every new section has generated CSS from the owner's file, scoped to its own class", () => {
@@ -69,7 +69,7 @@ describe("nav bar, button and section designs for school websites", () => {
   });
 
   it("sign-up keeps only valid choices and saves them with the school's design", () => {
-    expect([...SECTION_KEYS].sort()).toEqual(["acad", "acc", "accr", "adm", "admf", "btn", "clubs", "contact", "desk", "events", "fac", "facu", "faq", "foot", "gal", "lka", "lkb", "lkh", "lks", "lkt", "nav", "news", "notice", "nums", "topbar", "tour", "why"]);
+    expect([...SECTION_KEYS].sort()).toEqual(["acad", "acc", "accr", "achv", "adm", "admf", "btn", "clubs", "contact", "desk", "events", "fac", "facu", "faq", "foot", "gal", "lka", "lkb", "lkh", "lks", "lkt", "mv", "nav", "news", "notice", "nums", "topbar", "tour", "why"]);
     const raw = { nav: "a3-s2", btn: BUTTON_STYLES[4]![0], nums: "L2-V3", adm: "L5-S2-G3", faq: "D12", foot: "D99", tour: "", why: "<script>" };
     const clean = cleanSectionChoices(raw);
     expect(clean).toEqual({ nav: "a3-s2", button: BUTTON_STYLES[4]![0], nums: "L2-V3", adm: "L5-S2-G3", faq: "D12" });
@@ -104,12 +104,12 @@ describe("nav bar, button and section designs for school websites", () => {
     expect(p.adm).toBe("L3-S2-G1");
     expect(p.faq).toBe("");
     expect(p.nav).toBe("");
-    expect(Object.keys(p).sort()).toEqual(["acad", "acc", "accr", "adm", "admf", "button", "clubs", "contact", "desk", "events", "fac", "facu", "faq", "foot", "gal", "layout", "lka", "lkb", "lkh", "lks", "lkt", "nav", "news", "notice", "nums", "palette", "topbar", "tour", "why"]);
+    expect(Object.keys(p).sort()).toEqual(["acad", "acc", "accr", "achv", "adm", "admf", "button", "clubs", "contact", "desk", "events", "fac", "facu", "faq", "foot", "gal", "layout", "lka", "lkb", "lkh", "lks", "lkt", "mv", "nav", "news", "notice", "nums", "palette", "topbar", "tour", "why"]);
     for (const v of Object.values(p)) expect(v).toMatch(/^[A-Za-z0-9-]{0,40}$/); // what the database function accepts
     expect(can("principal", "website.manage") && can("admin_staff", "website.manage")).toBe(true);
     expect(can("accountant", "website.manage") || can("teacher", "website.manage") || can("trustee", "website.manage")).toBe(false);
     expect(navFor("principal").some((n) => n.href === "/admin/website/design")).toBe(true);
-    const more = src("supabase/migrations/20261211000052_site_design_more_sections.sql");
+    const more = src("supabase/migrations/20261212000054_site_design_mission_board.sql");
     for (const k of SECTION_KEYS) expect(more).toContain(`'${k === "btn" ? "button" : k}'`); // every key the page saves is one the database accepts
     expect(more).toContain("grant execute on function public.school_set_site_design(uuid, uuid, jsonb) to service_role");
     const sql = src("supabase/migrations/20261211000051_school_site_design.sql");
