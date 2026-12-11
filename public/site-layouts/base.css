@@ -364,3 +364,10 @@
 .site-root .site-menu[open] .site-menu-bars::after { content: ""; display: block; width: 16px; height: 2px; border-radius: 2px; background: currentColor; transform: rotate(-90deg); }
 .site-root .site-menu-panel { max-height: calc(100dvh - 120px); overflow-y: auto; }
 @media (min-width: 768px) { .site-root .site-menu { display: none; } }
+
+/* Sections fade in quickly and only a short way, starting just before they scroll in (Reveal early), so a long
+   section never sits blank while scrolling. Reduced motion keeps everything visible (styles/dq-marketing.css). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .site-root .dq-reveal { transition-duration: 380ms, 380ms; }
+  .site-root .dq-reveal:not([data-visible="true"]) { transform: translateY(8px); }
+}

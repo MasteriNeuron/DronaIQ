@@ -18,7 +18,7 @@ export const SECTION_LABEL: Record<BlockType, string> = {
 };
 
 const img = (k: string, label: string): Field => ({ k, label, t: "image" });
-const photos = (k: string, label: string, max: number): Field => ({ k, label, t: "items", max, item: "Photo", of: [img("key", "Photo"), { k: "alt", label: "Describe the photo (for screen readers)", t: "text" }, { k: "caption", label: "Caption", t: "text" }] });
+const photos = (k: string, label: string, max: number): Field => ({ k, label, t: "items", max, item: "Photo", of: [img("key", "Photo"), { k: "alt", label: "Describe the photo (for screen readers)", t: "text" }, { k: "caption", label: "Caption", t: "loc" }] });
 
 export const SECTION_FIELDS: Record<BlockType, Field[]> = {
   header: [
@@ -47,19 +47,19 @@ export const SECTION_FIELDS: Record<BlockType, Field[]> = {
     { k: "announcement", label: "Quiet announcement above the hero", t: "items", max: 1, item: "Announcement", of: [{ k: "label", label: "Text", t: "loc" }, { k: "href", label: "Link", t: "text" }] },
   ],
   principal_desk: [
-    { k: "name", label: "Name", t: "text" }, { k: "title", label: "Title", t: "text" },
+    { k: "name", label: "Name", t: "text" }, { k: "title", label: "Title", t: "loc" },
     img("portraitKey", "Portrait"),
     { k: "message", label: "Message", t: "loclong" },
-    { k: "credentials", label: "Qualifications (one per line)", t: "list", max: 8 },
+    { k: "credentials", label: "Qualifications (one per line)", t: "loclist", max: 8 },
     { k: "vision", label: "Vision", t: "loclong" }, { k: "mission", label: "Mission", t: "loclong" },
     { k: "heading", label: "Heading (pre-school sites)", t: "loc" },
-    { k: "leadership", label: "Leadership team", t: "items", max: 6, item: "Person", of: [{ k: "name", label: "Name", t: "text" }, { k: "role", label: "Role", t: "text" }, { k: "bio", label: "Short note", t: "loc" }] },
+    { k: "leadership", label: "Leadership team", t: "items", max: 6, item: "Person", of: [{ k: "name", label: "Name", t: "text" }, { k: "role", label: "Role", t: "loc" }, { k: "bio", label: "Short note", t: "loc" }] },
   ],
   academics: [
     { k: "stages", label: "Stages", t: "items", max: 8, item: "Stage", of: [
       { k: "id", label: "Short id (letters, digits, dashes), for example primary", t: "text" }, { k: "label", label: "Name", t: "loc" },
       { k: "grades", label: "Classes, for example I to V", t: "text" }, { k: "summary", label: "Summary", t: "loclong" },
-      { k: "subjects", label: "Subjects (one per line)", t: "list", max: 30 }] },
+      { k: "subjects", label: "Subjects (one per line)", t: "loclist", max: 30 }] },
     { k: "highlights", label: "Highlights", t: "loclist", max: 8 },
     { k: "why", label: "Why parents choose us (pre-school)", t: "items", max: 8, item: "Reason", of: [{ k: "title", label: "Title", t: "loc" }, { k: "text", label: "Text", t: "loc" }] },
     { k: "day", label: "A day at school (pre-school)", t: "items", max: 10, item: "Time slot", of: [{ k: "time", label: "Time", t: "text" }, { k: "title", label: "Title", t: "loc" }, { k: "text", label: "Text", t: "loc" }] },
@@ -75,16 +75,16 @@ export const SECTION_FIELDS: Record<BlockType, Field[]> = {
   admissions: [
     { k: "eligibility", label: "Eligibility", t: "loclong" },
     { k: "classesOpen", label: "Classes open (one per line)", t: "list", max: 20 },
-    { k: "ageCriteria", label: "Age criteria", t: "items", max: 20, item: "Class", of: [{ k: "grade", label: "Class", t: "text" }, { k: "minAge", label: "Age, for example 6 years by 31 March", t: "text" }] },
+    { k: "ageCriteria", label: "Age criteria", t: "items", max: 20, item: "Class", of: [{ k: "grade", label: "Class", t: "text" }, { k: "minAge", label: "Age, for example 6 years by 31 March", t: "loc" }] },
     { k: "steps", label: "How to apply (one step per item)", t: "loclist", max: 10 },
-    { k: "feeOverview", label: "Fees", t: "items", max: 20, item: "Fee", of: [{ k: "grade", label: "Classes", t: "text" }, { k: "fee", label: "Fee, for example ₹ 9,500 / month", t: "text" }] },
+    { k: "feeOverview", label: "Fees", t: "items", max: 20, item: "Fee", of: [{ k: "grade", label: "Classes", t: "text" }, { k: "fee", label: "Fee, for example ₹ 9,500 / month", t: "loc" }] },
     { k: "faq", label: "Questions parents ask", t: "items", max: 12, item: "Question", of: [{ k: "q", label: "Question", t: "loc" }, { k: "a", label: "Answer", t: "loclong" }] },
   ],
   faculty: [
-    { k: "members", label: "Teachers", t: "items", max: 100, item: "Teacher", of: [{ k: "name", label: "Name", t: "text" }, { k: "role", label: "Role", t: "text" }, { k: "subject", label: "Subject", t: "text" }, { k: "qualification", label: "Qualification", t: "text" }] },
-    { k: "toppers", label: "Board toppers (real results only)", t: "items", max: 24, item: "Topper", of: [{ k: "name", label: "Name", t: "text" }, { k: "exam", label: "Exam, for example Class XII Science", t: "text" }, { k: "score", label: "Score, for example 98.2%", t: "text" }, { k: "year", label: "Year", t: "text" }, { k: "note", label: "Note", t: "text" }] },
+    { k: "members", label: "Teachers", t: "items", max: 100, item: "Teacher", of: [{ k: "name", label: "Name", t: "text" }, { k: "role", label: "Role", t: "loc" }, { k: "subject", label: "Subject", t: "loc" }, { k: "qualification", label: "Qualification", t: "text" }] },
+    { k: "toppers", label: "Board toppers (real results only)", t: "items", max: 24, item: "Topper", of: [{ k: "name", label: "Name", t: "text" }, { k: "exam", label: "Exam, for example Class XII Science", t: "loc" }, { k: "score", label: "Score, for example 98.2%", t: "text" }, { k: "year", label: "Year", t: "text" }, { k: "note", label: "Note", t: "loc" }] },
     { k: "achievements", label: "Achievements", t: "items", max: 30, item: "Achievement", of: [{ k: "year", label: "Year", t: "text" }, { k: "title", label: "What", t: "loc" }] },
-    { k: "testimonials", label: "What parents say (real, with permission)", t: "items", max: 12, item: "Quote", of: [{ k: "quote", label: "Quote", t: "loclong" }, { k: "name", label: "Name", t: "text" }, { k: "relation", label: "Relation, for example Parent of a Class V student", t: "text" }] },
+    { k: "testimonials", label: "What parents say (real, with permission)", t: "items", max: 12, item: "Quote", of: [{ k: "quote", label: "Quote", t: "loclong" }, { k: "name", label: "Name", t: "loc" }, { k: "relation", label: "Relation, for example Parent of a Class V student", t: "loc" }] },
     { k: "alumni", label: "Alumni (with their consent)", t: "items", max: 12, item: "Alumnus", of: [{ k: "name", label: "Name", t: "text" }, { k: "batch", label: "Batch", t: "text" }, { k: "text", label: "What they do now", t: "loc" }] },
   ],
   gallery: [

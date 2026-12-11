@@ -61,7 +61,7 @@ export function HeroBlock({ c, variant, env }: { c: BlockContent<"hero">; varian
         {list.map((s, i) => (
           <figure key={i} className="site-slide">
             <Image src={s.url} alt={lead && i === 0 ? s.alt : ""} fill priority={lead && i === 0} fetchPriority={lead && i === 0 ? "high" : "low"} sizes={sizes} className="site-slide-img" />
-            {s.caption ? <figcaption className="site-slide-cap">{s.caption}</figcaption> : null}
+            {s.caption ? <figcaption className="site-slide-cap">{tr(s.caption, env.lang)}</figcaption> : null}
           </figure>
         ))}
       </div>

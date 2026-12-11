@@ -17,9 +17,9 @@ export function DisclosureTeaser({ c, env }: { c: BlockContent<"cbse_disclosure"
     <section id="disclosure" className="mx-auto max-w-6xl px-4 py-10">
       <a href={siteHref(env, "/mandatory-public-disclosure")} className="surface-spotlight flex flex-wrap items-center gap-4 p-5 dq-press">
         <span className="drona-saffron-rule h-8 w-1 rounded" aria-hidden />
-        <span className="flex-1"><strong>{tr(c.heading, env.lang) || "Mandatory Public Disclosure (CBSE Appendix IX)"}</strong>
-          <span className="block text-sm text-muted">{tr(c.intro, env.lang) || "Affiliation, documents, results, staff and infrastructure details."}</span></span>
-        <span className="font-medium text-primary">View →</span>
+        <span className="flex-1"><strong>{tr(c.heading, env.lang) || (env.lang === "hi" ? "अनिवार्य सार्वजनिक प्रकटीकरण (CBSE परिशिष्ट IX)" : "Mandatory Public Disclosure (CBSE Appendix IX)")}</strong>
+          <span className="block text-sm text-muted">{tr(c.intro, env.lang) || (env.lang === "hi" ? "सम्बद्धता, दस्तावेज़, परिणाम, शिक्षक और आधारभूत संरचना का विवरण।" : "Affiliation, documents, results, staff and infrastructure details.")}</span></span>
+        <span className="font-medium text-primary">{env.lang === "hi" ? "देखें →" : "View →"}</span>
       </a>
     </section>
   );

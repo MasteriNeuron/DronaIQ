@@ -27,7 +27,7 @@ export function HeroDesign({ design, c, env }: { design: Design; c: BlockContent
   const t = (v: Parameters<typeof tr>[0]) => tr(v, env.lang);
   const hindi = env.lang === "hi";
 
-  const own = c.slides.map((s) => ({ url: siteImageUrl(env.tenantId, s.key), alt: s.alt, caption: s.caption })).filter((s): s is { url: string; alt: string; caption: string | undefined } => Boolean(s.url));
+  const own = c.slides.map((s) => ({ url: siteImageUrl(env.tenantId, s.key), alt: s.alt, caption: s.caption ? tr(s.caption, env.lang) : undefined })).filter((s): s is { url: string; alt: string; caption: string | undefined } => Boolean(s.url));
   let photos = env.demo || own.length === 0 ? design.samples.map((k) => ({ url: k, alt: altFromFile(k), caption: altFromFile(k).replace(/^\w/, (m) => m.toUpperCase()) })) : own;
   // Tile designs need enough photos to fill their tiles: repeat the school's photos rather than leave a hole.
   const need = design.mode === "stage" ? 1 : (design.visible ?? 3);

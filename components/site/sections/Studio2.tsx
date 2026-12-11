@@ -60,10 +60,10 @@ export function PrincipalStudio({ c, design, env }: { c: BlockContent<"principal
       <section className="pr" id="principal" aria-labelledby="principal-h"><div className="in">
         <figure className="ph"><div className="frame">
           {img ? <Image src={img} alt={c.name} fill sizes="(min-width:768px) 360px, 80vw" loading="lazy" /> : <div className="init" aria-hidden>{initial(c.name)}</div>}
-        </div><figcaption><b>{c.name}</b><span>{c.title}</span></figcaption></figure>
+        </div><figcaption><b>{c.name}</b><span>{tr(c.title, env.lang)}</span></figcaption></figure>
         <div className="copy"><p className="kick">{title}</p><h2 id="principal-h" className="sr-only">{title}</h2>
           <blockquote className="q"><Svg d={QUOTE} /><p>{tr(c.message, env.lang)}</p></blockquote>
-          {c.credentials.length > 0 ? <ul className="tags">{c.credentials.map((x, i) => <li key={i}>{x}</li>)}</ul> : null}
+          {c.credentials.length > 0 ? <ul className="tags">{c.credentials.map((x, i) => <li key={i}>{tr(x, env.lang)}</li>)}</ul> : null}
           {c.vision || c.mission ? (
             <dl className="vm">
               {c.vision ? <div><dt><Svg d={EYE} />{hi ? "दृष्टि" : "Vision"}</dt><dd>{tr(c.vision, env.lang)}</dd></div> : null}
@@ -72,7 +72,7 @@ export function PrincipalStudio({ c, design, env }: { c: BlockContent<"principal
           ) : null}
           {c.leadership.length > 0 ? (
             <ul className="lead" aria-label={hi ? "नेतृत्व" : "Leadership"}>
-              {c.leadership.map((l, i) => <li key={i}><span className="dot" aria-hidden>{initial(l.name)}</span><span><b>{l.name}</b><small>{l.role}{l.bio ? `, ${tr(l.bio, env.lang)}` : ""}</small></span></li>)}
+              {c.leadership.map((l, i) => <li key={i}><span className="dot" aria-hidden>{initial(l.name)}</span><span><b>{l.name}</b><small>{tr(l.role, env.lang)}{l.bio ? `, ${tr(l.bio, env.lang)}` : ""}</small></span></li>)}
             </ul>
           ) : null}
         </div>
@@ -101,7 +101,7 @@ export function AcademicsStudio({ c, design, env }: { c: BlockContent<"academics
           {active.grades ? <span className="cls">{active.grades}</span> : null}
           <h3>{tr(active.label, env.lang)}</h3>
           {active.summary ? <p>{tr(active.summary, env.lang)}</p> : null}
-          {active.subjects.length ? <ul className="subj">{active.subjects.map((s) => <li key={s}><i />{s}</li>)}</ul> : null}
+          {active.subjects.length ? <ul className="subj">{active.subjects.map((s, i) => <li key={i}><i />{tr(s, env.lang)}</li>)}</ul> : null}
         </div>
           {c.highlights.length > 0 ? <ul className="nep">{c.highlights.map((h, i) => <li key={i}><span className="ico"><Svg d={CHECK} /></span><div><b>{tr(h, env.lang)}</b></div></li>)}</ul> : null}
         </div>
@@ -114,6 +114,15 @@ export function AcademicsStudio({ c, design, env }: { c: BlockContent<"academics
 const NEW_DAYS = 7, DAY = 86_400_000;
 const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTH_HI = ["जन", "फ़र", "मार्च", "अप्रै", "मई", "जून", "जुला", "अग", "सित", "अक्टू", "नव", "दिस"];
+const MONTH_FULL_HI = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+/** The usual notice categories, in Hindi. A school's own category name is shown as written. */
+const CATEGORY_HI: Record<string, string> = {
+  admissions: "प्रवेश", admission: "प्रवेश", exams: "परीक्षा", exam: "परीक्षा", examinations: "परीक्षा", holidays: "अवकाश", holiday: "अवकाश",
+  events: "कार्यक्रम", event: "कार्यक्रम", fees: "शुल्क", fee: "शुल्क", general: "सामान्य", sports: "खेलकूद", results: "परिणाम", circulars: "परिपत्र",
+  circular: "परिपत्र", transport: "परिवहन", meetings: "बैठक", ptm: "अभिभावक-शिक्षक बैठक", academics: "शैक्षणिक", activities: "गतिविधियाँ",
+};
+export const categoryLabel = (c: string, hi: boolean) => (hi ? CATEGORY_HI[c.trim().toLowerCase()] ?? c : c);
 export function NoticeStudio({ c, design, env, now = new Date() }: { c: BlockContent<"notice_board">; design: StudioDesign; env: BlockEnv; now?: Date }) {
   const hi = env.lang === "hi";
   const cats = [...new Set(c.notices.map((n) => n.category))];
@@ -123,7 +132,7 @@ export function NoticeStudio({ c, design, env, now = new Date() }: { c: BlockCon
     .filter((n) => (!cat || n.category.toLowerCase() === cat.toLowerCase()) && (!cls || n.classes.length === 0 || n.classes.includes(cls)))
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.date.localeCompare(a.date));
   const isNew = (d: string) => { const age = now.getTime() - Date.parse(`${d}T00:00:00Z`); return age >= -DAY && age <= NEW_DAYS * DAY; };
-  const monthOf = (date: string) => { const d = new Date(`${date}T00:00:00Z`); return `${MONTH_FULL[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+  const monthOf = (date: string) => { const d = new Date(`${date}T00:00:00Z`); return `${(hi ? MONTH_FULL_HI : MONTH_FULL)[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
   const rows = shown.flatMap((n, k) => {
     const d = new Date(`${n.date}T00:00:00Z`);
     const ym = monthOf(n.date);
@@ -131,11 +140,11 @@ export function NoticeStudio({ c, design, env, now = new Date() }: { c: BlockCon
     if (k === 0 || ym !== monthOf(shown[k - 1]!.date)) out.push(<li key={`m${n.id}`} className="mh" aria-hidden>{ym}</li>);
     out.push(
       <li key={n.id} className={n.pinned ? "nt pin" : "nt"} data-tone={categoryTone(n.category)}>
-        <div className="d"><b>{String(d.getUTCDate()).padStart(2, "0")}</b><small>{MONTH[d.getUTCMonth()]}</small></div>
+        <div className="d"><b>{String(d.getUTCDate()).padStart(2, "0")}</b><small>{(hi ? MONTH_HI : MONTH)[d.getUTCMonth()]}</small></div>
         <div className="c"><div className="m"><div className="tg">
           {n.pinned ? <span className="tag pn">{hi ? "प्रमुख" : "Pinned"}</span> : null}
-          {isNew(n.date) ? <span className="tag nw">NEW</span> : null}
-          <span className="tag" data-c={n.category} data-tone={categoryTone(n.category)}>{n.category}</span>
+          {isNew(n.date) ? <span className="tag nw">{hi ? "नया" : "NEW"}</span> : null}
+          <span className="tag" data-c={n.category} data-tone={categoryTone(n.category)}>{categoryLabel(n.category, hi)}</span>
           {n.classes.length ? <span className="tag cl">{hi ? "कक्षा" : "Class"} {n.classes.join(", ")}</span> : null}
         </div><span className="tt">{tr(n.title, env.lang)}</span></div>
           {n.url ? <a className="pdf" href={safeHref(n.url)} rel="noopener">PDF</a> : null}</div>
@@ -150,10 +159,10 @@ export function NoticeStudio({ c, design, env, now = new Date() }: { c: BlockCon
         <div className="head"><p className="kick">{hi ? "सूचना पट्ट" : "Notice Board"}</p>
           <h2 id="notice-h">{hi ? <>सूचनाएँ और <em>परिपत्र</em></> : <>Notices &amp; <em>circulars</em></>}</h2>
           <p className="sub">{hi ? "विद्यालय कार्यालय की ताज़ा सूचनाएँ। श्रेणी या कक्षा से छाँटें।" : "Latest updates from the school office. Filter by category or class."}</p></div>
-        <div className="filt" role="group" aria-label="Filters">
+        <div className="filt" role="group" aria-label={hi ? "छाँटें" : "Filters"}>
           <h4>{hi ? "श्रेणी" : "Category"}</h4>
           <Pick env={env} name="category" hash="notices" className="grp">
-            {chip("category", hi ? "सभी" : "All", "", !cat)}{cats.map((x) => chip("category", x, x, cat?.toLowerCase() === x.toLowerCase(), categoryTone(x)))}
+            {chip("category", hi ? "सभी" : "All", "", !cat)}{cats.map((x) => chip("category", categoryLabel(x, hi), x, cat?.toLowerCase() === x.toLowerCase(), categoryTone(x)))}
           </Pick>
           {classes.length > 0 ? <><h4>{hi ? "कक्षा" : "Class"}</h4>
             <Pick env={env} name="class" hash="notices" className="grp">
@@ -185,8 +194,8 @@ export function AdmissionsFormStudio({ c, design, env }: { c: BlockContent<"admi
         {tabs.length ? (
           <div className="info" data-tab={tabs[0]!.id}>
             {tabs.length > 1 ? <TabBar tabs={tabs} /> : null}
-            {c.ageCriteria.length ? <div className="card age"><h3>{hi ? "आयु मानदंड" : "Age criteria"}</h3><dl>{c.ageCriteria.map((a) => <div className="row" key={a.grade}><dt className="k">{a.grade}</dt><dd className="v">{a.minAge}</dd></div>)}</dl></div> : null}
-            {c.feeOverview.length ? <div className="card fee"><h3>{hi ? "शुल्क विवरण" : "Fee overview"}</h3><dl>{c.feeOverview.map((a) => <div className="row" key={a.grade}><dt className="k">{a.grade}</dt><dd className="v">{a.fee}</dd>{env.canEnquire || env.demo ? <a className="en" href="#enquire-form">{hi ? "पूछताछ" : "Enquire"}</a> : null}</div>)}</dl></div> : null}
+            {c.ageCriteria.length ? <div className="card age"><h3>{hi ? "आयु मानदंड" : "Age criteria"}</h3><dl>{c.ageCriteria.map((a) => <div className="row" key={a.grade}><dt className="k">{a.grade}</dt><dd className="v">{tr(a.minAge, env.lang)}</dd></div>)}</dl></div> : null}
+            {c.feeOverview.length ? <div className="card fee"><h3>{hi ? "शुल्क विवरण" : "Fee overview"}</h3><dl>{c.feeOverview.map((a) => <div className="row" key={a.grade}><dt className="k">{a.grade}</dt><dd className="v">{tr(a.fee, env.lang)}</dd>{env.canEnquire || env.demo ? <a className="en" href="#enquire-form">{hi ? "पूछताछ" : "Enquire"}</a> : null}</div>)}</dl></div> : null}
             {c.steps.length ? <div className="card steps"><h3>{hi ? "आवेदन कैसे करें" : "How to apply"}</h3><ol>{c.steps.map((s, i) => <li key={i}>{t(s)}</li>)}</ol></div> : null}
           </div>
         ) : null}
@@ -217,12 +226,12 @@ export function FacultyStudio({ c, design, env }: { c: BlockContent<"faculty">; 
           <p className="sub">{hi ? "टॉपर्स, शिक्षक और वे क्षण जिन पर हमें गर्व है।" : "Toppers, teachers and moments we are proud of."}</p></div>
         {tabs.length > 1 ? <TabBar tabs={tabs} /> : null}
         {c.toppers.length ? <div className="top" id="toppers"><h3>{hi ? "बोर्ड टॉपर्स" : "Board Toppers"}</h3><ul>{c.toppers.map((x, i) => (
-          <li key={i} className={`c${barClass(x.score)}`}><p className="pc">{x.score}</p><p className="nm">{x.name}</p><p className="cl">{x.exam} · {x.year}{x.note ? ` · ${x.note}` : ""}</p></li>))}</ul></div> : null}
-        {c.members.length ? <div className="fac"><h3>{hi ? "शिक्षक" : "Faculty"}</h3><ul aria-label="Faculty">{c.members.map((m, i) => (
-          <li key={i} className="c"><span className="av" aria-hidden>{initials(m.name)}</span><div><p className="nm">{m.name}</p><p className="rl">{m.role}{m.subject ? ` · ${m.subject}` : ""}</p>{m.qualification ? <p className="ql">{m.qualification}</p> : null}</div></li>))}</ul></div> : null}
+          <li key={i} className={`c${barClass(x.score)}`}><p className="pc">{x.score}</p><p className="nm">{x.name}</p><p className="cl">{tr(x.exam, env.lang)} · {x.year}{x.note ? ` · ${tr(x.note, env.lang)}` : ""}</p></li>))}</ul></div> : null}
+        {c.members.length ? <div className="fac"><h3>{hi ? "शिक्षक" : "Faculty"}</h3><ul aria-label={hi ? "शिक्षक" : "Faculty"}>{c.members.map((m, i) => (
+          <li key={i} className="c"><span className="av" aria-hidden>{initials(m.name)}</span><div><p className="nm">{m.name}</p><p className="rl">{tr(m.role, env.lang)}{m.subject ? ` · ${tr(m.subject, env.lang)}` : ""}</p>{m.qualification ? <p className="ql">{m.qualification}</p> : null}</div></li>))}</ul></div> : null}
         {c.achievements.length ? <div className="ach"><h3>{hi ? "उपलब्धियाँ" : "Achievements"}</h3><ul>{c.achievements.map((a, i) => <li key={i}><span className="yr">{a.year}</span><span>{tr(a.title, env.lang)}</span></li>)}</ul></div> : null}
         {c.testimonials.length ? <div className="tst" id="testimonials"><h3>{hi ? "अभिभावकों के विचार" : "What parents say"}</h3><ul>{c.testimonials.map((x, i) => (
-          <li key={i} className="c"><Svg d={QUOTE} className="qm" /><blockquote><p>“{tr(x.quote, env.lang)}”</p></blockquote><footer>{x.name}{x.relation ? `, ${x.relation}` : ""}</footer></li>))}</ul></div> : null}
+          <li key={i} className="c"><Svg d={QUOTE} className="qm" /><blockquote><p>“{tr(x.quote, env.lang)}”</p></blockquote><footer>{tr(x.name, env.lang)}{x.relation ? `, ${tr(x.relation, env.lang)}` : ""}</footer></li>))}</ul></div> : null}
       </div></section>
     </div>
   );
@@ -233,7 +242,7 @@ const RATIOS = 4;
 export function GalleryStudio({ c, design, env }: { c: BlockContent<"gallery">; design: StudioDesign; env: BlockEnv }) {
   const hi = env.lang === "hi";
   const library = selectGalleryItems(env.media, env.tenantId).map(({ m, url }) => ({ id: m.id, url, alt: m.altText, caption: m.caption ?? undefined, album: m.album?.trim() || undefined }));
-  const picked = c.photos.flatMap((p, i) => { const url = siteImageUrl(env.tenantId, p.key); return url ? [{ id: `p${i}`, url, alt: p.alt, caption: p.caption, album: undefined as string | undefined }] : []; });
+  const picked = c.photos.flatMap((p, i) => { const url = siteImageUrl(env.tenantId, p.key); return url ? [{ id: `p${i}`, url, alt: p.alt, caption: p.caption ? tr(p.caption, env.lang) : undefined, album: undefined as string | undefined }] : []; });
   const all = [...picked, ...library];
   if (all.slice(0, 16).length < 3) return null;
   // Category chips (the owner's file) are the school's own photo albums; shown only when it has two or more, and only in

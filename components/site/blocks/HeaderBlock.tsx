@@ -24,7 +24,7 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
   const initial = env.tenantName.replace(/^(The|St\.?|Saint)\s+/i, "").charAt(0).toUpperCase();
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur" data-nav-layout={env.sections?.nav?.layout} data-nav-style={env.sections?.nav?.style}>
-      <a href="#main" className="skip-link">Skip to content</a>
+      <a href="#main" className="skip-link">{env.lang === "hi" ? "मुख्य सामग्री पर जाएँ" : "Skip to content"}</a>
       {c.utility && env.sections?.topbar ? <TopbarStudio c={c} design={env.sections.topbar} env={env} /> : null}
       {c.utility && !env.sections?.topbar && (
         <div className="bg-primary text-on-primary text-xs sm:text-sm" role="region" aria-label="Utility and compliance">
@@ -54,7 +54,7 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
       <nav className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3" aria-label="Main">
         <Link href={env.sitePrefix || "/"} className="flex items-center gap-3 font-display text-lg font-semibold text-primary sm:text-xl">
           <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-on-primary">{initial}</span>
-          <span className="leading-tight">{env.tenantName}{c.affiliationNo ? <span className="block font-sans text-[11px] font-normal text-muted">CBSE Affiliation No. {c.affiliationNo}</span> : null}</span>
+          <span className="leading-tight">{env.tenantName}{c.affiliationNo ? <span className="block font-sans text-[11px] font-normal text-muted">{env.lang === "hi" ? "CBSE सम्बद्धता क्र." : "CBSE Affiliation No."} {c.affiliationNo}</span> : null}</span>
         </Link>
         <ul className="site-nav-links ml-auto hidden items-center gap-5 text-sm md:flex">
           {c.nav.map((n, i) => { const Icon = navIcon(n.href, t(n.label)); return (
