@@ -31,7 +31,7 @@ function sectionCss(s: SiteSections | undefined): string[] {
 /** Bump when public/site-layouts/*.css change, so browsers fetch the new files. */
 const LAYOUT_CSS_VERSION = "10";
 /** Bump when public/site-sections/*.css change. */
-const SECTIONS_CSS_VERSION = "2";
+const SECTIONS_CSS_VERSION = "3";
 /** Bump when public/site-heroes/*.css change. */
 const HERO_CSS_VERSION = "2";
 

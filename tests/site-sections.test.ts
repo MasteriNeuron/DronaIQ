@@ -7,9 +7,9 @@ import { OnboardingSchema, onboardingToProvision } from "@/lib/onboarding/input"
 const src = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
 describe("nav bar, button and section designs for school websites", () => {
-  it("has the owner's counts: 117 nav bars, 53 buttons, 20 x 20 for each section", () => {
+  it("has the owner's counts: 117 nav bars, 70 buttons, 20 x 20 for each section", () => {
     expect(NAV_COUNT).toBe(117);
-    expect(BUTTON_STYLES.length).toBe(53);
+    expect(BUTTON_STYLES.length).toBe(70);
     expect(new Set(BUTTON_STYLES.map(([id]) => id)).size).toBe(BUTTON_STYLES.length);
     for (const k of ["nums", "why", "fac"] as const) { expect(SECTION_AXES[k].layouts).toHaveLength(20); expect(SECTION_AXES[k].visuals).toHaveLength(20); }
   });

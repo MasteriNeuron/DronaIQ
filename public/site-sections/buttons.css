@@ -78,3 +78,53 @@
 .site-root[data-btn="progress"] .site-btn{background:linear-gradient(var(--b2),var(--b2)) no-repeat 0 0/0% 100%,var(--b1);animation:dq-btn-pg 3s ease-in-out infinite alternate;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 @keyframes dq-btn-pg{to{background-size:100% 100%,auto}}
 .site-root[data-btn="chip"] .site-btn{border-radius:999px;background:color-mix(in srgb,var(--b1) 14%,transparent);color:var(--primary);font-size:.85em}
+/* The remaining owner designs (70 in all). Extra parts are pseudo-elements, so they work on any single button or link. */
+.site-root[data-btn="duo"] .site-btn{padding-right:3.4em;overflow:hidden}
+.site-root[data-btn="duo"] .site-btn::after{content:"→";position:absolute;inset:0 0 0 auto;width:2.6em;display:grid;place-items:center;background:var(--b2);color:var(--b2f);transition:width .3s}
+.site-root[data-btn="duo"] .site-btn:hover::after{width:3em}
+.site-root[data-btn="split-caret"] .site-btn{padding-right:3.2em}
+.site-root[data-btn="split-caret"] .site-btn::after{content:"›";position:absolute;inset:0 0 0 auto;width:2.4em;display:grid;place-items:center;border-left:1px solid color-mix(in srgb,var(--b1f) 35%,transparent);background:color-mix(in srgb,#000 14%,var(--b1));font-size:1.2em;transition:background .25s}
+.site-root[data-btn="split-caret"] .site-btn:hover::after{background:var(--b2);color:var(--b2f)}
+.site-root[data-btn="glass-icon"] .site-btn{background:color-mix(in srgb,var(--b1) 72%,transparent);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6);border-radius:999px;padding-left:3.1em;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.site-root[data-btn="glass-icon"] .site-btn::before{content:"→";position:absolute;left:.35em;top:50%;width:2.2em;height:2.2em;margin-top:-1.1em;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.6);transition:transform .3s}
+.site-root[data-btn="glass-icon"] .site-btn:hover::before{transform:rotate(-45deg)}
+.site-root[data-btn="neumorphic"] .site-btn{background:var(--bg);color:var(--primary);border-radius:16px;box-shadow:6px 6px 14px color-mix(in srgb,#000 16%,transparent),-6px -6px 14px rgba(255,255,255,.9)}
+.site-root[data-btn="neumorphic"] .site-btn:hover{filter:none;box-shadow:inset 4px 4px 10px color-mix(in srgb,#000 14%,transparent),inset -4px -4px 10px rgba(255,255,255,.9)}
+.site-root[data-btn="text-roll"] .site-btn{border-radius:999px;overflow:hidden;color:transparent!important;text-shadow:0 0 0 var(--b1f),0 2.2em 0 var(--b1f)}
+.site-root[data-btn="text-roll"] .site-btn:hover{filter:none;text-shadow:0 -2.2em 0 var(--b1f),0 0 0 var(--b1f);transition:text-shadow .35s cubic-bezier(.7,0,.2,1)}
+.site-root[data-btn="circle-icon"] .site-btn{border-radius:999px;padding-left:3em}
+.site-root[data-btn="circle-icon"] .site-btn::before{content:"→";position:absolute;left:.3em;top:50%;width:2.2em;height:2.2em;margin-top:-1.1em;border-radius:50%;display:grid;place-items:center;background:var(--b2);color:var(--b2f);transition:transform .3s}
+.site-root[data-btn="circle-icon"] .site-btn:hover::before{transform:translateX(3px)}
+.site-root[data-btn="square-icon"] .site-btn{border-radius:14px;padding-left:3em}
+.site-root[data-btn="square-icon"] .site-btn::before{content:"→";position:absolute;left:.35em;top:50%;width:2.1em;height:2.1em;margin-top:-1.05em;border-radius:9px;display:grid;place-items:center;background:var(--b2);color:var(--b2f)}
+.site-root[data-btn="icon-text"] .site-btn::before{content:"";display:inline-block;width:1.05em;height:1.05em;margin-right:.5em;vertical-align:-.15em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 11l5 5 5-5M5 20h14'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 11l5 5 5-5M5 20h14'/%3E%3C/svg%3E") center/contain no-repeat}
+/* the badge is a dot, never a made-up number */
+.site-root[data-btn="badge"] .site-btn{border-radius:999px;overflow:visible}
+.site-root[data-btn="badge"] .site-btn::after{content:"";position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--b2);box-shadow:0 0 0 3px var(--bg);animation:dq-btn-dot 2s infinite}
+@keyframes dq-btn-dot{50%{transform:scale(1.25)}}
+.site-root[data-btn="loading"] .site-btn::before{content:"";display:inline-block;width:0;height:1em;margin-right:0;vertical-align:-.15em;border-radius:50%;border:2px solid transparent;transition:width .25s,margin .25s}
+.site-root[data-btn="loading"] .site-btn:active::before,.site-root[data-btn="loading"] .site-btn[aria-busy="true"]::before{width:1em;margin-right:.5em;border-color:currentColor currentColor currentColor transparent;animation:dq-btn-spin .7s linear infinite}
+@keyframes dq-btn-spin{to{transform:rotate(1turn)}}
+.site-root[data-btn="success"] .site-btn{border-radius:999px;background:var(--b1)}
+.site-root[data-btn="success"] .site-btn::before{content:"✓";display:inline-block;width:0;opacity:0;transition:width .25s,opacity .25s,margin .25s}
+.site-root[data-btn="success"] .site-btn:hover::before{width:1em;margin-right:.35em;opacity:1}
+.site-root[data-btn="toggle"] .site-btn{border-radius:999px;padding-left:3.4em}
+.site-root[data-btn="toggle"] .site-btn::before{content:"";position:absolute;left:.45em;top:50%;width:2.4em;height:1.3em;margin-top:-.65em;border-radius:999px;background:color-mix(in srgb,var(--b1f) 30%,transparent)}
+.site-root[data-btn="toggle"] .site-btn::after{content:"";position:absolute;left:.6em;top:50%;width:1em;height:1em;margin-top:-.5em;border-radius:50%;background:var(--b1f);transition:transform .3s,background .3s}
+.site-root[data-btn="toggle"] .site-btn:hover::after{transform:translateX(1.1em);background:var(--b2)}
+.site-root[data-btn="segmented"] .site-btn{background:var(--b1);border-radius:12px;box-shadow:0 0 0 4px color-mix(in srgb,var(--b1) 14%,var(--bg)),0 0 0 5px color-mix(in srgb,var(--b1) 25%,transparent)}
+.site-root[data-btn="group"] .site-btn{background:none;color:var(--primary);border-radius:0;box-shadow:inset 0 0 0 2px var(--b1)}
+.site-root[data-btn="group"] .site-btn:hover{background:var(--b1);color:var(--b1f);filter:none}
+.site-root[data-btn="group"] :is(.site-btn:first-child,.site-btn:only-child){border-radius:10px 0 0 10px}
+.site-root[data-btn="group"] .site-btn:last-child{border-radius:0 10px 10px 0}
+.site-root[data-btn="group"] .site-btn:only-child{border-radius:10px}
+.site-root[data-btn="group"] .site-btn+.site-btn{margin-left:-2px}
+.site-root[data-btn="social"] .site-btn{border-radius:999px;padding-left:2.9em}
+.site-root[data-btn="social"] .site-btn::before{content:"";position:absolute;left:.4em;top:50%;width:1.9em;height:1.9em;margin-top:-.95em;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--b1) 28%,var(--b2f) 30%);border:2px solid var(--b2);background-color:var(--b2)}
+.site-root[data-btn="store"] .site-btn{background:#111;color:#fff;border-radius:12px;padding-left:2.9em;box-shadow:0 0 0 1px #ffffff30}
+.site-root[data-btn="store"] .site-btn::before{content:"";position:absolute;left:.8em;top:50%;width:1.4em;height:1.4em;margin-top:-.7em;background:var(--b2);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='2' width='12' height='20' rx='3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='2' width='12' height='20' rx='3'/%3E%3C/svg%3E") center/contain no-repeat}
+.site-root[data-btn="like"] .site-btn{background:none;color:var(--primary);border-radius:999px;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--b1) 35%,transparent)}
+.site-root[data-btn="like"] .site-btn::before{content:"♡";margin-right:.4em;color:var(--b2);transition:transform .25s}
+.site-root[data-btn="like"] .site-btn:hover{filter:none;box-shadow:inset 0 0 0 2px var(--b2)}
+.site-root[data-btn="like"] .site-btn:hover::before{content:"♥";transform:scale(1.25)}
+@media (prefers-reduced-motion:reduce){.site-root[data-btn] .site-btn,.site-root[data-btn] .site-btn::before,.site-root[data-btn] .site-btn::after{animation:none!important;transition:none!important}}

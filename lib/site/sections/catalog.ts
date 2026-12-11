@@ -30,11 +30,16 @@ export const BUTTON_STYLES: readonly (readonly [string, string, string])[] = [
   ["glass", "Frosted glass", "Glass"], ["glass-pill", "Tinted glass pill", "Glass"], ["liquid-glass", "Liquid glass", "Glass"], ["glass-white", "White frosted", "Glass"],
   ["neon", "Neon glow", "Effects"], ["neon-outline", "Neon outline", "Effects"], ["glow", "Soft colour glow", "Effects"], ["press-3d", "3D press", "Effects"], ["bevel", "Bevel gradient", "Effects"],
   ["brutal", "Neo-brutalist", "Effects"], ["clay", "Clay", "Effects"], ["gloss", "Gloss", "Effects"], ["shine", "Shine sweep", "Effects"], ["underline-draw", "Underline draw", "Effects"],
-  ["shimmer", "Shimmer", "Effects"], ["aurora", "Aurora", "Effects"], ["pulse", "Pulse ring", "Effects"], ["spaced", "Spaced minimal", "Effects"], ["sparkle", "Sparkle pill", "Effects"],
+  ["shimmer", "Shimmer", "Effects"], ["aurora", "Aurora", "Effects"], ["pulse", "Pulse ring", "Effects"], ["spaced", "Spaced minimal", "Effects"], ["sparkle", "Sparkle CTA", "Components"],
   ["cut", "Cut corners", "Shapes"], ["ticket", "Ticket notch", "Shapes"], ["arrow", "Arrow pointer", "Shapes"], ["ribbon", "Ribbon", "Shapes"], ["hexagon", "Hexagon", "Shapes"],
-  ["double", "Double border", "Shapes"], ["dashed", "Dashed", "Shapes"], ["icon-end", "Circle at the end", "Components"], ["floating", "Floating pill", "Components"],
+  ["double", "Double border", "Shapes"], ["dashed", "Dashed", "Shapes"], ["icon-end", "Icon circle end", "Components"], ["floating", "Floating action", "Components"],
   ["glass-square", "Glass rounded square", "Glass"], ["glass-arrow", "Glass with arrow", "Glass"], ["burst", "Circle burst fill", "Two colour"], ["ripple", "Ripple on click", "Effects"],
   ["pixel", "Pixel retro", "Effects"], ["skew", "Skewed", "Shapes"], ["progress", "Progress fill", "Components"], ["chip", "Chip", "Components"],
+  ["duo", "Duo split", "Two colour"], ["split-caret", "Split button + caret", "Two colour"], ["glass-icon", "Glass icon circle", "Glass"],
+  ["neumorphic", "Neumorphic", "Effects"], ["text-roll", "Text roll", "Effects"], ["circle-icon", "Circle icon", "Shapes"], ["square-icon", "Rounded square icon", "Shapes"],
+  ["icon-text", "Icon + text", "Components"], ["badge", "Counter badge", "Components"], ["loading", "Loading", "Components"], ["success", "Success", "Components"],
+  ["toggle", "Toggle", "Components"], ["segmented", "Segmented", "Components"], ["group", "Button group", "Components"], ["social", "Social circles", "Components"],
+  ["store", "Store badge", "Components"], ["like", "Like toggle", "Components"],
 ];
 export const BUTTON_IDS = BUTTON_STYLES.map(([id]) => id);
 export const isButtonStyle = (v: unknown): v is string => typeof v === "string" && BUTTON_IDS.includes(v);

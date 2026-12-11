@@ -43,7 +43,7 @@
   .site-root header[data-nav-layout="10"]>nav>a:first-child,.site-root header[data-nav-layout="10"]>nav>a:first-child *{color:#fff}
   .site-root header[data-nav-layout="11"] ul.site-nav-links{gap:4px}
   .site-root header[data-nav-layout="11"] ul.site-nav-links a{padding:7px 14px;border-radius:999px}
-  .site-root header[data-nav-layout="11"] ul.site-nav-links li:first-child a{background:var(--na);color:var(--nb)}
+  .site-root header[data-nav-layout="11"]>nav ul.site-nav-links li:first-child a{background:var(--nc);color:var(--ncf)}
   .site-root header[data-nav-layout="11"]>nav a.site-btn{border-radius:999px}
   .site-root header[data-nav-layout="12"] ul.site-nav-links{display:none}
   .site-root header[data-nav-layout="12"] .site-menu{display:block;margin-left:12px}
