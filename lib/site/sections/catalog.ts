@@ -1,0 +1,77 @@
+/**
+ * Extra design options for school websites, from the owner's design files (Dec 2026):
+ *   - nav bar: 13 layouts x 9 colour styles (117 designs), drawn on the school header;
+ *   - buttons: 45 single-element button styles for every call to action on the site;
+ *   - numbers strip, why choose us, facilities: 20 layouts x 20 visuals each. Colours and type come from the school's
+ *     own palette and layout, so every school keeps its colours (the files' palettes and fonts are the site's here).
+ * A school's choice lives in brand_config.design (nav, button, nums, why, fac); the demo school previews any of them
+ * with ?nav=, ?btn=, ?nums=, ?why= and ?fac=. Content always comes from the school's own blocks; nothing is invented.
+ */
+
+export const NAV_LAYOUTS = ["Classic", "Centered logo", "Stacked", "Floating pill", "Underline tabs", "Two-tier", "Split CTA", "Icon + label",
+  "Bottom tab bar", "Ribbon logo", "Pill links", "Minimal menu", "Search bar"] as const;
+export const NAV_STYLES = ["Your colours", "Midnight navy", "Saffron", "Frosted glass", "Maroon & gold", "Forest green", "Neo outline", "Violet gradient", "Cream classic"] as const;
+export interface NavDesign { layout: number; style: number }
+export const NAV_COUNT = NAV_LAYOUTS.length * NAV_STYLES.length;
+export const navId = (d: NavDesign) => `a${d.layout}-s${d.style}`;
+export function parseNav(v: unknown): NavDesign | undefined {
+  const m = typeof v === "string" ? /^a(\d{1,2})-s(\d)$/.exec(v) : null;
+  if (!m) return undefined;
+  const layout = Number(m[1]), style = Number(m[2]);
+  return layout >= 1 && layout <= NAV_LAYOUTS.length && style >= 1 && style <= NAV_STYLES.length ? { layout, style } : undefined;
+}
+
+/** id, name, group. Every one is one element (an <a> or <button>), so it works on any call to action of the site. */
+export const BUTTON_STYLES: readonly (readonly [string, string, string])[] = [
+  ["solid", "Solid rounded", "Basic"], ["square", "Square corners", "Basic"], ["pill", "Pill", "Basic"], ["squircle", "Squircle", "Basic"], ["leaf", "Leaf corners", "Basic"],
+  ["outline", "Outline", "Basic"], ["outline-pill", "Outline pill (2nd colour)", "Basic"], ["soft", "Soft tint", "Basic"], ["ghost", "Underline ghost", "Basic"], ["arrow-link", "Arrow link", "Basic"],
+  ["diagonal", "Diagonal split", "Two colour"], ["gradient", "Linear gradient", "Two colour"], ["mesh", "Mesh gradient", "Two colour"], ["gradient-border", "Gradient border", "Two colour"],
+  ["neo-offset", "Neo offset shadow", "Two colour"], ["fill-left", "Fill from left", "Two colour"], ["fill-bottom", "Fill from bottom", "Two colour"],
+  ["glass", "Frosted glass", "Glass"], ["glass-pill", "Tinted glass pill", "Glass"], ["liquid-glass", "Liquid glass", "Glass"], ["glass-white", "White frosted", "Glass"],
+  ["neon", "Neon glow", "Effects"], ["neon-outline", "Neon outline", "Effects"], ["glow", "Soft colour glow", "Effects"], ["press-3d", "3D press", "Effects"], ["bevel", "Bevel gradient", "Effects"],
+  ["brutal", "Neo-brutalist", "Effects"], ["clay", "Clay", "Effects"], ["gloss", "Gloss", "Effects"], ["shine", "Shine sweep", "Effects"], ["underline-draw", "Underline draw", "Effects"],
+  ["shimmer", "Shimmer", "Effects"], ["aurora", "Aurora", "Effects"], ["pulse", "Pulse ring", "Effects"], ["spaced", "Spaced minimal", "Effects"], ["sparkle", "Sparkle pill", "Effects"],
+  ["cut", "Cut corners", "Shapes"], ["ticket", "Ticket notch", "Shapes"], ["arrow", "Arrow pointer", "Shapes"], ["ribbon", "Ribbon", "Shapes"], ["hexagon", "Hexagon", "Shapes"],
+  ["double", "Double border", "Shapes"], ["dashed", "Dashed", "Shapes"], ["icon-end", "Circle at the end", "Components"], ["floating", "Floating pill", "Components"],
+];
+export const BUTTON_IDS = BUTTON_STYLES.map(([id]) => id);
+export const isButtonStyle = (v: unknown): v is string => typeof v === "string" && BUTTON_IDS.includes(v);
+
+export const NUMBER_LAYOUTS = ["Glass overlap", "Colour band", "Floating cards", "Open lines", "Giant 2x2", "Pills", "Ticker band", "Heading left grid", "Centred heading",
+  "Heading left rows", "Ledger rows", "Centred columns", "Band tiles", "Staggered cards", "Hard shadow", "Circles", "Inline compact", "Split band", "Slanted band", "Colour-topped cards"] as const;
+export const NUMBER_VISUALS = ["Accent rule", "Icon tile", "Bar", "Numbers only", "Ring", "Dot matrix", "Sparkline", "Mini columns", "Half gauge", "Icon in ring",
+  "Segments", "Stairs", "Wave", "Tag", "Watermark icon", "Triple rings", "Pie", "Five dots", "Glow blob", "Big rule"] as const;
+export const WHY_LAYOUTS = ["Six cards", "Title and checklist", "Alternating rows", "Bento grid", "Open columns", "Colour band", "Hover-expand strip", "Vertical rail", "Two-column big icons",
+  "Centred cards", "Compact rows", "Hard shadow", "Glass on gradient", "Staggered cards", "Big feature", "Swipe carousel", "Circle badges", "Sticky title, cards", "Spotlight numbers", "Colour-topped cards"] as const;
+export const WHY_VISUALS = ["Soft tile", "Outline circle", "Gradient tile", "Halo", "Watermark", "Big number", "Tag pill", "Icon and rule", "Hexagon", "Dark squircle",
+  "Dotted backdrop", "Check badge", "Two-tone", "Glow", "Bare icon", "Offset circle", "Layered", "Number and bar", "Art header", "Text only"] as const;
+export const FACILITY_LAYOUTS = ["Photo cards", "Featured and grid", "Mosaic", "Swipe carousel", "Alternating big rows", "Overlay cards", "Hover-expand strip", "Accordion rows", "Thumbnail list",
+  "Masonry", "Polaroid tilt", "Centred cards", "Colour band", "Staggered cards", "Landscape cards", "Sticky title, 2 columns", "Hard shadow", "Glass on gradient", "Index list", "Colour-topped cards"] as const;
+export const FACILITY_VISUALS = ["Gradient", "Dotted duotone", "Diagonal split", "Arch", "Circle", "Squircle", "Notched corner", "Pill", "Slanted edge", "Offset frame",
+  "Stacked", "Wave bottom", "Window grid", "Blueprint", "Stripes", "Aurora", "Soft outline", "Sunburst", "Polaroid", "Icon only"] as const;
+
+export type SectionKind = "nums" | "why" | "fac";
+export const SECTION_AXES: Record<SectionKind, { name: string; layouts: readonly string[]; visuals: readonly string[] }> = {
+  nums: { name: "Numbers strip", layouts: NUMBER_LAYOUTS, visuals: NUMBER_VISUALS },
+  why: { name: "Why choose us", layouts: WHY_LAYOUTS, visuals: WHY_VISUALS },
+  fac: { name: "Facilities", layouts: FACILITY_LAYOUTS, visuals: FACILITY_VISUALS },
+};
+export interface SectionDesign { layout: number; visual: number }
+export const sectionId = (d: SectionDesign) => `L${d.layout}-V${d.visual}`;
+export function parseSection(kind: SectionKind, v: unknown): SectionDesign | undefined {
+  const m = typeof v === "string" ? /^L(\d{1,2})-V(\d{1,2})$/.exec(v) : null;
+  if (!m) return undefined;
+  const layout = Number(m[1]), visual = Number(m[2]), ax = SECTION_AXES[kind];
+  return layout >= 1 && layout <= ax.layouts.length && visual >= 1 && visual <= ax.visuals.length ? { layout, visual } : undefined;
+}
+
+/** Everything a school (or the demo, through the query) has picked; each field is validated, unknown values dropped. */
+export interface SiteSections { nav?: NavDesign; button?: string; nums?: SectionDesign; why?: SectionDesign; fac?: SectionDesign }
+export function resolveSections(choice: Record<string, unknown> | undefined, preview: Record<string, string | undefined> = {}): SiteSections {
+  const pick = (k: string) => preview[k] ?? choice?.[k === "btn" ? "button" : k];
+  const button = pick("btn");
+  return {
+    nav: parseNav(pick("nav")), button: isButtonStyle(button) ? button : undefined,
+    nums: parseSection("nums", pick("nums")), why: parseSection("why", pick("why")), fac: parseSection("fac", pick("fac")),
+  };
+}

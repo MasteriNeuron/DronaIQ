@@ -47,7 +47,7 @@ export function GalleryBlock({ c, env }: { c: BlockContent<"gallery">; env: Bloc
         </div>
       )}
       {photos.length > 0 && photos.length <= 2 && <ul className="site-reel-static">{photos.map((p) => tile(p, false))}</ul>}
-      {c.facilities.length > 0 && (
+      {c.facilities.length > 0 && !(env.sections?.fac && c.facilities.length >= 3) && (
         <ul className="site-facilities" aria-label={hi ? "सुविधाएँ" : "Facilities"}>
           {c.facilities.map((f) => { const label = tr(f.label, env.lang); const Icon = iconFor(label); return (
             <li key={f.id} className="surface-spotlight"><Icon aria-hidden className="site-fac-icon" /><p className="site-fac-title">{label}</p><p className="site-fac-text">{tr(f.summary, env.lang)}</p></li>

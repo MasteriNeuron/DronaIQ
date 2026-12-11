@@ -19,6 +19,13 @@ _Last updated: 11 Dec 2026._
 | #24 | Aira answers from the school profile and the published website from day one |
 | #23 | Aira, the school assistant, on every school website and portal (migration 047) |
 
+## On branch `feat/site-designs` (local commits, not pushed: waiting for the owner's yes)
+
+- Fix: links into the demo and school pages are full page loads (blank palette swatches and wrong colours after opening
+  a design from the marketing site); phone menu in the school header.
+- 117 nav bars, 45 button styles, numbers strip, why choose us and facilities (20 × 20 each) from the owner's design
+  files, previewable on the demo with the picker.
+
 ## Production database
 
 - Migrations 047 to 050 are applied (through Supabase's migration tool, as 047 was).

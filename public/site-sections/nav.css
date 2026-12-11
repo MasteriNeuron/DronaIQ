@@ -1,0 +1,59 @@
+/* Nav bar designs (13 layouts x 9 styles) from design/owner/nav-bars.html, drawn on the school header
+   (components/site/blocks/HeaderBlock.tsx): header[data-nav-layout][data-nav-style]. Style 1 uses the school's colours. */
+.site-root header[data-nav-style]{--nb:var(--bg);--nf:var(--primary);--nm:var(--muted);--na:var(--accent);--nl:var(--line);--nc:var(--cta);--ncf:var(--on-cta)}
+.site-root header[data-nav-style="2"]{--nb:#14215a;--nf:#fff;--nm:#b8c2ee;--na:#ffb454;--nl:rgba(255,255,255,.14);--nc:#ffb454;--ncf:#14215a}
+.site-root header[data-nav-style="3"]{--nb:#f07a2a;--nf:#fff;--nm:#ffe3cf;--na:#14215a;--nl:rgba(255,255,255,.3);--nc:#14215a;--ncf:#fff}
+.site-root header[data-nav-style="4"]{--nb:color-mix(in srgb,var(--bg) 55%,transparent);--nf:var(--primary);--nl:rgba(255,255,255,.7)}
+.site-root header[data-nav-style="5"]{--nb:#5c0f2a;--nf:#fbe9c5;--nm:#d9b98c;--na:#f0b429;--nl:rgba(240,180,41,.35);--nc:#f0b429;--ncf:#3a0a1b}
+.site-root header[data-nav-style="6"]{--nb:#0f5132;--nf:#fff;--nm:#bfe3cf;--na:#ffd166;--nl:rgba(255,255,255,.16);--nc:#ffd166;--ncf:#0f3b25}
+.site-root header[data-nav-style="7"]{--nb:#fff8ec;--nf:#1b2a6b;--nm:#4a5278;--na:#1b2a6b;--nl:#1b2a6b;--nc:#1b2a6b;--ncf:#fff8ec}
+.site-root header[data-nav-style="8"]{--nb:linear-gradient(90deg,#5b3df5,#d6336c);--nf:#fff;--nm:#ffe0f0;--na:#ffe08a;--nl:rgba(255,255,255,.25);--nc:#fff;--ncf:#5b3df5}
+.site-root header[data-nav-style="9"]{--nb:#fff7e8;--nf:#4a2c12;--nm:#8a6a45;--na:#b45309;--nl:#e7d5b3;--nc:#b45309;--ncf:#fff7e8}
+.site-root header[data-nav-style]>nav{background:var(--nb);color:var(--nf)}
+.site-root header[data-nav-style]{background:var(--nb);border-color:var(--nl)}
+.site-root header[data-nav-style]>nav a:not(.site-btn),.site-root header[data-nav-style]>nav summary{color:var(--nf)}
+.site-root header[data-nav-style]>nav .text-muted{color:var(--nm)}
+.site-root header[data-nav-style]>nav>a:first-child>span:first-child{background:var(--nf);color:var(--nb)}
+.site-root header[data-nav-style="8"]>nav>a:first-child>span:first-child{background:#fff;color:#5b3df5}
+.site-root header[data-nav-style]>nav ul.site-nav-links li:first-child a{color:var(--na)}
+.site-root header[data-nav-style]>nav a.site-btn{background:var(--nc);color:var(--ncf)}
+.site-root header[data-nav-style="4"]{backdrop-filter:blur(14px) saturate(160%);box-shadow:0 8px 30px rgba(0,0,0,.12)}
+.site-root header[data-nav-style="7"]>nav{border:2px solid #1b2a6b;box-shadow:4px 4px 0 #1b2a6b}
+.site-root header[data-nav-style="9"]>nav{font-family:Georgia,"Times New Roman",serif}
+@media (min-width:768px){
+  .site-root header[data-nav-layout="2"]>nav{display:grid;grid-template-columns:1fr auto 1fr}
+  .site-root header[data-nav-layout="2"]>nav>a:first-child{grid-column:2;grid-row:1}
+  .site-root header[data-nav-layout="2"] ul.site-nav-links{grid-column:1;grid-row:1;margin-left:0}
+  .site-root header[data-nav-layout="2"]>nav>a.site-btn{grid-column:3;grid-row:1;justify-self:end}
+  .site-root header[data-nav-layout="3"]>nav{flex-wrap:wrap;justify-content:center}
+  .site-root header[data-nav-layout="3"] ul.site-nav-links{order:3;flex-basis:100%;justify-content:center;margin:0;padding-top:8px;border-top:1px solid var(--nl)}
+  .site-root header[data-nav-layout="3"]>nav>a.site-btn{margin-left:auto}
+  .site-root header[data-nav-layout="4"]{background:transparent;border:0;padding:10px 12px 0}
+  .site-root header[data-nav-layout="4"]>nav{border-radius:999px;padding:8px 10px 8px 18px;box-shadow:0 10px 30px -12px rgba(0,0,0,.25);border:1px solid var(--nl)}
+  .site-root header[data-nav-layout="4"]>nav a.site-btn{border-radius:999px}
+  .site-root header[data-nav-layout="5"] ul.site-nav-links a{padding:14px 2px 12px;border-bottom:3px solid transparent;margin-bottom:-12px}
+  .site-root header[data-nav-layout="5"] ul.site-nav-links li:first-child a,.site-root header[data-nav-layout="5"] ul.site-nav-links a:hover{border-color:var(--na)}
+  .site-root header[data-nav-layout="7"]>nav{display:grid;grid-template-columns:auto 1fr auto}
+  .site-root header[data-nav-layout="7"] ul.site-nav-links{margin:0 auto}
+  .site-root header[data-nav-layout="8"] ul.site-nav-links{gap:6px}
+  .site-root header[data-nav-layout="8"] ul.site-nav-links a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;padding:6px 12px;border-radius:12px}
+  .site-root header[data-nav-layout="8"] ul.site-nav-links li:first-child a{background:color-mix(in srgb,var(--na) 18%,transparent)}
+  .site-root header[data-nav-layout="10"]>nav{padding-left:0;padding-top:0;padding-bottom:0;gap:22px}
+  .site-root header[data-nav-layout="10"]>nav>a:first-child{background:var(--na);color:#fff;padding:14px 38px 14px 20px;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+  .site-root header[data-nav-layout="10"]>nav>a:first-child,.site-root header[data-nav-layout="10"]>nav>a:first-child *{color:#fff}
+  .site-root header[data-nav-layout="11"] ul.site-nav-links{gap:4px}
+  .site-root header[data-nav-layout="11"] ul.site-nav-links a{padding:7px 14px;border-radius:999px}
+  .site-root header[data-nav-layout="11"] ul.site-nav-links li:first-child a{background:var(--na);color:var(--nb)}
+  .site-root header[data-nav-layout="11"]>nav a.site-btn{border-radius:999px}
+  .site-root header[data-nav-layout="12"] ul.site-nav-links{display:none}
+  .site-root header[data-nav-layout="12"] .site-menu{display:block;margin-left:12px}
+  .site-root header[data-nav-layout="13"] .site-nav-find{display:inline-flex}
+}
+.site-root header .site-nav-icon{display:none;width:20px;height:20px}
+.site-root header[data-nav-layout="8"] .site-nav-icon{display:block}
+.site-root header .site-nav-find{display:none;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid var(--nl);color:var(--nm)!important;font-size:13px;white-space:nowrap}
+/* Bottom tab bar: on phones the quick-action bar becomes a tab bar with a raised Apply button */
+@media (max-width:767px){
+  .site-root:has(header[data-nav-layout="9"]) nav[aria-label="Quick actions"]{border-radius:22px 22px 0 0;box-shadow:0 -8px 24px -12px rgba(0,0,0,.3)}
+  .site-root:has(header[data-nav-layout="9"]) nav[aria-label="Quick actions"] a.bg-accent{margin-top:-18px;border-radius:999px;margin-inline:6px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+}

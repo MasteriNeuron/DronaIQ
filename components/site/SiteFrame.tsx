@@ -10,9 +10,12 @@ import { BlockRenderer } from "./BlockRenderer";
 import { SitePreview } from "./SitePreview";
 import { siteHref } from "./types";
 import { AiraMount } from "@/components/aira/AiraMount";
+import { SectionMotion } from "@/components/site/sections/SectionMotion";
 
 /** Bump when public/site-layouts/*.css change, so browsers fetch the new files. */
 const LAYOUT_CSS_VERSION = "10";
+/** Bump when public/site-sections/*.css change. */
+const SECTIONS_CSS_VERSION = "1";
 /** Bump when public/site-heroes/*.css change. */
 const HERO_CSS_VERSION = "2";
 
@@ -65,7 +68,7 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const { layout, palette } = site.design;
   return (
-    <div data-theme={site.theme} data-layout={layout.id} data-mode={palette.dark ? "dark" : "light"} lang={site.env.lang} className="site-root min-h-dvh bg-bg pb-14 text-fg md:pb-0">
+    <div data-theme={site.theme} data-layout={layout.id} data-mode={palette.dark ? "dark" : "light"} data-btn={site.env.sections?.button} lang={site.env.lang} className="site-root min-h-dvh bg-bg pb-14 text-fg md:pb-0">
       {/* Two small files: what every layout shares, and this layout's own look. Hoisted into <head> by React. */}
       <link rel="stylesheet" href={`/site-layouts/base.css?v=${LAYOUT_CSS_VERSION}`} precedence="site-layout" />
       <link rel="stylesheet" href={`/site-layouts/${layout.id}.css?v=${LAYOUT_CSS_VERSION}`} precedence="site-layout" />
@@ -73,11 +76,16 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
         <link rel="stylesheet" href={`/site-heroes/base.css?v=${HERO_CSS_VERSION}`} precedence="site-hero" />
         <link rel="stylesheet" href={`/site-heroes/${site.env.heroDesign}.css?v=${HERO_CSS_VERSION}`} precedence="site-hero" />
       </> : null}
+      {site.env.sections?.nav ? <link rel="stylesheet" href={`/site-sections/nav.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-section" /> : null}
+      {site.env.sections?.button ? <link rel="stylesheet" href={`/site-sections/buttons.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-section" /> : null}
+      {site.env.sections?.nums || site.env.sections?.why || site.env.sections?.fac ? <link rel="stylesheet" href={`/site-sections/base.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-section" /> : null}
+      {(["nums", "why", "fac"] as const).map((k) => site.env.sections?.[k] ? <link key={k} rel="stylesheet" href={`/site-sections/${k}.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-section" /> : null)}
       <style nonce={nonce} dangerouslySetInnerHTML={{ __html: designCss(site) }} />
       {chrome(site.header)}
       <main id="main">{children}</main>
       {chrome(site.footer)}
-      {site.previewEnabled && <SitePreview layoutId={layout.id} paletteId={palette.id} hindi={site.env.lang === "hi"} />}
+      {site.env.sections?.nums || site.env.sections?.why || site.env.sections?.fac ? <SectionMotion /> : null}
+      {site.previewEnabled && <SitePreview layoutId={layout.id} paletteId={palette.id} hindi={site.env.lang === "hi"} options={site.env.query} />}
       {/* Aira, the school assistant (Scholar Pro and Enterprise, or an add-on): matches this school's palette unless the school picked a theme */}
       {site.ctx.isActive("aira_assistant") ? <AiraMount tenantId={site.env.tenantId} tenantSlug={site.ctx.tenant.slug} schoolName={site.env.tenantName} sitePaletteId={palette.id} siteDark={palette.dark} /> : null}
       <FloatingContact site={site} aira={site.ctx.isActive("aira_assistant")} />

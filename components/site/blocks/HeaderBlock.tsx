@@ -3,7 +3,12 @@ import type { BlockContent } from "@/lib/site/blocks";
 import { tr } from "@/lib/site/blocks";
 import { safeHref, whatsappLink } from "@/lib/security/safeHref";
 import { SITE_URL } from "@/lib/marketing/site";
+import { BookOpen, Bell, FileText, Mail, Search, UserPlus, Home, type LucideIcon } from "lucide-react";
 import { qs, siteHref, type BlockEnv } from "../types";
+
+/** Icons for the "Icon + label" nav bar, picked from what each link is about. */
+const NAV_ICON: [RegExp, LucideIcon][] = [[/academ|curric|class/i, BookOpen], [/admiss|apply|enrol/i, UserPlus], [/notice|news|event/i, Bell], [/disclos|document|policy/i, FileText], [/contact|reach|visit/i, Mail]];
+const navIcon = (href: string, label: string) => NAV_ICON.find(([re]) => re.test(href) || re.test(label))?.[1] ?? Home;
 
 const dial = (p?: string) => (p ? `tel:${p.replace(/[^\d+]/g, "")}` : undefined);
 
@@ -17,7 +22,7 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
   const disclosure = siteHref(env, "/mandatory-public-disclosure");
   const initial = env.tenantName.replace(/^(The|St\.?|Saint)\s+/i, "").charAt(0).toUpperCase();
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur" data-nav-layout={env.sections?.nav?.layout} data-nav-style={env.sections?.nav?.style}>
       <a href="#main" className="skip-link">Skip to content</a>
       {c.utility && (
         <div className="bg-primary text-on-primary text-xs sm:text-sm" role="region" aria-label="Utility and compliance">
@@ -49,11 +54,12 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
           <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-on-primary">{initial}</span>
           <span className="leading-tight">{env.tenantName}{c.affiliationNo ? <span className="block font-sans text-[11px] font-normal text-muted">CBSE Affiliation No. {c.affiliationNo}</span> : null}</span>
         </Link>
-        <ul className="ml-auto hidden items-center gap-5 text-sm md:flex">
-          {c.nav.map((n, i) => (
-            <li key={i}><a className="hover:text-accent" href={siteHref(env, safeHref(n.href))}>{t(n.label)}</a></li>
-          ))}
+        <ul className="site-nav-links ml-auto hidden items-center gap-5 text-sm md:flex">
+          {c.nav.map((n, i) => { const Icon = navIcon(n.href, t(n.label)); return (
+            <li key={i}><a className="hover:text-accent" href={siteHref(env, safeHref(n.href))}><Icon className="site-nav-icon" aria-hidden />{t(n.label)}</a></li>
+          ); })}
         </ul>
+        {env.sections?.nav?.layout === 13 ? <a className="site-nav-find" href={siteHref(env, "/#notices")}><Search className="h-4 w-4" aria-hidden />{hi ? "सूचनाएँ खोजें" : "Find a notice"}</a> : null}
         {!c.utility && c.bilingual && (
           <a className="ml-auto rounded-full border border-line px-3 py-1 text-sm dq-press md:ml-0" hrefLang={other}
              href={qs(env, { lang: other === "hi" ? "hi" : undefined })}>{other === "hi" ? "हिन्दी" : "English"}</a>

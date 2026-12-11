@@ -25,7 +25,7 @@ export function HeroBlock({ c, variant, env }: { c: BlockContent<"hero">; varian
       <a href={siteHref(env, "/#academics")} className="site-btn-ghost dq-press">{env.lang === "hi" ? "शैक्षणिक देखें" : "Explore academics"}</a>
     </div>
   );
-  const trust = c.stats.length > 0 && v !== "stat-card" && (
+  const trust = c.stats.length > 0 && v !== "stat-card" && !env.sections?.nums && (
     <div className="border-y border-line bg-surface">
       <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-4 px-4 py-5 md:grid-cols-4" aria-label="School at a glance">
         {c.stats.map((s, i) => (
