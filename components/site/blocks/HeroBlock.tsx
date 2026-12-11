@@ -9,12 +9,16 @@ import { publicMediaUrl, siteImageUrl } from "@/lib/site/mediaUrl";
 import { siteHref, type BlockEnv } from "../types";
 import { readyHero } from "@/lib/site/heroes/catalog";
 import { HeroDesign } from "../hero/HeroDesign";
+import { HeroStudio } from "../hero/HeroStudio";
+import { parseHx } from "@/lib/site/heroes/studio";
 
 
 /** Server-rendered. LCP element is either a priority <Image> (AVIF/WebP via next/image) or pure HTML/SVG. */
 export function HeroBlock({ c, variant, env }: { c: BlockContent<"hero">; variant: string | null; env: BlockEnv }) {
   const chosenHero = readyHero(env.heroDesign);
   if (chosenHero) return <HeroDesign design={chosenHero} c={c} env={env} />;
+  const studio = parseHx(env.heroDesign);
+  if (studio) return <HeroStudio choice={studio} c={c} env={env} />;
   const t = (v: Parameters<typeof tr>[0]) => tr(v, env.lang);
   const img = publicMediaUrl(env.tenantId, c.imageKey);
   const chosen = env.layoutHero ?? variant;

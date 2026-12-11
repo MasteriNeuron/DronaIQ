@@ -12,6 +12,7 @@ import { siteHref } from "./types";
 import { AiraMount } from "@/components/aira/AiraMount";
 import { SectionMotion } from "@/components/site/sections/SectionMotion";
 import { SoftSwap } from "@/components/site/SoftSwap";
+import { hxCss, parseHx } from "@/lib/site/heroes/studio";
 import { ContactStudio, FooterStudio } from "@/components/site/sections/Studio";
 import type { BlockContent } from "@/lib/site/blocks";
 import type { SiteSections } from "@/lib/site/sections/catalog";
@@ -39,7 +40,7 @@ const SECTIONS_CSS_VERSION = "6";
 /** Bump when public/site-look/look.css changes. */
 const LOOK_CSS_VERSION = "2";
 /** Bump when public/site-heroes/*.css change. */
-const HERO_CSS_VERSION = "2";
+const HERO_CSS_VERSION = "3";
 
 /**
  * The page-root variables for this school's palette and fonts, plus the swatch colours for the preview menu. A <style>
@@ -97,6 +98,7 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const { layout, palette } = site.design;
   const sec = site.env.sections;
+  const studio = parseHx(site.env.heroDesign);
   const look = renderLook(sec?.look, palette);
   const accent: AccentChoiceParsed | undefined = sec?.acc === "off" ? undefined : (sec?.acc ?? { set: 0, strength: 2 });
   const acc = accent ? (accent.strength >= 4 ? "lively" : "subtle") : undefined;
@@ -109,12 +111,12 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
       <link rel="stylesheet" href={`/site-layouts/${layout.id}.css?v=${LAYOUT_CSS_VERSION}`} precedence="site-layout" />
       {site.env.heroDesign ? <>
         <link rel="stylesheet" href={`/site-heroes/base.css?v=${HERO_CSS_VERSION}`} precedence="site-hero" />
-        <link rel="stylesheet" href={`/site-heroes/${site.env.heroDesign}.css?v=${HERO_CSS_VERSION}`} precedence="site-hero" />
+        <link rel="stylesheet" href={`/site-heroes/${studio ? "hx" : site.env.heroDesign}.css?v=${HERO_CSS_VERSION}`} precedence="site-hero" />
       </> : null}
       {site.env.sections?.nav ? <link rel="stylesheet" href={`/site-sections/nav.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-section" /> : null}
       {site.env.sections?.button ? <link rel="stylesheet" href={`/site-sections/buttons.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-section" /> : null}
       {sectionCss(site.env.sections).map((f) => <link key={f} rel="stylesheet" href={`/site-sections/${f}.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-section" />)}
-      <style nonce={nonce} dangerouslySetInnerHTML={{ __html: designCss(site) + accentCss(palette, accent) }} />
+      <style nonce={nonce} dangerouslySetInnerHTML={{ __html: designCss(site) + accentCss(palette, accent) + (studio ? hxCss(palette, studio) : "") }} />
       {acc ? <link rel="stylesheet" href={`/site-sections/soft.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-soft" /> : null}
       {look ? <>
         <link rel="stylesheet" href={`/site-look/look.css?v=${LOOK_CSS_VERSION}`} precedence="site-look" />
