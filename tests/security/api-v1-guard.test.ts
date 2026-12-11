@@ -20,6 +20,9 @@ const PUBLIC = new Set([
   "payments/webhooks/[provider]/route.ts", // gateway callback: authenticated by HMAC signature, never by a cookie
   "comms/webhooks/[provider]/route.ts", // provider callback: raw-body HMAC verified before tenant-scoped updates
   "chatbot/public/ask/route.ts", // the public website assistant: no login by design, so it is rate limited and can only ever read public-audience material
+  // Aira on school websites: no login by design. The school comes from the site slug (Parent AI add-on only), writes must
+  // be same-origin, and every call is rate limited per IP, per visitor and per school; only public-audience material is read.
+  "aira/public/ask/route.ts", "aira/public/report/route.ts", "aira/public/appeal/route.ts", "aira/public/handover/route.ts",
 ]);
 
 /** Platform-admin API routes: no school membership, so no tenantRoute. Each must open with the platform-admin check. */

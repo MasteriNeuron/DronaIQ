@@ -13,7 +13,6 @@ import {
 import { AccessDeniedState } from "@/components/portal/AccessDeniedState";
 import { PortalErrorState } from "@/components/portal/PortalErrorState";
 import { WorkspaceSwitcher } from "@/components/portal-nav/WorkspaceSwitcher";
-import { SchoolChatbotCompanion } from "@/components/chatbot/SchoolChatbotCompanion";
 import { PortalShell, type PortalNavGroup } from "@/components/portal/PortalShell";
 import { PortalSkeleton } from "@/components/portal/PortalSkeleton";
 import {
@@ -322,9 +321,7 @@ export function TeacherDashboardClient({ identity }: TeacherDashboardClientProps
   return (
     <PortalShell
       {...shellProps}
-      companion={
-        <SchoolChatbotCompanion schoolName={identity.schoolName} role={identity.role} assignedSections={primary.assigned_sections.map((x) => ({ sectionId: x.section_id, label: x.label }))} />
-      }
+      assistant
     >
       <div className="space-y-6 rounded-[24px] bg-[#F5F6FA] p-4 sm:p-6">
         {isStale && error ? (

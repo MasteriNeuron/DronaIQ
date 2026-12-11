@@ -220,6 +220,9 @@ export function createChatbotService(
   }
 
   return {
+    /** Which child a signed-in parent or student may ask about (a parent only ever their own linked children). */
+    resolveStudentScope: resolveAuthenticatedStudentScope,
+
     // -----------------------------------------------------------------------
     // Knowledge Base Management
     // -----------------------------------------------------------------------
