@@ -3,12 +3,12 @@ import type { BlockContent } from "@/lib/site/blocks";
 import { tr } from "@/lib/site/blocks";
 import { safeHref, whatsappLink } from "@/lib/security/safeHref";
 import { SITE_URL } from "@/lib/marketing/site";
-import { BookOpen, Bell, FileText, Mail, Search, UserPlus, Home, type LucideIcon } from "lucide-react";
+import { BookOpen, Bell, ChevronDown, FileText, Images, Info, Mail, Search, UserPlus, Home, type LucideIcon } from "lucide-react";
 import { qs, siteHref, type BlockEnv } from "../types";
 import { TopbarStudio } from "../sections/Studio2";
 
 /** Icons for the "Icon + label" nav bar, picked from what each link is about. */
-const NAV_ICON: [RegExp, LucideIcon][] = [[/academ|curric|class/i, BookOpen], [/admiss|apply|enrol/i, UserPlus], [/notice|news|event/i, Bell], [/disclos|document|policy/i, FileText], [/contact|reach|visit/i, Mail]];
+const NAV_ICON: [RegExp, LucideIcon][] = [[/galler|photo/i, Images], [/about|principal|\bmission|vision/i, Info], [/academ|curric|class/i, BookOpen], [/admiss|apply|enrol/i, UserPlus], [/notice|news|event/i, Bell], [/disclos|document|policy/i, FileText], [/contact|reach|visit/i, Mail]];
 const navIcon = (href: string, label: string) => NAV_ICON.find(([re]) => re.test(href) || re.test(label))?.[1] ?? Home;
 
 const dial = (p?: string) => (p ? `tel:${p.replace(/[^\d+]/g, "")}` : undefined);
@@ -57,8 +57,12 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
           <span className="leading-tight">{env.tenantName}{c.affiliationNo ? <span className="block font-sans text-[11px] font-normal text-muted">{env.lang === "hi" ? "CBSE सम्बद्धता क्र." : "CBSE Affiliation No."} {c.affiliationNo}</span> : null}</span>
         </Link>
         <ul className="site-nav-links ml-auto hidden items-center gap-5 text-sm md:flex">
-          {c.nav.map((n, i) => { const Icon = navIcon(n.href, t(n.label)); return (
-            <li key={i}><a className="hover:text-accent" href={siteHref(env, safeHref(n.href))}><Icon className="site-nav-icon" aria-hidden />{t(n.label)}</a></li>
+          {c.nav.map((n, i) => { const Icon = navIcon(n.href, t(n.label)); const kids = n.children ?? []; return (
+            <li key={i} className={kids.length ? "site-dd" : undefined}>
+              <a className="hover:text-accent" href={siteHref(env, safeHref(n.href))}><Icon className="site-nav-icon" aria-hidden />{t(n.label)}{kids.length ? <ChevronDown className="site-dd-chev" aria-hidden /> : null}</a>
+              {/* Opens on hover and on keyboard focus (Tab moves into it): CSS only, no client script */}
+              {kids.length ? <ul className="site-dd-panel" aria-label={t(n.label)}>{kids.map((k, j) => <li key={j}><a className="site-dd-link" href={siteHref(env, safeHref(k.href))}>{t(k.label)}</a></li>)}</ul> : null}
+            </li>
           ); })}
         </ul>
         {env.sections?.nav?.layout === 13 ? <a className="site-nav-find" href={siteHref(env, "/#notices")}><Search className="h-4 w-4" aria-hidden />{hi ? "सूचनाएँ खोजें" : "Find a notice"}</a> : null}
@@ -75,7 +79,9 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
           <div className="site-mnav-panel absolute inset-x-0 top-full border-b border-line bg-bg px-4 pb-4 pt-2 shadow-lg">
             <ul className="divide-y divide-line">
               {c.nav.map((n, i) => (
-                <li key={i}><a className="block py-3 text-base font-medium text-fg" href={siteHref(env, safeHref(n.href))}>{t(n.label)}</a></li>
+                <li key={i}><a className="block py-3 text-base font-medium text-fg" href={siteHref(env, safeHref(n.href))}>{t(n.label)}</a>
+                  {n.children?.length ? <ul className="site-mnav-sub">{n.children.map((k, j) => <li key={j}><a href={siteHref(env, safeHref(k.href))}>{t(k.label)}</a></li>)}</ul> : null}
+                </li>
               ))}
               {tel ? <li><a className="block py-3 text-base text-fg" href={tel}>{hi ? "कॉल करें" : "Call"} {c.phone}</a></li> : null}
             </ul>

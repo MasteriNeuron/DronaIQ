@@ -27,11 +27,12 @@ function sectionCss(s: SiteSections | undefined): string[] {
   const studios = (["adm", "events", "clubs", "faq", "tour", "accr", "news", "contact", "foot", "desk", "acad", "notice", "admf", "facu", "gal", "topbar"] as const).filter((k) => s[k]);
   if (studios.length) out.push("studio", ...studios);
   if (s.adm || s.events || s.clubs) out.push("bento-grid");
+  if (s.mv || s.achv) out.push("showcase");
   return out;
 }
 
 /** Bump when public/site-layouts/*.css change, so browsers fetch the new files. */
-const LAYOUT_CSS_VERSION = "12";
+const LAYOUT_CSS_VERSION = "13";
 /** Bump when public/site-sections/*.css change. */
 const SECTIONS_CSS_VERSION = "6";
 /** Bump when public/site-look/look.css changes. */
