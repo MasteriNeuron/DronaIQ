@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 
 export type NavGroup = { label: string; href?: string; items: { href: string; label: string; status?: string }[] };

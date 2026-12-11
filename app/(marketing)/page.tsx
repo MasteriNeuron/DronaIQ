@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import Image from "next/image";
 import {
   ArrowRight, BellRing, ChevronRight, BookOpen, Check, Database, FileCheck, GraduationCap, ImageOff, Info, IndianRupee, Network, ShieldCheck, Sparkles, UserPlus, Users, Flame,

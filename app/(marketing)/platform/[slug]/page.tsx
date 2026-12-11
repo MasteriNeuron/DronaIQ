@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { notFound } from "next/navigation";
 import { createElement } from "react";
 import Image from "next/image";

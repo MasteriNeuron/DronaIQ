@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { ArrowRight, BookOpen, CheckCircle2, Languages, Megaphone, Newspaper, ShieldCheck, Sparkles } from "lucide-react";
 import { moduleBySlug } from "@/lib/marketing/catalog";
 import { MAGAZINE_MOODS, MAGAZINE_STYLES, magazineStyle } from "@/lib/magazine/styles";

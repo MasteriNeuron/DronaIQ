@@ -1,0 +1,19 @@
+/* Shared by the section studios (admissions, events, clubs, FAQ, campus tour, accreditations, news and alumni, contact,
+   footer): the owner's design variables mapped onto the school's palette and fonts. */
+:is(.dq-adm,.dq-events,.dq-clubs,.dq-faq,.dq-tour,.dq-accr,.dq-news,.dq-contact,.dq-foot){--surf:var(--surface);--ink:var(--fg);--pri:var(--primary);--on-pri:var(--on-primary);--acc:var(--accent);--on-acc:var(--on-accent);--pop:var(--pop1);--on-pop:var(--on-pop1);--hf:var(--site-display);--bf:var(--site-body);position:relative;isolation:isolate;overflow:hidden;font-family:var(--site-body);color:var(--fg);background:var(--bg)}
+:is(.dq-adm,.dq-events,.dq-clubs) .bg{z-index:0}
+:is(.dq-adm,.dq-events,.dq-clubs) .wrap{padding-block:clamp(28px,5vw,56px)}
+.dq-bento .t>.ic{position:absolute!important}
+.dq-faq .mx,.dq-tour .mx,.dq-accr .mx,.dq-news .mx,.dq-contact .mx{padding-block:56px}
+
+:is(.dq-adm,.dq-events,.dq-clubs,.dq-faq,.dq-tour,.dq-accr,.dq-news,.dq-contact,.dq-foot) a{color:inherit}
+@media (prefers-reduced-motion:reduce){:is(.dq-adm,.dq-events,.dq-clubs,.dq-faq,.dq-tour,.dq-accr,.dq-news,.dq-contact,.dq-foot) *{animation:none!important;transition:none!important}}
+.dq-foot .news .cta{display:inline-block;border-radius:99px;padding:12px 22px;background:var(--pri);color:var(--on-pri);font-weight:600;text-decoration:none}
+.dq-foot:is([data-l="2"],[data-l="7"],[data-l="10"]) .news .cta{background:var(--acc);color:var(--on-acc)}
+.dq-contact form .send{cursor:pointer}
+.dq-contact[data-l="5"] .info{margin:16px 0 0}
+/* A layout slot with nothing to show (fewer clubs or events than the layout has tiles): a quiet tile keeps the mosaic whole. */
+.dq-bento .g .t.fill{background:color-mix(in srgb,var(--pri) 5%,transparent);border:1px dashed color-mix(in srgb,var(--pri) 22%,transparent);box-shadow:none;color:var(--pri);min-height:90px}
+.dq-bento .g .t.fill .ic{opacity:.35}
+@container (max-width:900px){.dq-bento .g .t.fill{display:none}}
+.dq-contact .map:has(iframe) .pin{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:1;box-shadow:0 8px 20px -8px #0008}

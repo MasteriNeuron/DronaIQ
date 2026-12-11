@@ -10,6 +10,7 @@ import { checkPhone, type CountryCode } from "@/lib/forms/phone";
 import { IndiaAddressFields } from "@/components/forms/IndiaAddressFields";
 import { PhoneField } from "@/components/forms/PhoneField";
 import { LookPicker } from "./LookPicker";
+import { NO_SECTIONS, SectionPicker } from "./SectionPicker";
 import { PreschoolPicker } from "./PreschoolPicker";
 import { preschoolDesign, DEFAULT_PRESCHOOL_DESIGN } from "@/lib/site/preschool/catalog";
 import { LAYOUT_COUNT, PALETTE_COUNT } from "@/lib/site/design";
@@ -28,7 +29,7 @@ const fieldStyles = { input: input, label: "block text-sm font-medium", error: "
 /** askContact: the person joined with Google and we have no mobile number (or full name) for them yet. */
 export function OnboardingWizard({ initialName, askContact }: { initialName: string; askContact: { fullName: string } | null }) {
   const [step, setStep] = useState(1);
-  const [v, setV] = useState({ schoolName: initialName, city: "", state: "", district: "", pin: "", board: "CBSE", strength: "300-700", slug: slugify(initialName), themeId: "royal-oxford", layout: "aurora", palette: "sapphire-sun", kind: "school", preschool: DEFAULT_PRESCHOOL_DESIGN });
+  const [v, setV] = useState({ schoolName: initialName, city: "", state: "", district: "", pin: "", board: "CBSE", strength: "300-700", slug: slugify(initialName), themeId: "royal-oxford", layout: "aurora", palette: "sapphire-sun", kind: "school", preschool: DEFAULT_PRESCHOOL_DESIGN, ...NO_SECTIONS });
   const [who, setWho] = useState({ fullName: askContact?.fullName ?? "", phone: "", phoneCountry: "IN" as CountryCode });
   const [shown, setShown] = useState(false);
   const [result, setResult] = useState<{ slug: string; state: Slug["state"] } | null>(null);
@@ -146,6 +147,7 @@ export function OnboardingWizard({ initialName, askContact }: { initialName: str
             <>
               <p className="mt-1 text-sm text-adm-mute">{LAYOUT_COUNT} layouts and {PALETTE_COUNT} colour palettes. Take your time: open any look as a full website before you choose. You can change it later.</p>
               <LookPicker layout={v.layout} palette={v.palette} district={v.district || v.city} state={v.state} onChange={(d) => setV((p) => ({ ...p, ...d }))} />
+              <SectionPicker value={v} layout={v.layout} palette={v.palette} onChange={(d) => setV((p) => ({ ...p, ...d }))} />
             </>
           )}
           <div className="mt-6 flex gap-3"><button type="button" onClick={() => setStep(1)} className="rounded-lg border border-adm-line px-5 py-2.5 text-sm">Back</button><button type="button" onClick={() => setStep(3)} className="rounded-lg bg-adm-navy px-5 py-2.5 text-sm font-semibold text-white">Continue</button></div>

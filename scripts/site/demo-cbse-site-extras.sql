@@ -1,0 +1,25 @@
+-- Demo school (demo-cbse) only: clubs, admission questions and alumni, so the clubs, FAQ and news-and-alumni sections
+-- show on the demo website. Run once against production with the owner's yes (applied 11 Dec 2026). Merges keys; safe to re-run.
+update public.site_blocks b set content = b.content || jsonb_build_object('activities', jsonb_build_array(
+    jsonb_build_object('title', jsonb_build_object('en', 'Sports academy', 'hi', 'खेल अकादमी'), 'text', jsonb_build_object('en', 'Coached practice for football, cricket and athletics.', 'hi', 'फ़ुटबॉल, क्रिकेट और एथलेटिक्स का प्रशिक्षण।'), 'when', 'Mon, Wed, Fri', 'tags', jsonb_build_array('Football', 'Cricket', 'Athletics')),
+    jsonb_build_object('title', jsonb_build_object('en', 'Music and choir', 'hi', 'संगीत और गायन'), 'text', jsonb_build_object('en', 'Vocal music, tabla and keyboard.', 'hi', 'गायन, तबला और कीबोर्ड।'), 'when', 'Tuesdays', 'tags', jsonb_build_array('Choir', 'Tabla')),
+    jsonb_build_object('title', jsonb_build_object('en', 'Robotics and coding', 'hi', 'रोबोटिक्स और कोडिंग'), 'text', jsonb_build_object('en', 'Build and program small robots in the tinkering lab.', 'hi', 'टिंकरिंग लैब में छोटे रोबोट बनाना।'), 'when', 'Thursdays', 'tags', jsonb_build_array('Lab', 'Coding')),
+    jsonb_build_object('title', jsonb_build_object('en', 'Debate and quiz', 'hi', 'वाद-विवाद और क्विज़'), 'text', jsonb_build_object('en', 'Speaking, reasoning and inter-house quizzes.', 'hi', 'बोलना, तर्क और अंतर-सदन क्विज़।'), 'when', 'Fridays', 'tags', jsonb_build_array()),
+    jsonb_build_object('title', jsonb_build_object('en', 'Art and dance', 'hi', 'कला और नृत्य'), 'text', jsonb_build_object('en', 'Painting, craft and classical dance.', 'hi', 'चित्रकला, शिल्प और शास्त्रीय नृत्य।'), 'when', 'Wednesdays', 'tags', jsonb_build_array('Kathak', 'Craft')),
+    jsonb_build_object('title', jsonb_build_object('en', 'Eco club', 'hi', 'इको क्लब'), 'text', jsonb_build_object('en', 'Kitchen garden, composting and nature walks.', 'hi', 'किचन गार्डन, खाद और प्रकृति भ्रमण।'), 'when', 'Saturdays', 'tags', jsonb_build_array('Garden'))))
+  from public.tenants t where t.id = b.tenant_id and t.slug = 'demo-cbse' and b.block_type = 'academics';
+
+update public.site_blocks b set content = b.content || jsonb_build_object('faq', jsonb_build_array(
+    jsonb_build_object('q', jsonb_build_object('en', 'What age is needed for Nursery?', 'hi', 'नर्सरी के लिए आयु कितनी चाहिए?'), 'a', jsonb_build_object('en', '3 years or more on 31 March of the admission year.', 'hi', 'प्रवेश वर्ष की 31 मार्च को 3 वर्ष या अधिक।')),
+    jsonb_build_object('q', jsonb_build_object('en', 'Is there an entrance test?', 'hi', 'क्या प्रवेश परीक्षा होती है?'), 'a', jsonb_build_object('en', 'A friendly interaction for younger children and a short written test from Class 3.', 'hi', 'छोटे बच्चों के लिए बातचीत और कक्षा 3 से एक छोटी लिखित परीक्षा।')),
+    jsonb_build_object('q', jsonb_build_object('en', 'How are fees paid?', 'hi', 'फ़ीस कैसे जमा होती है?'), 'a', jsonb_build_object('en', 'Every quarter, online through the parent portal or at the school office.', 'hi', 'हर तिमाही, अभिभावक पोर्टल से ऑनलाइन या विद्यालय कार्यालय में।')),
+    jsonb_build_object('q', jsonb_build_object('en', 'Is school transport available?', 'hi', 'क्या विद्यालय परिवहन उपलब्ध है?'), 'a', jsonb_build_object('en', 'Yes, school buses with a lady attendant cover the main routes of the city.', 'hi', 'हाँ, महिला सहायिका के साथ विद्यालय बसें शहर के मुख्य मार्गों पर चलती हैं।')),
+    jsonb_build_object('q', jsonb_build_object('en', 'Which documents are needed?', 'hi', 'कौन से दस्तावेज़ चाहिए?'), 'a', jsonb_build_object('en', 'Birth certificate, Aadhaar, two photographs and the last report card (from Class 2).', 'hi', 'जन्म प्रमाणपत्र, आधार, दो फ़ोटो और पिछला रिपोर्ट कार्ड (कक्षा 2 से)।')),
+    jsonb_build_object('q', jsonb_build_object('en', 'Can we visit the school before applying?', 'hi', 'क्या आवेदन से पहले विद्यालय देख सकते हैं?'), 'a', jsonb_build_object('en', 'Yes. Send an enquiry and the office will fix a time for a campus visit.', 'hi', 'हाँ। पूछताछ भेजें, कार्यालय परिसर भ्रमण का समय तय करेगा।'))))
+  from public.tenants t where t.id = b.tenant_id and t.slug = 'demo-cbse' and b.block_type = 'admissions';
+
+update public.site_blocks b set content = b.content || jsonb_build_object('alumni', jsonb_build_array(
+    jsonb_build_object('name', 'Riya S.', 'batch', 'Batch of 2015', 'text', jsonb_build_object('en', 'Software engineer in Bengaluru.', 'hi', 'बेंगलुरु में सॉफ़्टवेयर इंजीनियर।')),
+    jsonb_build_object('name', 'Arjun M.', 'batch', 'Batch of 2012', 'text', jsonb_build_object('en', 'Doctor at a district hospital in Rajasthan.', 'hi', 'राजस्थान के एक ज़िला अस्पताल में डॉक्टर।')),
+    jsonb_build_object('name', 'Sneha K.', 'batch', 'Batch of 2018', 'text', jsonb_build_object('en', 'Studying architecture.', 'hi', 'वास्तुकला की पढ़ाई कर रही हैं।'))))
+  from public.tenants t where t.id = b.tenant_id and t.slug = 'demo-cbse' and b.block_type = 'faculty';

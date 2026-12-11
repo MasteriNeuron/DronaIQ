@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import Image from "next/image";
 import { ArrowRight, Bell, CalendarDays, Check, GraduationCap, Phone, Quote } from "lucide-react";
 

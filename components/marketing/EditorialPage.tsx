@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { COMPANY, HOME_FAQS, MODULES, PHILOSOPHY, QUOTES, RESOURCES, WEBSITES, type Editorial } from "@/lib/marketing/catalog";
 import { Hero, FaqList, Section } from "@/components/marketing/PageParts";

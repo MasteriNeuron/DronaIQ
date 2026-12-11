@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import Image from "next/image";
 import {
   ArrowRight,

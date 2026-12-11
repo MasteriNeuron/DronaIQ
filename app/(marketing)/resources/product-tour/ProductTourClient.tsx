@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type KeyboardEvent } from "react";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import {
   ArrowRight,
   BookOpen,

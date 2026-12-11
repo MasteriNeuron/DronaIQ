@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Alumni and news, 60 designs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.55 var(--bf,Outfit),system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;padding:10px 16px;background:#10121a;color:#fff;font-size:13px}
+button,select{font:inherit;color:inherit;cursor:pointer}
+.bar button,.bar select{background:#1d2130;border:1px solid #3a3f52;border-radius:8px;padding:6px 10px;color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+main{max-width:1120px;margin:auto;padding:48px 18px 70px}
+h2{font:800 clamp(1.7rem,4vw,2.5rem)/1.12 var(--hf,Syne),sans-serif;margin-bottom:20px}h3{font:700 1.1rem/1.35 var(--hf,Syne),sans-serif;margin:6px 0}
+.w{display:grid;grid-template-columns:1.4fr 1fr;gap:38px}.set{display:grid;gap:16px;align-content:start;min-width:0}
+article{background:var(--surf);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:16px;padding:20px;min-width:0}
+time,.yr{font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--pop);color:#14151a}
+.av{width:58px;height:58px;flex:none;border-radius:50%;background:linear-gradient(135deg,var(--pri),var(--acc));margin-bottom:10px}
+.set h2{grid-column:1/-1;margin:0}[data-l="3"] .set h2{flex:0 0 150px}
+/* 2 front page */
+[data-l="2"] .w{grid-template-columns:1fr;border-top:6px double var(--ink);padding-top:22px}[data-l="2"] .news{grid-template-columns:repeat(3,1fr)}[data-l="2"] .news article:first-of-type{grid-column:1/-1;font-size:1.15rem}[data-l="2"] .news article:first-of-type h3{font-size:2.2rem}[data-l="2"] article{background:none;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:14px 0}[data-l="2"] .al{grid-template-columns:repeat(4,1fr)}
+/* 3 swipe rows */
+[data-l="3"] .w{grid-template-columns:minmax(0,1fr)}[data-l="3"] .set{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 14px}[data-l="3"] article{flex:0 0 280px;scroll-snap-align:start}
+/* 4 timeline */
+[data-l="4"] .set{border-left:3px solid var(--pri);padding-left:22px}[data-l="4"] article{position:relative}[data-l="4"] article::before{content:"";position:absolute;left:-31px;top:24px;width:15px;height:15px;border-radius:50%;background:var(--acc)}
+/* 5 yearbook */
+[data-l="5"] .w{grid-template-columns:1fr}[data-l="5"] .al{order:-1;grid-template-columns:repeat(4,1fr);gap:24px}[data-l="5"] .al article{background:#fff;color:#1b1a17;text-align:center;border-radius:3px;padding:12px 12px 22px;rotate:-2deg;box-shadow:0 14px 24px -16px #000a}[data-l="5"] .al article:nth-child(even){rotate:2deg}[data-l="5"] .av{width:100%;height:150px;border-radius:0}[data-l="5"] .news{grid-template-columns:1fr 1fr}
+/* 6 speech bubbles */
+[data-l="6"] .al article{border-radius:26px 26px 26px 4px;background:var(--pop);color:#14151a;display:grid;grid-template-columns:58px 1fr;column-gap:16px}[data-l="6"] .al .av{grid-row:span 4}
+/* 7 headline list */
+[data-l="7"] article{background:none;border:0;border-top:3px solid var(--ink);border-radius:0;padding:16px 0}[data-l="7"] .av{float:right;margin-left:14px}
+/* 8 bento */
+[data-l="8"] .w{grid-template-columns:1fr}[data-l="8"] .set{grid-template-columns:repeat(4,1fr)}[data-l="8"] article:first-of-type{grid-column:span 2;grid-row:span 2;background:var(--pri);color:#fff}[data-l="8"] article:last-of-type{grid-column:span 2}
+/* 9 alumni spotlight */
+[data-l="9"] .w{grid-template-columns:1fr 1.2fr}[data-l="9"] .al{order:-1;grid-template-columns:1fr 1fr}[data-l="9"] .al article{border-radius:200px 200px 18px 18px;text-align:center}[data-l="9"] .av{margin-inline:auto;width:90px;height:90px}
+/* 10 bands */
+[data-l="10"] .w{grid-template-columns:1fr}[data-l="10"] .set{grid-template-columns:1fr 1fr;padding:24px;border-radius:28px}[data-l="10"] .news{background:var(--pri)}[data-l="10"] .al{background:var(--acc)}[data-l="10"] h2{grid-column:1/-1}[data-l="10"] .news h2{color:#fff}[data-l="10"] .al h2{color:#14151a}
+/* finishes */
+[data-f="1"]{background-image:radial-gradient(40% 45% at 8% 25%,color-mix(in srgb,var(--pri) 34%,transparent),transparent),radial-gradient(40% 50% at 92% 75%,color-mix(in srgb,var(--acc) 50%,transparent),transparent)}[data-f="1"] article{backdrop-filter:blur(16px);opacity:.93}
+[data-f="2"] article{outline:2px solid var(--pri);outline-offset:3px}[data-f="2"] .set{padding-right:5px}
+[data-f="3"] article{border:3px solid var(--ink);border-radius:4px;box-shadow:5px 5px 0 var(--ink)}
+[data-f="4"] article{border-radius:28px;box-shadow:inset -7px -7px 14px #0002,inset 7px 7px 14px #fff4,0 16px 26px -20px #0008}
+[data-f="5"] article{border-top:6px solid var(--acc);border-bottom:6px solid var(--pri)}
+@media(max-width:820px){main .w{grid-template-columns:minmax(0,1fr)}main .w .news,main .w .al,[data-l="8"] .set{grid-template-columns:1fr 1fr}main article:first-of-type{grid-column:auto;grid-row:auto}}
+@media(max-width:560px){main .w .news,main .w .al,[data-l="8"] .set{grid-template-columns:minmax(0,1fr)}main .w article{grid-column:auto}}
+</style></head><body>
+<div class="bar"><label>Design <button id="pv" aria-label="Previous design">‹</button> <select id="V"></select> <button id="nx" aria-label="Next design">›</button></label><label>Colours <select id="P"></select></label><label>Heading font <select id="H"></select></label><label>Text font <select id="BF"></select></label><button id="R">Shuffle</button></div>
+<main><div class="w"><section class="set news" id="N"></section><section class="set al" id="AL"></section></div></main>
+<script>
+// news: date, headline, summary. alumni: name, batch, what they do. Replace all with real, approved entries.
+var NW=[["8 Dec","Science team reaches the district round","Our students presented a working water-saving model."],["28 Nov","Library adds a junior reading corner","A new space for story hour and quiet reading."],["14 Nov","Children’s Day on campus","Games, performances and a surprise from the teachers."],["2 Nov","Parent volunteers join career week","Families shared what their working day looks like."]];
+var AL=[["Alumnus name","Batch of 2012","Doctor. “My teachers taught me to keep asking why.”"],["Alumna name","Batch of 2015","Software engineer. “The computer lab is where it began.”"],["Alumnus name","Batch of 2009","Civil servant. “Debate club gave me my voice.”"],["Alumna name","Batch of 2018","Designer. “Art was never treated as an extra.”"]];
+// name,background,surface,text,primary,accent,soft
+var PL=`Cobalt and marigold,f3f5fb,ffffff,111a33,2340c8,ffc53d,dfe6ff
+Pine and apricot,f4f6f2,ffffff,13261d,17543b,ffb27a,d9eedd
+Aubergine and lime,f7f4f8,ffffff,24122b,4b1d5c,c8ee5a,eedcf5
+Oxblood and sand,f8f4ef,fffdfa,2b1414,7a1f2b,e9c48a,f6dfd8
+Teal and coral,f1f7f7,ffffff,0c2a2c,0b6169,ff9478,d2efee
+Navy and mint,f2f5f8,ffffff,0d1b2e,142f5c,6fe3b4,dbe8ff
+Indigo and pink,f6f5fd,ffffff,181540,3a30a8,ffa3c7,e5e1ff
+Forest and butter,f6f6ee,ffffff,1d2410,3d5216,ffe27a,e7efc8
+Slate and orange,f2f3f5,ffffff,171b22,2d3748,ff9f43,e2e8f0
+Royal and aqua,f1f6ff,ffffff,0a1c40,0f4aa8,5ce1e6,d6e6ff
+Plum and peach,fbf5f5,ffffff,33121f,6d2142,ffbe98,fbdfe6
+Charcoal and gold,f6f5f1,ffffff,1b1a17,26241f,e5b94e,efe8d4
+Violet and sun,f7f5ff,ffffff,1f1147,5b2bd6,ffd23f,e9e0ff
+Brick and sky,f7f6f4,ffffff,27130d,9c3a22,9fd3f2,f8e1d6
+Emerald and rose,f2f8f5,ffffff,082a20,046c4e,ffb3b8,d3f1e3
+Ink and tangerine,f4f4f6,ffffff,0e0f14,15171f,ff8a3d,ffe6d3
+Midnight blue,0b1020,151c33,e9edff,3550d4,ffc53d,c9d4ff
+Deep forest,0b1712,13241c,e5f3ea,1f6b49,d7f26b,c5ecd4
+Night plum,150d1c,22162d,f3e9fb,6b2fa0,ff9ec4,ead3ff
+Graphite teal,101417,1b2227,e6eef0,0f6e75,ffb26b,c4eaec`.split("\n").map(function(r){return r.split(",")});
+function hx(h,sa,li){sa/=100;li/=100;return [0,8,4].map(function(n){var k=(n+h/30)%12,v=li-sa*Math.min(li,1-li)*Math.max(-1,Math.min(k-3,9-k,1));return ("0"+Math.round(v*255).toString(16)).slice(-2)}).join("")}
+[["Sapphire",222,42],["Ocean",205,28],["Lagoon",188,12],["Teal",174,45],["Jade",158,350],["Emerald",145,48],["Fern",120,35],["Olive",80,28],["Mustard",45,220],["Amber",32,195],["Rust",18,170],["Vermilion",6,45],["Crimson",350,190],["Ruby",338,80],["Magenta",320,160],["Orchid",300,55],["Grape",280,95],["Violet",262,40],["Iris",248,330],["Denim",214,8]].forEach(function(q){var n=q[0],h=q[1],g=q[2];
+[["light",[h,30,97],[0,0,100],[h,45,12],[h,68,27],[g,92,70],[h,80,90]],["tinted",[g,55,95],[g,60,99],[h,45,13],[h,60,25],[g,90,68],[g,75,86]],["vivid",[h,60,96],[0,0,100],[h,50,10],[h,85,h>60&&h<200?22:30],[g,100,66],[g,100,88]],["pastel",[h,50,94],[h,60,98],[h,35,18],[h,40,34],[g,80,80],[h,65,87]],["dark",[h,32,7],[h,28,12],[h,30,93],[h,65,29],[g,88,68],[g,60,85]]].forEach(function(m){PL.push([n+" "+m[0]].concat(m.slice(1).map(function(c){return hx(c[0],c[1],c[2])})))})});
+var $=function(i){return document.getElementById(i)},B=document.body;
+$("N").innerHTML="<h2>School news</h2>"+NW.map(function(n){return "<article><time>"+n[0]+"</time><h3>"+n[1]+"</h3><p>"+n[2]+"</p></article>"}).join("");
+$("AL").innerHTML="<h2>Our alumni</h2>"+AL.map(function(a){return '<article><div class="av"></div><span class="yr">'+a[1]+"</span><h3>"+a[0]+"</h3><p>"+a[2]+"</p></article>"}).join("");
+var VS=["Split","Front page","Swipe rows","Timeline","Yearbook","Voices","Headlines","Bento","Spotlight","Colour bands"],FN=["As designed","Glass","Triple ring","Neo brutal","Soft clay","Colour edges"];
+VS.forEach(function(v,i){FN.forEach(function(f,j){var n=i*6+j;$("V").add(new Option((n+1)+". "+v+", "+f.toLowerCase(),n))})});PL.forEach(function(x,i){$("P").add(new Option((i+1)+". "+x[0],i))});
+function design(){var n=+$("V").value;B.dataset.l=(n/6|0)+1;B.dataset.f=n%6}
+function paint(){var c=PL[$("P").value];["bg","surf","ink","pri","acc","pop"].forEach(function(n,i){document.documentElement.style.setProperty("--"+n,"#"+c[i+1])})}
+function step(d){$("V").value=(+$("V").value+d+60)%60;design()}
+$("V").onchange=design;$("P").onchange=paint;$("pv").onclick=function(){step(-1)};$("nx").onclick=function(){step(1)};$("R").onclick=function(){$("P").value=Math.random()*PL.length|0;paint();step(1+(Math.random()*59|0))};
+var FH=['Syne', 'Outfit', 'Fraunces', 'Playfair Display', 'Cormorant Garamond', 'Lora', 'Merriweather', 'Cinzel', 'Poppins', 'Montserrat', 'Sora', 'Raleway', 'Nunito', 'Quicksand', 'Fredoka', 'Baloo 2', 'Kalam', 'Bebas Neue', 'Oswald', 'DM Serif Display', 'Libre Baskerville', 'Space Grotesk'],FB=["Outfit","Lora","Merriweather","Poppins","Montserrat","Sora","Raleway","Nunito","Quicksand","Libre Baskerville","Space Grotesk","Fraunces"];
+function font(id,list,v){list.forEach(function(f){$(id).add(new Option(f,f))});$(id).onchange=function(){document.documentElement.style.setProperty(v,'"'+$(id).value+'"')}}
+font("H",FH,"--hf");font("BF",FB,"--bf");
+paint();design();
+</script></body></html>

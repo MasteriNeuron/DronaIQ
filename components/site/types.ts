@@ -26,6 +26,10 @@ export interface BlockEnv {
   layoutPhoto?: "wash" | "curve" | "cover" | "split";
   /** A hero design from lib/site/heroes/catalog.ts; when set it replaces the layout's own hero. */
   heroDesign?: string;
+  /** Nav bar, button and section designs the school picked (lib/site/sections/catalog.ts). */
+  sections?: import("@/lib/site/sections/catalog").SiteSections;
+  /** The header block, for sections that show its phone or admissions line. */
+  headerContent?: import("@/lib/site/blocks").BlockContent<"header">;
 }
 
 /** Site-internal href ("/#x", "/mandatory-public-disclosure") → correct for the current mount point. External and hash-only hrefs pass through. */

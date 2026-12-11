@@ -1,5 +1,5 @@
 import { createElement, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { ArrowRight, ChevronRight, Info } from "lucide-react";
 import { icon } from "@/components/marketing/icons";
 import { StatusBadge } from "@/components/marketing/StatusBadge";

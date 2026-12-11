@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { ArrowRight, CheckCircle2, Compass, MessageCircle } from "lucide-react";
 import { PHILOSOPHY, type Editorial } from "@/lib/marketing/catalog";
 import { PHILOSOPHY_EXTRA, VERSES } from "@/lib/marketing/philosophy";

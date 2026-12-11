@@ -1,3 +1,4 @@
+import { cleanSectionChoices } from "@/lib/site/sections/catalog";
 import { z } from "zod";
 import { THEME_IDS, type ProvisionInput } from "@/lib/provisioning/provision";
 import { checkSlug } from "./slugs";
@@ -26,6 +27,8 @@ export const OnboardingSchema = z.object({
   /** A pre-school or play school gets the pre-school designs (lib/site/preschool). */
   kind: z.enum(["school", "preschool"]).optional(),
   preschool: z.string().refine((id) => Boolean(preschoolDesign(id)), "Pick a pre-school design.").optional(),
+  /** Nav bar, buttons and section designs (lib/site/sections/catalog.ts); invalid values are dropped, never an error. */
+  sections: z.record(z.string(), z.unknown()).optional().transform((r) => cleanSectionChoices(r)),
 });
 export type OnboardingInput = z.infer<typeof OnboardingSchema>;
 
@@ -40,7 +43,7 @@ export function onboardingToProvision(i: OnboardingInput, user: { id: string; fu
     brandConfig: {
       onboarded: true,
       ...(i.kind === "preschool" ? { schoolKind: "preschool" } : {}),
-      ...(i.layout && i.palette ? { design: { layout: i.layout, palette: i.palette, ...(i.kind === "preschool" && i.preschool ? { preschool: i.preschool } : {}) } } : {}),
+      ...(i.layout && i.palette ? { design: { layout: i.layout, palette: i.palette, ...i.sections, ...(i.kind === "preschool" && i.preschool ? { preschool: i.preschool } : {}) } } : {}),
       location: { district: i.district ?? i.city, state: i.state, pin: i.pin ?? null },
     },
     actor: { userId: user.id, role: "principal" },

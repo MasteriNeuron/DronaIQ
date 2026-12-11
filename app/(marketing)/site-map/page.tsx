@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { COMPANY, INTEGRATIONS, MODULES, PHILOSOPHY, RESOURCES, SOLUTIONS, WEBSITES, CATEGORIES, STATUS_LABEL } from "@/lib/marketing/catalog";
 import { buildMarketingMetadata } from "@/lib/seo/metadata";
 import { POLICIES, legalHref } from "@/lib/legal/policies";

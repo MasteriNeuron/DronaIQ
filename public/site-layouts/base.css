@@ -357,3 +357,10 @@
 .site-root { font-variant-numeric: lining-nums; }
 .site-root :is(.site-stat-float dd, [data-block="hero"]:not(:has(.hd)) dd) { font-variant-numeric: lining-nums tabular-nums; }
 .site-root :is(.site-stat-float dd, [data-block="hero"]:not(:has(.hd)) dd, [data-block="faculty"] .font-display) { font-family: var(--site-numerals, var(--site-display)); }
+/* Mobile menu in the school header (HeaderBlock): a <details>, so it needs no client script */
+.site-root .site-menu > summary::-webkit-details-marker { display: none; }
+.site-root .site-menu-bars { display: block; width: 16px; height: 2px; margin: 5px 0; border-radius: 2px; background: currentColor; box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor; }
+.site-root .site-menu[open] .site-menu-bars { box-shadow: none; transform: rotate(45deg); }
+.site-root .site-menu[open] .site-menu-bars::after { content: ""; display: block; width: 16px; height: 2px; border-radius: 2px; background: currentColor; transform: rotate(-90deg); }
+.site-root .site-menu-panel { max-height: calc(100dvh - 120px); overflow-y: auto; }
+@media (min-width: 768px) { .site-root .site-menu { display: none; } }

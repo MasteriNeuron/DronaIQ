@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { parseBlocks } from "@/lib/eklavya/validate";
 
 /** Answer text with its [label](/path) links rendered as real links (the same safe parser the chat uses). */

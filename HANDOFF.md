@@ -19,9 +19,27 @@ _Last updated: 11 Dec 2026._
 | #24 | Aira answers from the school profile and the published website from day one |
 | #23 | Aira, the school assistant, on every school website and portal (migration 047) |
 
+## On branch `feat/site-designs` (local commits, not pushed: waiting for the owner's yes)
+
+- Fix: links into the demo and school pages are full page loads (blank palette swatches and wrong colours after opening
+  a design from the marketing site); phone menu in the school header.
+- 117 nav bars, 70 button styles, numbers strip, why choose us and facilities (20 × 20 each) from the owner's design
+  files, previewable on the demo with the picker.
+- Nine more sections from the owner's files: admissions, events calendar and clubs as bento grids (56 layouts × 8 styles
+  × 6 backgrounds each) and FAQ, campus tour, accreditations, news and alumni, contact and map, footer (60 designs
+  each). Every design is choosable at sign-up (step 2, "Choose every part of your website") and on the demo picker;
+  saved in `brand_config.design`. Sections show only what the school has filled in.
+- All 70 button designs of the owner's file; the contact section embeds the map (CSP `frame-src` allows
+  `https://www.google.com/maps` only).
+- Admin console page **Website design** (`/admin/website/design`): a school's principal or office changes layout,
+  colours, nav bar, buttons and every section design. Migration 051 (`school_set_site_design`) is applied to
+  production (11 Dec 2026, owner's yes); a random user is refused.
+- Demo content written to production with the owner's yes: clubs, admission questions and alumni for `demo-cbse`
+  (`scripts/site/demo-cbse-site-extras.sql`, re-runnable).
+
 ## Production database
 
-- Migrations 047 to 050 are applied (through Supabase's migration tool, as 047 was).
+- Migrations 047 to 051 are applied (through Supabase's migration tool, as 047 was).
 - Aira (`aira_assistant`) is on only for the demo school `demo-cbse` (as an add-on, website and portals). Since migration
   050 any platform admin switches it on in HQ once a school buys it; Scholar Pro and Enterprise include it.
   `platform_admins.is_super` (tcsshubham5@gmail.com) is kept but no longer gates Aira.

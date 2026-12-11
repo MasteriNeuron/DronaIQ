@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { ArrowRight, Mail, MessageCircle, Sparkles } from "lucide-react";
 import { Hero } from "@/components/marketing/PageParts";
 import { Band, FactStrip, FlowSteps, IconCards } from "@/components/marketing/EditorialBlocks";

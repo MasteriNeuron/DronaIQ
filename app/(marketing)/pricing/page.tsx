@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { ChevronRight } from "lucide-react";
 import { getPublicBillingCatalogue } from "@/lib/modules/billing/public";
 import { getServerPortalSession, sessionCan } from "@/lib/portal/serverSession";
