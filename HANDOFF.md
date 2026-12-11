@@ -10,6 +10,7 @@ _Last updated: 11 Dec 2026._
 
 | PR | What |
 |---|---|
+| (this session) | Aira in Scholar Pro and Enterprise, add-on prices on the pricing page, switched on by any platform admin once bought (migration 050); Aira answers from the website notice board, transport, results and faculty; latest-notices answer |
 | (this session) | Name faces: each school picks its assistant from 295 curated names, each with its own robot face (`lib/aira/name-faces.ts`); default assistant Vidya; migration 049 |
 | #28 | Aira becomes a separately billed service (`aira_assistant`) that only the super admin switches on; migration 048; pricing extra "School personal assistant (Aira)" |
 | #27 | `CLAUDE.md`, `HANDOFF.md` and the area guides |
@@ -20,10 +21,10 @@ _Last updated: 11 Dec 2026._
 
 ## Production database
 
-- Migrations 047, 048 and 049 are applied (through Supabase's migration tool, as 047 was).
-- Super admin: `platform_admins.is_super` is true only for tcsshubham5@gmail.com. Aira (`aira_assistant`) is on only for
-  the demo school `demo-cbse`. dss, dsschool and santxv still have Parent AI, but not Aira, until the super admin
-  switches it on in HQ.
+- Migrations 047 to 050 are applied (through Supabase's migration tool, as 047 was).
+- Aira (`aira_assistant`) is on only for the demo school `demo-cbse` (as an add-on, website and portals). Since migration
+  050 any platform admin switches it on in HQ once a school buys it; Scholar Pro and Enterprise include it.
+  `platform_admins.is_super` (tcsshubham5@gmail.com) is kept but no longer gates Aira.
 - The demo school's saved look: hero design `cinematic-fullscreen` (`brand_config.design.hero`).
 - Security review (11 Dec 2026): every table has row-level security; no table is readable or writable by visitors
   or signed-in users directly; every privileged function pins its search path and is callable only by the server;

@@ -38,10 +38,10 @@ export interface Plan {
 const WEBSITE: readonly PluginKey[] = ["website_core", "cbse_disclosure", "dpdp_vault", "admission_crm"];
 /** The school ERP (students, staff, attendance, timetable, homework, exams, fees, portals, accounting, campus) and fee collection. */
 const FOUNDATION: readonly PluginKey[] = [...WEBSITE, "school_erp", "fee_recovery", "whatsapp_hub"];
-/** Plus the principal's daily pulse, Parent AI, early warnings and transport compliance. (Aira, the school assistant, is a separate service: SERVICE_ADDONS.) */
+/** Plus the principal's daily pulse, Parent AI, early warnings and transport compliance. */
 const GROWTH: readonly PluginKey[] = [...FOUNDATION, "principal_pulse", "parent_ai", "ops_intelligence", "transport_compliance"];
-/** Plus the institutional AI, academic and financial intelligence, TallyPrime and biometric attendance. */
-const SCHOLAR_PRO: readonly PluginKey[] = [...GROWTH, "ai_suite", "academic_intelligence", "finance_intelligence", "tally_connector", "attendance_adms"];
+/** Plus the institutional AI, academic and financial intelligence, TallyPrime, biometric attendance and Aira, the school assistant. */
+const SCHOLAR_PRO: readonly PluginKey[] = [...GROWTH, "ai_suite", "academic_intelligence", "finance_intelligence", "tally_connector", "attendance_adms", "aira_assistant"];
 
 export const PLANS: Readonly<Record<PlanId, Plan>> = {
   website: {
@@ -66,7 +66,7 @@ export const PLANS: Readonly<Record<PlanId, Plan>> = {
     id: "scholar_pro", name: "Scholar Pro", maxStudents: 2_200, standardYearly: 2_22_999, offerYearly: 1_56_099,
     tagline: "Every module and every AI feature, for schools up to 2,200 students.",
     plugins: SCHOLAR_PRO,
-    highlights: ["Everything in Growth", "Institutional AI: ask your MIS in plain words, briefs, knowledge base", "Academic intelligence: learning gaps and interventions", "Financial intelligence: cash-flow forecast and anomaly review", "TallyPrime connector and biometric attendance"],
+    highlights: ["Everything in Growth", "Aira, your school assistant, on your website and portals", "Institutional AI: ask your MIS in plain words, briefs, knowledge base", "Academic intelligence: learning gaps and interventions", "Financial intelligence: cash-flow forecast and anomaly review", "TallyPrime connector and biometric attendance"],
   },
   enterprise: {
     id: "enterprise", name: "Enterprise / Multi-campus", maxStudents: null, standardYearly: null, offerYearly: null,
@@ -82,14 +82,15 @@ export const TRIAL_PLAN: PlanId = "growth";
 /** Add-ons that a plan can switch on, in the order HQ shows them. website_core is never toggled on its own. */
 export const SELLABLE_ADDONS: readonly PluginKey[] = [
   "school_erp", "admission_crm", "cbse_disclosure", "dpdp_vault", "fee_recovery", "whatsapp_hub", "principal_pulse", "parent_ai",
-  "ops_intelligence", "transport_compliance", "ai_suite", "academic_intelligence", "finance_intelligence", "tally_connector", "attendance_adms",
+  "ops_intelligence", "transport_compliance", "ai_suite", "academic_intelligence", "finance_intelligence", "tally_connector", "attendance_adms", "aira_assistant",
 ];
 
 /**
- * Services billed separately from any plan, on the basis of the service. Only the DronaIQ super admin switches them on
- * for a school (HQ, enforced in the database by hq_set_plugin); applying a plan never touches them.
+ * Aira, the school assistant: included in Scholar Pro and Enterprise, an add-on for the other plans. "website" puts it on
+ * the school website only; "complete" adds the portals (parents, students, staff). Ex-GST, rupees a year.
  */
-export const SERVICE_ADDONS: readonly PluginKey[] = ["aira_assistant"];
+export const AIRA_PRICING = { website: 9_999, complete: 24_999, completeLarge: 39_999, largeAbove: 1_000 } as const;
+export type AiraScope = "website" | "complete";
 
 export const ADDON_LABEL: Readonly<Record<PluginKey, string>> = {
   website_core: "School website", cbse_disclosure: "CBSE disclosure", dpdp_vault: "DPDP vault", admission_crm: "Admission CRM",
@@ -137,5 +138,5 @@ export const EXTRAS: readonly Extra[] = [
   { id: "whatsapp", name: "WhatsApp messages", price: "Prepaid wallet", note: "Meta's message rate plus our service margin, recharged in advance, so the balance can never go negative." },
   { id: "sms", name: "TRAI DLT SMS", price: "₹7,499 setup + ₹0.25 / SMS", note: "Registered templates and sender ID for fee and attendance SMS." },
   { id: "app", name: "White-label parent app", price: "₹24,999 + ₹9,999 / year", note: "Your school's own app in the Play Store and App Store." },
-  { id: "aira", name: "School personal assistant (Aira)", price: "Priced by service", note: "Your school's own assistant on your website and portals. It answers parents and visitors from your school's own information, notices and calendar, and you manage its answers, notices and look yourself. Switched on for your school by the DronaIQ team." },
+  { id: "aira", name: "School assistant (Aira)", price: `From ${rupees(AIRA_PRICING.website)} / year`, note: `Your school's own assistant, with its own name and face. It answers parents and visitors from your school's information, notices and calendar. On your website: ${rupees(AIRA_PRICING.website)} / year. Website and portals: ${rupees(AIRA_PRICING.complete)} / year up to ${AIRA_PRICING.largeAbove.toLocaleString("en-IN")} students, ${rupees(AIRA_PRICING.completeLarge)} above. Included in Scholar Pro and Enterprise. It is switched on for your school as soon as you buy it.` },
 ];
