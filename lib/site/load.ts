@@ -12,6 +12,7 @@ import { memo } from "./memo";
 import { buildJsonLd, canonicalOrigin, pagePath } from "@/lib/seo/site";
 import { resolveDesign, type Design } from "./design";
 import { readyHero } from "./heroes/catalog";
+import { allowedPreschoolDesign, type PreschoolDesign } from "./preschool/catalog";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -28,6 +29,8 @@ export interface LoadedSite {
   origin: string;
   jsonLd: unknown[];
   previewEnabled: boolean;
+  /** Set for a pre-school (brand_config.schoolKind "preschool"): its home page uses one of the 79 pre-school designs. */
+  preschool: { design: PreschoolDesign } | null;
 }
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -70,7 +73,9 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
   const theme = resolveTheme(ctx, sp.theme);
   const canPreview = (ctx.tenant.brandConfig as { allowThemePreview?: boolean }).allowThemePreview === true;
   // Premium looks need a premium plan; the sandbox shows them all so visitors can try every one.
-  const brandDesign = allowedLooks((ctx.tenant.brandConfig as { design?: { layout?: string; palette?: string; hero?: string } }).design, canPreview || hasPremiumLooks(ctx.tenant.plan, ctx.tenant.status));
+  const premium = canPreview || hasPremiumLooks(ctx.tenant.plan, ctx.tenant.status);
+  const brandDesign = allowedLooks((ctx.tenant.brandConfig as { design?: { layout?: string; palette?: string; hero?: string; preschool?: string } }).design, premium);
+  const isPreschool = (ctx.tenant.brandConfig as { schoolKind?: string }).schoolKind === "preschool";
   const design = resolveDesign(canPreview && first(sp.layout) ? { layout: first(sp.layout), palette: first(sp.palette) } : brandDesign, theme);
   // The hero design is the school's own choice; sandbox schools may preview any built design with ?hero=.
   const heroDesign = readyHero(canPreview && first(sp.hero) ? first(sp.hero) : brandDesign?.hero)?.id;
@@ -87,7 +92,7 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
 
   const globals = selectRenderableBlocks(globalRows, ctx.isActive);
   const blocks = pageData ? selectRenderableBlocks(pageData.blocks, ctx.isActive) : [];
-  const needsMedia = blocks.some((b) => b.type === "gallery");
+  const needsMedia = blocks.some((b) => b.type === "gallery") || (isPreschool && pageSlug === "");
   const [disclosures, media] = await Promise.all([
     isDisclosure || blocks.some((b) => b.type === "cbse_disclosure") ? repo.getPublicDisclosures(tenantId) : Promise.resolve([]),
     needsMedia ? repo.getPublicMedia(tenantId) : Promise.resolve([]),
@@ -95,7 +100,7 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
 
   const brand = ctx.tenant.brandConfig as { contact?: { whatsapp?: string } };
   const query: Record<string, string | undefined> = {};
-  for (const k of ["lang", "stage", "category", "class", "theme", "layout", "palette", "hero"]) query[k] = first(sp[k]);
+  for (const k of ["lang", "stage", "category", "class", "theme", "layout", "palette", "hero", "design"]) query[k] = first(sp[k]);
   const origin = canonicalOrigin(ctx.tenant, process.env.PLATFORM_ROOT_DOMAIN ?? "dronaiq.in");
   const innerPath = isDisclosure ? "/mandatory-public-disclosure" : pagePath(pageSlug);
   const path = mount.prefix ? (innerPath === "/" ? mount.prefix : `${mount.prefix}${innerPath}`) : innerPath;
@@ -107,6 +112,7 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
     footer: globals.find((b) => b.type === "footer"),
     blocks,
     previewEnabled: (ctx.tenant.brandConfig as { allowThemePreview?: boolean }).allowThemePreview === true,
+    preschool: isPreschool && pageSlug === "" ? { design: allowedPreschoolDesign(canPreview && first(sp.design) ? first(sp.design) : brandDesign?.preschool, premium) } : null,
     env: {
       tenantId, tenantSlug: ctx.tenant.slug, tenantName: ctx.tenant.name, lang, query, basePath: path,
       canEnquire: !mount.demo && ctx.isActive("admission_crm"), sitePrefix: mount.prefix, demo: mount.demo, disclosures, media,

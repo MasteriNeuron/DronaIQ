@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PRESCHOOL_DESIGN_COUNT } from "@/lib/site/preschool/catalog";
 import { ArrowRight } from "lucide-react";
 import { DESIGN_COMBINATIONS, LAYOUTS, LAYOUT_COUNT, PALETTE_COUNT, buildPalette, type LayoutId, type PhotoArrangement } from "@/lib/site/design";
 
@@ -68,6 +69,12 @@ export function DesignGallery({ only }: { only?: readonly LayoutId[] } = {}) {
           );
         })}
       </ul>
+      {only ? null : (
+        <p className="mt-8 text-sm text-dq-navy/80">
+          Running a pre-school or play school?{" "}
+          <Link href="/demo/preschool" className="font-semibold text-dq-navy underline decoration-dq-saffron underline-offset-4">See the {PRESCHOOL_DESIGN_COUNT} pre-school designs</Link>
+        </p>
+      )}
     </div>
   );
 }

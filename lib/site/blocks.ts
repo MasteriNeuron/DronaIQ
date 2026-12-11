@@ -47,6 +47,8 @@ export const blockSchemas = {
     message: L, credentials: z.array(z.string().max(160)).max(8).default([]), portraitKey: z.string().max(300).optional(),
     vision: L.optional(), mission: L.optional(),
     leadership: z.array(z.object({ name: z.string().max(120), role: z.string().max(120), bio: L.optional() })).max(6).default([]),
+    /** A heading for the welcome or about section, such as "Where every child is known by name" (pre-school sites). */
+    heading: L.optional(),
   }),
   academics: z.object({
     stages: z.array(z.object({
@@ -54,6 +56,10 @@ export const blockSchemas = {
       grades: z.string().max(40).optional(),
     })).min(1).max(8),
     highlights: z.array(L).max(8).default([]),
+    /** Pre-school sites: why parents choose the school, a day at school, and the activities children do. */
+    why: z.array(z.object({ title: L, text: L.optional() })).max(8).default([]),
+    day: z.array(z.object({ time: z.string().max(20), title: L, text: L.optional() })).max(10).default([]),
+    activities: z.array(z.object({ title: L, text: L.optional() })).max(8).default([]),
   }),
   notice_board: z.object({
     notices: z.array(z.object({
@@ -67,6 +73,8 @@ export const blockSchemas = {
     eligibility: L, ageCriteria: z.array(z.object({ grade: z.string().max(30), minAge: z.string().max(40) })).max(20).default([]),
     steps: z.array(L).max(10).default([]), feeOverview: z.array(z.object({ grade: z.string().max(30), fee: z.string().max(60) })).max(20).default([]),
     classesOpen: z.array(z.string().max(20)).max(20).default([]),
+    /** Questions parents often ask, with the school's answers. */
+    faq: z.array(z.object({ q: L, a: L })).max(12).default([]),
   }),
   faculty: z.object({
     members: z.array(z.object({ name: z.string().max(120), role: z.string().max(120), qualification: z.string().max(160).optional(), subject: z.string().max(80).optional() })).max(100),
@@ -87,6 +95,8 @@ export const blockSchemas = {
     transport: z.object({ summary: L, safetyPoints: z.array(L).max(10).default([]) }).optional(),
     contact: z.object({
       address: z.string().max(300), phone: z.string().max(30).optional(), email: z.string().max(120).optional(), mapUrl: href.optional(),
+      /** Office hours, such as "Mon to Sat, 8:30am to 4:00pm". */
+      hours: z.string().max(80).optional(),
     }),
     legalLinks: z.array(hrefLabel).max(8).default([]),
     social: z.array(z.object({ label: z.string().max(30), href })).max(6).default([]),

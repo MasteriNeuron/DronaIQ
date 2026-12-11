@@ -3,6 +3,7 @@ import { THEME_IDS, type ProvisionInput } from "@/lib/provisioning/provision";
 import { checkSlug } from "./slugs";
 import { TRIAL_PLAN, pluginsFor } from "@/lib/plans/catalog";
 import { LAYOUT_IDS, isPaletteId } from "@/lib/site/design";
+import { preschoolDesign } from "@/lib/site/preschool/catalog";
 
 export const BOARDS = ["CBSE", "ICSE", "STATE"] as const;
 export const STRENGTH_BANDS = ["Under 300", "300-700", "700-1200", "1200-2000", "2000+"] as const;
@@ -22,6 +23,9 @@ export const OnboardingSchema = z.object({
   /** The school website design: one of the 12 layouts and any of the palettes. Optional so older callers still parse. */
   layout: z.enum(LAYOUT_IDS as unknown as [string, ...string[]]).optional(),
   palette: z.string().refine(isPaletteId, "Pick a colour palette.").optional(),
+  /** A pre-school or play school gets the pre-school designs (lib/site/preschool). */
+  kind: z.enum(["school", "preschool"]).optional(),
+  preschool: z.string().refine((id) => Boolean(preschoolDesign(id)), "Pick a pre-school design.").optional(),
 });
 export type OnboardingInput = z.infer<typeof OnboardingSchema>;
 
@@ -35,7 +39,8 @@ export function onboardingToProvision(i: OnboardingInput, user: { id: string; fu
     principalName: user.fullName,
     brandConfig: {
       onboarded: true,
-      ...(i.layout && i.palette ? { design: { layout: i.layout, palette: i.palette } } : {}),
+      ...(i.kind === "preschool" ? { schoolKind: "preschool" } : {}),
+      ...(i.layout && i.palette ? { design: { layout: i.layout, palette: i.palette, ...(i.kind === "preschool" && i.preschool ? { preschool: i.preschool } : {}) } } : {}),
       location: { district: i.district ?? i.city, state: i.state, pin: i.pin ?? null },
     },
     actor: { userId: user.id, role: "principal" },

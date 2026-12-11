@@ -17,6 +17,34 @@ export function admissionSession(now = Date.now()): string {
   return `${start}–${String((start + 1) % 100).padStart(2, "0")}`;
 }
 
+/** Starter content for a pre-school or play school: programmes by age and pre-school spaces in place of school stages. */
+export function preschoolExtra(o: { name: string }): NonNullable<FlagshipOpts["extra"]> {
+  return {
+    hero: {
+      headline: en(`A happy first school at ${o.name}`, `${o.name}: बच्चों का पहला खुशहाल विद्यालय`),
+      subheadline: en("Play-based learning for little ones, with caring teachers and a safe campus.", "छोटे बच्चों के लिए खेल-आधारित शिक्षा।"),
+      ctaLabel: en("Book a campus visit", "परिसर देखने आएँ"),
+      stats: [{ value: "4", label: en("Age-based programmes", "आयु-आधारित कार्यक्रम") }, { value: "2–6", label: en("Years of age", "वर्ष की आयु") }],
+      highlights: [],
+    },
+    academics: {
+      stages: [
+        { id: "playgroup", label: en("Playgroup", "प्लेग्रुप"), grades: "2 to 3 years", summary: en("A gentle first step away from home: songs, play and new friends.", "घर से बाहर पहला कदम: गीत, खेल और नए दोस्त।"), subjects: ["Rhymes", "Sensory play", "Settling in"] },
+        { id: "nursery", label: en("Nursery", "नर्सरी"), grades: "3 to 4 years", summary: en("Early language, numbers and creativity through stories and art.", "कहानियों और कला से भाषा और अंक।"), subjects: ["Phonics", "Numbers", "Art"] },
+        { id: "lkg", label: en("LKG", "एलकेजी"), grades: "4 to 5 years", summary: en("Reading readiness and early independence.", "पढ़ने की तैयारी और आत्मनिर्भरता।"), subjects: ["Reading", "Writing", "Projects"] },
+        { id: "ukg", label: en("UKG", "यूकेजी"), grades: "5 to 6 years", summary: en("Confident and ready for Class 1.", "कक्षा 1 के लिए तैयार।"), subjects: ["Reading", "Number work", "Show and tell"] }],
+      highlights: [en("Play-based learning", "खेल-आधारित शिक्षा"), en("Small groups", "छोटे समूह")],
+    },
+    gallery: {
+      heading: en("Our campus", "हमारा परिसर"),
+      facilities: [
+        { id: "play-area", label: "Play area", summary: en("Space to run, climb and play.", "दौड़ने, चढ़ने और खेलने की जगह।") },
+        { id: "reading-corner", label: "Reading corner", summary: en("Picture books and quiet story time.", "चित्र पुस्तकें और कहानी का समय।") },
+        { id: "activity-room", label: "Activity room", summary: en("Art, music and movement.", "कला, संगीत और गतिविधियाँ।") }],
+    },
+  };
+}
+
 /** The universal flagship site: header (utility strip), 10 home blocks, footer. Pure data, so every school gets the same quality. */
 export function flagshipBlocks(o: FlagshipOpts): { homeBlocks: Blk[]; globalBlocks: Blk[] } {
   const session = admissionSession(o.now);

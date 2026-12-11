@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { buildProvisionPayload } from "@/lib/provisioning/provision";
 import { OnboardingSchema, onboardingToProvision } from "@/lib/onboarding/input";
 import { checkSlug } from "@/lib/onboarding/slugs";
-import { designKey, takenDesigns } from "@/lib/onboarding/designs";
+import { designKey, preschoolKey, takenDesigns } from "@/lib/onboarding/designs";
 import { createRateLimiter, getClientIp } from "@/lib/security/rateLimiter";
 import { checkIndianAddress } from "@/lib/forms/pin-lookup.server";
 import { checkPersonName } from "@/lib/forms/name";
@@ -22,14 +22,17 @@ export async function createSchoolAction(_: OnboardState, f: FormData): Promise<
   if (!data.user) redirect("/login");
   if (!limiter.check(`onboard:${data.user.id}:${getClientIp(await headers())}`).allowed) return { ok: false, message: "Too many attempts. Please try again later." };
 
-  const parsed = OnboardingSchema.safeParse(Object.fromEntries(["schoolName", "city", "state", "board", "strength", "slug", "themeId", "pin", "district", "layout", "palette"].map((k) => [k, f.get(k) ?? undefined])));
+  const parsed = OnboardingSchema.safeParse(Object.fromEntries(["schoolName", "city", "state", "board", "strength", "slug", "themeId", "pin", "district", "layout", "palette", "kind", "preschool"].map((k) => [k, f.get(k) ?? undefined])));
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check the details." };
   // The address must hang together: a real PIN, in the chosen state, and in the chosen district.
   const addr = await checkIndianAddress({ pin: f.get("pin"), state: f.get("state"), district: f.get("district") });
   if (!addr.ok) return { ok: false, message: `${addr.error} Go back to step 1 to fix it.` };
   const input = { ...parsed.data, state: addr.state, district: addr.district, pin: addr.pin };
   // One look per district: a school nearby already using this exact layout + palette means the new school picks another.
-  if (input.layout && input.palette) {
+  if (input.kind === "preschool" && input.preschool) {
+    const taken = await takenDesigns(createAdminClient(), { district: input.district ?? input.city, state: input.state });
+    if (taken.includes(preschoolKey(input.preschool))) return { ok: false, message: "A pre-school in your district already uses this design. Go back to step 2 and pick another." };
+  } else if (input.layout && input.palette) {
     const taken = await takenDesigns(createAdminClient(), { district: input.district ?? input.city, state: input.state });
     if (taken.includes(designKey(input.layout, input.palette))) return { ok: false, message: "A school in your district already uses this exact design. Go back to step 2 and pick another colour or layout." };
   }

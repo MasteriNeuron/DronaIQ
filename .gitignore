@@ -24,3 +24,7 @@ three.jpg
 DronaIQ Intelligence Mission Badge.png
 DronaIQ_logo.png
 demo
+
+# Python bytecode
+__pycache__/
+*.pyc

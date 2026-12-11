@@ -1,0 +1,15 @@
+.pz-e-block-builders{--c1:#2DA8FF;--c2:#FFC857;--c3:#3DCB7A;--c4:#FF5E7A;--s1:#EAF6FF;--s2:#FFF3D6;--s3:#E6F8EC;--s4:#FFE9EF;--fbg:#26324F;--kbg:#FFE9A8;--kfg:#5A3A00;--hd:#26324F;--ink:#26324F;--muted:#55607A;--soft:#EAF6FF;--hbg:#fff;--tc:#26324F;--tp:#55607A}.pz-e-block-builders .bb{background:#fff;position:sticky;top:0;z-index:70;box-shadow:0 8px 22px -16px rgba(0,0,0,.4)}.pz-e-block-builders .studs{height:14px;background:radial-gradient(circle at 16px 14px,#FF5E7A 0 7px,transparent 8px) 0 0/44px 14px,#FFF}.pz-e-block-builders .bb .wrap{display:flex;align-items:center;gap:16px;padding:8px 0 10px}.pz-e-block-builders .bnn{display:flex;align-items:center;gap:10px;margin-right:auto;font-family:var(--font-poppins),Poppins}.pz-e-block-builders .bnn svg{width:42px;height:42px}.pz-e-block-builders .bb nav{display:flex;gap:6px}.pz-e-block-builders .bb nav a{position:relative;padding:9px 16px;font-weight:800;font-size:.9rem;color:#fff;background:var(--b);border-radius:6px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}.pz-e-block-builders .bb nav a:hover{transform:translateY(-2px)}.pz-e-block-builders .bb nav a:nth-child(2),.pz-e-block-builders .bb nav a:nth-child(1){color:#26324F}@media(max-width:1000px){.pz-e-block-builders .bb nav{display:none}}
+.pz-e-block-builders .s425d49c{--b:#FF5E7A !important}
+.pz-e-block-builders .sbdadc85{--b:#FFC857 !important}
+.pz-e-block-builders .s1ed84b9{--b:#3DCB7A !important}
+.pz-e-block-builders .s0819c7c{--b:#2DA8FF !important}
+.pz-e-block-builders .s61ebb69{--b:#8E5CF7 !important}
+.pz-e-block-builders .sd0f7dca{--b:#FF9F1C !important}
+.pz-e-block-builders .s760b7c2{--sk:#FFF7E0,#FFF7E0 !important}
+.pz-e-block-builders .s3677ad2{background:var(--c2) !important}
+.pz-e-block-builders .s553a645{margin-top:14px !important}
+.pz-e-block-builders .s511cd16{padding-top:0 !important}
+.pz-e-block-builders .s9e3c4cc{margin-top:6px !important}
+.pz-e-block-builders .s5371db1{margin-top:10px !important}
+.pz-e-block-builders .s4eb23a8{color:#fff !important}
+.pz-e-block-builders .s8e86974{margin-bottom:16px !important}
