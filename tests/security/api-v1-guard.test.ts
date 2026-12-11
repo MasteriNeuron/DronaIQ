@@ -68,6 +68,10 @@ describe("every /api/v1 route is behind the canonical wrapper", () => {
         if (m[2] === "transport_compliance") {
           expect(r.rel, m[2]).toMatch(/^transport\//);
           expect(plugin!.tier, m[2]).toBe("addon");
+        } else if (m[2] === "aira_assistant") {
+          // Aira is a separately billed service (migration 048): its own routes check the add-on itself.
+          expect(r.rel, m[2]).toMatch(/^aira\//);
+          expect(plugin!.tier, m[2]).toBe("addon");
         } else {
           expect(plugin!.tier, m[2]).toBe("core");
         }

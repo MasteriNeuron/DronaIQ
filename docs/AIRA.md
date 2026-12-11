@@ -12,7 +12,7 @@ notices, safety settings and analytics; the layout and behaviour are the same ev
 | Avatars | Built-in SVGs (in code) or a validated upload ≤ 10 KB stored in the settings row | No extra requests, no external images |
 | Nightly chat backup | B2: `tenants/<school>/private/aira-chats/<day>.db.gz` | Off-server copy |
 
-The browser never chooses the school: website visitors are tied to the school of the site slug (Parent AI add-on only),
+The browser never chooses the school: website visitors are tied to the school of the site slug (only schools with the `aira_assistant` service, which the super admin switches on; migration 048),
 portal users to their verified membership. Chat files are opened only for a canonical school UUID.
 
 ## How an answer is made

@@ -2,7 +2,7 @@ import { tenantRoute } from "@/lib/api/v1";
 import { ApiError, json, readJson } from "@/lib/api/errors";
 import * as A from "@/lib/aira/admin";
 
-const P = "chatbot:admin", PLUGIN = "core.chatbot";
+const P = "chatbot:admin", PLUGIN = "aira_assistant";
 import { createRateLimiter } from "@/lib/security/rateLimiter";
 
 const limiter = createRateLimiter({ limit: 10, windowMs: 3600_000 });

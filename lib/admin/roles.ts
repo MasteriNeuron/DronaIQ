@@ -59,7 +59,7 @@ export function navFor(role: AdminRole): NavItem[] {
 export const MARKETPLACE_COPY: Record<PluginKey, string> = {
   website_core: "School website", cbse_disclosure: "CBSE Appendix IX disclosures", dpdp_vault: "DPDP consent vault", fee_recovery: "Fee recovery",
   whatsapp_hub: "WhatsApp Business hub", principal_pulse: "Principal Pulse", admission_crm: "Admission CRM", attendance_adms: "Biometric attendance (ADMS)",
-  tally_connector: "TallyPrime connector", transport_compliance: "Transport compliance", parent_ai: "Parent AI",
+  tally_connector: "TallyPrime connector", transport_compliance: "Transport compliance", parent_ai: "Parent AI", aira_assistant: "Aira school assistant",
   school_erp: "School ERP", ai_suite: "Institutional AI", ops_intelligence: "Campus early warnings", finance_intelligence: "Financial intelligence",
   academic_intelligence: "Academic intelligence",
 };

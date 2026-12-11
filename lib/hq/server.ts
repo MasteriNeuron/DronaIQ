@@ -10,6 +10,15 @@ export async function isPlatformAdminUser(userId: string): Promise<boolean> {
   return !error && data === true;
 }
 
+/**
+ * The super admin: a platform admin who may also grant separately billed services such as Aira. The database enforces
+ * the same rule (hq_set_plugin), so this only decides what HQ shows.
+ */
+export async function isSuperAdminUser(userId: string): Promise<boolean> {
+  const { data, error } = await createAdminClient().rpc("is_super_admin", { p_user_id: userId });
+  return !error && data === true;
+}
+
 /** Gate for every /hq page and action. Anyone else, including school principals and signed-out visitors, gets a bare 404. */
 export async function requirePlatformAdmin(): Promise<HqUser> {
   const supabase = await createSupabaseServerClient();

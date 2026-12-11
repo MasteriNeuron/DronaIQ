@@ -3,7 +3,7 @@ import { ApiError, json } from "@/lib/api/errors";
 import { createAdminClient } from "@/lib/supabase/admin";
 import * as A from "@/lib/aira/admin";
 
-const P = "chatbot:admin", PLUGIN = "core.chatbot";
+const P = "chatbot:admin", PLUGIN = "aira_assistant";
 
 /** Raw image bytes in the body (at most 10 KB); validated and, for SVG, rebuilt before saving. */
 export const POST = tenantRoute(P, PLUGIN, async ({ req, ctx }) => {

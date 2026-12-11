@@ -2,7 +2,7 @@ import { schoolSiteLabel } from "@/lib/seo/site";
 import type { Metadata } from "next";
 import { Badge, Card, PageHeader, inputCls, btnGhost } from "@/components/admin/ui";
 import { HqSchoolControls } from "@/components/admin/HqSchoolControls";
-import { requirePlatformAdmin } from "@/lib/hq/server";
+import { isSuperAdminUser, requirePlatformAdmin } from "@/lib/hq/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isPlanId, PLANS } from "@/lib/plans/catalog";
 
@@ -12,7 +12,8 @@ interface Row { id: string; slug: string; name: string; city: string | null; sta
 const TONE = { trial: "gold", active: "ok", suspended: "bad" } as const;
 
 export default async function HqSchools({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  await requirePlatformAdmin();
+  const admin = await requirePlatformAdmin();
+  const superAdmin = await isSuperAdminUser(admin.id);
   const q = ((await searchParams).q ?? "").slice(0, 60);
   const { data } = await createAdminClient().rpc("hq_schools", { p_search: q || null });
   const rows = (Array.isArray(data) ? data : []) as Row[];
@@ -33,7 +34,7 @@ export default async function HqSchools({ searchParams }: { searchParams: Promis
                   <span className="ml-auto flex items-center gap-2"><span className="text-xs text-adm-mute">{s.students} students · WA {s.wa_balance}</span><Badge tone={TONE[s.status as keyof typeof TONE] ?? "neutral"}>{s.status}</Badge></span>
                 </summary>
                 <p className="mt-2 text-xs text-adm-mute">{s.trial_ends ? `Entitlements run until ${s.trial_ends.slice(0, 10)}. ` : ""}Plan: {s.plan && isPlanId(s.plan) ? PLANS[s.plan].name : "none recorded"}. Enabled: {s.plugins.join(", ") || "none"}</p>
-                <div className="mt-3"><HqSchoolControls id={s.id} status={s.status} plugins={s.plugins} plan={s.plan} board={s.board} /></div>
+                <div className="mt-3"><HqSchoolControls id={s.id} status={s.status} plugins={s.plugins} plan={s.plan} board={s.board} superAdmin={superAdmin} /></div>
               </details>
             </Card>
           </li>

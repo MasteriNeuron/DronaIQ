@@ -6,7 +6,7 @@ import { publicConfig, resolveTheme, schoolPack } from "@/lib/aira/server";
 import { alternativeThemes } from "@/lib/aira/theme";
 
 /** The school's Aira as a website visitor would see it, answered in the browser from the school's public facts. */
-export const GET = tenantRoute("chatbot:admin", "core.chatbot", async ({ ctx }) => {
+export const GET = tenantRoute("chatbot:admin", "aira_assistant", async ({ ctx }) => {
   const db = createAdminClient();
   const tenant = await tenantById(ctx.tenantId);
   const entry = await schoolPack(ctx.tenantId, tenant?.name ?? "School", db);

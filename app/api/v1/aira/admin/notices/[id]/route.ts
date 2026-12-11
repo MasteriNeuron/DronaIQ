@@ -3,7 +3,7 @@ import { json, readJson } from "@/lib/api/errors";
 import { createAdminClient } from "@/lib/supabase/admin";
 import * as A from "@/lib/aira/admin";
 
-const P = "chatbot:admin", PLUGIN = "core.chatbot";
+const P = "chatbot:admin", PLUGIN = "aira_assistant";
 
 type Id = { id: string };
 export const PUT = tenantRoute<Id>(P, PLUGIN, async ({ req, ctx, params }) => { await A.updateNotice(createAdminClient(), ctx, params.id, await readJson(req)); return json({ ok: true }); });

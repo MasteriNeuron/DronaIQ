@@ -3,7 +3,10 @@
 The full design is in `docs/AIRA.md`. What a session needs first:
 
 - One assistant on school websites (`SiteFrame`, pre-school home pages, the old aurora design) and in the portals, for
-  schools with the Parent AI add-on. Mount with `components/aira/AiraMount.tsx` (pass the site palette so Aira matches
+  schools with the **`aira_assistant` add-on**: a separately billed service, priced by service, that only the super
+  admin (tcsshubham5@gmail.com, `platform_admins.is_super`) switches on in HQ; no plan contains it and applying a plan
+  never touches it (migration 048, enforced in `hq_set_plugin` / `hq_apply_plan`). Schools without it see a "separate
+  service" note on `/portal/principal/aira`. Mount with `components/aira/AiraMount.tsx` (pass the site palette so Aira matches
   the school; pre-schools pass `defaultStyle="playful"`). Other parts of a page open it with the `aira:open` event.
 - Answers come only from the school's own data: Aira settings and facts (admin page `/portal/principal/aira`), notices,
   calendar, knowledge base, the school profile and its published website blocks (`lib/aira/site-facts.ts`). It never
