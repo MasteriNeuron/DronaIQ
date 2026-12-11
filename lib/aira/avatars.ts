@@ -5,6 +5,8 @@
  * Served as data: URIs (allowed by the CSP's img-src), so there are no extra requests and no external images.
  */
 
+import { nameFaceByKey } from "./name-faces";
+
 export type AvatarGroup = "default" | "male" | "female" | "child";
 export interface AvatarDef { id: string; name: string; group: AvatarGroup; svg: string }
 
@@ -214,8 +216,10 @@ export function avatarDataUri(svgText: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svgText).replace(/%20/g, " ").replace(/%3D/g, "=").replace(/%3A/g, ":").replace(/%2F/g, "/")}`;
 }
 
-/** The avatar a school shows: its upload, its pick, or the DronaIQ default. */
+/** The avatar a school shows: its upload, its name face, its pick, or the DronaIQ default. */
 export function resolveAvatar(key: string | null | undefined, custom?: { mime: string; data: string } | null): string {
   if (key === "custom" && custom) return `data:${custom.mime};base64,${custom.data}`;
+  const face = key ? nameFaceByKey(key) : undefined;
+  if (face) return avatarDataUri(face.svg);
   return avatarDataUri((BY_ID.get(key ?? "") ?? DEFAULT).svg);
 }

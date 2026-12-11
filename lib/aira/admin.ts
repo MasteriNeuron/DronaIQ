@@ -6,6 +6,7 @@ import { writeCampusAuditLog, type CampusOpsActor } from "@/lib/modules/campus-o
 import { chatStore } from "./chat-store";
 import { FACT_TOPIC_IDS, LANGUAGE_CODES, NOTICE_CATEGORY_IDS, QUICK_ACTION_IDS } from "./catalog";
 import { validateAvatar } from "./avatar-upload";
+import { DEFAULT_NAME_FACE, isNameFaceKey } from "./name-faces";
 import { isAiraThemeId, suggestThemes, airaThemeById, alternativeThemes, type ThemeSuggestion } from "./theme";
 import { readWebsiteColors } from "./site-colors-fetch";
 import { DEFAULT_SETTINGS, enforceThreshold, invalidateSchool, loadSettings, schoolSettings, type AiraSettings } from "./server";
@@ -26,7 +27,7 @@ const httpsUrl = z.string().trim().url().refine((v) => v.startsWith("https://"),
 export const settingsSchema = z.object({
   enabled: z.boolean(), assistant_name: z.string().trim().min(1).max(40), tagline: z.string().trim().max(80), greeting: z.string().trim().max(60),
   intro: optional(z.string().trim().max(400)), visual_style: z.enum(["premium", "playful"]), persona: z.enum(["friendly", "professional", "playful", "calm"]),
-  avatar_style: z.enum(["male", "female", "child", "neutral"]), avatar_key: z.string().regex(/^(dronaiq|custom|[mfc](0[1-9]|10))$/),
+  avatar_style: z.enum(["male", "female", "child", "neutral"]), avatar_key: z.string().regex(/^(dronaiq|custom|[mfc](0[1-9]|10)|nf-[a-z]{2,12})$/).refine((k) => !k.startsWith("nf-") || isNameFaceKey(k), "Unknown name face"),
   theme_id: optional(z.string().refine(isAiraThemeId, "Pick one of the offered themes")), theme_mode: z.enum(["auto", "light", "dark"]),
   theme_source_url: optional(httpsUrl), quick_actions: z.array(z.enum(QUICK_ACTION_IDS as [string, ...string[]])).max(12),
   languages: z.array(z.enum(LANGUAGE_CODES as [string, ...string[]])).min(1).max(12), position: z.enum(["right", "left"]),
@@ -71,7 +72,7 @@ export async function uploadAvatar(db: SupabaseClient, a: Actor, bytes: Uint8Arr
 
 export async function resetAvatar(db: SupabaseClient, a: Actor) {
   const { error } = await db.from("school_assistant_settings")
-    .upsert({ tenant_id: a.tenantId, custom_avatar_mime: null, custom_avatar_data: null, avatar_key: "dronaiq", updated_by: a.userId }, { onConflict: "tenant_id" });
+    .upsert({ tenant_id: a.tenantId, custom_avatar_mime: null, custom_avatar_data: null, avatar_key: DEFAULT_NAME_FACE, updated_by: a.userId }, { onConflict: "tenant_id" });
   if (error) throw new ApiError(500, "server_error");
   await audit(db, a, "aira.avatar.reset", a.tenantId);
   invalidateSchool(a.tenantId);

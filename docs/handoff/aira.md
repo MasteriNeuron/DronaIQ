@@ -15,4 +15,7 @@ The full design is in `docs/AIRA.md`. What a session needs first:
   B2 by `app/api/cron/aira`. Supabase keeps settings, facts, safety rows and daily counts (migration 047).
 - AI wording is off by default; `AIRA_AI_MODE=rewrite` plus `DEEPSEEK_API_KEY` turns it on (costs per question).
 - `AIRA_VISITOR_SALT` must be set on the server. `AIRA_PREVIEW` must never be set in production.
+- Each school names its assistant: 295 curated names, each with its own robot face whose accessory matches the name's
+  meaning (`lib/aira/name-faces.ts`, avatar key `nf-<name>`, migration 049). New schools start as Vidya. "Aira" stays the
+  service's name in code, plans and HQ; visitors see the school's chosen name. The older 30 avatars still resolve.
 - The old website chatbot (`components/chatbot`, `/api/v1/chatbot/public/ask`) is superseded: build on Aira.

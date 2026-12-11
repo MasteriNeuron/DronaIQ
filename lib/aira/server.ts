@@ -14,6 +14,7 @@ import { moderationReply, screenMessage, type ModerationResult } from "./moderat
 import { HANDOVER_CONSENT, LANGUAGE_CODES, QUICK_ACTION_IDS, SAFETY_NOTICE, noticeCategoryLabel } from "./catalog";
 import { airaThemeById, airaThemeCss, themeForPalette, type AiraTheme } from "./theme";
 import { resolveAvatar } from "./avatars";
+import { DEFAULT_ASSISTANT_NAME, DEFAULT_NAME_FACE } from "./name-faces";
 import { keepsFacts, polish } from "./llm";
 import { factsFromSiteBlocks, type SiteBlockRow } from "./site-facts";
 
@@ -41,8 +42,8 @@ export interface AiraSettings {
   report_threshold: number; restriction_hours: number; notify_admins: boolean; retention_days: number; updated_at?: string;
 }
 export const DEFAULT_SETTINGS: Omit<AiraSettings, "tenant_id"> = {
-  enabled: true, assistant_name: "Aira", tagline: "Your School Assistant", greeting: "Namaste!", intro: null, visual_style: "premium",
-  persona: "friendly", avatar_style: "neutral", avatar_key: "dronaiq", custom_avatar_mime: null, custom_avatar_data: null,
+  enabled: true, assistant_name: DEFAULT_ASSISTANT_NAME, tagline: "Your School Assistant", greeting: "Namaste!", intro: null, visual_style: "premium",
+  persona: "friendly", avatar_style: "neutral", avatar_key: DEFAULT_NAME_FACE, custom_avatar_mime: null, custom_avatar_data: null,
   theme_id: null, theme_mode: "auto", theme_source_url: null, quick_actions: ["admissions", "programmes", "fees", "facilities", "location", "contact"],
   languages: ["en", "hi"], position: "right", widget_size: "standard", roundness: "round", motion: "full", operating_hours: null,
   handover_enabled: true, lead_capture_enabled: true, contact_phone: null, contact_phone_alt: null, contact_email: null,
