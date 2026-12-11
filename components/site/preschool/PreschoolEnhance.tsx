@@ -6,6 +6,15 @@ import { useEffect } from "react";
  * Small behaviours of the pre-school designs, added after the page renders: enquiry forms post to the school's
  * admissions inbox, and the designs with a shrinking header shrink it on scroll.
  */
+/**
+ * The class sent with an enquiry: the class name alone. Design dropdowns show "Nursery (3 years by 31 March)", but the
+ * admissions inbox takes a class name of up to 20 characters, so the age note is dropped.
+ */
+export function enquiryClass(raw: string | undefined): string {
+  const name = (raw ?? "").replace(/\s*\(.*$/, "").trim().slice(0, 20).trim();
+  return name || "Pre-school";
+}
+
 export function PreschoolEnhance({ slug, demo }: { slug: string | null; demo: boolean }) {
   useEffect(() => {
     const forms = Array.from(document.querySelectorAll<HTMLFormElement>("form[data-pz-enquiry]"));
@@ -18,7 +27,7 @@ export function PreschoolEnhance({ slug, demo }: { slug: string | null; demo: bo
       const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
       const body = {
         studentName: (data.studentName ?? "").trim(), guardianName: (data.guardianName ?? "").trim(), phone: (data.phone ?? "").trim(),
-        targetClass: (data.targetClass ?? "").trim() || "Pre-school", ...(data.message?.trim() ? { message: data.message.trim() } : {}),
+        targetClass: enquiryClass(data.targetClass), ...(data.message?.trim() ? { message: data.message.trim() } : {}),
         ...(data.email?.trim() ? { email: data.email.trim() } : {}), website: data.website ?? "",
       };
       const button = form.querySelector<HTMLButtonElement>("button[type=submit]");

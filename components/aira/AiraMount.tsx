@@ -22,10 +22,15 @@ export async function AiraStyles({ themes }: { themes: AiraTheme[] }) {
  * Puts Aira on a page. Website pages pass the school's site palette so Aira matches it unless the school picked
  * a theme; portal pages pass scope "portal". Never throws: if anything fails, the page simply has no chatbot.
  */
-export async function AiraMount(props: { tenantId: string; tenantSlug: string; schoolName: string; sitePaletteId?: string | null; siteDark?: boolean; scope?: "public" | "portal"; viewer?: Viewer }) {
+export async function AiraMount(props: {
+  tenantId: string; tenantSlug: string; schoolName: string; sitePaletteId?: string | null; siteDark?: boolean; scope?: "public" | "portal"; viewer?: Viewer;
+  /** The look to use until the school saves its own Aira settings (pre-schools start on "playful"). */
+  defaultStyle?: "premium" | "playful";
+}) {
   let config: AiraPublicConfig, theme: AiraTheme;
   try {
-    const entry = await schoolPack(props.tenantId, props.schoolName);
+    let entry = await schoolPack(props.tenantId, props.schoolName);
+    if (props.defaultStyle && !entry.settings.updated_at) entry = { ...entry, settings: { ...entry.settings, visual_style: props.defaultStyle } };
     if (!entry.settings.enabled) return null;
     theme = resolveTheme(entry.settings, props.sitePaletteId, props.siteDark);
     config = publicConfig(entry, props.tenantSlug, theme, props.scope ?? "public", props.viewer ?? "public");

@@ -5,6 +5,8 @@ import { PRESCHOOL_DESIGNS, PRESCHOOL_SHOWCASE, allowedPreschoolDesign } from "@
 import { LOADERS } from "@/lib/site/preschool/templates/registry";
 import { cssSafeUrl, fill, fillCss } from "@/lib/site/preschool/fill";
 import { contentFromBlocks, sampleContent, toValues } from "@/lib/site/preschool/content";
+import { enquiryClass } from "@/components/site/preschool/PreschoolEnhance";
+import { publicEnquiryInput } from "@/lib/public-site/data";
 
 const pub = (p: string) => join(process.cwd(), "public", p);
 
@@ -70,5 +72,31 @@ describe("pre-school designs", () => {
     expect(v["has.voices"]).toBeUndefined();
     expect(v["has.faq"]).toBeUndefined();
     expect(v["has.stats"]).toBeUndefined();
+  });
+
+  it("sends a class name the admissions inbox accepts, from every design's class choices", () => {
+    expect(enquiryClass("Nursery (3 years by 31 March)")).toBe("Nursery");
+    expect(enquiryClass("  ")).toBe("Pre-school");
+    expect(enquiryClass(undefined)).toBe("Pre-school");
+    const school = contentFromBlocks({ tenantId: "t", name: "Tiny Tots", city: "Indore", lang: "en", media: [], blocks: [
+      { id: "a", type: "admissions", variant: null, content: { eligibility: "Open", ageCriteria: [{ grade: "Pre-Nursery Junior", minAge: "2 years and 6 months by 31 March" }], steps: [], feeOverview: [], classesOpen: [], faq: [] } },
+    ] as never });
+    for (const label of [...school.ages, ...sampleContent().ages]) {
+      const ok = publicEnquiryInput.safeParse({ studentName: "Aarav", guardianName: "Rakesh Sharma", phone: "9876543210", targetClass: enquiryClass(label) });
+      expect(ok.success, label).toBe(true);
+    }
+  });
+
+  it("gives every design readable button colours and a matching Aira palette", async () => {
+    const { PRESCHOOL_COLOURS } = await import("@/lib/site/preschool/colours");
+    const { contrastOnWhite, nearestSitePalette, readableColour } = await import("@/lib/site/preschool/chrome");
+    const { ALL_PALETTE_SEEDS, buildPalette } = await import("@/lib/site/design");
+    const palettes = ALL_PALETTE_SEEDS.map(buildPalette);
+    for (const d of PRESCHOOL_DESIGNS) {
+      expect(PRESCHOOL_COLOURS[d.id], d.id).toMatch(/^#[0-9A-F]{6}$/);
+      expect(contrastOnWhite(readableColour(PRESCHOOL_COLOURS[d.id]!)), d.id).toBeGreaterThanOrEqual(4.5);
+      const id = nearestSitePalette(d.id, palettes);
+      expect(palettes.find((p) => p.id === id && !p.dark), d.id).toBeTruthy();
+    }
   });
 });

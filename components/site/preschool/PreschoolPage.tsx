@@ -12,12 +12,12 @@ export const PRESCHOOL_CSS_VERSION = "1";
  * kit); every value placed in it is escaped by fill(). Photo backgrounds go in a nonce'd style element because the
  * Content-Security-Policy blocks inline style attributes.
  */
-export async function PreschoolPage({ design, values, enquirySlug, demo }: { design: PreschoolDesign; values: Values; enquirySlug: string | null; demo: boolean }) {
+export async function PreschoolPage({ design, values, enquirySlug, demo, extraCss = "" }: { design: PreschoolDesign; values: Values; enquirySlug: string | null; demo: boolean; extraCss?: string }) {
   const load = LOADERS[design.id];
   if (!load) return null;
   const tpl = await load();
   const html = fill(tpl.html, values);
-  const css = fillCss(tpl.dynamicCss, values);
+  const css = fillCss(tpl.dynamicCss, values) + extraCss;
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const v = PRESCHOOL_CSS_VERSION;
   return (
