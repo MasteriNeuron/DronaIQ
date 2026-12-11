@@ -11,6 +11,7 @@ import { SitePreview } from "./SitePreview";
 import { siteHref } from "./types";
 import { AiraMount } from "@/components/aira/AiraMount";
 import { SectionMotion } from "@/components/site/sections/SectionMotion";
+import { SoftSwap } from "@/components/site/SoftSwap";
 import { ContactStudio, FooterStudio } from "@/components/site/sections/Studio";
 import type { BlockContent } from "@/lib/site/blocks";
 import type { SiteSections } from "@/lib/site/sections/catalog";
@@ -32,7 +33,7 @@ function sectionCss(s: SiteSections | undefined): string[] {
 }
 
 /** Bump when public/site-layouts/*.css change, so browsers fetch the new files. */
-const LAYOUT_CSS_VERSION = "13";
+const LAYOUT_CSS_VERSION = "14";
 /** Bump when public/site-sections/*.css change. */
 const SECTIONS_CSS_VERSION = "6";
 /** Bump when public/site-look/look.css changes. */
@@ -125,6 +126,7 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
       <main id="main">{children}</main>
       {sec?.contact ? <ContactStudio footer={footerContent} admissions={admissionsContent} design={sec.contact} env={site.env} /> : null}
       {sec?.foot && footerContent ? <FooterStudio footer={footerContent} header={site.env.headerContent} design={sec.foot} env={site.env} /> : chrome(site.footer)}
+      <SoftSwap />
       {site.env.sections?.nums || site.env.sections?.why || site.env.sections?.fac ? <SectionMotion /> : null}
       {site.previewEnabled && <SitePreview layoutId={layout.id} paletteId={palette.id} hindi={site.env.lang === "hi"} options={site.env.query} />}
       {/* Aira, the school assistant (Scholar Pro and Enterprise, or an add-on): matches this school's palette unless the school picked a theme */}

@@ -25,11 +25,11 @@ const EYE = ["M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .
 const TARGET = ["M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z", "M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12z", "M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"];
 const CHECK = ["M9 11l3 3L22 4", "M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"];
 
-/** A form that sends the visitor back to this page with one query value changed (no client script). */
+/** A form that sends the visitor back to this page with one query value changed; with scripts, SoftSwap swaps only the section. */
 function Pick({ env, name, hash, className, role, label, children }: { env: BlockEnv; name: string; hash: string; className: string; role?: string; label?: string; children: React.ReactNode }) {
   const keep = Object.entries(env.query).filter(([k, v]) => v && k !== name);
   return (
-    <form method="get" action={`${env.basePath}#${hash}`} className={className} role={role} aria-label={label}>
+    <form method="get" data-soft={name} action={`${env.basePath}#${hash}`} className={className} role={role} aria-label={label}>
       {keep.map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       {children}
     </form>
