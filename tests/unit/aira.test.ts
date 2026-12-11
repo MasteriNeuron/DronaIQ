@@ -166,3 +166,35 @@ describe("website colours", () => {
     expect(checkUrl("https://www.school.in/").hostname).toBe("www.school.in");
   });
 });
+
+describe("school profile contact fallback", () => {
+  it("normalises the phone formats schools type", async () => {
+    const { normalisePhone } = await import("@/lib/aira/server");
+    expect(normalisePhone("+91 141 400 0000")).toBe("+911414000000");
+    expect(normalisePhone("9876543210")).toBe("+919876543210");
+    expect(normalisePhone("098765 43210")).toBe("+919876543210");
+    expect(normalisePhone("call us")).toBeNull();
+  });
+});
+
+describe("facts from the school's published website", () => {
+  const blocks = [{ block_type: "admissions", content: {
+    steps: [{ en: "Submit the enquiry form", hi: "पूछताछ फ़ॉर्म भरें" }, { en: "Campus visit and counselling", hi: "परिसर भ्रमण" }],
+    ageCriteria: [{ grade: "Nursery", minAge: "3 years by 31 March" }], eligibility: { en: "Admissions for 2027–28 are open." },
+    feeOverview: [{ grade: "Nursery–V", fee: "₹ 9,500 / month" }], classesOpen: ["Nursery", "KG"] } },
+    { block_type: "academics", content: { stages: [{ label: { en: "Foundational (3–8 yrs)" }, grades: "Nursery – Class II" }] } },
+    { block_type: "principal_desk", content: { name: "Dr. Meera Sharma", title: "Principal" } }];
+  it("answers admissions, fees and age questions from the website when the school has typed nothing on the Aira page", async () => {
+    const { factsFromSiteBlocks } = await import("@/lib/aira/site-facts");
+    const facts = factsFromSiteBlocks(blocks, []);
+    const p: KnowledgePack = { ...pack, facts, notices: [], events: [] };
+    expect(ask("What are the admission steps?", "public", p).blocks[0]).toMatchObject({ type: "steps", items: ["Submit the enquiry form", "Campus visit and counselling"] });
+    expect(ask("What is the fee for nursery?", "public", p).text).toMatch(/9,500/);
+    expect(ask("minimum age for nursery", "public", p).text).toMatch(/3 years by 31 March/);
+    expect(ask("who is the principal", "public", p).text).toMatch(/Meera Sharma/);
+  });
+  it("lets the school's own Aira answers win over the website", async () => {
+    const { factsFromSiteBlocks } = await import("@/lib/aira/site-facts");
+    expect(factsFromSiteBlocks(blocks, [{ topic: "fees" }]).some((f) => f.topic === "fees")).toBe(false);
+  });
+});

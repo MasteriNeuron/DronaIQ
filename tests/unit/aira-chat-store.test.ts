@@ -41,7 +41,7 @@ describe("chat store", () => {
     for (const q of ["Swimming pool?", "swimming pool?", "Horse riding?"]) await chatStore.append(A, s.id, [{ session_id: s.id, role: "assistant", content: "I don't know", question: q, topic: "unknown", grounded: false, provider: "aira" }]);
     const u = await chatStore.unanswered(A, new Date(Date.now() - 60_000).toISOString());
     expect(u[0]).toMatchObject({ q: "swimming pool?", n: 2 });
-    expect(await chatStore.purge(A, 0)).toBeGreaterThan(0);
+    expect(await chatStore.purge(A, -1)).toBeGreaterThan(0); // cutoff a day in the future: everything is older
     expect((await chatStore.counts(A)).messages).toBe(0);
     expect((await chatStore.counts(B)).sessions).toBe(1); // another school's retention is its own
   });

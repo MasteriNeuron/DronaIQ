@@ -15,6 +15,7 @@ import { HANDOVER_CONSENT, LANGUAGE_CODES, QUICK_ACTION_IDS, SAFETY_NOTICE, noti
 import { airaThemeById, airaThemeCss, themeForPalette, type AiraTheme } from "./theme";
 import { resolveAvatar } from "./avatars";
 import { keepsFacts, polish } from "./llm";
+import { factsFromSiteBlocks, type SiteBlockRow } from "./site-facts";
 
 /**
  * Aira's server side: per-school caches, the ask pipeline, moderation workflow, handover and statistics.
@@ -83,16 +84,26 @@ function setBounded<K, V>(m: Map<K, V>, k: K, v: V, max: number) {
   while (m.size > max) m.delete(m.keys().next().value as K);
 }
 
-async function loadSettings(db: SupabaseClient, tenantId: string): Promise<AiraSettings> {
+export async function loadSettings(db: SupabaseClient, tenantId: string): Promise<AiraSettings> {
   const { data, error } = await db.from("school_assistant_settings").select("*").eq("tenant_id", tenantId).maybeSingle();
   if (error) throw new ApiError(500, "server_error");
   return { tenant_id: tenantId, ...DEFAULT_SETTINGS, ...(data ?? {}) } as AiraSettings;
 }
 
+/** "+91 141 400 0000", "9876543210" or "+919876543210" -> "+911414000000" / "+919876543210"; anything else -> null. */
+export function normalisePhone(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const d = raw.replace(/[^\d+]/g, "");
+  if (/^[6-9]\d{9}$/.test(d)) return `+91${d}`;
+  if (/^0\d{10}$/.test(d)) return `+91${d.slice(1)}`;
+  if (/^91\d{10}$/.test(d)) return `+${d}`;
+  return /^\+[1-9]\d{7,14}$/.test(d) ? d : null;
+}
+
 async function buildPack(db: SupabaseClient, tenantId: string, schoolName: string): Promise<PackEntry> {
   const nowIso = new Date().toISOString();
   const today = nowIso.slice(0, 10);
-  const [settings, facts, notices, events, chunks, restricted] = await Promise.all([
+  const [settings, facts, notices, events, chunks, restricted, tenantRow] = await Promise.all([
     loadSettings(db, tenantId),
     db.from("school_assistant_facts").select("id, topic, question, answer, question_hi, answer_hi, keywords, audience, link_url, sort_order")
       .eq("tenant_id", tenantId).eq("status", "active").order("sort_order").limit(1000),
@@ -102,12 +113,32 @@ async function buildPack(db: SupabaseClient, tenantId: string, schoolName: strin
     db.from("school_knowledge_chunks").select("id, audience, content, school_knowledge_docs!inner(title, category, status, expires_on)")
       .eq("tenant_id", tenantId).eq("school_knowledge_docs.status", "active").limit(600),
     db.from("chatbot_restrictions").select("id, subject_key, ends_at").eq("tenant_id", tenantId).eq("status", "active").gte("ends_at", nowIso).limit(5000),
+    db.from("tenants").select("brand_config").eq("id", tenantId).maybeSingle(),
   ]);
+  // what the school has already published on its website (admissions, academics, principal) is used too
+  const pages = await db.from("site_pages").select("id").eq("tenant_id", tenantId).eq("status", "published").limit(50);
+  const pageIds = ((pages.data ?? []) as { id: string }[]).map((p) => p.id);
+  const blocks = pageIds.length
+    ? await db.from("site_blocks").select("block_type, enabled, content").eq("tenant_id", tenantId).in("page_id", pageIds).in("block_type", ["admissions", "academics", "principal_desk"]).limit(50)
+    : { data: [] };
+  // Contact details typed on the Aira page win; otherwise Aira uses the ones already in the school profile.
+  const profile = ((tenantRow.data?.brand_config ?? {}) as { contact?: { phone?: string; email?: string; whatsapp?: string; address?: string; mapUrl?: string } }).contact ?? {};
+  const merged = {
+    ...settings,
+    contact_phone: settings.contact_phone ?? normalisePhone(profile.phone),
+    contact_email: settings.contact_email ?? (profile.email && /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(profile.email) ? profile.email : null),
+    contact_whatsapp: settings.contact_whatsapp ?? normalisePhone(profile.whatsapp),
+    contact_address: settings.contact_address ?? (profile.address ? profile.address.slice(0, 400) : null),
+    map_url: settings.map_url ?? (profile.mapUrl && /^https:\/\//.test(profile.mapUrl) ? profile.mapUrl : null),
+  };
   for (const r of [facts, notices, events, chunks]) if (r.error) throw new ApiError(500, "server_error");
   const pack: KnowledgePack = {
     tenantId, schoolName, assistantName: settings.assistant_name, handover: settings.handover_enabled, leadCapture: settings.lead_capture_enabled, builtAt: Date.now(),
-    contact: { phone: settings.contact_phone, phoneAlt: settings.contact_phone_alt, email: settings.contact_email, whatsapp: settings.contact_whatsapp, address: settings.contact_address, mapUrl: settings.map_url, hours: settings.operating_hours },
-    facts: (facts.data ?? []).map((f) => ({ ...f, keywords: (f.keywords as string[]) ?? [] })) as KnowledgePack["facts"],
+    contact: { phone: merged.contact_phone, phoneAlt: merged.contact_phone_alt, email: merged.contact_email, whatsapp: merged.contact_whatsapp, address: merged.contact_address, mapUrl: merged.map_url, hours: merged.operating_hours },
+    facts: [
+      ...((facts.data ?? []).map((f) => ({ ...f, keywords: (f.keywords as string[]) ?? [] })) as KnowledgePack["facts"]),
+      ...factsFromSiteBlocks((blocks.data ?? []) as SiteBlockRow[], (facts.data ?? []) as { topic: KnowledgePack["facts"][number]["topic"] }[]),
+    ],
     notices: (notices.data ?? []).filter((n) => n.show_in_assistant !== false && (!n.expires_at || n.expires_at > nowIso)) as KnowledgePack["notices"],
     events: (events.data ?? []) as KnowledgePack["events"],
     passages: (chunks.data ?? []).filter((c) => {
@@ -119,7 +150,7 @@ async function buildPack(db: SupabaseClient, tenantId: string, schoolName: strin
     }),
   };
   const paused = new Map(((restricted.data ?? []) as { id: string; subject_key: string; ends_at: string }[]).map((r) => [r.subject_key, { id: r.id, until: r.ends_at }]));
-  return { pack, index: buildIndex(pack), settings, at: Date.now(), restricted: paused };
+  return { pack, index: buildIndex(pack), settings: merged, at: Date.now(), restricted: paused };
 }
 
 /** The school's pack, built once and shared by concurrent requests (no thundering herd on a cold cache). */
