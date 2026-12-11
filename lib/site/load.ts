@@ -13,6 +13,7 @@ import { memo } from "./memo";
 import { buildJsonLd, canonicalOrigin, pagePath } from "@/lib/seo/site";
 import { resolveDesign, type Design } from "./design";
 import { readyHero } from "./heroes/catalog";
+import { parseHx } from "./heroes/studio";
 import { allowedPreschoolDesign, type PreschoolDesign } from "./preschool/catalog";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
@@ -79,7 +80,8 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
   const isPreschool = (ctx.tenant.brandConfig as { schoolKind?: string }).schoolKind === "preschool";
   const design = resolveDesign(canPreview && first(sp.layout) ? { layout: first(sp.layout), palette: first(sp.palette) } : brandDesign, theme);
   // The hero design is the school's own choice; sandbox schools may preview any built design with ?hero=.
-  const heroDesign = readyHero(canPreview && first(sp.hero) ? first(sp.hero) : brandDesign?.hero)?.id;
+  const heroPick = canPreview && first(sp.hero) ? first(sp.hero) : brandDesign?.hero;
+  const heroDesign = readyHero(heroPick)?.id ?? parseHx(heroPick)?.id;
   // Nav bar, buttons and the numbers / why-choose-us / facilities sections: the school's choice, previewable on sandbox schools.
   const sections = resolveSections(brandDesign, canPreview ? Object.fromEntries(SECTION_KEYS.map((k) => [k, first(sp[k])])) : {});
 

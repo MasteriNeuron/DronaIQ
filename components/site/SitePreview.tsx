@@ -5,6 +5,8 @@ import { BENTO_GRAPHICS, BENTO_KINDS, BENTO_LAYOUTS, BENTO_STYLES, BUTTON_STYLES
 import { ACCENT_COMBINATIONS, ACCENT_SETS, ACCENT_STRENGTHS, accentId, parseAccent, ALL_PALETTE_SEEDS, DESIGN_COMBINATIONS, LAB_PALETTE_SEEDS, LAYOUTS, PALETTE_COUNT, buildPalette, designStyle, layoutDef, type LayoutId } from "@/lib/site/design";
 import { LOOK_AXES, LOOK_KEYS } from "@/lib/site/look/parse";
 import { LOOK_PRESET_COUNT, lookPreset } from "@/lib/site/look/presets";
+import { READY_HEROES } from "@/lib/site/heroes/catalog";
+import { HX_BUTTONS, HX_FINISHES, HX_HIGHLIGHTS, HX_LAYOUTS, HX_OVERLAYS, parseHx } from "@/lib/site/heroes/studio";
 
 const EVERY_SEED = [...ALL_PALETTE_SEEDS, ...LAB_PALETTE_SEEDS];
 
@@ -18,6 +20,12 @@ const EVERY_SEED = [...ALL_PALETTE_SEEDS, ...LAB_PALETTE_SEEDS];
  */
 /** Query keys kept across every picker link, so choosing a palette never drops the hero or section designs. */
 const KEEP = ["hero", ...SECTION_KEYS] as const;
+
+/** A studio hero id with one of its options changed (each option is written out, so the choice survives defaults changing). */
+function hxId(c: NonNullable<ReturnType<typeof parseHx>>, ch: Partial<{ overlay: number; button: number; highlight: number }>): string {
+  const o = { overlay: c.overlay, button: c.button, highlight: c.highlight, ...ch };
+  return `hx-${c.layout.n}-${c.finish}-o${o.overlay + 1}-b${o.button + 1}-h${o.highlight + 1}`;
+}
 
 export function SitePreview({ layoutId, paletteId, hindi, options = {} }: { layoutId: LayoutId; paletteId: string; hindi: boolean; options?: Record<string, string | undefined> }) {
   const [current, setCurrent] = useState(paletteId);
@@ -48,6 +56,7 @@ export function SitePreview({ layoutId, paletteId, hindi, options = {} }: { layo
     window.location.assign(`?${q.toString()}`);
   };
   const nav = parseNav(options.nav);
+  const hx = parseHx(options.hero);
   const bento = (k: BentoKind) => {
     const d = parseBento(options[k]), id = (l: number, s: number, g: number) => `L${l}-S${s}-G${g}`;
     return (
@@ -142,6 +151,23 @@ export function SitePreview({ layoutId, paletteId, hindi, options = {} }: { layo
           <details className="mt-3">
             <summary className="cursor-pointer text-xs font-semibold text-primary">{LAB_PALETTE_SEEDS.length} more colour combinations</summary>
             <ul className="mt-2 grid grid-cols-5 gap-2">{LAB_PALETTE_SEEDS.map(labSwatch)}</ul>
+          </details>
+          <details className="mt-4" open={Boolean(options.hero)}>
+            <summary className="cursor-pointer text-xs font-semibold text-primary">Hero design ({HX_LAYOUTS.length * HX_FINISHES.length + READY_HEROES.length} designs)</summary>
+            <select className={sel} aria-label="Hero design" value={hx ? `hx-${hx.layout.n}-${hx.finish}` : options.hero ?? ""} onChange={(e) => setOption("hero", e.target.value)}>
+              <option value="">Layout default</option>
+              {HX_LAYOUTS.map((l) => (
+                <optgroup key={l.n} label={`${l.n}. ${l.name}`}>
+                  {HX_FINISHES.map((f, i) => <option key={i} value={`hx-${l.n}-${i}`}>{(l.n - 1) * HX_FINISHES.length + i + 1}. {l.name}, {f.toLowerCase()}</option>)}
+                </optgroup>
+              ))}
+              <optgroup label="More hero designs">{READY_HEROES.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</optgroup>
+            </select>
+            {hx ? <>
+              <select className={sel} aria-label="Photo overlay" value={hx.overlay} onChange={(e) => setOption("hero", hxId(hx, { overlay: Number(e.target.value) }))}>{HX_OVERLAYS.map((n, i) => <option key={n} value={i}>Overlay: {n}</option>)}</select>
+              <select className={sel} aria-label="Hero buttons" value={hx.button} onChange={(e) => setOption("hero", hxId(hx, { button: Number(e.target.value) }))}>{HX_BUTTONS.map((n, i) => <option key={n} value={i}>Buttons: {n}</option>)}</select>
+              <select className={sel} aria-label="Headline highlight" value={hx.highlight} onChange={(e) => setOption("hero", hxId(hx, { highlight: Number(e.target.value) }))}>{HX_HIGHLIGHTS.map((n, i) => <option key={n} value={i}>Highlight: {n}</option>)}</select>
+            </> : null}
           </details>
           <details className="mt-4">
             <summary className="cursor-pointer text-xs font-semibold text-primary">Look: card style, background, motion, fonts</summary>
