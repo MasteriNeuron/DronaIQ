@@ -72,7 +72,7 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
           <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-line px-3.5 py-2 text-sm font-semibold text-primary" aria-label={hi ? "मेनू" : "Menu"}>
             <span aria-hidden className="site-menu-bars" />{hi ? "मेनू" : "Menu"}
           </summary>
-          <div className="site-menu-panel absolute inset-x-0 top-full border-b border-line bg-bg px-4 pb-4 pt-2 shadow-lg">
+          <div className="site-mnav-panel absolute inset-x-0 top-full border-b border-line bg-bg px-4 pb-4 pt-2 shadow-lg">
             <ul className="divide-y divide-line">
               {c.nav.map((n, i) => (
                 <li key={i}><a className="block py-3 text-base font-medium text-fg" href={siteHref(env, safeHref(n.href))}>{t(n.label)}</a></li>

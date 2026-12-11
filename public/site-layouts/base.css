@@ -362,7 +362,8 @@
 .site-root .site-menu-bars { display: block; width: 16px; height: 2px; margin: 5px 0; border-radius: 2px; background: currentColor; box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor; }
 .site-root .site-menu[open] .site-menu-bars { box-shadow: none; transform: rotate(45deg); }
 .site-root .site-menu[open] .site-menu-bars::after { content: ""; display: block; width: 16px; height: 2px; border-radius: 2px; background: currentColor; transform: rotate(-90deg); }
-.site-root .site-menu-panel { max-height: calc(100dvh - 120px); overflow-y: auto; }
+/* Its own class name: "site-menu-panel" is the desktop drop-down of another layout (styles/themes.css), hidden until hover. */
+.site-root .site-mnav-panel { max-height: calc(100dvh - 120px); overflow-y: auto; }
 @media (min-width: 768px) { .site-root .site-menu { display: none; } }
 
 /* Sections fade in quickly and only a short way, starting just before they scroll in (Reveal early), so a long
