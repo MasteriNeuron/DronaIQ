@@ -1,0 +1,15 @@
+# Aira, the school assistant (short guide)
+
+The full design is in `docs/AIRA.md`. What a session needs first:
+
+- One assistant on school websites (`SiteFrame`, pre-school home pages, the old aurora design) and in the portals, for
+  schools with the Parent AI add-on. Mount with `components/aira/AiraMount.tsx` (pass the site palette so Aira matches
+  the school; pre-schools pass `defaultStyle="playful"`). Other parts of a page open it with the `aira:open` event.
+- Answers come only from the school's own data: Aira settings and facts (admin page `/portal/principal/aira`), notices,
+  calendar, knowledge base, the school profile and its published website blocks (`lib/aira/site-facts.ts`). It never
+  guesses: with no match it gives the contact details and a callback offer.
+- Chats are stored in one SQLite file per school on the server (`~/data/aira/schools/<id>.db`), backed up nightly to
+  B2 by `app/api/cron/aira`. Supabase keeps settings, facts, safety rows and daily counts (migration 047).
+- AI wording is off by default; `AIRA_AI_MODE=rewrite` plus `DEEPSEEK_API_KEY` turns it on (costs per question).
+- `AIRA_VISITOR_SALT` must be set on the server. `AIRA_PREVIEW` must never be set in production.
+- The old website chatbot (`components/chatbot`, `/api/v1/chatbot/public/ask`) is superseded: build on Aira.
