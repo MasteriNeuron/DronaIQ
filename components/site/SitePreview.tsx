@@ -1,8 +1,12 @@
 "use client";
 import { useEffect, useState, type MouseEvent } from "react";
 import { Palette as PaletteIcon } from "lucide-react";
-import { BENTO_GRAPHICS, BENTO_KINDS, BENTO_LAYOUTS, BENTO_STYLES, BUTTON_STYLES, NAV_COUNT, NAV_LAYOUTS, NAV_STYLES, SECTION_AXES, SECTION_KEYS, STUDIOS, parseBento, parseNav, parseSection, parseStudio, type BentoKind, type SectionKind, type StudioKind } from "@/lib/site/sections/catalog";
-import { ALL_PALETTE_SEEDS, DESIGN_COMBINATIONS, LAYOUTS, buildPalette, designStyle, layoutDef, type LayoutId } from "@/lib/site/design";
+import { BENTO_GRAPHICS, BENTO_KINDS, BENTO_LAYOUTS, BENTO_STYLES, BUTTON_STYLES, NAV_COUNT, NAV_LAYOUTS, NAV_STYLES, SECTION_AXES, SECTION_KEYS, STUDIOS, parseBento, parseNav, parseSection, parseStudio, parseTopbar, TOPBAR_TICKERS, TOPBAR_EFFECTS, type BentoKind, type SectionKind, type StudioKind } from "@/lib/site/sections/catalog";
+import { ACCENT_COMBINATIONS, ACCENT_SETS, ACCENT_STRENGTHS, accentId, parseAccent, ALL_PALETTE_SEEDS, DESIGN_COMBINATIONS, LAB_PALETTE_SEEDS, LAYOUTS, PALETTE_COUNT, buildPalette, designStyle, layoutDef, type LayoutId } from "@/lib/site/design";
+import { LOOK_AXES, LOOK_KEYS } from "@/lib/site/look/parse";
+import { LOOK_PRESET_COUNT, lookPreset } from "@/lib/site/look/presets";
+
+const EVERY_SEED = [...ALL_PALETTE_SEEDS, ...LAB_PALETTE_SEEDS];
 
 /**
  * The theme picker on sandbox schools (brand_config.allowThemePreview). Colours change instantly in the browser: the page-root
@@ -21,7 +25,7 @@ export function SitePreview({ layoutId, paletteId, hindi, options = {} }: { layo
   const [served, setServed] = useState(paletteId);
   if (served !== paletteId) { setServed(paletteId); setCurrent(paletteId); }
   const layout = layoutDef(layoutId);
-  const name = ALL_PALETTE_SEEDS.find((s) => s[0] === current)?.[1] ?? current;
+  const name = EVERY_SEED.find((s) => s[0] === current)?.[1] ?? current;
 
   // After the server renders a new layout or palette, its <style> already matches: drop any colours set here.
   useEffect(() => {
@@ -57,14 +61,17 @@ export function SitePreview({ layoutId, paletteId, hindi, options = {} }: { layo
       </div>
     );
   };
+  const tbId = (n: number, a: number, e: number) => (a === 1 && e === 1 ? `D${n}` : `D${n}-A${a}-E${e}`);
   const studio = (k: StudioKind) => {
-    const d = parseStudio(options[k]), st = STUDIOS[k];
+    const st = STUDIOS[k], d = k === "topbar" ? parseTopbar(options[k]) : parseStudio(options[k]);
     return (
       <div key={k} className="mt-3">
         <p className="text-[11px] font-semibold text-muted">{st.name} (60 designs)</p>
-        <select className={sel} aria-label={st.name} value={d?.n ?? ""} onChange={(e) => setOption(k, e.target.value ? `D${e.target.value}` : "")}>
+        <select className={sel} aria-label={st.name} value={d?.n ?? ""} onChange={(e) => setOption(k, e.target.value ? (k === "topbar" ? tbId(Number(e.target.value), d?.ticker ?? 1, d?.effect ?? 1) : `D${e.target.value}`) : "")}>
           <option value="">Off</option>{st.layouts.flatMap((l, i) => st.finishes.map((f, j) => <option key={`${i}-${j}`} value={i * 6 + j + 1}>{i * 6 + j + 1}. {l}, {f.toLowerCase()}</option>))}
         </select>
+        {k === "topbar" && d ? <><select className={sel} aria-label="Top bar ticker" value={d.ticker ?? 1} onChange={(e) => setOption(k, tbId(d.n, Number(e.target.value), d.effect ?? 1))}>{TOPBAR_TICKERS.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}</select>
+          <select className={sel} aria-label="Top bar effect" value={d.effect ?? 1} onChange={(e) => setOption(k, tbId(d.n, d.ticker ?? 1, Number(e.target.value)))}>{TOPBAR_EFFECTS.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}</select></> : null}
       </div>
     );
   };
@@ -85,7 +92,7 @@ export function SitePreview({ layoutId, paletteId, hindi, options = {} }: { layo
   };
 
   const pick = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
-    const seed = ALL_PALETTE_SEEDS.find((s) => s[0] === id);
+    const seed = EVERY_SEED.find((s) => s[0] === id);
     const root = document.querySelector<HTMLElement>(".site-root");
     if (!seed || !root || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
@@ -101,6 +108,17 @@ export function SitePreview({ layoutId, paletteId, hindi, options = {} }: { layo
         className={`sw-${id} block h-9 w-9 rounded-full ${id === current ? "ring-2 ring-accent ring-offset-2" : ""}`} />
     </li>
   );
+  /** Look Lab colours: drawn as SVG fills, so the page needs no swatch rule for each of them. */
+  const labSwatch = (seed: (typeof LAB_PALETTE_SEEDS)[number]) => {
+    const p = buildPalette(seed), id = seed[0];
+    return (
+      <li key={id}>
+        <a href={href(layoutId, id)} onClick={(e) => pick(e, id)} title={seed[1]} aria-label={seed[1]} aria-current={id === current || undefined} className={`block h-9 w-9 rounded-full ${id === current ? "ring-2 ring-accent ring-offset-2" : ""}`}>
+          <svg viewBox="0 0 20 20" className="h-9 w-9" aria-hidden><circle cx="10" cy="10" r="9.5" fill={p.primary} /><path d="M10 .5a9.5 9.5 0 0 1 0 19z" fill={p.accent} /><circle cx="10" cy="10" r="9.5" fill="none" stroke={p.line} /></svg>
+        </a>
+      </li>
+    );
+  };
 
   return (
     <nav aria-label="Theme preview" className="fixed bottom-16 right-3 z-50 md:bottom-5 md:left-5 md:right-auto">
@@ -109,7 +127,7 @@ export function SitePreview({ layoutId, paletteId, hindi, options = {} }: { layo
           <PaletteIcon className="h-5 w-5 text-accent md:h-4 md:w-4" aria-hidden /><span className="sr-only md:not-sr-only">{layout.name} · {name}</span>
         </summary>
         <div className="max-h-[70vh] w-80 overflow-y-auto border-t border-line p-3">
-          <p className="text-xs text-muted">{LAYOUTS.length} layouts × {ALL_PALETTE_SEEDS.length} colour palettes = {DESIGN_COMBINATIONS.toLocaleString("en-IN")} designs</p>
+          <p className="text-xs text-muted">{LAYOUTS.length} layouts × {PALETTE_COUNT} colour palettes = {DESIGN_COMBINATIONS.toLocaleString("en-IN")} designs</p>
           <p className="mt-3 text-xs font-semibold text-muted">Made for {layout.name}</p>
           <ul className="mt-2 grid grid-cols-5 gap-2">{layout.palettes.map((p) => swatch(p[0], p[1]))}</ul>
           <details className="mt-3">
@@ -121,6 +139,34 @@ export function SitePreview({ layoutId, paletteId, hindi, options = {} }: { layo
               </div>
             ))}
           </details>
+          <details className="mt-3">
+            <summary className="cursor-pointer text-xs font-semibold text-primary">{LAB_PALETTE_SEEDS.length} more colour combinations</summary>
+            <ul className="mt-2 grid grid-cols-5 gap-2">{LAB_PALETTE_SEEDS.map(labSwatch)}</ul>
+          </details>
+          <details className="mt-4">
+            <summary className="cursor-pointer text-xs font-semibold text-primary">Look: card style, background, motion, fonts</summary>
+            <div className="mt-2">
+              <p className="text-[11px] font-semibold text-muted">Ready-made looks ({LOOK_PRESET_COUNT}): style, colours, background, motion and fonts in one go</p>
+              <select className={sel} aria-label="Ready-made look" defaultValue="" onChange={(e) => {
+                const l = lookPreset(Number(e.target.value)); if (!l) return;
+                const q = new URLSearchParams(href(layoutId, l.palette).slice(1));
+                for (const k of LOOK_KEYS) { if (l[k]) q.set(k, l[k]); else q.delete(k); }
+                window.location.assign(`?${q.toString()}`);
+              }}>
+                <option value="">Choose a look…</option>{Array.from({ length: LOOK_PRESET_COUNT }, (_, i) => <option key={i} value={i + 1}>Look {i + 1}</option>)}
+              </select>
+              {LOOK_KEYS.map((k) => (
+                <div key={k} className="mt-3 first:mt-0">
+                  <p className="text-[11px] font-semibold text-muted">{LOOK_AXES[k].name} ({LOOK_AXES[k].names.length})</p>
+                  <select className={sel} aria-label={LOOK_AXES[k].name} value={options[k] ?? ""} onChange={(e) => setOption(k, e.target.value)}>
+                    <option value="">Layout default</option>{LOOK_AXES[k].names.map((n, i) => <option key={`${i}-${n}`} value={i + 1}>{i + 1}. {n}</option>)}
+                  </select>
+                </div>
+              ))}
+            </div>
+          </details>
+          <p className="mt-4 text-[11px] font-semibold text-muted">Accent colours ({ACCENT_COMBINATIONS} sets)</p>
+          {accentSelects(options.acc ?? "", (v) => setOption("acc", v), sel)}
           <details className="mt-4">
             <summary className="cursor-pointer text-xs font-semibold text-primary">Nav bar, buttons and sections</summary>
             <div className="mt-2">
@@ -153,4 +199,17 @@ export function SitePreview({ layoutId, paletteId, hindi, options = {} }: { layo
       </details>
     </nav>
   );
+}
+
+/** Accent colours: a family (or off) and a strength. "" = the default (Classic pastels, Subtle). */
+function accentSelects(value: string, onChange: (v: string) => void, sel: string) {
+  const a = parseAccent(value || "subtle");
+  const fam = a === "off" ? "off" : a ? String(a.set) : "0", str = a && a !== "off" ? a.strength : 2;
+  const put = (f: string, st: number) => onChange(f === "off" ? "off" : f === "0" && st === 2 ? "" : accentId({ set: Number(f), strength: st }));
+  return <>
+    <select className={sel} aria-label="Accent colour family" value={fam} onChange={(e) => put(e.target.value, str)}>
+      <option value="off">Off: palette colours only</option>{ACCENT_SETS.map((x, i) => <option key={x[0]} value={String(i)}>{i + 1}. {x[1]}{i === 0 ? " (default)" : ""}</option>)}
+    </select>
+    {fam !== "off" ? <select className={sel} aria-label="Accent strength" value={str} onChange={(e) => put(fam, Number(e.target.value))}>{ACCENT_STRENGTHS.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}</select> : null}
+  </>;
 }

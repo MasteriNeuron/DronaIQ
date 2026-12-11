@@ -50,6 +50,11 @@ const nextConfig: NextConfig = {
       // a style change ships under a new ?v. Photos and logos are not versioned: a week, then refresh in the background.
       { source: "/site-layouts/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/magazine/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // Section and Look stylesheets are also always linked with ?v=N. The self-hosted Look fonts are named by family and
+      // weight and only change when the font list is regenerated: a month, then refresh in the background.
+      { source: "/site-sections/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/site-look/look.css", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/site-look/fonts/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=31536000" }] },
       { source: "/photos/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
       { source: "/brand/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
       // The gate scan page may use the phone camera; every other page keeps the camera off. A later rule for the same header key wins.

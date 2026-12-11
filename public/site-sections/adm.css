@@ -23,7 +23,7 @@
 .dq-adm .btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .dq-adm .t>*{position:relative;z-index:1}
 .dq-adm .ic{position:absolute!important;z-index:0!important;right:-14px;bottom:-14px;width:104px;height:104px;fill:none;stroke:currentColor;stroke-width:1.2;opacity:.13;pointer-events:none}
-.dq-adm{min-height:100vh}
+.dq-adm{}
 .dq-adm .wrap{position:relative;z-index:1}
 .dq-adm .bg{position:absolute;inset:0;pointer-events:none;--x:color-mix(in srgb,var(--pri) 45%,transparent);--y:color-mix(in srgb,var(--acc) 65%,transparent)}
 .dq-adm[data-gfx="1"] .bg{background:radial-gradient(40% 45% at 12% 20%,var(--x),transparent),radial-gradient(40% 50% at 88% 35%,var(--y),transparent),radial-gradient(45% 40% at 45% 95%,var(--x),transparent)}
@@ -37,7 +37,7 @@
 .dq-adm[data-sty="2"] .a{background:color-mix(in srgb,var(--acc) 80%,transparent)}
 .dq-adm[data-sty="2"] .s{background:color-mix(in srgb,var(--pop) 80%,transparent)}
 .dq-adm[data-sty="3"] .t{border:0;box-shadow:9px 9px 20px color-mix(in srgb,var(--bg) 72%,#000),-9px -9px 20px color-mix(in srgb,var(--bg) 88%,#fff)}
-.dq-adm[data-sty="3"] .t:not(.p,.dq-adm .a,.dq-adm .s){background:var(--bg)}
+.dq-adm[data-sty="3"] .t:not(.p,.a,.s){background:var(--bg)}
 .dq-adm[data-sty="4"] .t{border:0;border-radius:36px;box-shadow:inset -7px -7px 14px #0002,inset 7px 7px 14px #fff5,0 18px 30px -18px #0008}
 .dq-adm[data-sty="5"] .t{border:2.5px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 var(--ink)}
 .dq-adm[data-sty="6"] .t{border:0}

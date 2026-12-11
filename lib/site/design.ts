@@ -7,6 +7,7 @@
  * (tests/site-design.test.ts): body text, headings, muted text, button labels and accent text all meet WCAG AA.
  */
 import { contrast, fillWithLabel, hueGap, hueSat, inkOn, isDark, luminance, mix, withAlpha } from "./color";
+import { LAB_SEEDS } from "./look/labSeeds";
 
 export type LayoutId =
   | "aurora" | "heritage" | "bloom" | "clarity" | "prestige" | "campus"
@@ -14,7 +15,7 @@ export type LayoutId =
 
 /** [id, name, primary, accent, secondary, background] */
 /** [id, name, primary, accent, secondary, page background, optional display typeface that came with the palette's source design]. */
-type PaletteSeed = readonly [string, string, string, string, string, string] | readonly [string, string, string, string, string, string, FontKey];
+export type PaletteSeed = readonly [string, string, string, string, string, string] | readonly [string, string, string, string, string, string, FontKey];
 
 export interface LayoutDef {
   id: LayoutId;
@@ -334,17 +335,20 @@ export function buildPalette(seed: PaletteSeed): Palette {
   };
 }
 
+/** The Look Lab colours (lib/site/look): only those that read well at WCAG AA (see paletteProblems) are offered. Their ids stay the same (lab-<n>) whatever the filter drops. */
+export const LAB_PALETTE_SEEDS: readonly PaletteSeed[] = LAB_SEEDS.filter((s) => paletteProblems(buildPalette(s)).length === 0);
+
 export const palettesFor = (layout: LayoutId): Palette[] => layoutDef(layout).palettes.map(buildPalette);
 
 /** Every palette, from every layout. Each one is built to read well (see paletteProblems), so it can pair with any layout. */
 export const ALL_PALETTE_SEEDS: readonly PaletteSeed[] = LAYOUTS.flatMap((l) => l.palettes);
-const SEED_BY_ID = new Map(ALL_PALETTE_SEEDS.map((s) => [s[0], s]));
+const SEED_BY_ID = new Map([...ALL_PALETTE_SEEDS, ...LAB_PALETTE_SEEDS].map((s) => [s[0], s]));
 export const isPaletteId = (v: unknown): v is string => typeof v === "string" && SEED_BY_ID.has(v);
 export const paletteById = (id: string): Palette | undefined => { const s = SEED_BY_ID.get(id); return s ? buildPalette(s) : undefined; };
 
 /** The honest counts used on marketing pages: 12 layouts, 147 palettes, every pairing allowed. */
 export const LAYOUT_COUNT = LAYOUTS.length;
-export const PALETTE_COUNT = ALL_PALETTE_SEEDS.length;
+export const PALETTE_COUNT = ALL_PALETTE_SEEDS.length + LAB_PALETTE_SEEDS.length;
 export const DESIGN_COMBINATIONS = LAYOUT_COUNT * PALETTE_COUNT;
 
 export interface Design { layout: LayoutDef; palette: Palette }
@@ -382,6 +386,74 @@ export function designStyle({ layout, palette: p }: Design): Record<string, stri
     "--site-numerals": (p.display ?? layout.display).includes("--font-cormorant") ? layout.body : (p.display ?? layout.display),
     "color-scheme": p.dark ? "dark" : "light",
   };
+}
+
+/**
+ * Soft accent colours (the "Accent colours" option): 42 colour families × 5 strengths = 210 combinations. Every family
+ * keeps the same roles, so a category keeps its meaning: p pink (holidays), g green (admissions), y yellow (exams),
+ * b blue, l lilac (events), o gold (fees, toppers). A family shifts the hue, saturation and lightness of those roles and
+ * nudges them towards the school's primary, so they belong to its palette. Every tone is drawn behind the palette's own
+ * text and is reduced until that text stays readable (tests/site-look.test.ts checks all palettes and combinations).
+ */
+const ROLE_HUES = { p: 342, g: 145, y: 46, b: 212, l: 262, o: 36 } as const;
+export type ToneKey = keyof typeof ROLE_HUES;
+/** [id, name, hue shift, saturation %, lightness %, pull towards the school's primary]. */
+export const ACCENT_SETS: readonly (readonly [string, string, number, number, number, number])[] = [
+  ["classic", "Classic pastels", 0, 70, 78, 0.12], ["macaron", "Macaron", 4, 78, 82, 0.08], ["sorbet", "Sorbet", 8, 85, 76, 0.06],
+  ["mist", "Morning mist", -6, 34, 80, 0.16], ["botanical", "Botanical", -10, 40, 72, 0.1], ["candy", "Candy", 6, 92, 80, 0.04],
+  ["heritage", "Indian heritage", 10, 58, 72, 0.12], ["marigold", "Marigold garden", 14, 78, 74, 0.08], ["lotus", "Lotus pond", -4, 60, 80, 0.14],
+  ["peacock", "Peacock", -14, 62, 70, 0.1], ["monsoon", "Monsoon", -18, 46, 74, 0.14], ["jasmine", "Jasmine", 2, 48, 86, 0.1],
+  ["mango", "Mango lassi", 16, 82, 76, 0.06], ["chai", "Masala chai", 18, 42, 72, 0.12], ["kesar", "Kesar", 20, 76, 74, 0.08],
+  ["neem", "Neem", -8, 38, 70, 0.12], ["sandal", "Sandalwood", 16, 36, 78, 0.12], ["indigo", "Indigo dye", -20, 50, 76, 0.16],
+  ["holi", "Holi", 4, 88, 74, 0.04], ["diya", "Diya glow", 22, 70, 76, 0.1], ["rangoli", "Rangoli", 8, 80, 72, 0.06],
+  ["sea", "Sea breeze", -16, 56, 80, 0.12], ["meadow", "Meadow", -12, 54, 76, 0.1], ["blossom", "Spring blossom", 6, 66, 84, 0.08],
+  ["autumn", "Autumn", 18, 56, 70, 0.1], ["winter", "Winter frost", -24, 30, 84, 0.16], ["sunrise", "Sunrise", 12, 84, 78, 0.06],
+  ["dusk", "Dusk", -2, 44, 72, 0.18], ["citrus", "Citrus", 10, 90, 78, 0.04], ["berry", "Berry", -6, 60, 74, 0.1],
+  ["sage", "Sage and clay", 6, 28, 74, 0.12], ["porcelain", "Porcelain", -10, 26, 86, 0.14], ["paper", "Craft paper", 14, 30, 80, 0.1],
+  ["crayon", "Crayon box", 2, 74, 72, 0.06], ["chalk", "Chalkboard", -8, 22, 78, 0.14], ["library", "Library", 12, 34, 74, 0.16],
+  ["playground", "Playground", 0, 86, 74, 0.04], ["science", "Science lab", -22, 52, 78, 0.12], ["art", "Art room", 10, 72, 78, 0.06],
+  ["royal", "Royal", -4, 52, 74, 0.2], ["earth", "Earth", 16, 40, 70, 0.12], ["ocean", "Deep ocean", -20, 58, 74, 0.16],
+];
+export const ACCENT_STRENGTHS = ["Whisper", "Subtle", "Soft", "Lively, with section bands", "Bold, with section bands"] as const;
+const STRENGTH = [0.14, 0.24, 0.3, 0.36, 0.46];
+export interface AccentChoiceParsed { set: number; strength: number }
+/** "off", "<family>-<1..5>", or the first names "subtle" and "lively". Unknown values give undefined. */
+export function parseAccent(v: unknown): AccentChoiceParsed | "off" | undefined {
+  if (v === "off") return "off";
+  if (v === "subtle") return { set: 0, strength: 2 };
+  if (v === "lively") return { set: 0, strength: 4 };
+  const m = typeof v === "string" ? /^([a-z]+)-([1-5])$/.exec(v) : null;
+  const set = m ? ACCENT_SETS.findIndex((x) => x[0] === m[1]) : -1;
+  return m && set >= 0 ? { set, strength: Number(m[2]) } : undefined;
+}
+export const accentId = (a: AccentChoiceParsed) => `${ACCENT_SETS[a.set]![0]}-${a.strength}`;
+export const ACCENT_COMBINATIONS = ACCENT_SETS.length * ACCENT_STRENGTHS.length;
+
+function hsl(h: number, s: number, l: number): string {
+  s /= 100; l /= 100;
+  const f = (n: number) => { const k = (n + h / 30) % 12; return l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  return rgbToHexStr(f(0), f(8), f(4));
+}
+function rgbToHexStr(r: number, g: number, b: number): string { return "#" + [r, g, b].map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("").toUpperCase(); }
+
+export function softTones(p: Palette, a: AccentChoiceParsed): Record<ToneKey, { bg: string; line: string; paper: string }> {
+  const [, , shift, sat, light, pull] = ACCENT_SETS[a.set] ?? ACCENT_SETS[0]!;
+  const out = {} as Record<ToneKey, { bg: string; line: string; paper: string }>;
+  for (const [k, h] of Object.entries(ROLE_HUES) as [ToneKey, number][]) {
+    const hue = mix(hsl((h + shift + 360) % 360, sat, light), p.primary, pull);
+    let t = (p.dark ? 0.85 : 1) * (STRENGTH[a.strength - 1] ?? 0.24);
+    let bg = mix(p.surface, hue, t);
+    while (contrast(p.fg, bg) < 7 && t > 0.06) { t -= 0.03; bg = mix(p.surface, hue, t); }
+    // paper: a light sticky-note colour (pinboard layouts), always under dark ink #10131C.
+    out[k] = { bg, line: mix(p.surface, hue, p.dark ? 0.55 : 0.7), paper: mix("#FFFFFF", hue, 0.36 + 0.05 * a.strength) };
+  }
+  return out;
+}
+/** Two faint page bands behind every other section (strengths 4 and 5). */
+export function softBands(p: Palette, a: AccentChoiceParsed): [string, string] {
+  const [, , shift, sat, light] = ACCENT_SETS[a.set] ?? ACCENT_SETS[0]!;
+  const w = (p.dark ? 0.05 : 0.08) + (a.strength === 5 ? 0.03 : 0);
+  return [mix(p.bg, hsl(ROLE_HUES.y + shift, sat, light), w), mix(p.bg, hsl(ROLE_HUES.g + shift, sat, light), w)];
 }
 
 /** A quick check used by tests and the picker: does every role read at WCAG AA? */

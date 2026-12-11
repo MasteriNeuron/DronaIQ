@@ -3,7 +3,9 @@ import { isPremiumPalette } from "@/lib/site/premium";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ExternalLink } from "lucide-react";
-import { ALL_PALETTE_SEEDS, LAYOUTS, PALETTE_COUNT, buildPalette, layoutDef, type LayoutId } from "@/lib/site/design";
+import { ALL_PALETTE_SEEDS, LAB_PALETTE_SEEDS, LAYOUTS, PALETTE_COUNT, buildPalette, layoutDef, type LayoutId } from "@/lib/site/design";
+
+const EVERY_SEED = [...ALL_PALETTE_SEEDS, ...LAB_PALETTE_SEEDS];
 
 const key = (l: string, p: string) => `${l}:${p}`;
 
@@ -33,11 +35,11 @@ export function LookPicker({ layout, palette, district, state, onChange }: {
   const isTaken = (l: string, p: string) => taken.includes(key(l, p));
   const firstFree = (l: string) => layoutDef(l as LayoutId).palettes.find((p) => !isTaken(l, p[0]))?.[0] ?? layoutDef(l as LayoutId).palettes[0]![0];
   const pickLayout = (l: string) => onChange({ layout: l, palette: isTaken(l, palette) || !layoutDef(l as LayoutId).palettes.some((p) => p[0] === palette) ? firstFree(l) : palette });
-  const paletteName = ALL_PALETTE_SEEDS.find((s) => s[0] === palette)?.[1] ?? palette;
+  const paletteName = EVERY_SEED.find((s) => s[0] === palette)?.[1] ?? palette;
   const chosenTaken = isTaken(layout, palette);
 
   const swatch = (id: string, name: string) => {
-    const p = buildPalette(ALL_PALETTE_SEEDS.find((s) => s[0] === id)!);
+    const p = buildPalette(EVERY_SEED.find((s) => s[0] === id)!);
     const off = isTaken(layout, id);
     const premium = isPremiumPalette(id);
     const label = `${name}${premium ? " (premium)" : ""}`;
@@ -84,6 +86,10 @@ export function LookPicker({ layout, palette, district, state, onChange }: {
               <ul role="radiogroup" aria-label={`Colours made for ${l.name}`} className="mt-1.5 flex flex-wrap gap-2">{l.palettes.map((p) => swatch(p[0], p[1]))}</ul>
             </div>
           ))}
+          <div>
+            <p className="text-xs text-adm-mute">{LAB_PALETTE_SEEDS.length} more colour combinations</p>
+            <ul role="radiogroup" aria-label="More colour combinations" className="mt-1.5 flex flex-wrap gap-2">{LAB_PALETTE_SEEDS.map((p) => swatch(p[0], p[1]))}</ul>
+          </div>
         </div>
       ) : null}
 

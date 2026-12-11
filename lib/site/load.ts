@@ -103,7 +103,7 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
 
   const brand = ctx.tenant.brandConfig as { contact?: { whatsapp?: string } };
   const query: Record<string, string | undefined> = {};
-  for (const k of ["lang", "stage", "category", "class", "theme", "layout", "palette", "hero", "design", ...SECTION_KEYS]) query[k] = first(sp[k]);
+  for (const k of ["lang", "stage", "category", "class", "album", "theme", "layout", "palette", "hero", "design", ...SECTION_KEYS]) query[k] = first(sp[k]);
   const origin = canonicalOrigin(ctx.tenant, process.env.PLATFORM_ROOT_DOMAIN ?? "dronaiq.in");
   const innerPath = isDisclosure ? "/mandatory-public-disclosure" : pagePath(pageSlug);
   const path = mount.prefix ? (innerPath === "/" ? mount.prefix : `${mount.prefix}${innerPath}`) : innerPath;

@@ -15,7 +15,7 @@ export function DesignForm({ initial }: { initial: { layout: string; palette: st
       <input type="hidden" name="palette" value={look.palette} />
       {(Object.keys(sec) as (keyof SectionChoices)[]).map((k) => <input key={k} type="hidden" name={k} value={sec[k]} />)}
       <LookPicker layout={look.layout} palette={look.palette} district="" state="" onChange={setLook} />
-      <SectionPicker value={sec} layout={look.layout} palette={look.palette} onChange={setSec} />
+      <SectionPicker value={sec} layout={look.layout} palette={look.palette} onChange={setSec} onPalette={(palette) => setLook((l) => ({ ...l, palette }))} />
     </ActionForm>
   );
 }

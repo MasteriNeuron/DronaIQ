@@ -5,6 +5,7 @@ import { safeHref, whatsappLink } from "@/lib/security/safeHref";
 import { SITE_URL } from "@/lib/marketing/site";
 import { BookOpen, Bell, FileText, Mail, Search, UserPlus, Home, type LucideIcon } from "lucide-react";
 import { qs, siteHref, type BlockEnv } from "../types";
+import { TopbarStudio } from "../sections/Studio2";
 
 /** Icons for the "Icon + label" nav bar, picked from what each link is about. */
 const NAV_ICON: [RegExp, LucideIcon][] = [[/academ|curric|class/i, BookOpen], [/admiss|apply|enrol/i, UserPlus], [/notice|news|event/i, Bell], [/disclos|document|policy/i, FileText], [/contact|reach|visit/i, Mail]];
@@ -24,7 +25,8 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/95 backdrop-blur" data-nav-layout={env.sections?.nav?.layout} data-nav-style={env.sections?.nav?.style}>
       <a href="#main" className="skip-link">Skip to content</a>
-      {c.utility && (
+      {c.utility && env.sections?.topbar ? <TopbarStudio c={c} design={env.sections.topbar} env={env} /> : null}
+      {c.utility && !env.sections?.topbar && (
         <div className="bg-primary text-on-primary text-xs sm:text-sm" role="region" aria-label="Utility and compliance">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-1.5">
             {ticker.length > 0 && (

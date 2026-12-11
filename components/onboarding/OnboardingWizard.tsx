@@ -147,7 +147,7 @@ export function OnboardingWizard({ initialName, askContact }: { initialName: str
             <>
               <p className="mt-1 text-sm text-adm-mute">{LAYOUT_COUNT} layouts and {PALETTE_COUNT} colour palettes. Take your time: open any look as a full website before you choose. You can change it later.</p>
               <LookPicker layout={v.layout} palette={v.palette} district={v.district || v.city} state={v.state} onChange={(d) => setV((p) => ({ ...p, ...d }))} />
-              <SectionPicker value={v} layout={v.layout} palette={v.palette} onChange={(d) => setV((p) => ({ ...p, ...d }))} />
+              <SectionPicker value={v} layout={v.layout} palette={v.palette} onChange={(d) => setV((p) => ({ ...p, ...d }))} onPalette={(palette) => setV((p) => ({ ...p, palette }))} />
             </>
           )}
           <div className="mt-6 flex gap-3"><button type="button" onClick={() => setStep(1)} className="rounded-lg border border-adm-line px-5 py-2.5 text-sm">Back</button><button type="button" onClick={() => setStep(3)} className="rounded-lg bg-adm-navy px-5 py-2.5 text-sm font-semibold text-white">Continue</button></div>

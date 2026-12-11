@@ -10,11 +10,13 @@ import type { BlockEnv } from "../types";
 type Photo = { id: string; url: string; alt: string; caption?: string };
 
 /** DPDP-safe: library items that fail the consent guard are dropped here even if a bad row reached this component. */
-export function GalleryBlock({ c, env }: { c: BlockContent<"gallery">; env: BlockEnv }) {
+export function GalleryBlock({ c, env, withoutPhotos = false }: { c: BlockContent<"gallery">; env: BlockEnv; withoutPhotos?: boolean }) {
   const library: Photo[] = selectGalleryItems(env.media, env.tenantId).map(({ m, url }) => ({ id: m.id, url, alt: m.altText, caption: m.caption ?? undefined }));
   const picked: Photo[] = c.photos.flatMap((p, i) => { const url = siteImageUrl(env.tenantId, p.key); return url ? [{ id: `p${i}`, url, alt: p.alt, caption: p.caption }] : []; });
   const photos = [...picked, ...library].slice(0, 16);
   if (photos.length === 0 && c.facilities.length === 0) return null;
+  // a gallery design draws the photos itself (components/site/sections/Studio2.tsx); keep only the video link and the facilities
+  if (withoutPhotos && photos.length >= 3 && !c.videoUrl && (c.facilities.length === 0 || (env.sections?.fac && c.facilities.length >= 3))) return null;
   const hi = env.lang === "hi";
   const tile = (p: Photo, hidden: boolean) => (
     <li key={(hidden ? "d" : "") + p.id} className="site-reel-tile" aria-hidden={hidden || undefined}>
@@ -23,8 +25,8 @@ export function GalleryBlock({ c, env }: { c: BlockContent<"gallery">; env: Bloc
     </li>
   );
   return (
-    <section id="gallery" className="site-life" aria-labelledby="gal-h">
-      <div className="site-section-head">
+    <section id={withoutPhotos && photos.length >= 3 ? "gallery-extras" : "gallery"} className="site-life" aria-labelledby="gal-h">
+      {withoutPhotos && photos.length >= 3 ? null : <div className="site-section-head">
         <p className="site-kicker">{hi ? "हमारा परिसर" : "Our campus"}</p>
         <h2 id="gal-h">{tr(c.heading, env.lang) || (hi ? "विद्यालय जीवन" : "Life at school")}</h2>
         {photos.length > 2 && (
@@ -33,7 +35,7 @@ export function GalleryBlock({ c, env }: { c: BlockContent<"gallery">; env: Bloc
             <Pause className="site-pause-off" aria-hidden /><Play className="site-pause-on" aria-hidden />
           </label>
         )}
-      </div>
+      </div>}
       {c.videoUrl && (
         <a href={c.videoUrl} target="_blank" rel="noopener noreferrer" className="site-video">
           {photos[0] ? <Image src={photos[0].url} alt="" fill loading="lazy" sizes="(min-width:768px) 72rem, 100vw" className="site-video-img" /> : null}
@@ -41,12 +43,12 @@ export function GalleryBlock({ c, env }: { c: BlockContent<"gallery">; env: Bloc
           <span className="site-video-text"><b>{tr(c.videoTitle, env.lang) || (hi ? "विद्यालय का वीडियो भ्रमण" : "Take a video tour of our campus")}</b><small>{hi ? "YouTube पर देखें" : "Watch on YouTube"}</small></span>
         </a>
       )}
-      {photos.length > 2 && (
+      {photos.length > 2 && !withoutPhotos && (
         <div className="site-reel" role="region" aria-label={hi ? "विद्यालय की तस्वीरें" : "School photos"} tabIndex={0}>
           <ul className="site-reel-track">{photos.map((p) => tile(p, false))}{photos.map((p) => tile(p, true))}</ul>
         </div>
       )}
-      {photos.length > 0 && photos.length <= 2 && <ul className="site-reel-static">{photos.map((p) => tile(p, false))}</ul>}
+      {photos.length > 0 && photos.length <= 2 && !withoutPhotos && <ul className="site-reel-static">{photos.map((p) => tile(p, false))}</ul>}
       {c.facilities.length > 0 && !(env.sections?.fac && c.facilities.length >= 3) && (
         <ul className="site-facilities" aria-label={hi ? "सुविधाएँ" : "Facilities"}>
           {c.facilities.map((f) => { const label = tr(f.label, env.lang); const Icon = iconFor(label); return (

@@ -33,6 +33,7 @@ const PLATFORM = new Set([
   "hq/billing/plans/[planKey]/route.ts",
   "hq/billing/trials/route.ts",
   "hq/seo/indexnow/route.ts",
+  "hq/media/upload-url/route.ts", // the DronaIQ team uploading a school's website photos while setting it up
 ]);
 
 describe("every /api/v1 route is behind the canonical wrapper", () => {

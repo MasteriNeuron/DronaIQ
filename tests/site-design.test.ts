@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { contrast, hueSat } from "@/lib/site/color";
-import { ALL_PALETTE_SEEDS, DESIGN_COMBINATIONS, LAYOUTS, designStyle, palettesFor, paletteProblems, resolveDesign } from "@/lib/site/design";
+import { ALL_PALETTE_SEEDS, DESIGN_COMBINATIONS, LAB_PALETTE_SEEDS, LAYOUTS, PALETTE_COUNT, designStyle, palettesFor, paletteProblems, resolveDesign } from "@/lib/site/design";
 
 const css = (name: string) => join(process.cwd(), "public", "site-layouts", `${name}.css`);
 
@@ -73,7 +73,11 @@ describe("school site design system", () => {
   it("pairs any palette with any layout, so the counts on the website are true", () => {
     expect(ALL_PALETTE_SEEDS).toHaveLength(147);
     expect(new Set(ALL_PALETTE_SEEDS.map((s) => s[0])).size).toBe(147);
-    expect(DESIGN_COMBINATIONS).toBe(1764);
+    // 147 palettes made for the layouts, plus the Look Lab colours that pass the same contrast checks.
+    expect(LAB_PALETTE_SEEDS.length).toBeGreaterThan(100);
+    expect(new Set([...ALL_PALETTE_SEEDS, ...LAB_PALETTE_SEEDS].map((s) => s[0])).size).toBe(147 + LAB_PALETTE_SEEDS.length);
+    expect(PALETTE_COUNT).toBe(147 + LAB_PALETTE_SEEDS.length);
+    expect(DESIGN_COMBINATIONS).toBe(12 * PALETTE_COUNT);
     expect(resolveDesign({ layout: "bloom", palette: "oxford-maroon" }).palette.id).toBe("oxford-maroon");
     expect(resolveDesign({ layout: "heritage", palette: "sapphire-sun" }).layout.id).toBe("heritage");
   });

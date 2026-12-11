@@ -16,6 +16,7 @@ import { FacilitiesSection, NumbersStrip, WhySection, whyItems } from "./section
 import { AdmissionsBento, ClubsBento, EventsBento } from "./sections/Bento";
 import { AccreditationsStudio, NewsStudio } from "./sections/Studio";
 import { FaqStudio, TourStudio } from "./sections/StudioClient";
+import { AcademicsStudio, AdmissionsFormStudio, FacultyStudio, GalleryStudio, NoticeStudio, PrincipalStudio } from "./sections/Studio2";
 import { EnquiryForm } from "./blocks/EnquiryForm";
 import { siteImageUrl } from "@/lib/site/mediaUrl";
 import { tr, type BlockContent } from "@/lib/site/blocks";
@@ -48,23 +49,33 @@ export function BlockRenderer({ blocks, env }: { blocks: RenderableBlock[]; env:
             const hero = <div key={b.id} data-block="hero"><HeroBlock c={c} variant={b.variant} env={env} /></div>;
             return s.nums || s.why ? <div key={b.id}>{hero}{afterHero(c)}</div> : hero;
           }
-          case "principal_desk": return wrap(<PrincipalBlock c={c} env={env} />);
-          case "academics": return s.clubs ? <div key={b.id}>{wrap(<AcademicsBlock c={c} env={env} />)}<ClubsBento c={c} design={s.clubs} env={env} /></div> : wrap(<AcademicsBlock c={c} env={env} />);
-          case "notice_board": return s.events || s.news ? <div key={b.id}>{wrap(<NoticeBoardBlock c={c} env={env} />)}
+          case "principal_desk": return wrap(s.desk ? <PrincipalStudio c={c} design={s.desk} env={env} /> : <PrincipalBlock c={c} env={env} />);
+          case "academics": { const acad = s.acad ? <AcademicsStudio c={c} design={s.acad} env={env} /> : <AcademicsBlock c={c} env={env} />;
+            return s.clubs ? <div key={b.id}>{wrap(acad)}<ClubsBento c={c} design={s.clubs} env={env} /></div> : wrap(acad); }
+          case "notice_board": { const board = s.notice ? <NoticeStudio c={c} design={s.notice} env={env} /> : <NoticeBoardBlock c={c} env={env} />;
+            return s.events || s.news ? <div key={b.id}>{wrap(board)}
             {s.events ? <EventsBento c={c} design={s.events} env={env} /> : null}
-            {s.news ? <NewsStudio notices={c} faculty={find("faculty")} design={s.news} env={env} /> : null}</div> : wrap(<NoticeBoardBlock c={c} env={env} />);
+            {s.news ? <NewsStudio notices={c} faculty={find("faculty")} design={s.news} env={env} /> : null}</div> : wrap(board); }
           case "cbse_disclosure": return wrap(<DisclosureTeaser c={c} env={env} />);
           case "admissions": {
             const a = c as BlockContent<"admissions">;
             const faq = s.faq && a.faq.length >= 2 ? <FaqStudio items={a.faq.map((f) => ({ q: tr(f.q, env.lang), a: tr(f.a, env.lang) }))} design={s.faq} title={env.lang === "hi" ? "अभिभावक अक्सर पूछते हैं" : "Questions parents ask"} hi={env.lang === "hi"} /> : null;
             const bento = s.adm ? <AdmissionsBento c={a} header={headerContent} design={s.adm} env={env} /> : null;
-            if (!bento && !faq) return wrap(<AdmissionsBlock c={c} env={env} />);
-            // with the admissions bento, the enquiry form follows it (unless the contact section carries it)
-            return <div key={b.id}>{bento ?? wrap(<AdmissionsBlock c={c} env={env} />)}
-              {bento && !s.contact ? <section id="enquire" className="mx-auto max-w-xl px-4 pb-14"><EnquiryForm env={env} classes={a.classesOpen} /></section> : null}{faq}</div>;
+            const form = s.admf ? <AdmissionsFormStudio c={a} design={s.admf} env={env} /> : null;
+            if (!bento && !faq && !form) return wrap(<AdmissionsBlock c={c} env={env} />);
+            // with the admissions bento, the enquiry form follows it (unless the contact section or the admissions form design carries it)
+            return <div key={b.id}>{bento}{form ? wrap(form) : bento ? null : wrap(<AdmissionsBlock c={c} env={env} />)}
+              {bento && !s.contact && !form ? <section id="enquire" className="mx-auto max-w-xl px-4 pb-14"><EnquiryForm env={env} classes={a.classesOpen} /></section> : null}{faq}</div>;
           }
-          case "faculty": return s.accr ? <div key={b.id}>{wrap(<FacultyBlock c={c} env={env} />)}<AccreditationsStudio faculty={c} hero={find("hero")} design={s.accr} env={env} /></div> : wrap(<FacultyBlock c={c} env={env} />);
-          case "gallery": { const g = c as BlockContent<"gallery">; if (!s.fac) return s.tour ? <div key={b.id}>{wrap(<GalleryBlock c={c} env={env} />)}{tour(c)}</div> : wrap(<GalleryBlock c={c} env={env} />); return <div key={b.id}>{s.fac ? <FacilitiesSection items={g.facilities.map((f) => ({ label: tr(f.label, env.lang), summary: tr(f.summary, env.lang) }))} design={s.fac} lang={env.lang} /> : null}{wrap(<GalleryBlock c={c} env={env} />)}{tour(g)}</div>; }
+          case "faculty": { const fac = s.facu ? <FacultyStudio c={c} design={s.facu} env={env} /> : <FacultyBlock c={c} env={env} />;
+            return s.accr ? <div key={b.id}>{wrap(fac)}<AccreditationsStudio faculty={c} hero={find("hero")} design={s.accr} env={env} /></div> : wrap(fac); }
+          case "gallery": {
+            const g = c as BlockContent<"gallery">;
+            // a chosen gallery design draws the photos; the block then keeps only the video link and the facilities
+            const gal = s.gal ? <><GalleryStudio c={g} design={s.gal} env={env} /><GalleryBlock c={g} env={env} withoutPhotos /></> : <GalleryBlock c={g} env={env} />;
+            if (!s.fac) return s.tour ? <div key={b.id}>{wrap(gal)}{tour(g)}</div> : wrap(gal);
+            return <div key={b.id}><FacilitiesSection items={g.facilities.map((f) => ({ label: tr(f.label, env.lang), summary: tr(f.summary, env.lang) }))} design={s.fac} lang={env.lang} />{wrap(gal)}{tour(g)}</div>;
+          }
           case "footer": return <FooterBlock key={b.id} c={c} env={env} />;
           default: return null;
         }
