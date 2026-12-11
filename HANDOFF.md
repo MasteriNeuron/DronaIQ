@@ -29,13 +29,17 @@ _Last updated: 11 Dec 2026._
   × 6 backgrounds each) and FAQ, campus tour, accreditations, news and alumni, contact and map, footer (60 designs
   each). Every design is choosable at sign-up (step 2, "Choose every part of your website") and on the demo picker;
   saved in `brand_config.design`. Sections show only what the school has filled in.
-- Owner to decide: demo content so clubs, FAQ and alumni show on the demo (`academics.activities`, `admissions.faq`,
-  `faculty.alumni` for `demo-cbse`: a production write). Existing schools change these designs from the admin
-  console's website settings only once that console is reworked (left as it is, as asked).
+- All 70 button designs of the owner's file; the contact section embeds the map (CSP `frame-src` allows
+  `https://www.google.com/maps` only).
+- Admin console page **Website design** (`/admin/website/design`): a school's principal or office changes layout,
+  colours, nav bar, buttons and every section design. Migration 051 (`school_set_site_design`) is applied to
+  production (11 Dec 2026, owner's yes); a random user is refused.
+- Demo content written to production with the owner's yes: clubs, admission questions and alumni for `demo-cbse`
+  (`scripts/site/demo-cbse-site-extras.sql`, re-runnable).
 
 ## Production database
 
-- Migrations 047 to 050 are applied (through Supabase's migration tool, as 047 was).
+- Migrations 047 to 051 are applied (through Supabase's migration tool, as 047 was).
 - Aira (`aira_assistant`) is on only for the demo school `demo-cbse` (as an add-on, website and portals). Since migration
   050 any platform admin switches it on in HQ once a school buys it; Scholar Pro and Enterprise include it.
   `platform_admins.is_super` (tcsshubham5@gmail.com) is kept but no longer gates Aira.

@@ -51,8 +51,11 @@ nonce'd `<style>` and a client-side navigation would bring a nonce the page reje
 The same choices are offered at sign-up (`components/onboarding/SectionPicker.tsx`); `cleanSectionChoices` drops any
 invalid value and they are saved in `brand_config.design` (`btn` is saved as `button`). New sections render only from
 the school's own content (notices, activities, FAQ, alumni, photos, footer contact) and are left out when it is empty;
-a bento slot with nothing to show becomes a quiet empty tile on wide screens. No map embed (the CSP allows no frames):
-the contact section links to the map instead.
+a bento slot with nothing to show becomes a quiet empty tile on wide screens. The contact section embeds a map from
+`https://www.google.com/maps?q=…&output=embed` (the only frame the CSP allows besides payments, exact path). Schools
+change all of this themselves in the admin console: **Website design** (`/admin/website/design`, principal and office
+staff, capability `website.manage`), which saves through the database function `school_set_site_design`
+(migration 051, server only, re-checks the role and the value shapes; parts left on "Layout default" are removed).
 Marketing pages link through `components/marketing/MLink.tsx`, which makes every link into `/demo` or `/s/<slug>` a
 full page load (a test forbids `next/link` in marketing files). School headers have a phone menu (a `<details>`).
 

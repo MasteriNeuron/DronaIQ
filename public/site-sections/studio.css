@@ -16,3 +16,4 @@
 .dq-bento .g .t.fill{background:color-mix(in srgb,var(--pri) 5%,transparent);border:1px dashed color-mix(in srgb,var(--pri) 22%,transparent);box-shadow:none;color:var(--pri);min-height:90px}
 .dq-bento .g .t.fill .ic{opacity:.35}
 @container (max-width:900px){.dq-bento .g .t.fill{display:none}}
+.dq-contact .map:has(iframe) .pin{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:1;box-shadow:0 8px 20px -8px #0008}

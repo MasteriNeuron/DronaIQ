@@ -82,7 +82,9 @@ describe("role capabilities", () => {
   }
   it("a teacher's navigation is the Command Centre only; everyone else sees every module", () => {
     expect(navFor("teacher").map((n) => n.href)).toEqual(["/admin"]);
-    for (const r of ["principal", "trustee", "admin_staff"] as const) expect(navFor(r).map((n) => n.href)).toEqual(NAV.map((n) => n.href));
+    for (const r of ["principal", "admin_staff"] as const) expect(navFor(r).map((n) => n.href)).toEqual(NAV.map((n) => n.href));
+    // trustees oversee: every module except changing the website design
+    expect(navFor("trustee").map((n) => n.href)).toEqual(NAV.map((n) => n.href).filter((h) => h !== "/admin/website/design"));
   });
   it("authorizeAction checks the role first, then the entitlement", () => {
     expect(authorizeAction(ctxFor("trustee"), "fees.write", "fee_recovery")).toEqual({ ok: false, reason: "forbidden_role" });
@@ -160,13 +162,16 @@ describe("source-level guarantees", () => {
   });
   it("every console page enforces its own access check with its own path", () => {
     const pages = files.filter((f) => /app\/admin\/\(console\)\/.*page\.tsx$/.test(f));
-    expect(pages.length).toBe(8);
+    expect(pages.length).toBe(9);
     for (const p of pages) {
       const route = "/admin" + p.replace(/^app\/admin\/\(console\)/, "").replace(/\/?page\.tsx$/, "");
       expect(src(p), p).toContain(`requireAdmin("${route}"`);
     }
   });
   it("server actions and the credential/upload routes take the tenant from the session, never from the request", () => {
+    const design = src("app/admin/(console)/website/design/actions.ts");
+    expect(design).toMatch(/p_tenant_id: ctx\.tenantId/);
+    expect(design).not.toMatch(/get\(["']tenant/i);
     const actions = src("app/admin/(console)/actions.ts");
     expect(actions).not.toMatch(/get\(["']tenant/i);
     expect(actions).not.toMatch(/tenantId:\s*(f|formData|body|req)/);

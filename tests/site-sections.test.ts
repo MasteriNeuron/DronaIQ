@@ -3,6 +3,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { BENTO_LAYOUTS, BUTTON_STYLES, NAV_COUNT, SECTION_AXES, SECTION_KEYS, STUDIOS, cleanSectionChoices, parseBento, parseNav, parseSection, parseStudio, resolveSections } from "@/lib/site/sections/catalog";
 import { OnboardingSchema, onboardingToProvision } from "@/lib/onboarding/input";
+import { siteDesignPatch } from "@/lib/site/sections/save";
+import { mapEmbedUrl } from "@/components/site/sections/Studio";
+import { buildCsp } from "@/lib/security/csp";
+import { can, navFor } from "@/lib/admin/roles";
 
 const src = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
@@ -90,5 +94,29 @@ describe("nav bar, button and section designs for school websites", () => {
       expect(s).not.toMatch(/lorem|testimonial|\b\d{2,}\+ (students|years)/i);
     }
     expect(src("components/onboarding/SectionPicker.tsx")).not.toContain("style={{");
+  });
+
+  it("the admin console saves a full design: chosen parts, and cleared keys for parts left on the default", () => {
+    expect(siteDesignPatch({ layout: "nope", palette: "sapphire-sun" })).toBeNull();
+    const p = siteDesignPatch({ layout: "aurora", palette: "sapphire-sun", btn: "duo", adm: "L3-S2-G1", faq: "D70", nav: "" })!;
+    expect(p.layout).toBe("aurora");
+    expect(p.button).toBe("duo");
+    expect(p.adm).toBe("L3-S2-G1");
+    expect(p.faq).toBe("");
+    expect(p.nav).toBe("");
+    expect(Object.keys(p).sort()).toEqual(["accr", "adm", "button", "clubs", "contact", "events", "fac", "faq", "foot", "layout", "nav", "news", "nums", "palette", "tour", "why"]);
+    for (const v of Object.values(p)) expect(v).toMatch(/^[A-Za-z0-9-]{0,40}$/); // what the database function accepts
+    expect(can("principal", "website.manage") && can("admin_staff", "website.manage")).toBe(true);
+    expect(can("accountant", "website.manage") || can("teacher", "website.manage") || can("trustee", "website.manage")).toBe(false);
+    expect(navFor("principal").some((n) => n.href === "/admin/website/design")).toBe(true);
+    const sql = src("supabase/migrations/20261211000051_school_site_design.sql");
+    expect(sql).toContain("grant execute on function public.school_set_site_design(uuid, uuid, jsonb) to service_role");
+    expect(sql).toContain("revoke all on function public.school_set_site_design(uuid, uuid, jsonb) from public, anon, authenticated");
+  });
+
+  it("the contact map is embedded from Google's map path only", () => {
+    expect(mapEmbedUrl("Drona School", "Sector 12, Jaipur")).toBe("https://www.google.com/maps?q=Drona%20School%2C%20Sector%2012%2C%20Jaipur&output=embed");
+    expect(buildCsp("n")).toMatch(/frame-src [^;]*https:\/\/www\.google\.com\/maps(;| )/);
+    expect(src("components/site/sections/Studio.tsx")).toContain("<iframe src={mapEmbedUrl(");
   });
 });

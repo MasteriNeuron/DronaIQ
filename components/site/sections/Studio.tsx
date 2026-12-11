@@ -51,6 +51,9 @@ export function NewsStudio({ notices, faculty, design, env }: { notices?: BlockC
   );
 }
 
+/** The map frame's address: Google's keyless embed for the school's name and address. Only this path is framable. */
+export const mapEmbedUrl = (school: string, address: string) => `https://www.google.com/maps?q=${encodeURIComponent(`${school}, ${address}`)}&output=embed`;
+
 export function ContactStudio({ footer, admissions, design, env }: { footer?: BlockContent<"footer">; admissions?: BlockContent<"admissions">; design: StudioDesign; env: BlockEnv }) {
   const c = footer?.contact, hi = env.lang === "hi";
   if (!c?.address) return null;
@@ -63,8 +66,9 @@ export function ContactStudio({ footer, admissions, design, env }: { footer?: Bl
             <p>{c.phone ? <>{hi ? "फ़ोन" : "Phone"}: <a href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}>{c.phone}</a><br /></> : null}{c.email ? <>{hi ? "ईमेल" : "Email"}: <a href={`mailto:${c.email}`}>{c.email}</a></> : null}</p>
             {c.hours ? <p>{c.hours}</p> : null}</address>
           <EnquiryForm env={env} classes={admissions?.classesOpen ?? []} variant="studio" />
-          {/* the map opens in Google Maps: the school's pages do not embed other sites */}
-          <div className="map"><a className="pin" href={map} target="_blank" rel="noopener">{hi ? "नक्शे में खोलें" : "Open in Google Maps"}</a></div>
+          {/* the embedded map is the only frame a school page allows besides payments (lib/security/csp.ts) */}
+          <div className="map"><iframe src={mapEmbedUrl(env.tenantName, c.address)} title={hi ? `${env.tenantName} का नक्शा` : `Map of ${env.tenantName}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" />
+            <a className="pin" href={map} target="_blank" rel="noopener">{hi ? "नक्शे में खोलें" : "Open in Google Maps"}</a></div>
         </div></div>
     </section>
   );
