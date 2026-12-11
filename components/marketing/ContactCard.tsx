@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import Image from "next/image";
 import { CalendarCheck, IndianRupee, MessageCircle, MonitorPlay, ArrowRight, type LucideIcon } from "lucide-react";
 import { waLink } from "@/lib/marketing/site";

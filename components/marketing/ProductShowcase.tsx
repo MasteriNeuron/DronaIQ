@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { ArrowRight, Info } from "lucide-react";
 import { Reveal } from "@/components/marketing/Reveal";
 import { FlowSteps } from "@/components/marketing/EditorialBlocks";

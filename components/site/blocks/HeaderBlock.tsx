@@ -59,6 +59,21 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
              href={qs(env, { lang: other === "hi" ? "hi" : undefined })}>{other === "hi" ? "हिन्दी" : "English"}</a>
         )}
         <a href={siteHref(env, "/#admissions")} className="site-btn dq-press ml-auto hidden !px-5 !py-2 text-sm md:ml-0 md:inline-flex">{hi ? "प्रवेश हेतु आवेदन" : "Apply Now"}</a>
+        {/* Phones and small tablets: the same links in a menu (a <details>, so it works without client JS) */}
+        <details className="site-menu ml-auto md:hidden">
+          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-line px-3.5 py-2 text-sm font-semibold text-primary" aria-label={hi ? "मेनू" : "Menu"}>
+            <span aria-hidden className="site-menu-bars" />{hi ? "मेनू" : "Menu"}
+          </summary>
+          <div className="site-menu-panel absolute inset-x-0 top-full border-b border-line bg-bg px-4 pb-4 pt-2 shadow-lg">
+            <ul className="divide-y divide-line">
+              {c.nav.map((n, i) => (
+                <li key={i}><a className="block py-3 text-base font-medium text-fg" href={siteHref(env, safeHref(n.href))}>{t(n.label)}</a></li>
+              ))}
+              {tel ? <li><a className="block py-3 text-base text-fg" href={tel}>{hi ? "कॉल करें" : "Call"} {c.phone}</a></li> : null}
+            </ul>
+            <a href={siteHref(env, "/#admissions")} className="site-btn dq-press mt-3 flex w-full justify-center !py-2.5">{hi ? "प्रवेश हेतु आवेदन" : "Apply Now"}</a>
+          </div>
+        </details>
       </nav>
     </header>
   );

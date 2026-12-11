@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { createElement } from "react";
 import { ArrowRight, CalendarDays, CheckCircle2 } from "lucide-react";
 import { Hero } from "@/components/marketing/PageParts";

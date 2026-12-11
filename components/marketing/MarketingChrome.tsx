@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { COMPANY_FACTS } from "@/lib/legal/company";
 import { POLICIES, legalHref } from "@/lib/legal/policies";
 import { ArrowRight, MessageCircle, MonitorPlay } from "lucide-react";

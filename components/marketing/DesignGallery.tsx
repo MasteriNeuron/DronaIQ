@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { PRESCHOOL_DESIGN_COUNT } from "@/lib/site/preschool/catalog";
 import { ArrowRight } from "lucide-react";
 import { DESIGN_COMBINATIONS, LAYOUTS, LAYOUT_COUNT, PALETTE_COUNT, buildPalette, type LayoutId, type PhotoArrangement } from "@/lib/site/design";

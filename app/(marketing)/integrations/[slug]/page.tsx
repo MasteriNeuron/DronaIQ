@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { notFound } from "next/navigation";
 import { ArrowRight, Coins, UserCog } from "lucide-react";
 import { INTEGRATIONS, INTEGRATION_FLOW, STATUS_LABEL, integrationBySlug } from "@/lib/marketing/catalog";

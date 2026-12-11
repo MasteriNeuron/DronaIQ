@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { ArrowRight, ChevronRight, MessageCircle } from "lucide-react";
 import { FAQ_GROUPS, plainAnswer } from "@/lib/eklavya/faq";
 import { FaqAnswer } from "@/components/marketing/FaqAnswer";

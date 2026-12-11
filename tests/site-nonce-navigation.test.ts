@@ -14,4 +14,23 @@ describe("links that change a page's design do full page loads", () => {
     expect(src("components/site/SitePreview.tsx")).not.toMatch(/from ["']next\/link["']/);
     expect(src("components/site/SitePreview.tsx")).not.toMatch(/<Link\b/);
   });
+
+  it("marketing pages never use next/link directly, so links into school pages are full page loads", async () => {
+    const { readdirSync, statSync } = await import("node:fs");
+    const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
+    const files = [...walk(join(process.cwd(), "app/(marketing)")), ...walk(join(process.cwd(), "components/marketing"))].filter((f) => /\.tsx?$/.test(f) && !f.endsWith("MLink.tsx"));
+    for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(/from ["']next\/link["']/);
+  });
+
+  it("MLink hard-loads /demo and /s/<slug> and nothing else", async () => {
+    const { isSchoolPageHref } = await import("@/components/marketing/MLink");
+    for (const h of ["/demo", "/demo?layout=nova&palette=cyber-blue", "/demo/preschool", "/s/dss/admissions"]) expect(isSchoolPageHref(h), h).toBe(true);
+    for (const h of ["/demos", "/pricing", "/signup", "/school-websites"]) expect(isSchoolPageHref(h), h).toBe(false);
+  });
+
+  it("the school header has a menu for phones", () => {
+    const h = src("components/site/blocks/HeaderBlock.tsx");
+    expect(h).toMatch(/<details className="site-menu[^"]*md:hidden"/);
+    expect(src("public/site-layouts/base.css")).toMatch(/\.site-menu-panel/);
+  });
 });

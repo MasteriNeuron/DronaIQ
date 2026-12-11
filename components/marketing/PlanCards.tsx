@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { Check, MessageCircle } from "lucide-react";
 import { OFFER_ENDS, OFFER_LOCK_YEARS, PLAN_IDS, PLANS, offerPercent, rupees, type Plan } from "@/lib/plans/catalog";
 import { waLink } from "@/lib/marketing/site";
