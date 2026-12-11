@@ -2,7 +2,7 @@ import type { BlockContent } from "@/lib/site/blocks";
 import { tr } from "@/lib/site/blocks";
 import { qs, type BlockEnv } from "../types";
 
-/** Tabs are plain links (?stage=…): server-rendered, no client JS, INP-safe. */
+/** Tabs are plain links (?stage=…), server-rendered; with scripts, SoftSwap swaps only this section (no page reload). */
 export function AcademicsBlock({ c, env }: { c: BlockContent<"academics">; env: BlockEnv }) {
   const active = c.stages.find((s) => s.id === env.query.stage) ?? c.stages[0]!;
   return (
@@ -10,7 +10,7 @@ export function AcademicsBlock({ c, env }: { c: BlockContent<"academics">; env: 
       <h2 id="acad-h" className="text-2xl font-semibold text-primary">{env.lang === "hi" ? "शैक्षणिक" : "Academics"}</h2>
       <div role="tablist" aria-label="Stages" className="mt-5 flex flex-wrap gap-2">
         {c.stages.map((s) => (
-          <a key={s.id} role="tab" aria-selected={s.id === active.id} href={`${qs(env, { stage: s.id })}#academics`}
+          <a key={s.id} data-soft="stage" role="tab" aria-selected={s.id === active.id} href={`${qs(env, { stage: s.id })}#academics`}
              className={`dq-press rounded-full border px-4 py-1.5 text-sm ${s.id === active.id ? "border-primary bg-primary text-on-primary" : "border-line"}`}>
             {tr(s.label, env.lang)}
           </a>

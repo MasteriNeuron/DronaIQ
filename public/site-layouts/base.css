@@ -393,3 +393,6 @@
 .site-root .site-mnav-sub { margin: -6px 0 10px; padding-left: 14px; border-left: 2px solid var(--line); list-style: none; }
 .site-root .site-mnav-sub a { display: block; padding: 7px 0; font-size: 14px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .site-root .site-dd-panel, .site-root .site-dd-chev { transition: none; } }
+/* A tab or filter is swapping its section in place (components/site/SoftSwap.tsx): dim it briefly, no layout shift. */
+.site-root .dq-swapping { opacity: .55; transition: opacity .15s ease; pointer-events: none; cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .site-root .dq-swapping { transition: none; } }
