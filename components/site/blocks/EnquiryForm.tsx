@@ -7,7 +7,7 @@ import type { BlockEnv } from "../types";
  * demo school it is the demo enquiry; schools without the admissions add-on get no form.
  */
 export function EnquiryForm({ env, classes, variant = "block" }: { env: BlockEnv; classes: string[]; variant?: "block" | "studio" | "admf" }) {
-  if (env.demo) return <DemoEnquiry />;
+  if (env.demo) return <DemoEnquiry lang={env.lang} />;
   if (!env.canEnquire) return null;
   const wa = whatsappLink(env.whatsappNumber, `Hello ${env.tenantName}, I would like to know about admissions.`);
   if (variant === "admf") return <AdmfForm env={env} classes={classes} wa={wa ?? undefined} />;

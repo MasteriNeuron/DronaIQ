@@ -79,3 +79,13 @@ describe("photo keys", () => {
     expect(readFileSync("supabase/migrations/20261211000053_hq_site_content.sql", "utf8")).toContain("p_key ~ '(^|/)\\.\\.(/|$)'");
   });
 });
+
+describe("enquiry forms in Hindi", () => {
+  it("translates the demo form and the real admissions form", () => {
+    for (const f of ["components/site/DemoEnquiry.tsx", "components/site/blocks/EnquiryForm.tsx"]) {
+      const s = readFileSync(f, "utf8");
+      for (const t of ["अभिभावक का नाम", "मोबाइल नंबर", "बच्चे का नाम", "पूछताछ भेजें"]) expect(s, `${f}: ${t}`).toContain(t);
+    }
+    expect(readFileSync("components/site/blocks/EnquiryForm.tsx", "utf8")).toContain("<DemoEnquiry lang={env.lang} />");
+  });
+});
