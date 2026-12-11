@@ -5,7 +5,7 @@ import { airaThemeCss, validAiraThemes } from "@/lib/aira/theme";
 
 /** Every validated theme with its swatch and CSS, for the admin theme picker (applied with a constructable stylesheet). */
 let cached: { items: unknown[]; css: string } | null = null;
-export const GET = tenantRoute("chatbot:admin", "core.chatbot", async () => {
+export const GET = tenantRoute("chatbot:admin", "aira_assistant", async () => {
   if (!cached) {
     const themes = validAiraThemes();
     cached = {

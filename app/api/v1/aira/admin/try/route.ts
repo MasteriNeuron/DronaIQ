@@ -8,7 +8,7 @@ import { z } from "zod";
 
 const body = z.object({ question: z.string().trim().min(1).max(1000), viewer: z.enum(["public", "parent", "student", "staff"]).default("public") });
 /** "Try it" for staff: answers as a chosen audience would see it. Nothing is stored or counted. */
-export const POST = tenantRoute("chatbot:admin", "core.chatbot", async ({ req, ctx }) => {
+export const POST = tenantRoute("chatbot:admin", "aira_assistant", async ({ req, ctx }) => {
   const p = body.parse(await readJson(req));
   const tenant = await tenantById(ctx.tenantId);
   const entry = await schoolPack(ctx.tenantId, tenant?.name ?? "School", createAdminClient());

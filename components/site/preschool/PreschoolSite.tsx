@@ -9,7 +9,7 @@ import { PreschoolPage } from "./PreschoolPage";
 
 /**
  * A pre-school's home page: the school's own site content in its chosen pre-school design, with what a school site has
- * around it: contact buttons, the phone action bar, Aira (Parent AI add-on; playful look and colours matched to the
+ * around it: contact buttons, the phone action bar, Aira (separately billed service; playful look and colours matched to the
  * design until the school sets its own) and the search-engine data (JSON-LD).
  */
 export function PreschoolSite({ site }: { site: LoadedSite }) {
@@ -23,7 +23,7 @@ export function PreschoolSite({ site }: { site: LoadedSite }) {
   });
   const header = site.header?.content as { phone?: string; whatsappNumber?: string } | undefined;
   const contact = { phone: header?.phone ?? content.contact.phone, whatsappNumber: header?.whatsappNumber ?? env.whatsappNumber, schoolName: ctx.tenant.name };
-  const aira = ctx.isActive("parent_ai")
+  const aira = ctx.isActive("aira_assistant")
     ? <AiraMount tenantId={ctx.tenant.id} tenantSlug={ctx.tenant.slug} schoolName={ctx.tenant.name} defaultStyle="playful"
         sitePaletteId={nearestSitePalette(design.id, ALL_PALETTE_SEEDS.map(buildPalette))} />
     : null;

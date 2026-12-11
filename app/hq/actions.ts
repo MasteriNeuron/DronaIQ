@@ -1,10 +1,10 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requirePlatformAdmin } from "@/lib/hq/server";
+import { isSuperAdminUser, requirePlatformAdmin } from "@/lib/hq/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { FormState } from "@/components/admin/ActionForm";
-import { PLAN_IDS, PLANS, SELLABLE_ADDONS, ADDON_LABEL, pluginsFor } from "@/lib/plans/catalog";
+import { PLAN_IDS, PLANS, SELLABLE_ADDONS, SERVICE_ADDONS, ADDON_LABEL, pluginsFor } from "@/lib/plans/catalog";
 
 const Id = z.string().uuid();
 const fail = (message: string): FormState => ({ ok: false, message });
@@ -29,9 +29,11 @@ export async function extendTrialAction(_: FormState, f: FormData): Promise<Form
 
 export async function setPluginAction(_: FormState, f: FormData): Promise<FormState> {
   const admin = await requirePlatformAdmin();
-  const p = z.object({ tenantId: Id, plugin: z.enum(SELLABLE_ADDONS as unknown as [string, ...string[]]), enabled: z.enum(["true", "false"]) })
+  const p = z.object({ tenantId: Id, plugin: z.enum([...SELLABLE_ADDONS, ...SERVICE_ADDONS] as unknown as [string, ...string[]]), enabled: z.enum(["true", "false"]) })
     .safeParse({ tenantId: f.get("tenantId"), plugin: f.get("plugin"), enabled: f.get("enabled") });
   if (!p.success) return fail("Invalid add-on.");
+  // Separately billed services (Aira): the super admin only. The database checks this too.
+  if ((SERVICE_ADDONS as readonly string[]).includes(p.data.plugin) && !(await isSuperAdminUser(admin.id))) return fail("Only the super admin can switch this service on or off.");
   const { error } = await createAdminClient().rpc("hq_set_plugin", { p_actor: admin.id, p_tenant_id: p.data.tenantId, p_plugin: p.data.plugin, p_enabled: p.data.enabled === "true" });
   return clean(error) ? fail(clean(error)!) : done(`${ADDON_LABEL[p.data.plugin as keyof typeof ADDON_LABEL] ?? p.data.plugin} ${p.data.enabled === "true" ? "switched on" : "switched off"}.`);
 }

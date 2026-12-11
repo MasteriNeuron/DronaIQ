@@ -10,30 +10,41 @@ _Last updated: 11 Dec 2026._
 
 | PR | What |
 |---|---|
+| (this session) | Aira becomes a separately billed service (`aira_assistant`) that only the super admin switches on; migration 048; pricing extra "School personal assistant (Aira)" |
+| #27 | `CLAUDE.md`, `HANDOFF.md` and the area guides |
 | #26 | Pre-school sites: 79 designs, pre-school sign-up, contact buttons and phone bar, Aira on pre-school pages, enquiry class fix |
 | #25 | Theme picker: layout links do full page loads (fixed blank swatches and colours after switching layout) |
 | #24 | Aira answers from the school profile and the published website from day one |
 | #23 | Aira, the school assistant, on every school website and portal (migration 047) |
-| #22 | 33 premium hero designs, 147 palettes, premium plan gating, phone fixes |
 
-Migration 047 is applied to production. **Build for MilesWeb** must have run on the final `main`: check that
-`prod-build`'s latest commit reads `build <main commit>`.
+## Production database
+
+- Migrations 047 and 048 are applied (048 through Supabase's migration tool, as 047 was).
+- Super admin: `platform_admins.is_super` is true only for tcsshubham5@gmail.com. Aira (`aira_assistant`) is on only for
+  the demo school `demo-cbse`. dss, dsschool and santxv still have Parent AI, but not Aira, until the super admin
+  switches it on in HQ.
+- The demo school's saved look: hero design `cinematic-fullscreen` (`brand_config.design.hero`).
+- Security review (11 Dec 2026): every table has row-level security; no table is readable or writable by visitors
+  or signed-in users directly; every privileged function pins its search path and is callable only by the server;
+  no public storage bucket; production dependencies have no known vulnerabilities (`npm audit --omit=dev`). Supabase's
+  advisor lists 8 server-only tables (row-level security on, no policies: intended) and "leaked password protection
+  off", which Supabase offers only on the Pro plan.
 
 ## Waiting on the owner (Claude has no server access)
 
-1. **Deploy** the latest `prod-build` (command in `CLAUDE.md`, as `dronaiq_1`).
-2. **Aira on the server, once:**
+1. **Aira on the server, once, before the restart:**
    ```
    ulimit -n
    mkdir -p ~/data/aira && chmod 700 ~/data/aira
    grep -q AIRA_VISITOR_SALT ~/.dronaiq.env || echo "AIRA_VISITOR_SALT=$(openssl rand -hex 32)" >> ~/.dronaiq.env
    ```
    If `ulimit -n` is below 4000, add `AIRA_CHAT_JOURNAL=delete` and `AIRA_CHAT_MAX_OPEN=300` to `~/.dronaiq.env`.
-   Run these before the deploy's restart.
+2. **Deploy** the latest `prod-build` (command in `CLAUDE.md`, as `dronaiq_1`).
 3. **Nightly Aira job** (crontab, 00:30 IST if the server clock is UTC):
    `30 19 * * * curl -fsS -H "Authorization: Bearer $(grep ^CRON_SECRET= ~/.dronaiq.env | cut -d= -f2-)" https://dronaiq.in/api/cron/aira >/dev/null`
-4. **Check live:** `dronaiq.in/demo` (switch layouts in the picker: swatches stay coloured), `dronaiq.in/s/demo-cbse`
-   (open Aira: admission steps, fees, phone number), `/portal/principal/aira`, `dronaiq.in/demo/preschool`.
+4. **Check live:** `dronaiq.in/demo` (Cinematic Fullscreen hero; switch layouts in the picker: swatches stay coloured),
+   `dronaiq.in/s/demo-cbse` (open Aira: admission steps, fees, phone number), `dronaiq.in/demo/preschool` (79 designs),
+   `/hq/schools` (the "Services billed separately" switch, super admin only), `/pricing` (the Aira extra).
 5. **Rotate the MongoDB Atlas password** that a session printed on 11 Dec (that login belongs to the other product).
 6. **PC folder** `C:\Users\Hello\Downloads\dronaiq` is on an old branch (`feat/cards-gate-alumni-desk-push`). Before
    working there: `git fetch`, `git checkout main`, `git pull`. Its untracked files are source material (design kits,
@@ -41,10 +52,13 @@ Migration 047 is applied to production. **Build for MilesWeb** must have run on 
 
 ## Decisions open (owner)
 
-1. Aira in every plan, or only with Parent AI (Growth and above) as now?
-2. Aira's AI wording (`AIRA_AI_MODE=rewrite` + `DEEPSEEK_API_KEY`): better phrasing and translation, costs per question.
-3. B2 lifecycle rule to delete old Aira chat backups (`tenants/*/private/aira-chats/`) after the retention period.
-4. A demo pre-school account (so `/demo/preschool` can show a live Aira): needs a production database write.
+1. **Aira's price** ("priced by service" on the pricing page today) and how it is invoiced.
+2. **Parent AI in the Growth plan:** Aira used to come with it; now Parent AI gates only the old chatbot API. Decide what
+   Parent AI offers, or drop it from Growth.
+3. Aira's AI wording (`AIRA_AI_MODE=rewrite` + `DEEPSEEK_API_KEY`): better phrasing and translation, costs per question.
+4. B2 lifecycle rule to delete old Aira chat backups (`tenants/*/private/aira-chats/`) after the retention period.
+5. A demo pre-school account (so `/demo/preschool` can show a live Aira): needs a production database write.
+6. Leaked-password protection needs Supabase Pro.
 
 ## Not built yet
 
@@ -57,6 +71,6 @@ Migration 047 is applied to production. **Build for MilesWeb** must have run on 
 
 | Date | Work |
 |---|---|
-| 11 Dec 2026 | Merged #24, #25, #26; added `CLAUDE.md`, `HANDOFF.md` and the area guides in `docs/handoff/` |
+| 11 Dec 2026 | Aira as a super-admin-granted paid service (048); security review; demo hero; merged #24–#27; guides |
 | 11 Dec 2026 | Aira (#23), handover in `claude2.md` (folded into this file) |
 | 10 Dec 2026 | Premium heroes, palettes and plan gating (#22) |

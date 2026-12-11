@@ -38,7 +38,7 @@ export interface Plan {
 const WEBSITE: readonly PluginKey[] = ["website_core", "cbse_disclosure", "dpdp_vault", "admission_crm"];
 /** The school ERP (students, staff, attendance, timetable, homework, exams, fees, portals, accounting, campus) and fee collection. */
 const FOUNDATION: readonly PluginKey[] = [...WEBSITE, "school_erp", "fee_recovery", "whatsapp_hub"];
-/** Plus the principal's daily pulse, parents' AI assistant, early warnings and transport compliance. */
+/** Plus the principal's daily pulse, Parent AI, early warnings and transport compliance. (Aira, the school assistant, is a separate service: SERVICE_ADDONS.) */
 const GROWTH: readonly PluginKey[] = [...FOUNDATION, "principal_pulse", "parent_ai", "ops_intelligence", "transport_compliance"];
 /** Plus the institutional AI, academic and financial intelligence, TallyPrime and biometric attendance. */
 const SCHOLAR_PRO: readonly PluginKey[] = [...GROWTH, "ai_suite", "academic_intelligence", "finance_intelligence", "tally_connector", "attendance_adms"];
@@ -60,7 +60,7 @@ export const PLANS: Readonly<Record<PlanId, Plan>> = {
     id: "growth", name: "Growth", maxStudents: 1_000, standardYearly: 97_499, offerYearly: 77_999,
     tagline: "For schools up to 1,000 students that want the intelligence layer.",
     plugins: GROWTH,
-    highlights: ["Everything in Foundation", "Principal Pulse: exception-only dashboard and daily digest", "Parent AI assistant (in the app and on your website)", "Campus early warnings", "Transport compliance file"],
+    highlights: ["Everything in Foundation", "Principal Pulse: exception-only dashboard and daily digest", "Campus early warnings", "Transport compliance file"],
   },
   scholar_pro: {
     id: "scholar_pro", name: "Scholar Pro", maxStudents: 2_200, standardYearly: 2_22_999, offerYearly: 1_56_099,
@@ -85,9 +85,15 @@ export const SELLABLE_ADDONS: readonly PluginKey[] = [
   "ops_intelligence", "transport_compliance", "ai_suite", "academic_intelligence", "finance_intelligence", "tally_connector", "attendance_adms",
 ];
 
+/**
+ * Services billed separately from any plan, on the basis of the service. Only the DronaIQ super admin switches them on
+ * for a school (HQ, enforced in the database by hq_set_plugin); applying a plan never touches them.
+ */
+export const SERVICE_ADDONS: readonly PluginKey[] = ["aira_assistant"];
+
 export const ADDON_LABEL: Readonly<Record<PluginKey, string>> = {
   website_core: "School website", cbse_disclosure: "CBSE disclosure", dpdp_vault: "DPDP vault", admission_crm: "Admission CRM",
-  school_erp: "School ERP", fee_recovery: "Fee recovery", whatsapp_hub: "WhatsApp hub", principal_pulse: "Principal Pulse", parent_ai: "Parent AI",
+  school_erp: "School ERP", fee_recovery: "Fee recovery", whatsapp_hub: "WhatsApp hub", principal_pulse: "Principal Pulse", parent_ai: "Parent AI", aira_assistant: "Aira school assistant",
   ops_intelligence: "Early warnings", transport_compliance: "Transport compliance", ai_suite: "Institutional AI", academic_intelligence: "Academic intelligence",
   finance_intelligence: "Financial intelligence", tally_connector: "TallyPrime", attendance_adms: "Biometric attendance",
 };
@@ -131,4 +137,5 @@ export const EXTRAS: readonly Extra[] = [
   { id: "whatsapp", name: "WhatsApp messages", price: "Prepaid wallet", note: "Meta's message rate plus our service margin, recharged in advance, so the balance can never go negative." },
   { id: "sms", name: "TRAI DLT SMS", price: "₹7,499 setup + ₹0.25 / SMS", note: "Registered templates and sender ID for fee and attendance SMS." },
   { id: "app", name: "White-label parent app", price: "₹24,999 + ₹9,999 / year", note: "Your school's own app in the Play Store and App Store." },
+  { id: "aira", name: "School personal assistant (Aira)", price: "Priced by service", note: "Your school's own assistant on your website and portals. It answers parents and visitors from your school's own information, notices and calendar, and you manage its answers, notices and look yourself. Switched on for your school by the DronaIQ team." },
 ];

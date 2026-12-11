@@ -16,6 +16,8 @@ export const PLUGIN_KEYS = [
   "ops_intelligence",
   "finance_intelligence",
   "academic_intelligence",
+  // migration 048: Aira, the school assistant, a separately billed service only the super admin switches on (never in a plan)
+  "aira_assistant",
 ] as const;
 
 export type PluginKey = (typeof PLUGIN_KEYS)[number];

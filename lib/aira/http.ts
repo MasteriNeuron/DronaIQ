@@ -55,7 +55,7 @@ export async function publicWho(req: Request, slug: unknown): Promise<{ who: Who
   if (!isSameOriginWrite(req.headers)) throw new ApiError(403, "forbidden");
   if (!perIp.check(getClientIp(req.headers)).allowed) throw new ApiError(429, "rate_limited");
   const t = typeof slug === "string" ? await tenantForSlug(slug) : null;
-  if (!t || t.status === "suspended" || !active(t, "parent_ai")) throw new ApiError(404, "not_found");
+  if (!t || t.status === "suspended" || !active(t, "aira_assistant")) throw new ApiError(404, "not_found");
   let vid = cookieValue(req, COOKIE);
   let setCookie: string | null = null;
   if (!isVisitorId(vid)) {

@@ -4,12 +4,18 @@
 
 - `keys.ts`: the 16 sellable plugin keys: `website_core`, `cbse_disclosure`, `dpdp_vault`, `fee_recovery`,
   `whatsapp_hub`, `principal_pulse`, `admission_crm`, `attendance_adms`, `tally_connector`, `transport_compliance`,
-  `parent_ai`, `school_erp`, `ai_suite`, `ops_intelligence`, `finance_intelligence`, `academic_intelligence`.
+  `parent_ai`, `school_erp`, `ai_suite`, `ops_intelligence`, `finance_intelligence`, `academic_intelligence`, plus
+  `aira_assistant` (a separately billed service, below).
 - `registry.ts`: about 30 `core.*` modules (rbac, academics, sis, attendance, exams, accounting, hr, chatbot …) with
   their dependencies, plus the add-on manifests. `assertPluginEnabled` checks a plugin at call time.
 - Per school, `tenant_entitlements` rows (plugin key, enabled, expiry) are the truth. In code: `ctx.isActive("<key>")`
   (`lib/entitlements`). A switched-off or expired row counts as inactive.
-- Parent AI (`parent_ai`) switches Aira on for a school's website and portals.
+- **Services billed separately** (`SERVICE_ADDONS` in `lib/plans/catalog.ts`): `aira_assistant` (Aira). Only the super
+  admin (`platform_admins.is_super`, today tcsshubham5@gmail.com) switches it on, in HQ → Schools → "Services billed
+  separately"; the database refuses anyone else (`hq_set_plugin`), no plan may contain it and applying a plan leaves it
+  as it was (`hq_apply_plan`). It is listed under the extras on the pricing page as "School personal assistant (Aira)".
+- Parent AI (`parent_ai`) no longer switches Aira on. Since Aira replaced the old portal chatbot, Parent AI gates only
+  the old chatbot API; what Parent AI should offer in the Growth plan is an open question for the owner.
 
 ## Plans (`lib/plans/catalog.ts`, the single source of truth)
 

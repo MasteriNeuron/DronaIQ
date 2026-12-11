@@ -30,7 +30,7 @@ export default async function AuroraSchoolPage({ params }: Props) {
   return (
     <>
       <AuroraMicrosite tenantSlug={tenantSlug} profile={site.profile} academics={site.academics} facilities={site.facilities} activities={site.activities} leadership={site.leadership} notices={site.notices} holidays={site.holidays} showPublicChatbot={false} />
-      {ctx.isActive("parent_ai") ? <AiraMount tenantId={ctx.tenant.id} tenantSlug={ctx.tenant.slug} schoolName={ctx.tenant.name} sitePaletteId="saffron-navy" /> : null}
+      {ctx.isActive("aira_assistant") ? <AiraMount tenantId={ctx.tenant.id} tenantSlug={ctx.tenant.slug} schoolName={ctx.tenant.name} sitePaletteId="saffron-navy" /> : null}
     </>
   );
 }
