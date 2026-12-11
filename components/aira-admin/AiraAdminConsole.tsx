@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } f
 import { BarChart3, Bell, Bot, Check, ExternalLink, Globe, Headphones, Info, Palette, Phone, Plus, RefreshCw, Save, ShieldCheck, Sparkles, Trash2, Upload, X } from "lucide-react";
 import { portalFetchJson, PortalApiError } from "@/lib/portal/api";
 import type { AiraPublicConfig } from "@/lib/aira/server";
-import { AVATARS, avatarDataUri, type AvatarGroup } from "@/lib/aira/avatars";
+import { avatarDataUri, resolveAvatar } from "@/lib/aira/avatars";
+import { DEFAULT_ASSISTANT_NAME, NAME_FACE_COUNT, NAME_FACE_GROUPS, nameFaceKey, nameFaces, type NameFaceGroup } from "@/lib/aira/name-faces";
 import { FACT_TOPICS, LANGUAGES, NOTICE_CATEGORIES, PERSONAS, QUICK_ACTIONS, noticeCategoryLabel } from "@/lib/aira/catalog";
 import { AiraWidget } from "@/components/aira/AiraWidget";
 import { Badge, Button, Card, Empty, Field, Segmented, Toggle, inputCls } from "./ui";
@@ -42,7 +43,7 @@ export function AiraAdminConsole({ schoolName, initialTab = "look" }: { schoolNa
     try {
       const s = await portalFetchJson<Settings>("/api/v1/aira/admin/settings", { method: "PUT", body: pick(draft) });
       setSaved({ ...s, custom_avatar: draft.custom_avatar }); setDraft({ ...s, custom_avatar: draft.custom_avatar });
-      setStatus({ kind: "ok", text: "Saved. Aira on your website now uses these settings." });
+      setStatus({ kind: "ok", text: `Saved. ${s.assistant_name || "Your assistant"} now uses these settings on your website.` });
       const p = await portalFetchJson<typeof preview>("/api/v1/aira/admin/preview"); setPreview(p); setPreviewKey((k) => k + 1);
     } catch (e) { setStatus({ kind: "err", text: errText(e) }); } finally { setSaving(false); }
   };
@@ -50,12 +51,12 @@ export function AiraAdminConsole({ schoolName, initialTab = "look" }: { schoolNa
   // the preview reflects unsaved changes straight away
   const liveConfig = useMemo<AiraPublicConfig | null>(() => {
     if (!preview || !draft) return null;
-    const avatarSvg = AVATARS.find((a) => a.id === draft.avatar_key);
+    const name = draft.assistant_name || DEFAULT_ASSISTANT_NAME;
     return {
-      ...preview.config, name: draft.assistant_name || "Aira", tagline: draft.tagline ?? "", greeting: draft.greeting || "Namaste!",
-      intro: draft.intro || `I'm ${draft.assistant_name || "Aira"}, here to help with admissions, classes, facilities, events and everything about our school.`,
+      ...preview.config, name, tagline: draft.tagline ?? "", greeting: draft.greeting || "Namaste!",
+      intro: draft.intro || `I'm ${name}, here to help with admissions, classes, facilities, events and everything about our school.`,
       style: draft.visual_style, themeId: draft.theme_id || preview.siteTheme, dark: (draft.theme_id || preview.siteTheme).endsWith("--deep"),
-      avatar: draft.avatar_key === "custom" && draft.custom_avatar ? draft.custom_avatar : avatarDataUri((avatarSvg ?? AVATARS[0]!).svg),
+      avatar: draft.avatar_key === "custom" && draft.custom_avatar ? draft.custom_avatar : resolveAvatar(draft.avatar_key),
       roundness: draft.roundness, motion: draft.motion, size: draft.widget_size, position: draft.position,
       quickActions: preview.config.quickActions, languages: draft.languages,
     };
@@ -154,7 +155,8 @@ function ThemeSwatch({ t, selected, onPick, badge }: { t: ThemeItem; selected: b
 
 function LookTab({ draft, set, siteTheme, alternatives, onAvatarChanged }: { draft: Settings; set: (p: Settings) => void; siteTheme: string; alternatives: string[]; onAvatarChanged: (uri: string | null) => void }) {
   const themes = useThemes();
-  const [group, setGroup] = useState<AvatarGroup | "all">("all");
+  const [group, setGroup] = useState<NameFaceGroup | "all">("all");
+  const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"light" | "dark" | "all">("all");
   const [showAll, setShowAll] = useState(false);
   const [url, setUrl] = useState(draft.theme_source_url ?? "");
@@ -192,7 +194,7 @@ function LookTab({ draft, set, siteTheme, alternatives, onAvatarChanged }: { dra
     <>
       <Card title="Identity" sub="What visitors see at the top of the chat. Every school gets the same premium interface, in its own name and colours.">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Assistant name" hint="For example Aira, Tara, Eklavya"><input className={inputCls} maxLength={40} value={draft.assistant_name ?? ""} onChange={(e) => set({ assistant_name: e.target.value })} /></Field>
+          <Field label="Assistant name" hint="Picking a face below sets the name too. You can still type your own."><input className={inputCls} maxLength={40} value={draft.assistant_name ?? ""} onChange={(e) => set({ assistant_name: e.target.value })} /></Field>
           <Field label="Tagline"><input className={inputCls} maxLength={80} value={draft.tagline ?? ""} onChange={(e) => set({ tagline: e.target.value })} /></Field>
           <Field label="Greeting"><input className={inputCls} maxLength={60} value={draft.greeting ?? ""} onChange={(e) => set({ greeting: e.target.value })} /></Field>
           <Field label="Personality">
@@ -204,18 +206,12 @@ function LookTab({ draft, set, siteTheme, alternatives, onAvatarChanged }: { dra
         </div>
       </Card>
 
-      <Card title="Avatar" sub="Pick one of 30 avatars, keep the DronaIQ assistant, or upload your own (SVG, WebP or PNG, up to 10 KB)."
+      <Card title="Name and face" sub={`${NAME_FACE_COUNT} names, each with its own face. Pick one and it becomes your assistant's name and avatar. Or upload your own picture (SVG, WebP or PNG, up to 10 KB).`}
         action={<div className="flex gap-2"><input ref={fileRef} type="file" accept=".svg,.webp,.png,image/svg+xml,image/webp,image/png" className="sr-only" onChange={upload} aria-label="Upload avatar" />
           <Button variant="ghost" small onClick={() => fileRef.current?.click()}><Upload className="h-3.5 w-3.5" />Upload</Button>
           {draft.has_custom_avatar ? <Button variant="danger" small onClick={() => void resetAvatar()}><Trash2 className="h-3.5 w-3.5" />Remove upload</Button> : null}</div>}>
         {upErr ? <p role="alert" className="mb-3 rounded-lg bg-[#FEF3F2] px-3 py-2 text-sm font-semibold text-[#B42318]">{upErr}</p> : null}
-        <div className="mb-3"><Segmented label="Avatar group" value={group} onChange={setGroup} options={[["all", "All"], ["male", "Male-style"], ["female", "Female-style"], ["child", "Child-friendly"]] as const} /></div>
-        <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6 lg:grid-cols-8">
-          {draft.custom_avatar ? <AvatarPick src={draft.custom_avatar} label="Your upload" selected={draft.avatar_key === "custom"} onPick={() => set({ avatar_key: "custom" })} /> : null}
-          {AVATARS.filter((a) => group === "all" || a.group === group || a.group === "default").map((a) => (
-            <AvatarPick key={a.id} src={avatarDataUri(a.svg)} label={a.name.split(" - ")[0]!} selected={draft.avatar_key === a.id} onPick={() => set({ avatar_key: a.id, avatar_style: a.group === "default" ? "neutral" : a.group })} />
-          ))}
-        </div>
+        <NameFacePicker draft={draft} set={set} group={group} setGroup={setGroup} q={q} setQ={setQ} />
       </Card>
 
       <Card title="Colours" sub={`Aira matches your website automatically. Pick another theme only if you want to. ${themes ? `${themes.length} checked themes available.` : ""}`}>
@@ -289,12 +285,40 @@ function LookTab({ draft, set, siteTheme, alternatives, onAvatarChanged }: { dra
   );
 }
 
-function AvatarPick({ src, label, selected, onPick }: { src: string; label: string; selected: boolean; onPick: () => void }) {
+export function NameFacePicker({ draft, set, group, setGroup, q, setQ }: { draft: Settings; set: (p: Settings) => void; group: NameFaceGroup | "all"; setGroup: (g: NameFaceGroup | "all") => void; q: string; setQ: (v: string) => void }) {
+  const all = useMemo(() => nameFaces().map((f) => ({ ...f, src: avatarDataUri(f.svg) })), []);
+  const needle = q.trim().toLowerCase();
+  const shown = all.filter((f) => (group === "all" || f.group === group) && (!needle || f.name.toLowerCase().includes(needle) || f.meaning.includes(needle)));
+  const current = all.find((f) => f.key === draft.avatar_key);
   return (
-    <button type="button" onClick={onPick} aria-pressed={selected} title={label}
+    <div>
+      <div className="mb-3 flex flex-col gap-2.5 sm:flex-row sm:items-center">
+        <input type="search" className={`${inputCls} sm:max-w-xs`} placeholder="Search a name or meaning" aria-label="Search names" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select className={`${inputCls} sm:max-w-[220px]`} aria-label="Name group" value={group} onChange={(e) => setGroup(e.target.value as NameFaceGroup | "all")}>
+          <option value="all">All groups</option>
+          {NAME_FACE_GROUPS.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
+        </select>
+        <span className="text-xs text-[#68738A]" aria-live="polite">{shown.length} of {all.length}{current ? ` · chosen: ${current.name}` : ""}</span>
+      </div>
+      <div className="grid max-h-[30rem] grid-cols-4 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-6 lg:grid-cols-8">
+        {draft.custom_avatar ? <AvatarPick src={draft.custom_avatar} label="Your upload" selected={draft.avatar_key === "custom"} onPick={() => set({ avatar_key: "custom" })} /> : null}
+        {shown.map((f) => (
+          <AvatarPick key={f.key} src={f.src} label={f.name} hint={f.meaning} selected={draft.avatar_key === f.key}
+            onPick={() => set({ avatar_key: nameFaceKey(f.name), assistant_name: f.name, avatar_style: "neutral" })} />
+        ))}
+      </div>
+      {shown.length === 0 ? <p className="mt-2 text-sm text-[#68738A]">No name matches “{q}”. Try a meaning such as sun, lotus or book.</p> : null}
+    </div>
+  );
+}
+
+function AvatarPick({ src, label, hint, selected, onPick }: { src: string; label: string; hint?: string; selected: boolean; onPick: () => void }) {
+  return (
+    <button type="button" onClick={onPick} aria-pressed={selected} title={hint ? `${label} (${hint})` : label}
       className={`flex flex-col items-center gap-1 rounded-xl border p-2 transition-all ${selected ? "border-[#4958C8] bg-[#F4F3FF] ring-2 ring-[#4958C8]/25" : "border-[#E6E8F2] bg-white hover:border-[#4958C8]/50"}`}>
       <img src={src} alt="" className="h-12 w-12 rounded-full bg-gradient-to-br from-[#F4F3FF] to-[#FFF4EC]" />
       <span className="w-full truncate text-center text-[10.5px] font-semibold text-[#475467]">{label}</span>
+      {hint ? <span className="-mt-1 w-full truncate text-center text-[9.5px] text-[#8A93A8]">{hint}</span> : null}
     </button>
   );
 }

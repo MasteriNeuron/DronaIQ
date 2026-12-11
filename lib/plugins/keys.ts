@@ -16,7 +16,7 @@ export const PLUGIN_KEYS = [
   "ops_intelligence",
   "finance_intelligence",
   "academic_intelligence",
-  // migration 048: Aira, the school assistant, a separately billed service only the super admin switches on (never in a plan)
+  // Aira, the school assistant: in Scholar Pro and Enterprise, or an add-on (migrations 048 and 050)
   "aira_assistant",
 ] as const;
 

@@ -10,7 +10,9 @@ _Last updated: 11 Dec 2026._
 
 | PR | What |
 |---|---|
-| (this session) | Aira becomes a separately billed service (`aira_assistant`) that only the super admin switches on; migration 048; pricing extra "School personal assistant (Aira)" |
+| (this session) | Aira in Scholar Pro and Enterprise, add-on prices on the pricing page, switched on by any platform admin once bought (migration 050); Aira answers from the website notice board, transport, results and faculty; latest-notices answer |
+| (this session) | Name faces: each school picks its assistant from 295 curated names, each with its own robot face (`lib/aira/name-faces.ts`); default assistant Vidya; migration 049 |
+| #28 | Aira becomes a separately billed service (`aira_assistant`) that only the super admin switches on; migration 048; pricing extra "School personal assistant (Aira)" |
 | #27 | `CLAUDE.md`, `HANDOFF.md` and the area guides |
 | #26 | Pre-school sites: 79 designs, pre-school sign-up, contact buttons and phone bar, Aira on pre-school pages, enquiry class fix |
 | #25 | Theme picker: layout links do full page loads (fixed blank swatches and colours after switching layout) |
@@ -19,10 +21,10 @@ _Last updated: 11 Dec 2026._
 
 ## Production database
 
-- Migrations 047 and 048 are applied (048 through Supabase's migration tool, as 047 was).
-- Super admin: `platform_admins.is_super` is true only for tcsshubham5@gmail.com. Aira (`aira_assistant`) is on only for
-  the demo school `demo-cbse`. dss, dsschool and santxv still have Parent AI, but not Aira, until the super admin
-  switches it on in HQ.
+- Migrations 047 to 050 are applied (through Supabase's migration tool, as 047 was).
+- Aira (`aira_assistant`) is on only for the demo school `demo-cbse` (as an add-on, website and portals). Since migration
+  050 any platform admin switches it on in HQ once a school buys it; Scholar Pro and Enterprise include it.
+  `platform_admins.is_super` (tcsshubham5@gmail.com) is kept but no longer gates Aira.
 - The demo school's saved look: hero design `cinematic-fullscreen` (`brand_config.design.hero`).
 - Security review (11 Dec 2026): every table has row-level security; no table is readable or writable by visitors
   or signed-in users directly; every privileged function pins its search path and is callable only by the server;
@@ -71,6 +73,7 @@ _Last updated: 11 Dec 2026._
 
 | Date | Work |
 |---|---|
+| 11 Dec 2026 | Assistant name faces (295 names and faces, default Vidya, migration 049) |
 | 11 Dec 2026 | Aira as a super-admin-granted paid service (048); security review; demo hero; merged #24–#27; guides |
 | 11 Dec 2026 | Aira (#23), handover in `claude2.md` (folded into this file) |
 | 10 Dec 2026 | Premium heroes, palettes and plan gating (#22) |

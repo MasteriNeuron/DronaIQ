@@ -1,10 +1,10 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { isSuperAdminUser, requirePlatformAdmin } from "@/lib/hq/server";
+import { requirePlatformAdmin } from "@/lib/hq/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { FormState } from "@/components/admin/ActionForm";
-import { PLAN_IDS, PLANS, SELLABLE_ADDONS, SERVICE_ADDONS, ADDON_LABEL, pluginsFor } from "@/lib/plans/catalog";
+import { PLAN_IDS, PLANS, SELLABLE_ADDONS, ADDON_LABEL, pluginsFor } from "@/lib/plans/catalog";
 
 const Id = z.string().uuid();
 const fail = (message: string): FormState => ({ ok: false, message });
@@ -29,11 +29,9 @@ export async function extendTrialAction(_: FormState, f: FormData): Promise<Form
 
 export async function setPluginAction(_: FormState, f: FormData): Promise<FormState> {
   const admin = await requirePlatformAdmin();
-  const p = z.object({ tenantId: Id, plugin: z.enum([...SELLABLE_ADDONS, ...SERVICE_ADDONS] as unknown as [string, ...string[]]), enabled: z.enum(["true", "false"]) })
+  const p = z.object({ tenantId: Id, plugin: z.enum(SELLABLE_ADDONS as unknown as [string, ...string[]]), enabled: z.enum(["true", "false"]) })
     .safeParse({ tenantId: f.get("tenantId"), plugin: f.get("plugin"), enabled: f.get("enabled") });
   if (!p.success) return fail("Invalid add-on.");
-  // Separately billed services (Aira): the super admin only. The database checks this too.
-  if ((SERVICE_ADDONS as readonly string[]).includes(p.data.plugin) && !(await isSuperAdminUser(admin.id))) return fail("Only the super admin can switch this service on or off.");
   const { error } = await createAdminClient().rpc("hq_set_plugin", { p_actor: admin.id, p_tenant_id: p.data.tenantId, p_plugin: p.data.plugin, p_enabled: p.data.enabled === "true" });
   return clean(error) ? fail(clean(error)!) : done(`${ADDON_LABEL[p.data.plugin as keyof typeof ADDON_LABEL] ?? p.data.plugin} ${p.data.enabled === "true" ? "switched on" : "switched off"}.`);
 }
@@ -58,4 +56,13 @@ export async function creditWalletAction(_: FormState, f: FormData): Promise<For
   if (clean(error)) return fail(clean(error)!);
   const row = (Array.isArray(data) ? data[0] : data) as { balance_after?: number; replayed?: boolean } | null;
   return done(row?.replayed ? "That UTR was already credited. Nothing changed." : `Credited. New balance ${Number(row?.balance_after ?? 0).toLocaleString("en-IN")}.`);
+}
+
+/** Aira bought as an add-on: on the website only, or on the website and portals. Applying a plan without Aira leaves it on. */
+export async function setAiraAction(_: FormState, f: FormData): Promise<FormState> {
+  const admin = await requirePlatformAdmin();
+  const p = z.object({ tenantId: Id, scope: z.enum(["website", "complete", "off"]) }).safeParse({ tenantId: f.get("tenantId"), scope: f.get("scope") });
+  if (!p.success) return fail("Invalid choice.");
+  const { error } = await createAdminClient().rpc("hq_set_aira", { p_actor: admin.id, p_tenant_id: p.data.tenantId, p_scope: p.data.scope });
+  return clean(error) ? fail(clean(error)!) : done(p.data.scope === "off" ? "Aira switched off." : `Aira switched on (${p.data.scope === "website" ? "website only" : "website and portals"}).`);
 }

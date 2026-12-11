@@ -65,7 +65,7 @@ Because each school's chats live in its own file, scaling out needs no rewrite:
 
 ## Admin
 
-`/portal/principal/aira` (office roles with `chatbot:admin`): Branding & look (name, greeting, persona, 30 avatars or an
-upload, 429 checked themes, "match my website"), School information (contact details and answers), Notices (20
+`/portal/principal/aira` (office roles with `chatbot:admin`): Branding & look (name and face: 295 curated names, each with its own
+robot face, or an upload; greeting, persona; 429 checked themes, "match my website"), School information (contact details and answers), Notices (20
 categories, priority, publish/expiry, public or signed-in only), Safety, Requests, Insights (questions Aira could not
 answer, most-asked topics, daily counts).

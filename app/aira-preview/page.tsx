@@ -4,6 +4,7 @@ import { AiraWidget } from "@/components/aira/AiraWidget";
 import { DEFAULT_SETTINGS, publicConfig } from "@/lib/aira/server";
 import { buildIndex } from "@/lib/aira/engine";
 import { samplePack } from "@/lib/aira/sample";
+import { DEFAULT_ASSISTANT_NAME } from "@/lib/aira/name-faces";
 import { airaThemeById, validAiraThemes } from "@/lib/aira/theme";
 import { buildPalette, ALL_PALETTE_SEEDS } from "@/lib/site/design";
 
@@ -22,8 +23,8 @@ export default async function AiraPreview({ searchParams }: { searchParams: SP }
   const site = theme.dark ? { ...base, bg: "#0B1020", fg: "#E8ECF6", surface: "#141B33", line: "#26304F", tint: "#151D3A", primary: "#0F1630", onPrimary: "#E8ECF6", dark: true } : base;
   const pack = samplePack();
   const settings = { tenant_id: pack.tenantId, ...DEFAULT_SETTINGS, contact_phone: pack.contact.phone!, contact_email: pack.contact.email!, contact_whatsapp: pack.contact.whatsapp!, contact_address: pack.contact.address!, map_url: pack.contact.mapUrl!, operating_hours: pack.contact.hours!,
-    quick_actions: ["admissions", "programmes", "events", "facilities", "location", "contact"], visual_style: (sp.style === "playful" ? "playful" : "premium") as "premium" | "playful", avatar_key: sp.avatar ?? "dronaiq",
-    assistant_name: sp.name ?? "Aira", position: (sp.pos === "left" ? "left" : "right") as "left" | "right" };
+    quick_actions: ["admissions", "programmes", "events", "facilities", "location", "contact"], visual_style: (sp.style === "playful" ? "playful" : "premium") as "premium" | "playful", avatar_key: sp.avatar ?? DEFAULT_SETTINGS.avatar_key,
+    assistant_name: sp.name ?? DEFAULT_ASSISTANT_NAME, position: (sp.pos === "left" ? "left" : "right") as "left" | "right" };
   // eslint-disable-next-line react-hooks/purity -- development-only preview with sample dates
   const config = { ...publicConfig({ pack, index: buildIndex(pack), settings, at: Date.now(), restricted: new Map() }, "demo-preview", theme, "public"), scope: "demo" as const, demoPack: pack };
   const ask = sp.ask ? sp.ask.split("|") : undefined;

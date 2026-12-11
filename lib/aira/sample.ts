@@ -5,7 +5,7 @@ export function samplePack(now = new Date()): KnowledgePack {
   const day = (n: number) => new Date(now.getTime() + n * 86_400_000).toISOString();
   const ymd = (n: number) => day(n).slice(0, 10);
   return {
-    tenantId: "00000000-0000-4000-8000-000000000de0", schoolName: "Drona Public School", assistantName: "Aira",
+    tenantId: "00000000-0000-4000-8000-000000000de0", schoolName: "Drona Public School", assistantName: "Vidya",
     handover: true, leadCapture: true, builtAt: now.getTime(),
     contact: { phone: "+919876543210", email: "office@dronapublic.edu.in", whatsapp: "+919876543210", address: "B-12, Sector 62, Noida, Uttar Pradesh 201301", mapUrl: "https://maps.app.goo.gl/dronaDemo", hours: "Mon–Sat, 8:00 am – 2:00 pm" },
     facts: [

@@ -78,7 +78,7 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
       <main id="main">{children}</main>
       {chrome(site.footer)}
       {site.previewEnabled && <SitePreview layoutId={layout.id} paletteId={palette.id} hindi={site.env.lang === "hi"} />}
-      {/* Aira, the school assistant (a separately billed service the super admin switches on): matches this school's palette unless the school picked a theme */}
+      {/* Aira, the school assistant (Scholar Pro and Enterprise, or an add-on): matches this school's palette unless the school picked a theme */}
       {site.ctx.isActive("aira_assistant") ? <AiraMount tenantId={site.env.tenantId} tenantSlug={site.ctx.tenant.slug} schoolName={site.env.tenantName} sitePaletteId={palette.id} siteDark={palette.dark} /> : null}
       <FloatingContact site={site} aira={site.ctx.isActive("aira_assistant")} />
       <MobileActionBar site={site} />

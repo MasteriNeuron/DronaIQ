@@ -169,17 +169,17 @@ export function suggestFor(pack: KnowledgePack, viewer: Viewer, topic: string, e
     admissions: ["eligibility", "documents", "fees", "visit"], eligibility: ["documents", "admissions", "fees"], documents: ["admissions", "eligibility"],
     fees: ["transport", "admissions", "contact"], transport: ["fees", "timings"], timings: ["calendar", "transport"],
     calendar: ["exams", "events"], exams: ["calendar", "events"], facilities: ["campus", "programmes"], programmes: ["eligibility", "fees", "facilities"],
-    contact: ["location", "timings"], greeting: ["admissions", "fees", "timings"], unknown: ["contact", "admissions", "fees"],
+    contact: ["location", "timings"], greeting: ["admissions", "notices", "fees"], unknown: ["notices", "admissions", "fees", "contact"], notices: ["calendar", "admissions", "contact"],
   };
   const pool = [...(related[topic] ?? []), "admissions", "fees", "timings", "facilities", "transport", "eligibility", "documents"];
   const ask: Record<string, string> = {
     eligibility: "Age criteria", documents: "Required documents", fees: "Fee details", admissions: "Admission steps", transport: "School transport",
     timings: "School timings", calendar: "School calendar", exams: "Exam dates", events: "Upcoming events", facilities: "Facilities",
-    programmes: "Classes offered", campus: "About the campus", contact: "Contact the school", location: "Location & map", visit: "Book a campus visit",
+    programmes: "Classes offered", campus: "About the campus", notices: "Latest notices", contact: "Contact the school", location: "Location & map", visit: "Book a campus visit",
   };
   const out: string[] = [];
   for (const t of pool) {
-    const ok = t === "visit" ? pack.handover : t === "location" ? !!(pack.contact.address || pack.contact.mapUrl) : has.has(t) || (t === "calendar" && pack.events.length > 0);
+    const ok = t === "notices" ? pack.notices.some((n) => noticeVisible(n, viewer)) : t === "visit" ? pack.handover : t === "location" ? !!(pack.contact.address || pack.contact.mapUrl) : has.has(t) || (t === "calendar" && pack.events.length > 0);
     if (ok && ask[t] && !exclude.includes(ask[t]!) && !out.includes(ask[t]!) && t !== topic) out.push(ask[t]!);
     if (out.length === 3) break;
   }
@@ -195,6 +195,8 @@ const CLOSURE = /\b(closed|close|open|holiday|chutti|chhutti|off|band|leave|scho
 const EXAMS = /\b(exam|exams|examination|test|pariksha|datesheet|date sheet)\b|परीक्षा/i;
 const RESULTS = /\b(result|results)\b/i;
 const CONTACT = /\b(contact|phone|number|call|email|mail|whatsapp|address|location|where is|map|directions|reach)\b|संपर्क|पता|फोन/i;
+const ABOUT = /\b(about (the |your |this )?school|tell me about|introduce|overview|who are you people)\b/i;
+const NOTICES = /\b(notice|notices|circular|circulars|announcement|announcements|news|latest|update|updates|what'?s new)\b|सूचना|नोटिस/i;
 const HUMAN = /\b(talk to|speak to|connect me|human|person|staff|call me|callback|call back|complain|complaint)\b/i;
 
 function closureAnswer(pack: KnowledgePack, viewer: Viewer, q: string, now: Date): Answer | null {
@@ -203,7 +205,7 @@ function closureAnswer(pack: KnowledgePack, viewer: Viewer, q: string, now: Date
   const target = /\b(today|aaj)\b|आज/i.test(q) ? today : new Date(today.getTime() + 86_400_000);
   const day = ymd(target);
   const label = /\b(today|aaj)\b|आज/i.test(q) ? "today" : "tomorrow";
-  const notices = pack.notices.filter((n) => noticeVisible(n, viewer, now) && CLOSURE_CATEGORIES.has(n.category))
+  const notices = pack.notices.filter((n) => noticeVisible(n, viewer, now) && CLOSURE_CATEGORIES.has(n.category) && !n.id.startsWith("site-"))
     .sort((a, b) => (a.priority === "urgent" ? -1 : 0) - (b.priority === "urgent" ? -1 : 0) || b.publish_at.localeCompare(a.publish_at));
   const holidays = pack.events.filter((e) => e.starts_on <= day && e.ends_on >= day && ["holiday", "restricted_holiday", "vacation"].includes(e.event_type) && (e.audience === "all" || viewer !== "public"));
   const timing = pack.facts.find((f) => f.topic === "timings" && viewerSees(f.audience, viewer));
@@ -245,6 +247,26 @@ function contactAnswer(pack: KnowledgePack, viewer: Viewer, q: string): Answer |
 // ---------------------------------------------------------------------------
 const MIN_SCORE = 1.6;
 
+function noticesAnswer(pack: KnowledgePack, index: PackIndex, viewer: Viewer, q: string, now: Date): Answer | null {
+  if (!NOTICES.test(q)) return null;
+  const visible = pack.notices.filter((n) => noticeVisible(n, viewer, now))
+    .sort((a, b) => (b.priority === "urgent" ? 1 : 0) - (a.priority === "urgent" ? 1 : 0) || b.publish_at.localeCompare(a.publish_at));
+  if (!visible.length) return { text: `There are no current notices from ${pack.schoolName} right now. New notices appear here as soon as the school posts them.`, blocks: [], sources: [], suggestions: suggestFor(pack, viewer, "notices"), grounded: true, topic: "notices", official: false, matchedIds: [] };
+  // "notice about exams" → the matching notice; "latest notices" → the three newest
+  const rest = tokens(q.replace(NOTICES, " ")).filter((t) => t.length > 2);
+  const hit = rest.length ? search(index, rest, (d) => d.kind === "notice" && visible.some((n) => n.id === d.id))[0] : undefined;
+  const pick = hit && hit.score >= MIN_SCORE ? [index.notices.get(hit.doc.id)!] : visible.slice(0, 3);
+  return { text: pick.length === 1 ? `Here is the official notice from ${pack.schoolName}:` : `The latest notices from ${pack.schoolName}:`, blocks: pick.map(noticeBlock), sources: pick.map(official), suggestions: suggestFor(pack, viewer, "notices"), grounded: true, topic: "notices", official: true, matchedIds: pick.map((n) => n.id) };
+}
+
+/** Three ways of saying "I don't know", chosen by the question, so a run of unknowns doesn't read like a loop. */
+const UNKNOWN = [
+  "I don't have official information about that yet. I don't want to guess, so the school office is the best place to ask.",
+  "That isn't in the information the school has shared with me yet, so I won't guess. The school office can tell you for sure.",
+  "I couldn't find that in the school's official information. Rather than guess, please check with the school office.",
+];
+const pickUnknown = (q: string) => UNKNOWN[[...q].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % UNKNOWN.length]!;
+
 export function answer(pack: KnowledgePack, index: PackIndex, question: string, viewer: Viewer, opts: { lang?: string; now?: Date } = {}): Answer {
   const now = opts.now ?? new Date();
   const q = question.trim();
@@ -252,9 +274,13 @@ export function answer(pack: KnowledgePack, index: PackIndex, question: string, 
   if (GREETING.test(q)) return { text: hi ? `नमस्ते! मैं ${pack.assistantName} हूँ। प्रवेश, फ़ीस, समय या स्कूल के बारे में कुछ भी पूछिए।` : `Namaste! I'm ${pack.assistantName}. Ask me about admissions, fees, timings or anything else about ${pack.schoolName}.`, blocks: [], sources: [], suggestions: suggestFor(pack, viewer, "greeting"), grounded: true, topic: "greeting", official: false, matchedIds: [] };
   if (THANKS.test(q)) return { text: hi ? "आपका स्वागत है! और कुछ पूछना हो तो बताइए।" : "You're welcome! Is there anything else you'd like to know?", blocks: [], sources: [], suggestions: suggestFor(pack, viewer, "greeting"), grounded: true, topic: "greeting", official: false, matchedIds: [] };
 
-  const special = closureAnswer(pack, viewer, q, now) ?? examsAnswer(pack, viewer, q, now) ?? (/\b(phone|number|email|whatsapp|address|contact|location|where is|map)\b|संपर्क|पता|फोन/i.test(q) && !/\b(bus|transport|fee|fees|admission)\b/i.test(q) ? contactAnswer(pack, viewer, q) : null);
+  const special = closureAnswer(pack, viewer, q, now) ?? examsAnswer(pack, viewer, q, now) ?? noticesAnswer(pack, index, viewer, q, now) ?? (/\b(phone|number|email|whatsapp|address|contact|location|where is|map)\b|संपर्क|पता|फोन/i.test(q) && !/\b(bus|transport|fee|fees|admission)\b/i.test(q) ? contactAnswer(pack, viewer, q) : null);
   if (special) return special;
 
+  if (ABOUT.test(q) && !tokens(q).length) {
+    const about = pack.facts.find((f) => f.id === "site-glance" && viewerSees(f.audience, viewer)) ?? pack.facts.find((f) => f.topic === "general" && viewerSees(f.audience, viewer));
+    if (about) return { text: about.answer, blocks: [], sources: [{ kind: "fact", label: "School information", official: true }], suggestions: suggestFor(pack, viewer, "general"), grounded: true, topic: "general", official: true, matchedIds: [about.id] };
+  }
   const hits = search(index, tokens(q), (d) => {
     if (d.kind === "fact") { const f = index.facts.get(d.id); return !!f && viewerSees(f.audience, viewer); }
     if (d.kind === "notice") { const n = index.notices.get(d.id); return !!n && noticeVisible(n, viewer, now); }
@@ -269,7 +295,7 @@ export function answer(pack: KnowledgePack, index: PackIndex, question: string, 
     return {
       text: wantsHuman
         ? `I can connect you with ${pack.schoolName}. Leave your number and the right person will call you back.`
-        : `I don't have official information about that yet. I don't want to guess, so the school office is the best place to ask.`,
+        : pickUnknown(q.toLowerCase()),
       blocks: [...(c ? [c] : []), ...(pack.handover ? [{ type: "handover" as const, reason: wantsHuman ? "requested" : "unanswered" }] : [])],
       sources: [], suggestions: suggestFor(pack, viewer, "unknown"), grounded: wantsHuman, topic: wantsHuman ? "handover" : "unknown", official: false, matchedIds: [],
     };

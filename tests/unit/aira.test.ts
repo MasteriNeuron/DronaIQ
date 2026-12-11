@@ -36,7 +36,7 @@ describe("Aira answers only from the school's own information", () => {
     expect(a.grounded).toBe(false);
     expect(a.blocks.some((b) => b.type === "handover")).toBe(true);
     expect(a.blocks.some((b) => b.type === "contact")).toBe(true);
-    expect(a.text).toMatch(/don't have official information/);
+    expect(a.text).toMatch(/official information|shared with me/);
   });
   it("answers 'is school closed tomorrow' from notices and the calendar, never inventing a holiday", () => {
     const a = ask("Is school closed tomorrow?");

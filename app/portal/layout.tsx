@@ -22,9 +22,9 @@ async function portalAira(userId: string) {
     if (!m || !VIEWER[m.role]) return null;
     const [tenant, ents] = await Promise.all([tenantById(m.tenantId), supabaseTenantStore.listEntitlements(m.tenantId)]);
     if (!tenant || tenant.status === "suspended") return null;
-    // Aira is a separately billed service the super admin switches on for a school.
+    // Aira: in Scholar Pro and Enterprise, or bought as an add-on; the "website" add-on stays off the portals.
     const aira = ents.find((e) => e.pluginKey === "aira_assistant");
-    if (!aira || !isEntitlementActive(aira)) return null;
+    if (!aira || !isEntitlementActive(aira) || aira.config?.scope === "website") return null;
     const design = (tenant.brandConfig as { design?: { palette?: string } }).design;
     return <AiraMount tenantId={tenant.id} tenantSlug={tenant.slug} schoolName={tenant.name} sitePaletteId={design?.palette ?? null} scope="portal" viewer={VIEWER[m.role]} />;
   } catch {
