@@ -33,6 +33,8 @@ export const BUTTON_STYLES: readonly (readonly [string, string, string])[] = [
   ["shimmer", "Shimmer", "Effects"], ["aurora", "Aurora", "Effects"], ["pulse", "Pulse ring", "Effects"], ["spaced", "Spaced minimal", "Effects"], ["sparkle", "Sparkle pill", "Effects"],
   ["cut", "Cut corners", "Shapes"], ["ticket", "Ticket notch", "Shapes"], ["arrow", "Arrow pointer", "Shapes"], ["ribbon", "Ribbon", "Shapes"], ["hexagon", "Hexagon", "Shapes"],
   ["double", "Double border", "Shapes"], ["dashed", "Dashed", "Shapes"], ["icon-end", "Circle at the end", "Components"], ["floating", "Floating pill", "Components"],
+  ["glass-square", "Glass rounded square", "Glass"], ["glass-arrow", "Glass with arrow", "Glass"], ["burst", "Circle burst fill", "Two colour"], ["ripple", "Ripple on click", "Effects"],
+  ["pixel", "Pixel retro", "Effects"], ["skew", "Skewed", "Shapes"], ["progress", "Progress fill", "Components"], ["chip", "Chip", "Components"],
 ];
 export const BUTTON_IDS = BUTTON_STYLES.map(([id]) => id);
 export const isButtonStyle = (v: unknown): v is string => typeof v === "string" && BUTTON_IDS.includes(v);
@@ -65,13 +67,69 @@ export function parseSection(kind: SectionKind, v: unknown): SectionDesign | und
   return layout >= 1 && layout <= ax.layouts.length && visual >= 1 && visual <= ax.visuals.length ? { layout, visual } : undefined;
 }
 
+// ------------------------------------------------------------------- bento studios (admissions, events, clubs)
+const BENTO_GRIDS = ["Command", "Timeline", "Hero step", "Side rails", "Pinwheel", "Magazine", "Four across", "Giant start", "Quad", "Bookends", "Banner middle", "Twin core", "Three column", "Staircase"];
+/** 14 grids, each also mirrored, swapped and both: 56 layouts (CSS in public/site-sections/bento-grid.css). */
+export const BENTO_LAYOUTS = BENTO_GRIDS.flatMap((g) => ["", " mirrored", " swapped", " mirrored and swapped"].map((v) => g + v));
+export const BENTO_STYLES = ["Flat bento", "Liquid glass", "Neumorphic", "Claymorphic", "Neo brutal", "Gradient", "Outline", "Soft Apple"] as const;
+export const BENTO_GRAPHICS = ["Aurora", "Dot grid", "Rings", "Blueprint", "Prism", "Plain"] as const;
+export type BentoKind = "adm" | "events" | "clubs";
+export const BENTO_KINDS: Record<BentoKind, string> = { adm: "Admissions", events: "Events and calendar", clubs: "Clubs and co-curriculars" };
+export interface BentoDesign { layout: number; style: number; graphic: number }
+export function parseBento(v: unknown): BentoDesign | undefined {
+  const m = typeof v === "string" ? /^L(\d{1,2})-S(\d)-G(\d)$/.exec(v) : null;
+  if (!m) return undefined;
+  const layout = Number(m[1]), style = Number(m[2]), graphic = Number(m[3]);
+  return layout >= 1 && layout <= BENTO_LAYOUTS.length && style >= 1 && style <= BENTO_STYLES.length && graphic >= 1 && graphic <= BENTO_GRAPHICS.length ? { layout, style, graphic } : undefined;
+}
+export const bentoId = (d: BentoDesign) => `L${d.layout}-S${d.style}-G${d.graphic}`;
+
+// ------------------------------------------------------------------- 60-design studios: 10 layouts x 6 finishes
+export type StudioKind = "faq" | "tour" | "accr" | "news" | "contact" | "foot";
+export const STUDIOS: Record<StudioKind, { name: string; layouts: readonly string[]; finishes: readonly string[] }> = {
+  faq: { name: "Questions parents ask", layouts: ["School diary", "Help desk", "Chat", "Reading room", "File folder", "Arch flip cards", "Pinboard", "Timeline", "Two columns", "Big Q"], finishes: ["As designed", "Glass", "Double line", "Neo brutal", "Soft clay", "Colour edges"] },
+  tour: { name: "Campus tour", layouts: ["Theatre", "Film strip", "Grand arch", "Campus map", "Index", "Widescreen", "Retro screen", "Phone story", "Porthole", "Photo wall"], finishes: ["As designed", "Glass", "Double line", "Neo brutal", "Soft clay", "Colour edges"] },
+  accr: { name: "Accreditations and awards", layouts: ["Moving strip", "Shields", "Trophy shelf", "Tickets", "Honeycomb", "Certificate wall", "Ribbons", "Ledger", "Medallions", "Colour band"], finishes: ["As designed", "Glass", "Triple ring", "Neo brutal", "Soft clay", "Gradient seal"] },
+  news: { name: "News and alumni", layouts: ["Split", "Front page", "Swipe rows", "Timeline", "Yearbook", "Voices", "Headlines", "Bento", "Spotlight", "Colour bands"], finishes: ["As designed", "Glass", "Triple ring", "Neo brutal", "Soft clay", "Colour edges"] },
+  contact: { name: "Contact and map", layouts: ["Split", "Map banner", "Form first", "Three columns", "Floating card", "Centred", "Colour panel", "Airmail", "Round map", "Full map"], finishes: ["As designed", "Glass", "Triple ring", "Neo brutal", "Soft clay", "Colour edges"] },
+  foot: { name: "Footer", layouts: ["Classic four", "Colour block", "Enquiry card", "Big name", "Centred", "Side panel", "Arch", "Boxed columns", "Ledger", "Island"], finishes: ["As designed", "Glass", "Double rule", "Neo brutal", "Soft clay", "Colour edge"] },
+};
+export interface StudioDesign { n: number; layout: number; finish: number }
+export function parseStudio(v: unknown): StudioDesign | undefined {
+  const m = typeof v === "string" ? /^D(\d{1,2})$/.exec(v) : null;
+  const n = m ? Number(m[1]) : 0;
+  return n >= 1 && n <= 60 ? { n, layout: Math.floor((n - 1) / 6), finish: (n - 1) % 6 } : undefined;
+}
+
 /** Everything a school (or the demo, through the query) has picked; each field is validated, unknown values dropped. */
-export interface SiteSections { nav?: NavDesign; button?: string; nums?: SectionDesign; why?: SectionDesign; fac?: SectionDesign }
+export interface SiteSections {
+  nav?: NavDesign; button?: string; nums?: SectionDesign; why?: SectionDesign; fac?: SectionDesign;
+  adm?: BentoDesign; events?: BentoDesign; clubs?: BentoDesign;
+  faq?: StudioDesign; tour?: StudioDesign; accr?: StudioDesign; news?: StudioDesign; contact?: StudioDesign; foot?: StudioDesign;
+}
+/** Every design option key, as it appears in brand_config.design and (for the demo) in the page address. */
+export const SECTION_KEYS = ["nav", "btn", "nums", "why", "fac", "adm", "events", "clubs", "faq", "tour", "accr", "news", "contact", "foot"] as const;
 export function resolveSections(choice: Record<string, unknown> | undefined, preview: Record<string, string | undefined> = {}): SiteSections {
   const pick = (k: string) => preview[k] ?? choice?.[k === "btn" ? "button" : k];
   const button = pick("btn");
   return {
     nav: parseNav(pick("nav")), button: isButtonStyle(button) ? button : undefined,
     nums: parseSection("nums", pick("nums")), why: parseSection("why", pick("why")), fac: parseSection("fac", pick("fac")),
+    adm: parseBento(pick("adm")), events: parseBento(pick("events")), clubs: parseBento(pick("clubs")),
+    faq: parseStudio(pick("faq")), tour: parseStudio(pick("tour")), accr: parseStudio(pick("accr")), news: parseStudio(pick("news")), contact: parseStudio(pick("contact")), foot: parseStudio(pick("foot")),
   };
+}
+/** Total number of design choices a school has, for the pages that say so. */
+export const DESIGN_OPTION_COUNT = NAV_COUNT + BUTTON_STYLES.length + 3 * 400 + 3 * BENTO_LAYOUTS.length * BENTO_STYLES.length * BENTO_GRAPHICS.length + 6 * 60;
+
+/** Keeps only valid design choices, keyed as brand_config.design stores them ("btn" is saved as "button"). */
+export function cleanSectionChoices(raw: Record<string, unknown> | undefined): Record<string, string> {
+  const s = resolveSections(undefined, Object.fromEntries(SECTION_KEYS.map((k) => [k, typeof raw?.[k] === "string" ? (raw[k] as string) : undefined])));
+  const out: Record<string, string> = {};
+  if (s.nav) out.nav = navId(s.nav);
+  if (s.button) out.button = s.button;
+  for (const k of ["nums", "why", "fac"] as const) { const d = s[k]; if (d) out[k] = sectionId(d); }
+  for (const k of ["adm", "events", "clubs"] as const) { const d = s[k]; if (d) out[k] = bentoId(d); }
+  for (const k of ["faq", "tour", "accr", "news", "contact", "foot"] as const) { const d = s[k]; if (d) out[k] = `D${d.n}`; }
+  return out;
 }

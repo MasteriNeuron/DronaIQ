@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Map and contact, 60 designs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.55 var(--bf,Outfit),system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;padding:10px 16px;background:#10121a;color:#fff;font-size:13px}
+button,select{font:inherit;color:inherit;cursor:pointer}
+.bar button,.bar select{background:#1d2130;border:1px solid #3a3f52;border-radius:8px;padding:6px 10px;color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+main{max-width:1120px;margin:auto;padding:48px 18px 70px}
+h2{font:800 clamp(1.9rem,4.5vw,2.9rem)/1.12 var(--hf,Syne),sans-serif;margin-bottom:22px}h3{font:700 1.15rem/1.35 var(--hf,Syne),sans-serif}
+.w{display:grid;gap:18px;grid-template-columns:1fr 1fr;grid-template-areas:"i f" "m f"}
+.info,form,.map{border-radius:20px;min-width:0}.info,form{background:var(--surf);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);padding:26px}
+.info{grid-area:i;display:grid;gap:14px;align-content:start}.info a{color:inherit;font-weight:700}
+form{grid-area:f;display:grid;gap:12px;align-content:start}label.fl{display:grid;gap:4px;font-weight:600;font-size:.9rem}
+form input,form select,form textarea{font:inherit;width:100%;padding:11px 13px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--ink) 25%,transparent);background:var(--bg);color:var(--ink)}
+.send{border:0;border-radius:12px;padding:14px;background:var(--pri);color:#fff;font-weight:600}
+.map{grid-area:m;position:relative;min-height:300px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(35deg,transparent 46%,var(--surf) 46% 53%,transparent 53%),linear-gradient(-60deg,transparent 47%,var(--surf) 47% 52%,transparent 52%),var(--pop)}
+.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.pin{background:var(--pri);color:#fff;padding:10px 18px;border-radius:99px 99px 99px 4px;font-weight:600}
+/* 2 map banner */
+[data-l="2"] .w{grid-template-areas:"m m" "i f"}[data-l="2"] .map{min-height:340px}
+/* 3 form first */
+[data-l="3"] .w{grid-template-areas:"f i" "f m"}
+/* 4 three columns */
+[data-l="4"] .w{grid-template-columns:.8fr 1.2fr 1fr;grid-template-areas:"i f m"}
+/* 5 floating card */
+[data-l="5"] .w{grid-template-columns:1.3fr 1fr;grid-template-areas:"m f" "m i";gap:0 18px}[data-l="5"] .info{margin:-90px 28px 0;position:relative;box-shadow:0 20px 36px -24px #000a}
+/* 6 centred stack */
+[data-l="6"] .w{grid-template-columns:minmax(0,640px);justify-content:center;grid-template-areas:"f" "i" "m"}[data-l="6"] h2{text-align:center}[data-l="6"] .info{text-align:center}
+/* 7 colour panel */
+[data-l="7"] .w{grid-template-columns:1fr 1.4fr;grid-template-areas:"i f" "m m";gap:0}[data-l="7"] .info{background:var(--pri);color:#fff;border-radius:24px 0 0 0}[data-l="7"] form{border-radius:0 24px 0 0}[data-l="7"] .map{border-radius:0 0 24px 24px}
+/* 8 letter */
+[data-l="8"] .w{grid-template-columns:1.4fr 1fr;grid-template-areas:"f i" "f m"}[data-l="8"] form{border:12px solid transparent;border-radius:6px;background:linear-gradient(var(--surf),var(--surf)) padding-box,repeating-linear-gradient(45deg,var(--pri) 0 14px,var(--surf) 14px 22px,var(--acc) 22px 36px,var(--surf) 36px 44px) border-box}
+/* 9 round map */
+[data-l="9"] .w{grid-template-areas:"m f" "i f"}[data-l="9"] .map{aspect-ratio:1;border-radius:50%;width:min(100%,420px);justify-self:center}[data-l="9"] .info{text-align:center}
+/* 10 full map */
+[data-l="10"] .w{position:relative;grid-template-columns:1fr minmax(0,420px);grid-template-areas:"i f";padding:36px;min-height:640px;align-items:end}[data-l="10"] .map{position:absolute;inset:0}[data-l="10"] :is(.info,form){position:relative;z-index:1;box-shadow:0 24px 40px -24px #000a}[data-l="10"] .pin{align-self:start;margin-top:60px}
+/* finishes */
+[data-f="1"]{background-image:radial-gradient(40% 45% at 8% 25%,color-mix(in srgb,var(--pri) 34%,transparent),transparent),radial-gradient(40% 50% at 92% 75%,color-mix(in srgb,var(--acc) 50%,transparent),transparent)}[data-f="1"] main :is(.info,form){backdrop-filter:blur(16px);opacity:.94}
+[data-f="2"] :is(.info,form,.map){outline:2px solid var(--pri);outline-offset:3px}
+[data-f="3"] main :is(.info,form,.map,.send,input,select,textarea){border:3px solid var(--ink);border-radius:4px}[data-f="3"] main :is(.info,form,.send){box-shadow:5px 5px 0 var(--ink)}
+[data-f="4"] main :is(.info,form,.send){border-radius:30px;box-shadow:inset -7px -7px 14px #0002,inset 7px 7px 14px #fff4,0 16px 26px -20px #0008}[data-f="4"] :is(input,select,textarea){border-radius:99px}
+[data-f="5"] :is(.info,form){border-top:6px solid var(--acc);border-bottom:6px solid var(--pri)}
+@media(max-width:820px){main .w{grid-template-columns:minmax(0,1fr);grid-template-areas:"i" "f" "m";gap:18px;padding:0;min-height:0}main .w .info{margin:0}main .w .map{position:relative;aspect-ratio:auto;border-radius:20px;width:100%}}
+</style></head><body>
+<div class="bar"><label>Design <button id="pv" aria-label="Previous design">‹</button> <select id="V"></select> <button id="nx" aria-label="Next design">›</button></label><label>Colours <select id="P"></select></label><label>Heading font <select id="H"></select></label><label>Text font <select id="BF"></select></label><button id="R">Shuffle</button></div>
+<main><h2>Visit us or send an enquiry</h2><div class="w">
+<address class="info"><h3>School office</h3><p>School name, street, city and PIN code</p><p>Phone: <a href="tel:+910000000000">+91 00000 00000</a><br>Email: <a href="mailto:office@example.com">office@example.com</a></p><p>Monday to Saturday, 9 am to 3 pm</p></address>
+<form id="F"><h3>Admission enquiry</h3>
+<label class="fl">Parent’s name<input name="parent" required autocomplete="name"></label>
+<label class="fl">Phone number<input name="phone" type="tel" required pattern="[0-9+ ]{10,15}" autocomplete="tel"></label>
+<label class="fl">Class sought<select name="class" required><option value="">Choose a class</option></select></label>
+<label class="fl">Your question<textarea name="message" rows="3"></textarea></label>
+<button class="send">Send enquiry</button><p role="status" id="ST"></p></form>
+<div class="map" id="M"><span class="pin">Your school here</span></div></div></main>
+<script>
+var ADDRESS="";  // full school address, to show a live Google map
+var ENDPOINT=""; // URL that accepts the form as a POST
+// name,background,surface,text,primary,accent,soft
+var PL=`Cobalt and marigold,f3f5fb,ffffff,111a33,2340c8,ffc53d,dfe6ff
+Pine and apricot,f4f6f2,ffffff,13261d,17543b,ffb27a,d9eedd
+Aubergine and lime,f7f4f8,ffffff,24122b,4b1d5c,c8ee5a,eedcf5
+Oxblood and sand,f8f4ef,fffdfa,2b1414,7a1f2b,e9c48a,f6dfd8
+Teal and coral,f1f7f7,ffffff,0c2a2c,0b6169,ff9478,d2efee
+Navy and mint,f2f5f8,ffffff,0d1b2e,142f5c,6fe3b4,dbe8ff
+Indigo and pink,f6f5fd,ffffff,181540,3a30a8,ffa3c7,e5e1ff
+Forest and butter,f6f6ee,ffffff,1d2410,3d5216,ffe27a,e7efc8
+Slate and orange,f2f3f5,ffffff,171b22,2d3748,ff9f43,e2e8f0
+Royal and aqua,f1f6ff,ffffff,0a1c40,0f4aa8,5ce1e6,d6e6ff
+Plum and peach,fbf5f5,ffffff,33121f,6d2142,ffbe98,fbdfe6
+Charcoal and gold,f6f5f1,ffffff,1b1a17,26241f,e5b94e,efe8d4
+Violet and sun,f7f5ff,ffffff,1f1147,5b2bd6,ffd23f,e9e0ff
+Brick and sky,f7f6f4,ffffff,27130d,9c3a22,9fd3f2,f8e1d6
+Emerald and rose,f2f8f5,ffffff,082a20,046c4e,ffb3b8,d3f1e3
+Ink and tangerine,f4f4f6,ffffff,0e0f14,15171f,ff8a3d,ffe6d3
+Midnight blue,0b1020,151c33,e9edff,3550d4,ffc53d,c9d4ff
+Deep forest,0b1712,13241c,e5f3ea,1f6b49,d7f26b,c5ecd4
+Night plum,150d1c,22162d,f3e9fb,6b2fa0,ff9ec4,ead3ff
+Graphite teal,101417,1b2227,e6eef0,0f6e75,ffb26b,c4eaec`.split("\n").map(function(r){return r.split(",")});
+function hx(h,sa,li){sa/=100;li/=100;return [0,8,4].map(function(n){var k=(n+h/30)%12,v=li-sa*Math.min(li,1-li)*Math.max(-1,Math.min(k-3,9-k,1));return ("0"+Math.round(v*255).toString(16)).slice(-2)}).join("")}
+[["Sapphire",222,42],["Ocean",205,28],["Lagoon",188,12],["Teal",174,45],["Jade",158,350],["Emerald",145,48],["Fern",120,35],["Olive",80,28],["Mustard",45,220],["Amber",32,195],["Rust",18,170],["Vermilion",6,45],["Crimson",350,190],["Ruby",338,80],["Magenta",320,160],["Orchid",300,55],["Grape",280,95],["Violet",262,40],["Iris",248,330],["Denim",214,8]].forEach(function(q){var n=q[0],h=q[1],g=q[2];
+[["light",[h,30,97],[0,0,100],[h,45,12],[h,68,27],[g,92,70],[h,80,90]],["tinted",[g,55,95],[g,60,99],[h,45,13],[h,60,25],[g,90,68],[g,75,86]],["vivid",[h,60,96],[0,0,100],[h,50,10],[h,85,h>60&&h<200?22:30],[g,100,66],[g,100,88]],["pastel",[h,50,94],[h,60,98],[h,35,18],[h,40,34],[g,80,80],[h,65,87]],["dark",[h,32,7],[h,28,12],[h,30,93],[h,65,29],[g,88,68],[g,60,85]]].forEach(function(m){PL.push([n+" "+m[0]].concat(m.slice(1).map(function(c){return hx(c[0],c[1],c[2])})))})});
+var $=function(i){return document.getElementById(i)},B=document.body;
+["Nursery","LKG","UKG"].concat([1,2,3,4,5,6,7,8,9,10,11,12].map(function(n){return "Class "+n})).forEach(function(c){$("F").elements["class"].add(new Option(c,c))});
+if(ADDRESS)$("M").innerHTML='<iframe title="School location" loading="lazy" src="https://maps.google.com/maps?q='+encodeURIComponent(ADDRESS)+'&output=embed"></iframe>';
+$("F").onsubmit=function(e){e.preventDefault();var f=e.target,st=$("ST");if(!ENDPOINT){st.textContent="Not sent: this form is not connected yet. Please call the office.";return}
+st.textContent="Sending…";fetch(ENDPOINT,{method:"POST",body:new FormData(f)}).then(function(r){if(!r.ok)throw 0;f.reset();st.textContent="Enquiry sent. The office will contact you."}).catch(function(){st.textContent="Could not send. Please try again or call the office."})};
+var VS=["Split","Map banner","Form first","Three columns","Floating card","Centred","Colour panel","Airmail","Round map","Full map"],FN=["As designed","Glass","Triple ring","Neo brutal","Soft clay","Colour edges"];
+VS.forEach(function(v,i){FN.forEach(function(f,j){var n=i*6+j;$("V").add(new Option((n+1)+". "+v+", "+f.toLowerCase(),n))})});PL.forEach(function(x,i){$("P").add(new Option((i+1)+". "+x[0],i))});
+function design(){var n=+$("V").value;B.dataset.l=(n/6|0)+1;B.dataset.f=n%6}
+function paint(){var c=PL[$("P").value];["bg","surf","ink","pri","acc","pop"].forEach(function(n,i){document.documentElement.style.setProperty("--"+n,"#"+c[i+1])})}
+function step(d){$("V").value=(+$("V").value+d+60)%60;design()}
+$("V").onchange=design;$("P").onchange=paint;$("pv").onclick=function(){step(-1)};$("nx").onclick=function(){step(1)};$("R").onclick=function(){$("P").value=Math.random()*PL.length|0;paint();step(1+(Math.random()*59|0))};
+var FH=['Syne', 'Outfit', 'Fraunces', 'Playfair Display', 'Cormorant Garamond', 'Lora', 'Merriweather', 'Cinzel', 'Poppins', 'Montserrat', 'Sora', 'Raleway', 'Nunito', 'Quicksand', 'Fredoka', 'Baloo 2', 'Kalam', 'Bebas Neue', 'Oswald', 'DM Serif Display', 'Libre Baskerville', 'Space Grotesk'],FB=["Outfit","Lora","Merriweather","Poppins","Montserrat","Sora","Raleway","Nunito","Quicksand","Libre Baskerville","Space Grotesk","Fraunces"];
+function font(id,list,v){list.forEach(function(f){$(id).add(new Option(f,f))});$(id).onchange=function(){document.documentElement.style.setProperty(v,'"'+$(id).value+'"')}}
+font("H",FH,"--hf");font("BF",FB,"--bf");
+paint();design();
+</script></body></html>

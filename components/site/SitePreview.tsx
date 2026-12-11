@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type MouseEvent } from "react";
 import { Palette as PaletteIcon } from "lucide-react";
-import { BUTTON_STYLES, NAV_COUNT, NAV_LAYOUTS, NAV_STYLES, SECTION_AXES, parseNav, parseSection, type SectionKind } from "@/lib/site/sections/catalog";
+import { BENTO_GRAPHICS, BENTO_KINDS, BENTO_LAYOUTS, BENTO_STYLES, BUTTON_STYLES, NAV_COUNT, NAV_LAYOUTS, NAV_STYLES, SECTION_AXES, SECTION_KEYS, STUDIOS, parseBento, parseNav, parseSection, parseStudio, type BentoKind, type SectionKind, type StudioKind } from "@/lib/site/sections/catalog";
 import { ALL_PALETTE_SEEDS, DESIGN_COMBINATIONS, LAYOUTS, buildPalette, designStyle, layoutDef, type LayoutId } from "@/lib/site/design";
 
 /**
@@ -13,7 +13,7 @@ import { ALL_PALETTE_SEEDS, DESIGN_COMBINATIONS, LAYOUTS, buildPalette, designSt
  * Every swatch is also a plain link, so the picker still works without JavaScript.
  */
 /** Query keys kept across every picker link, so choosing a palette never drops the hero or section designs. */
-const KEEP = ["hero", "nav", "btn", "nums", "why", "fac"] as const;
+const KEEP = ["hero", ...SECTION_KEYS] as const;
 
 export function SitePreview({ layoutId, paletteId, hindi, options = {} }: { layoutId: LayoutId; paletteId: string; hindi: boolean; options?: Record<string, string | undefined> }) {
   const [current, setCurrent] = useState(paletteId);
@@ -44,6 +44,30 @@ export function SitePreview({ layoutId, paletteId, hindi, options = {} }: { layo
     window.location.assign(`?${q.toString()}`);
   };
   const nav = parseNav(options.nav);
+  const bento = (k: BentoKind) => {
+    const d = parseBento(options[k]), id = (l: number, s: number, g: number) => `L${l}-S${s}-G${g}`;
+    return (
+      <div key={k} className="mt-3">
+        <p className="text-[11px] font-semibold text-muted">{BENTO_KINDS[k]} ({BENTO_LAYOUTS.length} layouts × {BENTO_STYLES.length} styles × {BENTO_GRAPHICS.length} backgrounds)</p>
+        <select className={sel} aria-label={`${BENTO_KINDS[k]} layout`} value={d?.layout ?? ""} onChange={(e) => setOption(k, e.target.value ? id(Number(e.target.value), d?.style ?? 1, d?.graphic ?? 1) : "")}>
+          <option value="">Off</option>{BENTO_LAYOUTS.map((n, i) => <option key={n} value={i + 1}>{i + 1}. {n}</option>)}
+        </select>
+        {d ? <><select className={sel} aria-label={`${BENTO_KINDS[k]} style`} value={d.style} onChange={(e) => setOption(k, id(d.layout, Number(e.target.value), d.graphic))}>{BENTO_STYLES.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}</select>
+          <select className={sel} aria-label={`${BENTO_KINDS[k]} background`} value={d.graphic} onChange={(e) => setOption(k, id(d.layout, d.style, Number(e.target.value)))}>{BENTO_GRAPHICS.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}</select></> : null}
+      </div>
+    );
+  };
+  const studio = (k: StudioKind) => {
+    const d = parseStudio(options[k]), st = STUDIOS[k];
+    return (
+      <div key={k} className="mt-3">
+        <p className="text-[11px] font-semibold text-muted">{st.name} (60 designs)</p>
+        <select className={sel} aria-label={st.name} value={d?.n ?? ""} onChange={(e) => setOption(k, e.target.value ? `D${e.target.value}` : "")}>
+          <option value="">Off</option>{st.layouts.flatMap((l, i) => st.finishes.map((f, j) => <option key={`${i}-${j}`} value={i * 6 + j + 1}>{i * 6 + j + 1}. {l}, {f.toLowerCase()}</option>))}
+        </select>
+      </div>
+    );
+  };
   const sel = "mt-1 w-full rounded-lg border border-line bg-bg px-2 py-1.5 text-sm text-fg";
   const section = (k: SectionKind) => {
     const ax = SECTION_AXES[k], d = parseSection(k, options[k]);
@@ -112,6 +136,8 @@ export function SitePreview({ layoutId, paletteId, hindi, options = {} }: { layo
                 <option value="">Layout default</option>{BUTTON_STYLES.map(([id, n, g]) => <option key={id} value={id}>{g}: {n}</option>)}
               </select>
               {(["nums", "why", "fac"] as const).map(section)}
+              {(Object.keys(BENTO_KINDS) as BentoKind[]).map(bento)}
+              {(Object.keys(STUDIOS) as StudioKind[]).map(studio)}
             </div>
           </details>
           <p className="mt-4 text-xs font-semibold text-muted">Layouts</p>

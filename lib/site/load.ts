@@ -1,4 +1,4 @@
-import { resolveSections } from "@/lib/site/sections/catalog";
+import { SECTION_KEYS, resolveSections } from "@/lib/site/sections/catalog";
 import { allowedLooks, hasPremiumLooks } from "./premium";
 import "server-only";
 import type { Metadata } from "next";
@@ -75,13 +75,13 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
   const canPreview = (ctx.tenant.brandConfig as { allowThemePreview?: boolean }).allowThemePreview === true;
   // Premium looks need a premium plan; the sandbox shows them all so visitors can try every one.
   const premium = canPreview || hasPremiumLooks(ctx.tenant.plan, ctx.tenant.status);
-  const brandDesign = allowedLooks((ctx.tenant.brandConfig as { design?: { layout?: string; palette?: string; hero?: string; preschool?: string; nav?: string; button?: string; nums?: string; why?: string; fac?: string } }).design, premium);
+  const brandDesign = allowedLooks((ctx.tenant.brandConfig as { design?: { layout?: string; palette?: string; hero?: string; preschool?: string } & Record<string, unknown> }).design, premium);
   const isPreschool = (ctx.tenant.brandConfig as { schoolKind?: string }).schoolKind === "preschool";
   const design = resolveDesign(canPreview && first(sp.layout) ? { layout: first(sp.layout), palette: first(sp.palette) } : brandDesign, theme);
   // The hero design is the school's own choice; sandbox schools may preview any built design with ?hero=.
   const heroDesign = readyHero(canPreview && first(sp.hero) ? first(sp.hero) : brandDesign?.hero)?.id;
   // Nav bar, buttons and the numbers / why-choose-us / facilities sections: the school's choice, previewable on sandbox schools.
-  const sections = resolveSections(brandDesign, canPreview ? { nav: first(sp.nav), btn: first(sp.btn), nums: first(sp.nums), why: first(sp.why), fac: first(sp.fac) } : {});
+  const sections = resolveSections(brandDesign, canPreview ? Object.fromEntries(SECTION_KEYS.map((k) => [k, first(sp[k])])) : {});
 
   const isDisclosure = pageSlug === "disclosure";
   if (isDisclosure && !ctx.isActive("cbse_disclosure")) notFound();
@@ -103,7 +103,7 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
 
   const brand = ctx.tenant.brandConfig as { contact?: { whatsapp?: string } };
   const query: Record<string, string | undefined> = {};
-  for (const k of ["lang", "stage", "category", "class", "theme", "layout", "palette", "hero", "design", "nav", "btn", "nums", "why", "fac"]) query[k] = first(sp[k]);
+  for (const k of ["lang", "stage", "category", "class", "theme", "layout", "palette", "hero", "design", ...SECTION_KEYS]) query[k] = first(sp[k]);
   const origin = canonicalOrigin(ctx.tenant, process.env.PLATFORM_ROOT_DOMAIN ?? "dronaiq.in");
   const innerPath = isDisclosure ? "/mandatory-public-disclosure" : pagePath(pageSlug);
   const path = mount.prefix ? (innerPath === "/" ? mount.prefix : `${mount.prefix}${innerPath}`) : innerPath;
@@ -121,6 +121,7 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
       canEnquire: !mount.demo && ctx.isActive("admission_crm"), sitePrefix: mount.prefix, demo: mount.demo, disclosures, media,
       navPages: pages.filter((p) => p.showInNav).map((p) => ({ slug: p.slug, title: p.title })),
       whatsappNumber: brand.contact?.whatsapp, enquiryStatus: first(sp.enquiry), layoutHero: design.layout.hero, layoutPhoto: design.layout.photo, heroDesign, sections,
+      headerContent: globals.find((b) => b.type === "header")?.content as LoadedSite["env"]["headerContent"],
     },
     jsonLd: buildJsonLd(ctx.tenant, origin, [{ name: ctx.tenant.name, path: "/" }, ...(innerPath === "/" ? [] : [{ name: title, path: innerPath }])]),
   };

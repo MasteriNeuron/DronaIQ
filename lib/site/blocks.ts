@@ -59,7 +59,7 @@ export const blockSchemas = {
     /** Pre-school sites: why parents choose the school, a day at school, and the activities children do. */
     why: z.array(z.object({ title: L, text: L.optional() })).max(8).default([]),
     day: z.array(z.object({ time: z.string().max(20), title: L, text: L.optional() })).max(10).default([]),
-    activities: z.array(z.object({ title: L, text: L.optional() })).max(8).default([]),
+    activities: z.array(z.object({ title: L, text: L.optional(), /** When it meets, such as "Mon, Wed, Fri". */ when: z.string().max(40).optional(), tags: z.array(z.string().max(30)).max(6).default([]) })).max(8).default([]),
   }),
   notice_board: z.object({
     notices: z.array(z.object({
@@ -81,6 +81,8 @@ export const blockSchemas = {
     achievements: z.array(z.object({ title: L, year: z.string().max(10) })).max(30).default([]),
     toppers: z.array(z.object({ name: z.string().max(120), exam: z.string().max(40), score: z.string().max(20), year: z.string().max(10), note: z.string().max(120).optional() })).max(24).default([]),
     testimonials: z.array(z.object({ quote: L, name: z.string().max(120), relation: z.string().max(80).optional() })).max(12).default([]),
+    /** Former students the school may name, with their consent: batch and what they do now. */
+    alumni: z.array(z.object({ name: z.string().max(120), batch: z.string().max(30), text: L })).max(12).default([]),
   }),
   gallery: z.object({
     heading: L.optional(),

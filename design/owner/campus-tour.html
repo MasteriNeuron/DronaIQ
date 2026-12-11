@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Campus tour, 60 designs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.55 var(--bf,Outfit),system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;padding:10px 16px;background:#10121a;color:#fff;font-size:13px}
+button,select{font:inherit;color:inherit;cursor:pointer}
+.bar button,.bar select{background:#1d2130;border:1px solid #3a3f52;border-radius:8px;padding:6px 10px;color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+main{max-width:1120px;margin:auto;padding:44px 18px 70px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px;margin-bottom:26px}
+h2{font:800 clamp(2rem,5vw,3.2rem)/1.08 var(--hf,Syne),sans-serif}
+#go{padding:12px 22px;border:0;border-radius:99px;background:var(--pri);color:#fff;font-weight:600}
+.tour{display:grid;gap:18px;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)}
+.screen{position:relative;min-height:420px;border-radius:22px;overflow:hidden;color:#fff;touch-action:pan-y;cursor:grab;background:var(--pri)}
+.scene{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;background:radial-gradient(circle at var(--pan,70%) 25%,var(--acc) 0 8%,transparent 8.5%),linear-gradient(165deg,transparent 55%,#0006 55.3%),repeating-linear-gradient(90deg,#fff2 0 34px,transparent 34px 70px) var(--pan,50%) 100%/100% 45% no-repeat,linear-gradient(var(--pri),color-mix(in srgb,var(--pri) 55%,var(--acc)))}
+.cap{position:absolute;inset:auto 0 0;padding:70px 24px 22px;background:linear-gradient(transparent,#000b);pointer-events:none}.cap h3{font:600 1.6rem/1.2 var(--hf,Syne),sans-serif}
+.play{position:absolute;left:50%;top:44%;translate:-50% -50%;width:76px;height:76px;border-radius:50%;border:0;background:#fff;color:#111;font-size:26px;z-index:2}
+.list{display:flex;flex-direction:column;gap:8px;min-width:0}
+.list button{flex:none;text-align:left;padding:12px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);background:var(--surf);font-weight:600}
+.list button[aria-current=true]{background:var(--acc);border-color:var(--acc);color:#14151a}
+/* layouts: 0 theatre */
+[data-l="1"] .tour,[data-l="2"] .tour,[data-l="5"] .tour,[data-l="7"] .tour,[data-l="9"] .tour{grid-template-columns:minmax(0,1fr)}
+[data-l="1"] .list{flex-direction:row;overflow-x:auto;padding:14px;background:#111;border-block:8px dashed #fff5}[data-l="1"] .list button{width:170px;height:100px}
+[data-l="2"] .list{order:-1;flex-direction:row;flex-wrap:wrap;justify-content:center}[data-l="2"] .list button{border-radius:99px}[data-l="2"] .screen{min-height:520px;border-radius:300px 300px 20px 20px}
+[data-l="3"] .tour{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}[data-l="3"] .list{position:relative;min-height:440px;border-radius:22px;background:linear-gradient(35deg,transparent 47%,var(--surf) 47% 53%,transparent 53%),linear-gradient(-55deg,transparent 47%,var(--surf) 47% 53%,transparent 53%),var(--pop)}
+[data-l="3"] .list button{position:absolute;translate:-50% -50%;border-radius:99px 99px 99px 4px;padding:8px 13px;font-size:13px;white-space:nowrap}
+[data-l="4"] .tour{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}[data-l="4"] .list{order:-1;gap:0}[data-l="4"] .list button{border:0;border-bottom:2px solid var(--ink);border-radius:0;font:600 1.2rem var(--hf,Syne),sans-serif;padding:13px 8px;background:none}[data-l="4"] .list button[aria-current=true]{background:var(--ink);color:var(--bg)}
+[data-l="5"] .screen{min-height:0;aspect-ratio:21/9;min-height:300px;border-radius:0}[data-l="5"] .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+[data-l="6"] .screen{border:14px solid var(--ink);border-radius:36px;box-shadow:0 26px 0 -12px var(--ink)}[data-l="6"] .list{display:grid;grid-template-columns:1fr 1fr;align-content:center}[data-l="6"] .list button{aspect-ratio:1.5;border-radius:50%;text-align:center;font-size:13px}
+[data-l="7"] .screen{width:min(340px,100%);min-height:600px;margin:auto;border:10px solid var(--ink);border-radius:46px}[data-l="7"] .list{flex-direction:row;overflow-x:auto}[data-l="7"] .list button{border-radius:50%;width:92px;height:92px;text-align:center;font-size:12px;padding:6px;border:3px solid var(--pri)}
+[data-l="8"] .screen{aspect-ratio:1;min-height:0;border-radius:50%;align-self:center}[data-l="8"] .cap{text-align:center;padding-bottom:44px;padding-inline:15%}[data-l="8"] .tour{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+[data-l="9"] .screen{rotate:-1deg;border:14px solid #fff;border-bottom-width:56px;border-radius:4px;box-shadow:0 24px 40px -22px #000a}[data-l="9"] .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}[data-l="9"] .list button{height:130px;border:8px solid #fff;border-bottom-width:20px;border-radius:3px;rotate:2deg;box-shadow:0 10px 20px -14px #000a}[data-l="9"] .list button:nth-child(odd){rotate:-2deg}
+/* finishes */
+[data-f="1"]{background-image:radial-gradient(40% 45% at 8% 20%,color-mix(in srgb,var(--pri) 38%,transparent),transparent),radial-gradient(40% 50% at 92% 80%,color-mix(in srgb,var(--acc) 55%,transparent),transparent)}
+[data-f="1"] .list button:not([aria-current=true]){background:color-mix(in srgb,var(--surf) 50%,transparent);backdrop-filter:blur(16px);border-color:#fff8}
+[data-f="2"] :is(.screen,.list button){outline:2px solid var(--pri);outline-offset:3px}[data-f="2"] .list{padding:6px}
+[data-f="3"] :is(.screen,.list button,#go){border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}[data-f="3"] .list{padding-right:6px;padding-bottom:6px}
+[data-f="4"] :is(.screen,.list button,#go){box-shadow:inset -6px -6px 14px #0003,inset 6px 6px 14px #fff5,0 16px 28px -18px #0009}
+[data-f="5"] :is(.screen,.list button){border-top:6px solid var(--acc);border-bottom:6px solid var(--pri)}
+@media(max-width:760px){#out .tour{grid-template-columns:minmax(0,1fr)}#out .screen{min-height:320px}#out .list{order:0}}
+</style></head><body>
+<div class="bar"><label>Design <button id="pv" aria-label="Previous design">‹</button> <select id="V"></select> <button id="nx" aria-label="Next design">›</button></label><label>Colours <select id="P"></select></label><label>Heading font <select id="H"></select></label><label>Text font <select id="BF"></select></label><button id="R">Shuffle</button></div>
+<main id="out"><div class="head"><div><h2>Take a walk through campus</h2><p>Choose a stop, or let the guided tour show you around.</p></div><button id="go">Start guided tour</button></div>
+<div class="tour"><div class="screen" id="S"></div><div class="list" id="L"></div></div></main>
+<script>
+// name, description, video file (for example "library.mp4"; leave "" until you have one)
+var T=[["Main gate","Where every school morning begins.",""],["Classrooms","Bright rooms with projector boards.",""],["Science labs","Space for every student to experiment.",""],["Library","A quiet reading hall with story corners.",""],["Computer lab","Coding and robotics benches.",""],["Sports ground","Football, cricket and athletics.",""],["Auditorium","Assemblies, plays and annual day.",""],["Medical room","Care close by during school hours.",""]];
+var XY=[[14,88],[28,62],[22,24],[52,12],[74,28],[68,66],[48,46],[80,88]];
+// name,background,surface,text,primary,accent,soft
+var PL=`Cobalt and marigold,f3f5fb,ffffff,111a33,2340c8,ffc53d,dfe6ff
+Pine and apricot,f4f6f2,ffffff,13261d,17543b,ffb27a,d9eedd
+Aubergine and lime,f7f4f8,ffffff,24122b,4b1d5c,c8ee5a,eedcf5
+Oxblood and sand,f8f4ef,fffdfa,2b1414,7a1f2b,e9c48a,f6dfd8
+Teal and coral,f1f7f7,ffffff,0c2a2c,0b6169,ff9478,d2efee
+Navy and mint,f2f5f8,ffffff,0d1b2e,142f5c,6fe3b4,dbe8ff
+Indigo and pink,f6f5fd,ffffff,181540,3a30a8,ffa3c7,e5e1ff
+Forest and butter,f6f6ee,ffffff,1d2410,3d5216,ffe27a,e7efc8
+Slate and orange,f2f3f5,ffffff,171b22,2d3748,ff9f43,e2e8f0
+Royal and aqua,f1f6ff,ffffff,0a1c40,0f4aa8,5ce1e6,d6e6ff
+Plum and peach,fbf5f5,ffffff,33121f,6d2142,ffbe98,fbdfe6
+Charcoal and gold,f6f5f1,ffffff,1b1a17,26241f,e5b94e,efe8d4
+Violet and sun,f7f5ff,ffffff,1f1147,5b2bd6,ffd23f,e9e0ff
+Brick and sky,f7f6f4,ffffff,27130d,9c3a22,9fd3f2,f8e1d6
+Emerald and rose,f2f8f5,ffffff,082a20,046c4e,ffb3b8,d3f1e3
+Ink and tangerine,f4f4f6,ffffff,0e0f14,15171f,ff8a3d,ffe6d3
+Midnight blue,0b1020,151c33,e9edff,3550d4,ffc53d,c9d4ff
+Deep forest,0b1712,13241c,e5f3ea,1f6b49,d7f26b,c5ecd4
+Night plum,150d1c,22162d,f3e9fb,6b2fa0,ff9ec4,ead3ff
+Graphite teal,101417,1b2227,e6eef0,0f6e75,ffb26b,c4eaec`.split("\n").map(function(r){return r.split(",")});
+function hx(h,sa,li){sa/=100;li/=100;return [0,8,4].map(function(n){var k=(n+h/30)%12,v=li-sa*Math.min(li,1-li)*Math.max(-1,Math.min(k-3,9-k,1));return ("0"+Math.round(v*255).toString(16)).slice(-2)}).join("")}
+[["Sapphire",222,42],["Ocean",205,28],["Lagoon",188,12],["Teal",174,45],["Jade",158,350],["Emerald",145,48],["Fern",120,35],["Olive",80,28],["Mustard",45,220],["Amber",32,195],["Rust",18,170],["Vermilion",6,45],["Crimson",350,190],["Ruby",338,80],["Magenta",320,160],["Orchid",300,55],["Grape",280,95],["Violet",262,40],["Iris",248,330],["Denim",214,8]].forEach(function(q){var n=q[0],h=q[1],g=q[2];
+[["light",[h,30,97],[0,0,100],[h,45,12],[h,68,27],[g,92,70],[h,80,90]],["tinted",[g,55,95],[g,60,99],[h,45,13],[h,60,25],[g,90,68],[g,75,86]],["vivid",[h,60,96],[0,0,100],[h,50,10],[h,85,h>60&&h<200?22:30],[g,100,66],[g,100,88]],["pastel",[h,50,94],[h,60,98],[h,35,18],[h,40,34],[g,80,80],[h,65,87]],["dark",[h,32,7],[h,28,12],[h,30,93],[h,65,29],[g,88,68],[g,60,85]]].forEach(function(m){PL.push([n+" "+m[0]].concat(m.slice(1).map(function(c){return hx(c[0],c[1],c[2])})))})});
+var $=function(i){return document.getElementById(i)},cur=0,timer=0,S=$("S"),L=$("L"),B=document.body;
+var VS=["Theatre","Film strip","Grand arch","Campus map","Index","Widescreen","Retro screen","Phone story","Porthole","Photo wall"],FN=["As designed","Glass","Double line","Neo brutal","Soft clay","Colour edges"];
+VS.forEach(function(v,i){FN.forEach(function(f,j){var n=i*6+j;$("V").add(new Option((n+1)+". "+v+", "+f.toLowerCase(),n))})});PL.forEach(function(x,i){$("P").add(new Option((i+1)+". "+x[0],i))});
+T.forEach(function(t,i){var b=document.createElement("button");b.textContent=t[0];b.onclick=function(){stop();show(i)};L.appendChild(b)});
+function show(i){cur=i;var t=T[i];S.innerHTML=(t[2]?'<video class="scene" src="'+t[2]+'" controls playsinline></video>':'<div class="scene"></div><div class="cap"><h3>'+t[0]+'</h3><p>'+t[1]+'</p></div>');
+[].forEach.call(L.children,function(b,j){b.setAttribute("aria-current",j==i)})}
+function stop(){clearInterval(timer);timer=0;$("go").textContent="Start guided tour"}
+$("go").onclick=function(){if(timer)return stop();$("go").textContent="Pause tour";timer=setInterval(function(){show((cur+1)%T.length)},3000)};
+S.onpointermove=function(e){if(!e.buttons)return;var r=S.getBoundingClientRect();S.style.setProperty("--pan",Math.round((e.clientX-r.left)/r.width*100)+"%")};
+function design(){var n=+$("V").value,l=n/6|0;B.dataset.l=l;B.dataset.f=n%6;[].forEach.call(L.children,function(b,i){b.style.left=l==3?XY[i][0]+"%":"";b.style.top=l==3?XY[i][1]+"%":""})}
+function paint(){var c=PL[$("P").value];["bg","surf","ink","pri","acc","pop"].forEach(function(n,i){document.documentElement.style.setProperty("--"+n,"#"+c[i+1])})}
+function step(d){$("V").value=(+$("V").value+d+60)%60;design()}
+$("V").onchange=design;$("P").onchange=paint;$("pv").onclick=function(){step(-1)};$("nx").onclick=function(){step(1)};$("R").onclick=function(){$("P").value=Math.random()*PL.length|0;paint();step(1+(Math.random()*59|0))};
+var FH=['Syne', 'Outfit', 'Fraunces', 'Playfair Display', 'Cormorant Garamond', 'Lora', 'Merriweather', 'Cinzel', 'Poppins', 'Montserrat', 'Sora', 'Raleway', 'Nunito', 'Quicksand', 'Fredoka', 'Baloo 2', 'Kalam', 'Bebas Neue', 'Oswald', 'DM Serif Display', 'Libre Baskerville', 'Space Grotesk'],FB=["Outfit","Lora","Merriweather","Poppins","Montserrat","Sora","Raleway","Nunito","Quicksand","Libre Baskerville","Space Grotesk","Fraunces"];
+function font(id,list,v){list.forEach(function(f){$(id).add(new Option(f,f))});$(id).onchange=function(){document.documentElement.style.setProperty(v,'"'+$(id).value+'"')}}
+font("H",FH,"--hf");font("BF",FB,"--bf");
+paint();design();show(0);
+</script></body></html>

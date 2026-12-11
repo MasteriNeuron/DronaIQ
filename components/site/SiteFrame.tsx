@@ -11,11 +11,27 @@ import { SitePreview } from "./SitePreview";
 import { siteHref } from "./types";
 import { AiraMount } from "@/components/aira/AiraMount";
 import { SectionMotion } from "@/components/site/sections/SectionMotion";
+import { ContactStudio, FooterStudio } from "@/components/site/sections/Studio";
+import type { BlockContent } from "@/lib/site/blocks";
+import type { SiteSections } from "@/lib/site/sections/catalog";
+
+/** The section stylesheets a page needs: only those of the designs the school picked. */
+function sectionCss(s: SiteSections | undefined): string[] {
+  if (!s) return [];
+  const out: string[] = [];
+  if (s.nav) out.push("nav");
+  if (s.button) out.push("buttons");
+  if (s.nums || s.why || s.fac) out.push("base", ...(["nums", "why", "fac"] as const).filter((k) => s[k]));
+  const studios = (["adm", "events", "clubs", "faq", "tour", "accr", "news", "contact", "foot"] as const).filter((k) => s[k]);
+  if (studios.length) out.push("studio", ...studios);
+  if (s.adm || s.events || s.clubs) out.push("bento-grid");
+  return out;
+}
 
 /** Bump when public/site-layouts/*.css change, so browsers fetch the new files. */
 const LAYOUT_CSS_VERSION = "10";
 /** Bump when public/site-sections/*.css change. */
-const SECTIONS_CSS_VERSION = "1";
+const SECTIONS_CSS_VERSION = "2";
 /** Bump when public/site-heroes/*.css change. */
 const HERO_CSS_VERSION = "2";
 
@@ -67,6 +83,9 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
   const chrome = (b: typeof site.header) => (b ? <BlockRenderer blocks={[b]} env={{ ...site.env, navPages: site.env.navPages }} /> : null);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const { layout, palette } = site.design;
+  const sec = site.env.sections;
+  const footerContent = site.footer?.content as BlockContent<"footer"> | undefined;
+  const admissionsContent = site.blocks.find((b) => b.type === "admissions")?.content as BlockContent<"admissions"> | undefined;
   return (
     <div data-theme={site.theme} data-layout={layout.id} data-mode={palette.dark ? "dark" : "light"} data-btn={site.env.sections?.button} lang={site.env.lang} className="site-root min-h-dvh bg-bg pb-14 text-fg md:pb-0">
       {/* Two small files: what every layout shares, and this layout's own look. Hoisted into <head> by React. */}
@@ -78,12 +97,12 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
       </> : null}
       {site.env.sections?.nav ? <link rel="stylesheet" href={`/site-sections/nav.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-section" /> : null}
       {site.env.sections?.button ? <link rel="stylesheet" href={`/site-sections/buttons.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-section" /> : null}
-      {site.env.sections?.nums || site.env.sections?.why || site.env.sections?.fac ? <link rel="stylesheet" href={`/site-sections/base.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-section" /> : null}
-      {(["nums", "why", "fac"] as const).map((k) => site.env.sections?.[k] ? <link key={k} rel="stylesheet" href={`/site-sections/${k}.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-section" /> : null)}
+      {sectionCss(site.env.sections).map((f) => <link key={f} rel="stylesheet" href={`/site-sections/${f}.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-section" />)}
       <style nonce={nonce} dangerouslySetInnerHTML={{ __html: designCss(site) }} />
       {chrome(site.header)}
       <main id="main">{children}</main>
-      {chrome(site.footer)}
+      {sec?.contact ? <ContactStudio footer={footerContent} admissions={admissionsContent} design={sec.contact} env={site.env} /> : null}
+      {sec?.foot && footerContent ? <FooterStudio footer={footerContent} header={site.env.headerContent} design={sec.foot} env={site.env} /> : chrome(site.footer)}
       {site.env.sections?.nums || site.env.sections?.why || site.env.sections?.fac ? <SectionMotion /> : null}
       {site.previewEnabled && <SitePreview layoutId={layout.id} paletteId={palette.id} hindi={site.env.lang === "hi"} options={site.env.query} />}
       {/* Aira, the school assistant (Scholar Pro and Enterprise, or an add-on): matches this school's palette unless the school picked a theme */}

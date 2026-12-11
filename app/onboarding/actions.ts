@@ -1,4 +1,5 @@
 "use server";
+import { SECTION_KEYS } from "@/lib/site/sections/catalog";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -22,7 +23,7 @@ export async function createSchoolAction(_: OnboardState, f: FormData): Promise<
   if (!data.user) redirect("/login");
   if (!limiter.check(`onboard:${data.user.id}:${getClientIp(await headers())}`).allowed) return { ok: false, message: "Too many attempts. Please try again later." };
 
-  const parsed = OnboardingSchema.safeParse(Object.fromEntries(["schoolName", "city", "state", "board", "strength", "slug", "themeId", "pin", "district", "layout", "palette", "kind", "preschool"].map((k) => [k, f.get(k) ?? undefined])));
+  const parsed = OnboardingSchema.safeParse(Object.fromEntries(["schoolName", "city", "state", "board", "strength", "slug", "themeId", "pin", "district", "layout", "palette", "kind", "preschool"].map((k): [string, unknown] => [k, f.get(k) ?? undefined]).concat([["sections", Object.fromEntries(SECTION_KEYS.map((k) => [k, f.get(k) ?? ""]))]])));
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check the details." };
   // The address must hang together: a real PIN, in the chosen state, and in the chosen district.
   const addr = await checkIndianAddress({ pin: f.get("pin"), state: f.get("state"), district: f.get("district") });

@@ -23,8 +23,15 @@ _Last updated: 11 Dec 2026._
 
 - Fix: links into the demo and school pages are full page loads (blank palette swatches and wrong colours after opening
   a design from the marketing site); phone menu in the school header.
-- 117 nav bars, 45 button styles, numbers strip, why choose us and facilities (20 × 20 each) from the owner's design
+- 117 nav bars, 53 button styles, numbers strip, why choose us and facilities (20 × 20 each) from the owner's design
   files, previewable on the demo with the picker.
+- Nine more sections from the owner's files: admissions, events calendar and clubs as bento grids (56 layouts × 8 styles
+  × 6 backgrounds each) and FAQ, campus tour, accreditations, news and alumni, contact and map, footer (60 designs
+  each). Every design is choosable at sign-up (step 2, "Choose every part of your website") and on the demo picker;
+  saved in `brand_config.design`. Sections show only what the school has filled in.
+- Owner to decide: demo content so clubs, FAQ and alumni show on the demo (`academics.activities`, `admissions.faq`,
+  `faculty.alumni` for `demo-cbse`: a production write). Existing schools change these designs from the admin
+  console's website settings only once that console is reworked (left as it is, as asked).
 
 ## Production database
 
