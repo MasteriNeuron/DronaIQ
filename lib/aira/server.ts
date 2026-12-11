@@ -16,7 +16,7 @@ import { airaThemeById, airaThemeCss, themeForPalette, type AiraTheme } from "./
 import { resolveAvatar } from "./avatars";
 import { DEFAULT_ASSISTANT_NAME, DEFAULT_NAME_FACE } from "./name-faces";
 import { keepsFacts, polish } from "./llm";
-import { factsFromSiteBlocks, type SiteBlockRow } from "./site-facts";
+import { factsFromSiteBlocks, noticesFromSiteBlocks, type SiteBlockRow } from "./site-facts";
 
 /**
  * Aira's server side: per-school caches, the ask pipeline, moderation workflow, handover and statistics.
@@ -120,7 +120,7 @@ async function buildPack(db: SupabaseClient, tenantId: string, schoolName: strin
   const pages = await db.from("site_pages").select("id").eq("tenant_id", tenantId).eq("status", "published").limit(50);
   const pageIds = ((pages.data ?? []) as { id: string }[]).map((p) => p.id);
   const blocks = pageIds.length
-    ? await db.from("site_blocks").select("block_type, enabled, content").eq("tenant_id", tenantId).in("page_id", pageIds).in("block_type", ["admissions", "academics", "principal_desk"]).limit(50)
+    ? await db.from("site_blocks").select("block_type, enabled, content").eq("tenant_id", tenantId).in("page_id", pageIds).in("block_type", ["admissions", "academics", "principal_desk", "notice_board", "header", "footer", "hero", "faculty"]).limit(50)
     : { data: [] };
   // Contact details typed on the Aira page win; otherwise Aira uses the ones already in the school profile.
   const profile = ((tenantRow.data?.brand_config ?? {}) as { contact?: { phone?: string; email?: string; whatsapp?: string; address?: string; mapUrl?: string } }).contact ?? {};
@@ -140,7 +140,11 @@ async function buildPack(db: SupabaseClient, tenantId: string, schoolName: strin
       ...((facts.data ?? []).map((f) => ({ ...f, keywords: (f.keywords as string[]) ?? [] })) as KnowledgePack["facts"]),
       ...factsFromSiteBlocks((blocks.data ?? []) as SiteBlockRow[], (facts.data ?? []) as { topic: KnowledgePack["facts"][number]["topic"] }[]),
     ],
-    notices: (notices.data ?? []).filter((n) => n.show_in_assistant !== false && (!n.expires_at || n.expires_at > nowIso)) as KnowledgePack["notices"],
+    notices: [
+      ...((notices.data ?? []).filter((n) => n.show_in_assistant !== false && (!n.expires_at || n.expires_at > nowIso)) as KnowledgePack["notices"]),
+      // the website's own notice board, unless the school already posts notices here (then those are the official ones)
+      ...((notices.data ?? []).length ? [] : noticesFromSiteBlocks((blocks.data ?? []) as SiteBlockRow[])),
+    ],
     events: (events.data ?? []) as KnowledgePack["events"],
     passages: (chunks.data ?? []).filter((c) => {
       const d = c.school_knowledge_docs as unknown as { expires_on: string | null };
