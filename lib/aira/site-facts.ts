@@ -27,11 +27,11 @@ export function factsFromSiteBlocks(blocks: SiteBlockRow[], schoolFacts: Pick<Pa
       const stepsHi = ((c.steps as Lx[]) ?? []).map(hi);
       if (steps.length) add({ id: "site-adm-steps", topic: "admissions", question: "What are the admission steps?", keywords: ["admission process", "how to apply", "apply"],
         answer: `Here are the admission steps:\n${list(steps)}`, answer_hi: stepsHi.every(Boolean) ? `प्रवेश की प्रक्रिया:\n${list(stepsHi)}` : null });
-      const ages = ((c.ageCriteria as { grade: string; minAge: string }[]) ?? []).filter((a) => a.grade && a.minAge);
+      const ages = ((c.ageCriteria as { grade: string; minAge: Lx }[]) ?? []).map((a) => ({ grade: a.grade, minAge: en(a.minAge) })).filter((a) => a.grade && a.minAge);
       const elig = en(c.eligibility as Lx);
       if (ages.length || elig) add({ id: "site-adm-age", topic: "eligibility", question: "What is the age criteria for admission?", keywords: ["age", "eligibility", "how old", "minimum age"],
         answer: [elig, ages.map((a) => `${a.grade}: ${a.minAge}`).join("\n")].filter(Boolean).join("\n\n") });
-      const fees = ((c.feeOverview as { grade: string; fee: string }[]) ?? []).filter((f) => f.grade && f.fee);
+      const fees = ((c.feeOverview as { grade: string; fee: Lx }[]) ?? []).map((f) => ({ grade: f.grade, fee: en(f.fee) })).filter((f) => f.grade && f.fee);
       if (fees.length) add({ id: "site-adm-fees", topic: "fees", question: "What is the fee structure?", keywords: ["fees", "fee", "tuition", "monthly fee"],
         answer: `Fee overview:\n${fees.map((f) => `- ${f.grade}: ${f.fee}`).join("\n")}\n\nPlease confirm the final fee with the school office.` });
       const open = ((c.classesOpen as string[]) ?? []).filter(Boolean);
@@ -55,18 +55,18 @@ export function factsFromSiteBlocks(blocks: SiteBlockRow[], schoolFacts: Pick<Pa
         answer: `${en(c.headline as Lx) ? `${en(c.headline as Lx)}.\n\n` : ""}The school at a glance:\n${stats.map((x) => `- ${en(x.label)}: ${x.value}`).join("\n")}${en(c.motto as Lx) ? `\n\nMotto: ${en(c.motto as Lx)}` : ""}` });
     }
     if (b.block_type === "faculty") {
-      const toppers = ((c.toppers as { exam?: string; name?: string; year?: string; score?: string }[]) ?? []).filter((x) => x.name && x.score);
+      const toppers = ((c.toppers as { exam?: Lx; name?: string; year?: string; score?: string }[]) ?? []).map((x) => ({ ...x, exam: x.exam ? en(x.exam) : undefined })).filter((x) => x.name && x.score);
       const wins = ((c.achievements as { year?: string; title: Lx }[]) ?? []).filter((x) => en(x.title));
       if (toppers.length || wins.length) add({ id: "site-results", topic: "exams", question: "How are the school's results?", keywords: ["result", "results", "toppers", "board", "achievements", "marks", "awards"],
         answer: [toppers.length ? `Recent toppers:\n${toppers.map((x) => `- ${x.name}, ${x.exam ?? ""}${x.year ? ` ${x.year}` : ""}: ${x.score}`).join("\n")}` : "",
           wins.length ? `Achievements:\n${wins.map((x) => `- ${x.year ? `${x.year}: ` : ""}${en(x.title)}`).join("\n")}` : ""].filter(Boolean).join("\n\n") });
-      const staff = ((c.members as { name?: string; role?: string; subject?: string; qualification?: string }[]) ?? []).filter((x) => x.name);
+      const staff = ((c.members as { name?: string; role?: Lx; subject?: Lx; qualification?: string }[]) ?? []).map((x) => ({ ...x, role: x.role ? en(x.role) : undefined, subject: x.subject ? en(x.subject) : undefined })).filter((x) => x.name);
       if (staff.length) out.push({ id: "site-faculty", topic: "general", audience: "public", keywords: ["teachers", "faculty", "staff", "qualified", "qualification"],
         question: "Who are the teachers?", answer: `Some of our faculty:\n${staff.slice(0, 8).map((x) => `- ${x.name}${x.role ? `, ${x.role}` : ""}${x.subject ? ` (${x.subject})` : ""}${x.qualification ? `, ${x.qualification}` : ""}`).join("\n")}` });
     }
     if (b.block_type === "principal_desk" && typeof c.name === "string" && c.name.trim()) {
       add({ id: "site-principal", topic: "general", question: "Who is the principal?", keywords: ["principal", "head of school"],
-        answer: `${c.name.trim()} is the ${typeof c.title === "string" && c.title ? c.title : "Principal"} of the school.` });
+        answer: `${c.name.trim()} is the ${en(c.title as Lx) || "Principal"} of the school.` });
     }
   }
   return out;

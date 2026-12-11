@@ -18,13 +18,13 @@ export function PrincipalBlock({ c, env }: { c: BlockContent<"principal_desk">; 
             {img ? <Image src={img} alt={c.name} fill sizes="(min-width:768px) 340px, 80vw" className="site-portrait-img" loading="lazy" />
               : <div aria-hidden className="site-portrait-initial">{initial(c.name)}</div>}
           </div>
-          <figcaption><b>{c.name}</b><span>{c.title}</span></figcaption>
+          <figcaption><b>{c.name}</b><span>{tr(c.title, env.lang)}</span></figcaption>
         </figure>
         <div className="site-principal-copy">
           <p className="site-kicker">{hi ? "प्रधानाचार्य का संदेश" : "From the Principal's Desk"}</p>
           <h2 id="principal-h" className="sr-only">{hi ? "प्रधानाचार्य का संदेश" : "From the Principal's Desk"}</h2>
           <blockquote className="site-quote"><Quote aria-hidden className="site-quote-mark" /><p>{tr(c.message, env.lang)}</p></blockquote>
-          {c.credentials.length > 0 && <ul className="site-tags">{c.credentials.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+          {c.credentials.length > 0 && <ul className="site-tags">{c.credentials.map((x, i) => <li key={i}>{tr(x, env.lang)}</li>)}</ul>}
           {(c.vision || c.mission) && (
             <dl className="site-vm">
               {c.vision && <div><dt><Eye aria-hidden />{hi ? "दृष्टि" : "Vision"}</dt><dd>{tr(c.vision, env.lang)}</dd></div>}
@@ -34,7 +34,7 @@ export function PrincipalBlock({ c, env }: { c: BlockContent<"principal_desk">; 
           {c.leadership.length > 0 && (
             <ul className="site-leaders" aria-label={hi ? "नेतृत्व" : "Leadership"}>
               {c.leadership.map((l, i) => (
-                <li key={i}><span aria-hidden className="site-leader-dot">{initial(l.name)}</span><span><b>{l.name}</b><small>{l.role}{l.bio ? `, ${tr(l.bio, env.lang)}` : ""}</small></span></li>
+                <li key={i}><span aria-hidden className="site-leader-dot">{initial(l.name)}</span><span><b>{l.name}</b><small>{tr(l.role, env.lang)}{l.bio ? `, ${tr(l.bio, env.lang)}` : ""}</small></span></li>
               ))}
             </ul>
           )}

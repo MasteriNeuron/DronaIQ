@@ -19,7 +19,7 @@ export function AcademicsBlock({ c, env }: { c: BlockContent<"academics">; env: 
       <div role="tabpanel" className="surface-paper mt-5 p-6">
         {active.grades && <p className="text-sm font-medium text-accent">{active.grades}</p>}
         {active.summary && <p className="mt-1">{tr(active.summary, env.lang)}</p>}
-        <ul className="mt-4 flex flex-wrap gap-2 text-sm">{active.subjects.map((s) => <li key={s} className="rounded-md bg-bg px-2.5 py-1 border border-line">{s}</li>)}</ul>
+        <ul className="mt-4 flex flex-wrap gap-2 text-sm">{active.subjects.map((s, i) => <li key={i} className="rounded-md bg-bg px-2.5 py-1 border border-line">{tr(s, env.lang)}</li>)}</ul>
       </div>
       {c.highlights.length > 0 && <ul className="mt-6 grid gap-3 md:grid-cols-2">{c.highlights.map((h, i) => <li key={i} className="surface-spotlight p-4">{tr(h, env.lang)}</li>)}</ul>}
     </section>

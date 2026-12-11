@@ -3,6 +3,8 @@ import type { PluginKey } from "@/lib/plugins/keys";
 
 export type Lang = "en" | "hi";
 export const L = z.union([z.string().max(4000), z.object({ en: z.string().max(4000), hi: z.string().max(4000).optional() })]);
+/** A short bilingual text: plain English (as saved before) or { en, hi }, each at most n characters. */
+const Ls = (n: number) => z.union([z.string().max(n), z.object({ en: z.string().max(n), hi: z.string().max(n).optional() })]);
 export type LocalizedText = z.infer<typeof L>;
 
 /** Resolves a localized field, falling back to English. */
@@ -34,7 +36,7 @@ export const blockSchemas = {
     stats: z.array(z.object({ value: z.string().max(20), label: L })).max(4).default([]),
     highlights: z.array(L).max(6).default([]),
     /** Moving photos at the top of the home page: up to six, crossfading with a slow zoom. */
-    slides: z.array(z.object({ key: z.string().max(300), alt: z.string().max(200).default(""), caption: z.string().max(60).optional() })).max(10).default([]),
+    slides: z.array(z.object({ key: z.string().max(300), alt: z.string().max(200).default(""), caption: Ls(60).optional() })).max(10).default([]),
     /** A phrase from the headline to pick out in the accent colour, such as "Bright Minds". */
     accent: L.optional(),
     /** One line under the school name in the hero badge, such as the school motto. */
@@ -43,16 +45,16 @@ export const blockSchemas = {
     announcement: z.object({ label: L, href: href.optional() }).optional(),
   }),
   principal_desk: z.object({
-    name: z.string().max(120), title: z.string().max(120).default("Principal"),
-    message: L, credentials: z.array(z.string().max(160)).max(8).default([]), portraitKey: z.string().max(300).optional(),
+    name: z.string().max(120), title: Ls(120).default("Principal"),
+    message: L, credentials: z.array(Ls(160)).max(8).default([]), portraitKey: z.string().max(300).optional(),
     vision: L.optional(), mission: L.optional(),
-    leadership: z.array(z.object({ name: z.string().max(120), role: z.string().max(120), bio: L.optional() })).max(6).default([]),
+    leadership: z.array(z.object({ name: z.string().max(120), role: Ls(120), bio: L.optional() })).max(6).default([]),
     /** A heading for the welcome or about section, such as "Where every child is known by name" (pre-school sites). */
     heading: L.optional(),
   }),
   academics: z.object({
     stages: z.array(z.object({
-      id: z.string().regex(/^[a-z0-9-]{2,30}$/), label: L, summary: L.optional(), subjects: z.array(z.string().max(80)).max(30).default([]),
+      id: z.string().regex(/^[a-z0-9-]{2,30}$/), label: L, summary: L.optional(), subjects: z.array(Ls(80)).max(30).default([]),
       grades: z.string().max(40).optional(),
     })).min(1).max(8),
     highlights: z.array(L).max(8).default([]),
@@ -70,17 +72,17 @@ export const blockSchemas = {
   }),
   cbse_disclosure: z.object({ heading: L.optional(), intro: L.optional() }),
   admissions: z.object({
-    eligibility: L, ageCriteria: z.array(z.object({ grade: z.string().max(30), minAge: z.string().max(40) })).max(20).default([]),
-    steps: z.array(L).max(10).default([]), feeOverview: z.array(z.object({ grade: z.string().max(30), fee: z.string().max(60) })).max(20).default([]),
+    eligibility: L, ageCriteria: z.array(z.object({ grade: z.string().max(30), minAge: Ls(40) })).max(20).default([]),
+    steps: z.array(L).max(10).default([]), feeOverview: z.array(z.object({ grade: z.string().max(30), fee: Ls(60) })).max(20).default([]),
     classesOpen: z.array(z.string().max(20)).max(20).default([]),
     /** Questions parents often ask, with the school's answers. */
     faq: z.array(z.object({ q: L, a: L })).max(12).default([]),
   }),
   faculty: z.object({
-    members: z.array(z.object({ name: z.string().max(120), role: z.string().max(120), qualification: z.string().max(160).optional(), subject: z.string().max(80).optional() })).max(100),
+    members: z.array(z.object({ name: z.string().max(120), role: Ls(120), qualification: z.string().max(160).optional(), subject: Ls(80).optional() })).max(100),
     achievements: z.array(z.object({ title: L, year: z.string().max(10) })).max(30).default([]),
-    toppers: z.array(z.object({ name: z.string().max(120), exam: z.string().max(40), score: z.string().max(20), year: z.string().max(10), note: z.string().max(120).optional() })).max(24).default([]),
-    testimonials: z.array(z.object({ quote: L, name: z.string().max(120), relation: z.string().max(80).optional() })).max(12).default([]),
+    toppers: z.array(z.object({ name: z.string().max(120), exam: Ls(40), score: z.string().max(20), year: z.string().max(10), note: Ls(120).optional() })).max(24).default([]),
+    testimonials: z.array(z.object({ quote: L, name: Ls(120), relation: Ls(80).optional() })).max(12).default([]),
     /** Former students the school may name, with their consent: batch and what they do now. */
     alumni: z.array(z.object({ name: z.string().max(120), batch: z.string().max(30), text: L })).max(12).default([]),
   }),
@@ -88,7 +90,7 @@ export const blockSchemas = {
     heading: L.optional(),
     facilities: z.array(z.object({ id: z.string().regex(/^[a-z0-9-]{2,30}$/), label: L, summary: L })).max(8).default([]),
     /** Photos picked for the moving strip, besides the consented media library. */
-    photos: z.array(z.object({ key: z.string().max(300), alt: z.string().max(200).default(""), caption: z.string().max(60).optional() })).max(24).default([]),
+    photos: z.array(z.object({ key: z.string().max(300), alt: z.string().max(200).default(""), caption: Ls(60).optional() })).max(24).default([]),
     /** A YouTube campus tour. The player loads on YouTube only when a visitor clicks, so the page stays light. */
     videoUrl: z.string().max(200).regex(/^https:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/)[\w-]{6,20}$/).optional(),
     videoTitle: L.optional(),

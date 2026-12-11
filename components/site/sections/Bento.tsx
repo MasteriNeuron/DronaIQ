@@ -43,8 +43,8 @@ export function AdmissionsBento({ c, header, design, env }: { c: BlockContent<"a
     tiles={{
       a: step(0, "p"), b: step(1), c: step(2), d: step(3, "s"),
       e: c.classesOpen.length ? { body: <><h3>{hi ? "किन कक्षाओं में प्रवेश" : "Classes open"}</h3><List rows={c.classesOpen.map((x) => [x])} /></> } : null,
-      k: c.feeOverview.length ? { body: <><h3>{hi ? "फ़ीस" : "Fee overview"}</h3><List rows={c.feeOverview.map((f) => [f.grade, f.fee])} /></> } : null,
-      f: c.ageCriteria.length ? { cls: "a", body: <><h3>{hi ? "आयु" : "Age criteria"}</h3><List rows={c.ageCriteria.map((a) => [a.grade, a.minAge])} /></> } : null,
+      k: c.feeOverview.length ? { body: <><h3>{hi ? "फ़ीस" : "Fee overview"}</h3><List rows={c.feeOverview.map((f) => [f.grade, tr(f.fee, hi ? "hi" : "en")])} /></> } : null,
+      f: c.ageCriteria.length ? { cls: "a", body: <><h3>{hi ? "आयु" : "Age criteria"}</h3><List rows={c.ageCriteria.map((a) => [a.grade, tr(a.minAge, hi ? "hi" : "en")])} /></> } : null,
       g: { cls: "p", body: <><div><h3>{hi ? "प्रवेश कार्यालय से बात करें" : "Talk to the admissions office"}</h3>{header?.phone ? <p>{header.phone}</p> : null}</div><div><a className="btn" href={siteHref(env, "/#enquire")}>{hi ? "पूछताछ शुरू करें" : "Start an enquiry"}</a></div></> },
     }} />;
 }

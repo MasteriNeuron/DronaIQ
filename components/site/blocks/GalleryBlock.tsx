@@ -12,7 +12,7 @@ type Photo = { id: string; url: string; alt: string; caption?: string };
 /** DPDP-safe: library items that fail the consent guard are dropped here even if a bad row reached this component. */
 export function GalleryBlock({ c, env, withoutPhotos = false }: { c: BlockContent<"gallery">; env: BlockEnv; withoutPhotos?: boolean }) {
   const library: Photo[] = selectGalleryItems(env.media, env.tenantId).map(({ m, url }) => ({ id: m.id, url, alt: m.altText, caption: m.caption ?? undefined }));
-  const picked: Photo[] = c.photos.flatMap((p, i) => { const url = siteImageUrl(env.tenantId, p.key); return url ? [{ id: `p${i}`, url, alt: p.alt, caption: p.caption }] : []; });
+  const picked: Photo[] = c.photos.flatMap((p, i) => { const url = siteImageUrl(env.tenantId, p.key); return url ? [{ id: `p${i}`, url, alt: p.alt, caption: p.caption ? tr(p.caption, env.lang) : undefined }] : []; });
   const photos = [...picked, ...library].slice(0, 16);
   if (photos.length === 0 && c.facilities.length === 0) return null;
   // a gallery design draws the photos itself (components/site/sections/Studio2.tsx); keep only the video link and the facilities

@@ -56,9 +56,9 @@ export function contentFromBlocks(src: PreschoolSource): PreschoolContent {
     seen.add(url);
     photos.push({ url, alt: alt ?? "", caption: caption ?? "" });
   };
-  hero?.slides.forEach((s) => add(s.key, s.alt, s.caption));
+  hero?.slides.forEach((s) => add(s.key, s.alt, s.caption ? t(s.caption) : undefined));
   add(hero?.imageKey, hero?.imageAlt);
-  gal?.photos.forEach((p) => add(p.key, p.alt, p.caption));
+  gal?.photos.forEach((p) => add(p.key, p.alt, p.caption ? t(p.caption) : undefined));
   src.media.forEach((m) => add(m.key, m.alt, m.caption));
 
   const notices = [...(b.notice_board?.notices ?? [])].sort((a, z) => Number(z.pinned) - Number(a.pinned) || z.date.localeCompare(a.date)).slice(0, 4);
@@ -78,16 +78,16 @@ export function contentFromBlocks(src: PreschoolSource): PreschoolContent {
       points: (acad?.highlights ?? []).map(t).slice(0, 4),
       badge: (hero?.stats ?? []).find((s) => /yr|year/i.test(s.value + t(s.label)))?.value ?? "",
     },
-    programmes: (acad?.stages ?? []).slice(0, 4).map((s) => ({ ages: s.grades ?? "", name: t(s.label), text: t(s.summary), points: s.subjects.slice(0, 3) })),
+    programmes: (acad?.stages ?? []).slice(0, 4).map((s) => ({ ages: s.grades ?? "", name: t(s.label), text: t(s.summary), points: s.subjects.slice(0, 3).map((x) => t(x)) })),
     why: (acad?.why ?? []).slice(0, 6).map((w) => ({ title: t(w.title), text: t(w.text) })),
     day: (acad?.day ?? []).slice(0, 5).map((d) => ({ time: d.time, title: t(d.title), text: t(d.text) })),
     notices: notices.map((n) => ({ day: n.date.slice(8, 10), mon: MONTHS[Number(n.date.slice(5, 7)) - 1] ?? "", title: t(n.title), text: n.category, tag: n.category })),
     facilities: (gal?.facilities ?? []).slice(0, 5).map((f) => ({ title: t(f.label), text: t(f.summary) })),
     activities: (acad?.activities ?? []).slice(0, 4).map((a) => ({ title: t(a.title), text: t(a.text) })),
-    team: (fac?.members ?? []).slice(0, 4).map((m) => ({ name: m.name, role: m.role })),
+    team: (fac?.members ?? []).slice(0, 4).map((m) => ({ name: m.name, role: t(m.role) })),
     faq: (adm?.faq ?? []).slice(0, 4).map((f) => ({ q: t(f.q), a: t(f.a) })),
     steps: (adm?.steps ?? []).slice(0, 4).map((s) => ({ title: t(s), text: "" })),
-    voices: (fac?.testimonials ?? []).slice(0, 3).map((v) => ({ quote: t(v.quote), name: v.name, relation: v.relation ?? "" })),
+    voices: (fac?.testimonials ?? []).slice(0, 3).map((v) => ({ quote: t(v.quote), name: t(v.name), relation: v.relation ? t(v.relation) : "" })),
     admissions: { title: adm?.classesOpen.length ? `Admissions open: ${adm.classesOpen.join(", ")}` : "Admissions open", text: t(adm?.eligibility), note: "" },
     contact: {
       address: foot?.contact.address ?? "", phone: foot?.contact.phone ?? head?.phone ?? "", email: foot?.contact.email ?? "",

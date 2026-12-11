@@ -33,14 +33,14 @@ export function BlockRenderer({ blocks, env }: { blocks: RenderableBlock[]; env:
   const headerContent = env.headerContent;
   const tour = (g: BlockContent<"gallery">) => {
     if (!s.tour) return null;
-    const stops = g.photos.flatMap((p) => { const src = siteImageUrl(env.tenantId, p.key); return src ? [{ src, name: p.caption || p.alt, text: p.alt }] : []; }).slice(0, 10);
+    const stops = g.photos.flatMap((p) => { const src = siteImageUrl(env.tenantId, p.key); return src ? [{ src, name: (p.caption ? tr(p.caption, env.lang) : "") || p.alt, text: p.alt }] : []; }).slice(0, 10);
     return stops.length >= 2 ? <TourStudio stops={stops} design={s.tour} hi={env.lang === "hi"} /> : null;
   };
   return (
     <>
       {blocks.map((b): ReactNode => {
         // data-block lets each layout (public/site-layouts/*.css) restyle a block without touching its markup.
-        const wrap = (n: ReactNode) => (b.type === "header" || b.type === "footer" || b.type === "hero" ? n : <Reveal key={b.id}><div data-block={b.type}>{n}</div></Reveal>);
+        const wrap = (n: ReactNode) => (b.type === "header" || b.type === "footer" || b.type === "hero" ? n : <Reveal key={b.id} early><div data-block={b.type}>{n}</div></Reveal>);
         // Casts are safe: selectRenderableBlocks has already parsed content with the matching schema.
         const c = b.content as never;
         switch (b.type) {
