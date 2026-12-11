@@ -8,7 +8,7 @@ import { FACT_TOPIC_IDS, LANGUAGE_CODES, NOTICE_CATEGORY_IDS, QUICK_ACTION_IDS }
 import { validateAvatar } from "./avatar-upload";
 import { isAiraThemeId, suggestThemes, airaThemeById, alternativeThemes, type ThemeSuggestion } from "./theme";
 import { readWebsiteColors } from "./site-colors-fetch";
-import { DEFAULT_SETTINGS, enforceThreshold, invalidateSchool, schoolSettings, type AiraSettings } from "./server";
+import { DEFAULT_SETTINGS, enforceThreshold, invalidateSchool, loadSettings, schoolSettings, type AiraSettings } from "./server";
 
 /**
  * Admin operations for one school's Aira. Every function takes the verified actor from tenantRoute (never a tenant id
@@ -39,8 +39,9 @@ export const settingsSchema = z.object({
   retention_days: z.number().int().min(30).max(730),
 }).partial();
 
+/** What the school saved (not the profile fallbacks the live assistant may add). */
 export async function getSettings(db: SupabaseClient, a: Actor): Promise<AiraSettings> {
-  return schoolSettings(a.tenantId, db);
+  return loadSettings(db, a.tenantId);
 }
 
 export async function saveSettings(db: SupabaseClient, a: Actor, input: unknown): Promise<AiraSettings> {
