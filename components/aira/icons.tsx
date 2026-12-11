@@ -81,6 +81,7 @@ export const UiIcon = {
   send: () => <svg viewBox="0 0 24 24" aria-hidden><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z" {...P} /></svg>,
   back: () => <svg viewBox="0 0 24 24" aria-hidden><path d="M19 12H5m6-6-6 6 6 6" {...P} /></svg>,
   close: () => <svg viewBox="0 0 24 24" aria-hidden><path d="M6 6l12 12M18 6 6 18" {...P} /></svg>,
+  plus: () => <svg viewBox="0 0 24 24" aria-hidden><path d="M12 5v14M5 12h14" {...P} /></svg>,
   minimise: () => <svg viewBox="0 0 24 24" aria-hidden><path d="M6 12h12" {...P} /></svg>,
   more: () => <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="5" r="1.6" fill="currentColor" /><circle cx="12" cy="12" r="1.6" fill="currentColor" /><circle cx="12" cy="19" r="1.6" fill="currentColor" /></svg>,
   sparkle: () => <svg viewBox="0 0 24 24" aria-hidden><path d="M10 3c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6zM18 13c.3 1.8 1.2 2.7 3 3-1.8.3-2.7 1.2-3 3-.3-1.8-1.2-2.7-3-3 1.8-.3 2.7-1.2 3-3z" fill="currentColor" /></svg>,

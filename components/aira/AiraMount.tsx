@@ -5,7 +5,7 @@ import type { Viewer } from "@/lib/aira/engine";
 import { AiraWidget } from "./AiraWidget";
 
 /** Bump when public/aira/aira.css changes, so browsers fetch the new file. */
-export const AIRA_CSS_VERSION = "2";
+export const AIRA_CSS_VERSION = "3";
 
 /** The stylesheet and this school's theme variables (nonce'd, because the CSP blocks inline style attributes). */
 export async function AiraStyles({ themes }: { themes: AiraTheme[] }) {

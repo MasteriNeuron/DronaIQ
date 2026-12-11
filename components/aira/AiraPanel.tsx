@@ -5,6 +5,7 @@ import type { AiraPublicConfig } from "@/lib/aira/server";
 import type { Answer, Block } from "@/lib/aira/engine";
 import { LANGUAGES, QUICK_ACTIONS, quickAction } from "@/lib/aira/catalog";
 import { TopicArt, UiIcon } from "./icons";
+import { idleStep, isStale } from "@/lib/aira/idle";
 
 type Screen = "welcome" | "chat" | "explore";
 interface Msg { id: string; role: "user" | "assistant"; text: string; at: number; answer?: Answer; serverId?: string; error?: boolean; reported?: boolean }
@@ -25,7 +26,13 @@ export default function AiraPanel({ config, open, onClose, initialScreen, autoAs
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [menu, setMenu] = useState(false);
-  const [handover, setHandover] = useState<null | { kind: string }>(null);
+  // ending: the "End this chat?" bar is open; ended: why the last chat closed (shown on the welcome screen)
+  const [ending, setEnding] = useState(false);
+  const [ended, setEnded] = useState<null | "you" | "idle">(null);
+  const [idleAsked, setIdleAsked] = useState<number | null>(null);
+  const lastActivity = useRef(Date.now());
+  const touch = () => { lastActivity.current = Date.now(); setIdleAsked(null); };
+  const [handover, setHandover] = useState<null | { kind: string; personal?: boolean }>(null);
   const [restricted, setRestricted] = useState<null | { until: string }>(null);
   const [privacy, setPrivacy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
@@ -37,11 +44,13 @@ export default function AiraPanel({ config, open, onClose, initialScreen, autoAs
     if (config.scope === "demo") return;
     try {
       const raw = sessionStorage.getItem(store);
+      const saved = raw ? (JSON.parse(raw) as { at?: number }) : null;
+      if (saved && isStale(saved.at, Date.now())) { sessionStorage.removeItem(store); return; } // an old chat is never resumed
       if (raw) { const s = JSON.parse(raw) as { msgs: Msg[]; sessionId?: string; lang?: string }; setMsgs(s.msgs.slice(-40)); setSessionId(s.sessionId); if (s.lang) setLang(s.lang); if (s.msgs.length) setScreen("chat"); }
     } catch { /* ignore */ }
   }, [store]);
   useEffect(() => {
-    try { sessionStorage.setItem(store, JSON.stringify({ msgs: msgs.slice(-40), sessionId, lang })); } catch { /* ignore */ }
+    try { if (msgs.length) sessionStorage.setItem(store, JSON.stringify({ msgs: msgs.slice(-40), sessionId, lang, at: lastActivity.current })); } catch { /* ignore */ }
   }, [msgs, sessionId, lang, store]);
 
   useEffect(() => { if (open) setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60); }, [open, screen]);
@@ -52,7 +61,7 @@ export default function AiraPanel({ config, open, onClose, initialScreen, autoAs
     asked.current = true;
     void (async () => { for (const q of autoAsk) await sendRef.current?.(q, "typed"); })();
   }, [autoAsk]);
-  useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: config.motion === "full" ? "smooth" : "auto" }); }, [msgs, busy, handover, config.motion]);
+  useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: config.motion === "full" ? "smooth" : "auto" }); }, [msgs, busy, handover, idleAsked, ending, config.motion]);
 
   const onKey = useCallback((e: KeyboardEvent) => {
     if (e.key === "Escape") { if (menu) setMenu(false); else onClose(); }
@@ -63,7 +72,7 @@ export default function AiraPanel({ config, open, onClose, initialScreen, autoAs
     const q = question.trim();
     if (!q || busyRef.current) return;
     busyRef.current = true;
-    setScreen("chat"); setInput(""); setMenu(false);
+    setScreen("chat"); setInput(""); setMenu(false); setEnding(false); setEnded(null); touch();
     const mine: Msg = { id: crypto.randomUUID(), role: "user", text: q, at: Date.now() };
     setMsgs((m) => [...m, mine]);
     setBusy(true);
@@ -92,6 +101,7 @@ export default function AiraPanel({ config, open, onClose, initialScreen, autoAs
     } finally {
       busyRef.current = false;
       setBusy(false);
+      lastActivity.current = Date.now(); // the idle clock starts from the answer
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config.tenantSlug, config.scope, config.handover, sessionId, lang]);
@@ -105,15 +115,37 @@ export default function AiraPanel({ config, open, onClose, initialScreen, autoAs
   };
   const submit = (e: FormEvent) => { e.preventDefault(); void send(input); };
 
+  /** Ends the chat: nothing is kept, and the next question starts a new conversation. */
+  const endChat = useCallback((why: "you" | "idle") => {
+    setMsgs([]); setSessionId(undefined); setHandover(null); setEnding(false); setIdleAsked(null); setMenu(false); setScreen("welcome"); setEnded(why);
+    try { sessionStorage.removeItem(store); } catch { /* ignore */ }
+  }, [store]);
+  const newChat = () => { endChat("you"); setEnded(null); };
+
+  // a visitor who stops replying is asked whether to close, then the chat closes (lib/aira/idle.ts)
+  useEffect(() => {
+    if (!msgs.length) return;
+    const tick = () => {
+      const step = idleStep(Date.now(), lastActivity.current, idleAsked, msgs.length > 0, busyRef.current || !!handover);
+      if (step === "ask") setIdleAsked(Date.now());
+      else if (step === "close") endChat("idle");
+    };
+    const id = window.setInterval(tick, 10_000);
+    return () => window.clearInterval(id);
+  }, [msgs.length, idleAsked, handover, endChat]);
+
   const header = (
     <div className="aira-head">
       {screen !== "welcome" ? <button type="button" className="aira-icon-btn" onClick={() => { setScreen(screen === "explore" && msgs.length ? "chat" : "welcome"); setHandover(null); }} aria-label={t(lang, "Back", "वापस")}><UiIcon.back /></button> : null}
       <img src={config.avatar} alt="" className="aira-head-avatar" width={40} height={40} />
       <div className="aira-head-name"><strong>{config.name}</strong><span className="aira-online"><i aria-hidden />{t(lang, "Online", "ऑनलाइन")}</span></div>
       <div className="aira-head-actions">
+        {msgs.length ? <button type="button" className="aira-icon-btn" onClick={newChat} aria-label={t(lang, "New chat", "नई चैट")} title={t(lang, "New chat", "नई चैट")}><UiIcon.plus /></button> : null}
         <button type="button" className="aira-icon-btn" aria-label={t(lang, "More options", "और विकल्प")} aria-expanded={menu} onClick={() => setMenu((v) => !v)}><UiIcon.more /></button>
         <button type="button" className="aira-icon-btn" onClick={onClose} aria-label={t(lang, "Minimise chat", "चैट छोटा करें")}><UiIcon.minimise /></button>
+        {msgs.length ? <button type="button" className="aira-icon-btn" onClick={() => setEnding(true)} aria-label={t(lang, "End chat", "चैट समाप्त करें")} title={t(lang, "End chat", "चैट समाप्त करें")}><UiIcon.close /></button> : null}
       </div>
+      <span className="aira-tricolour" aria-hidden />
       {menu ? (
         <div className="aira-menu" role="menu">
           <button role="menuitem" type="button" onClick={() => { setScreen("explore"); setMenu(false); }}><UiIcon.grid />{t(lang, "Explore topics", "विषय देखें")}</button>
@@ -122,7 +154,8 @@ export default function AiraPanel({ config, open, onClose, initialScreen, autoAs
             <button key={l} type="button" role="menuitemradio" aria-checked={lang === l} className={lang === l ? "on" : ""} onClick={() => { setLang(l); setMenu(false); }}>{LANGUAGES.find(([c]) => c === l)?.[2] ?? l}</button>
           ))}</div> : null}
           <button role="menuitem" type="button" onClick={() => { setPrivacy(true); setMenu(false); }}><UiIcon.shield />{t(lang, "Privacy & safety", "गोपनीयता और सुरक्षा")}</button>
-          {msgs.length ? <button role="menuitem" type="button" onClick={() => { setMsgs([]); setSessionId(undefined); setScreen("welcome"); setMenu(false); }}><UiIcon.close />{t(lang, "Clear this chat", "चैट साफ़ करें")}</button> : null}
+          {msgs.length ? <button role="menuitem" type="button" onClick={newChat}><UiIcon.plus />{t(lang, "Start a new chat", "नई चैट शुरू करें")}</button> : null}
+          {msgs.length ? <button role="menuitem" type="button" onClick={() => { setEnding(true); setMenu(false); }}><UiIcon.close />{t(lang, "End this chat", "चैट समाप्त करें")}</button> : null}
         </div>
       ) : null}
     </div>
@@ -134,7 +167,7 @@ export default function AiraPanel({ config, open, onClose, initialScreen, autoAs
       <label className="sr-only" htmlFor={`aira-q-${config.scope}`}>{t(lang, "Your question", "आपका सवाल")}</label>
       <textarea id={`aira-q-${config.scope}`} ref={inputRef} rows={1} maxLength={1000} value={input} disabled={!!restricted}
         placeholder={restricted ? t(lang, "Chat is paused", "चैट रुकी है") : screen === "chat" ? t(lang, "Ask another question…", "एक और सवाल पूछें…") : t(lang, "Ask me anything…", "कुछ भी पूछें…")}
-        onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(input); } }} enterKeyHint="send" autoComplete="off" />
+        onChange={(e) => { setInput(e.target.value); touch(); }} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(input); } }} enterKeyHint="send" autoComplete="off" />
       <button type="submit" className="aira-send" disabled={!input.trim() || busy || !!restricted} aria-label={t(lang, "Send", "भेजें")}><UiIcon.send /></button>
     </form>
   );
@@ -146,10 +179,14 @@ export default function AiraPanel({ config, open, onClose, initialScreen, autoAs
 
       {screen === "welcome" ? (
         <section className="aira-welcome">
+          <span className="aira-tricolour" aria-hidden />
           <div className="aira-welcome-top">
             <button type="button" className="aira-icon-btn" onClick={onClose} aria-label={t(lang, "Minimise chat", "चैट छोटा करें")}><UiIcon.minimise /></button>
             <button type="button" className="aira-icon-btn" onClick={() => { onClose(); }} aria-label={t(lang, "Close chat", "चैट बंद करें")}><UiIcon.close /></button>
           </div>
+          {ended ? <p className="aira-ended" role="status">{ended === "idle"
+            ? t(lang, "Your last chat was closed because there was no reply. Ask anything to start a new one.", "जवाब न मिलने पर पिछली चैट बंद कर दी गई। नई चैट शुरू करने के लिए कुछ भी पूछें।")
+            : t(lang, "Chat ended. Ask anything to start a new one.", "चैट समाप्त हुई। नई चैट शुरू करने के लिए कुछ भी पूछें।")}</p> : null}
           <div className="aira-hero">
             <img src={config.avatar} alt="" className="aira-hero-avatar" width={96} height={96} />
             <div><h2 className="aira-hero-name">{config.name}</h2><p className="aira-hero-tag">{config.tagline}</p></div>
@@ -176,12 +213,26 @@ export default function AiraPanel({ config, open, onClose, initialScreen, autoAs
       {screen === "chat" ? (
         <section className="aira-chat">
           {header}
+          {ending ? (
+            <div className="aira-endbar" role="alertdialog" aria-label={t(lang, "End this chat?", "चैट समाप्त करें?")}>
+              <p>{t(lang, "End this chat? Your messages will be cleared.", "चैट समाप्त करें? आपके संदेश हटा दिए जाएँगे।")}</p>
+              <div><button type="button" className="aira-btn ghost" onClick={() => setEnding(false)}>{t(lang, "Keep chatting", "चैट जारी रखें")}</button>
+                <button type="button" className="aira-btn" onClick={() => endChat("you")}>{t(lang, "End chat", "चैट समाप्त करें")}</button></div>
+            </div>
+          ) : null}
           <div className="aira-list" ref={listRef} aria-live="polite" aria-relevant="additions">
             {msgs.map((m) => m.role === "user"
               ? <div key={m.id} className="aira-row me"><div className="aira-bubble me"><p>{m.text}</p><span className="aira-time">{time(m.at)}<UiIcon.ticks /></span></div></div>
-              : <BotMessage key={m.id} m={m} config={config} lang={lang} sessionId={sessionId} onAsk={(q) => void send(q, "suggestion")} onHandover={(kind) => setHandover({ kind })} onReported={() => setMsgs((all) => all.map((x) => (x.id === m.id ? { ...x, reported: true } : x)))} />)}
+              : <BotMessage key={m.id} m={m} config={config} lang={lang} sessionId={sessionId} onAsk={(q) => void send(q, "suggestion")} onHandover={(kind, personal) => setHandover({ kind, personal })} onReported={() => setMsgs((all) => all.map((x) => (x.id === m.id ? { ...x, reported: true } : x)))} />)}
             {busy ? <div className="aira-row bot"><img src={config.avatar} alt="" className="aira-msg-avatar" width={32} height={32} /><div className="aira-bubble bot aira-typing" role="status" aria-label={t(lang, `${config.name} is typing`, `${config.name} लिख रही है`)}><span className="aira-dots"><i /><i /><i /></span></div></div> : null}
-            {handover ? <HandoverForm config={config} lang={lang} kind={handover.kind} sessionId={sessionId} endpoint={endpoint("handover")} onDone={(ok) => { setHandover(null); if (ok) setMsgs((m) => [...m, { id: crypto.randomUUID(), role: "assistant", at: Date.now(), text: t(lang, `Thank you! ${config.schoolName} has your request and will call you back soon.`, `धन्यवाद! ${config.schoolName} आपसे जल्द संपर्क करेगा।`) }]); }} /> : null}
+            {handover ? <HandoverForm config={config} lang={lang} kind={handover.kind} personal={!!handover.personal} sessionId={sessionId} endpoint={endpoint("handover")} onDone={(ok, ref) => { setHandover(null); touch(); if (ok) setMsgs((m) => [...m, { id: crypto.randomUUID(), role: "assistant", at: Date.now(), text: ref ? t(lang, `Thank you! ${config.schoolName} has your request (number ${ref}) and will get back to you on your contact. Please quote this number if you call the school.`, `धन्यवाद! ${config.schoolName} को आपका अनुरोध (क्रमांक ${ref}) मिल गया है, कार्यालय आपसे संपर्क करेगा। स्कूल को कॉल करें तो यह क्रमांक बताएँ।`) : t(lang, `Thank you! ${config.schoolName} has your request and will call you back soon.`, `धन्यवाद! ${config.schoolName} आपसे जल्द संपर्क करेगा।`) }]); }} /> : null}
+            {idleAsked !== null ? (
+              <div className="aira-idle" role="alertdialog" aria-label={t(lang, "Are you still there?", "क्या आप अभी भी हैं?")}>
+                <p><strong>{t(lang, "Are you still there?", "क्या आप अभी भी हैं?")}</strong> {t(lang, "Do you want to close the chat? If there's no reply, it will close in 2 minutes.", "क्या आप चैट बंद करना चाहते हैं? जवाब न मिलने पर यह 2 मिनट में बंद हो जाएगी।")}</p>
+                <div><button type="button" className="aira-btn ghost" onClick={touch}>{t(lang, "I'm still here", "मैं यहीं हूँ")}</button>
+                  <button type="button" className="aira-btn" onClick={() => endChat("you")}>{t(lang, "Close chat", "चैट बंद करें")}</button></div>
+              </div>
+            ) : null}
             {restricted ? <AppealCard config={config} lang={lang} until={restricted.until} endpoint={endpoint("appeal")} /> : null}
           </div>
           <div className="aira-foot">{composer}<SafetyLine lang={lang} onOpen={() => setPrivacy(true)} /></div>
@@ -230,7 +281,7 @@ function SafetyLine({ lang, onOpen }: { lang: string; onOpen: () => void }) {
   return <p className="aira-safety">{t(lang, "Please don't share passwords or payment details.", "पासवर्ड या भुगतान की जानकारी साझा न करें।")} <button type="button" onClick={onOpen}>{t(lang, "Privacy", "गोपनीयता")}</button></p>;
 }
 
-function BotMessage({ m, config, lang, sessionId, onAsk, onHandover, onReported }: { m: Msg; config: AiraPublicConfig; lang: string; sessionId?: string; onAsk: (q: string) => void; onHandover: (kind: string) => void; onReported: () => void }) {
+function BotMessage({ m, config, lang, sessionId, onAsk, onHandover, onReported }: { m: Msg; config: AiraPublicConfig; lang: string; sessionId?: string; onAsk: (q: string) => void; onHandover: (kind: string, personal?: boolean) => void; onReported: () => void }) {
   const [reporting, setReporting] = useState(false);
   const a = m.answer;
   const report = async (reason: string) => {
@@ -278,7 +329,7 @@ function SuggestIcon({ s }: { s: string }) {
   return <span className="aira-chip-icon"><TopicArt topic={topic} /></span>;
 }
 
-function BlockView({ b, config, lang, onHandover }: { b: Block; config: AiraPublicConfig; lang: string; onHandover: (k: string) => void }) {
+function BlockView({ b, config, lang, onHandover }: { b: Block; config: AiraPublicConfig; lang: string; onHandover: (k: string, personal?: boolean) => void }) {
   switch (b.type) {
     case "steps": return (
       <ol className="aira-steps">{b.items.map((s, i) => <li key={i}><span className={`aira-step-n n${(i % 6) + 1}`}>{i + 1}</span><span>{s}</span></li>)}</ol>
@@ -304,15 +355,16 @@ function BlockView({ b, config, lang, onHandover }: { b: Block; config: AiraPubl
     );
     case "dates": return <ul className="aira-dates" aria-label={b.title}>{b.items.map((d, i) => <li key={i}><strong>{d.label}</strong><span>{d.date}</span></li>)}</ul>;
     case "link": return safeHttps(b.href) ? <a className="aira-link" href={safeHttps(b.href)!} target="_blank" rel="noopener noreferrer"><UiIcon.link />{b.label}</a> : null;
-    case "handover": return config.handover ? (
-      <button type="button" className="aira-handover-cta" onClick={() => onHandover("callback")}><UiIcon.headset />{t(lang, "Ask the school to call me", "स्कूल मुझे कॉल करे")}</button>
+    case "handover": return config.handover ? (b.reason === "personal"
+      ? <button type="button" className="aira-handover-cta" onClick={() => onHandover(b.kind ?? "general", true)}><UiIcon.headset />{t(lang, "Share my details with the school", "अपनी जानकारी स्कूल को भेजें")}</button>
+      : <button type="button" className="aira-handover-cta" onClick={() => onHandover("callback")}><UiIcon.headset />{t(lang, "Ask the school to call me", "स्कूल मुझे कॉल करे")}</button>
     ) : null;
   }
 }
 
 const KINDS = [["callback", "Call me back", "कॉल बैक"], ["visit", "Campus visit", "कैंपस विज़िट"], ["admission", "Admission enquiry", "प्रवेश जानकारी"], ["fees", "Fees", "फ़ीस"], ["complaint", "Complaint", "शिकायत"]] as const;
 
-function HandoverForm({ config, lang, kind: initial, sessionId, endpoint, onDone }: { config: AiraPublicConfig; lang: string; kind: string; sessionId?: string; endpoint: string; onDone: (ok: boolean) => void }) {
+function HandoverForm({ config, lang, kind: initial, personal = false, sessionId, endpoint, onDone }: { config: AiraPublicConfig; lang: string; kind: string; personal?: boolean; sessionId?: string; endpoint: string; onDone: (ok: boolean, reference?: string) => void }) {
   const [kind, setKind] = useState(initial);
   const [err, setErr] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -321,6 +373,7 @@ function HandoverForm({ config, lang, kind: initial, sessionId, endpoint, onDone
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const get = (k: string) => String(f.get(k) ?? "").trim() || undefined;
+    if (personal && !get("message")) { setErr(t(lang, "Please tell the school what you need, so the right person replies.", "कृपया बताइए कि आपको क्या चाहिए, ताकि सही व्यक्ति जवाब दे।")); return; }
     if (!f.get("consent")) { setErr(t(lang, "Please tick the consent box so the school may call you.", "कृपया सहमति बॉक्स चुनें।")); return; }
     setSending(true); setErr(null);
     try {
@@ -330,12 +383,14 @@ function HandoverForm({ config, lang, kind: initial, sessionId, endpoint, onDone
       }) });
       if (res.status === 429) throw new Error(t(lang, "You've already sent a few requests. The school will be in touch.", "आपने पहले ही अनुरोध भेजा है।"));
       if (!res.ok) { const j = (await res.json().catch(() => ({}))) as { message?: string; issues?: { message: string }[] }; throw new Error(j.issues?.[0]?.message ?? j.message ?? t(lang, "Please check your details and try again.", "कृपया जानकारी जाँचें।")); }
-      onDone(true);
+      const j = (await res.json().catch(() => ({}))) as { reference?: string };
+      onDone(true, typeof j.reference === "string" && /^R-[0-9A-F]{8}$/.test(j.reference) ? j.reference : undefined);
     } catch (e2) { setErr((e2 as Error).message); } finally { setSending(false); }
   };
   return (
     <form className="aira-form" onSubmit={submit} aria-label={t(lang, "Talk to the school", "स्कूल से बात करें")}>
       <h4><UiIcon.headset />{t(lang, `Talk to ${config.schoolName}`, `${config.schoolName} से बात करें`)}</h4>
+      {personal ? <p className="aira-muted">{t(lang, "For your privacy, the school checks your details and replies on your own contact. Nothing about your child is shown in this chat.", "आपकी गोपनीयता के लिए स्कूल आपकी जानकारी जाँचकर आपके ही संपर्क पर जवाब देगा। इस चैट में आपके बच्चे की कोई जानकारी नहीं दिखाई जाती।")}</p> : null}
       <div className="aira-kinds" role="radiogroup" aria-label={t(lang, "What is it about?", "विषय")}>
         {KINDS.map(([k, en, hi]) => <button key={k} type="button" role="radio" aria-checked={kind === k} className={kind === k ? "on" : ""} onClick={() => setKind(k)}>{t(lang, en, hi)}</button>)}
       </div>
@@ -346,7 +401,10 @@ function HandoverForm({ config, lang, kind: initial, sessionId, endpoint, onDone
         <label>{t(lang, "Class", "कक्षा")}<input name="child_class" maxLength={40} placeholder="Nursery" /></label>
       </div> : null}
       <label>{t(lang, "Best time to call (optional)", "कॉल का सही समय (वैकल्पिक)")}<input name="preferred_time" maxLength={80} placeholder={t(lang, "Weekdays after 4 pm", "शाम 4 बजे के बाद")} /></label>
-      <label>{t(lang, "Message (optional)", "संदेश (वैकल्पिक)")}<textarea name="message" rows={2} maxLength={1000} /></label>
+      <label>{t(lang, "Email (optional)", "ईमेल (वैकल्पिक)")}<input name="email" type="email" maxLength={120} autoComplete="email" inputMode="email" /></label>
+      {personal
+        ? <label>{t(lang, "What do you need help with?", "आपको किस बारे में मदद चाहिए?")}<textarea name="message" rows={3} maxLength={1000} required placeholder={t(lang, "For example: fee receipt for April is missing", "जैसे: अप्रैल की फ़ीस रसीद नहीं मिली")} /></label>
+        : <label>{t(lang, "Message (optional)", "संदेश (वैकल्पिक)")}<textarea name="message" rows={2} maxLength={1000} /></label>}
       <label className="aira-consent"><input type="checkbox" name="consent" value="1" /><span>{config.consentText}</span></label>
       {err ? <p className="aira-form-err" role="alert">{err}</p> : null}
       <div className="aira-form-actions">
