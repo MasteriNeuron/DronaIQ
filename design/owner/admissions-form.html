@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Admissions, 60 designs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Outfit:wght@400;600&family=Fraunces:wght@500;700&family=Playfair+Display:wght@600;800&family=Cormorant+Garamond:wght@600;700&family=Lora:wght@400;600&family=Merriweather:wght@400;700&family=Cinzel:wght@600;800&family=Poppins:wght@400;600;800&family=Montserrat:wght@400;600;800&family=Sora:wght@400;600;800&family=Raleway:wght@400;600;800&family=Nunito:wght@400;600;800&family=Quicksand:wght@500;700&family=Fredoka:wght@400;600&family=Baloo+2:wght@500;700&family=Kalam:wght@400;700&family=Bebas+Neue&family=Oswald:wght@500;700&family=DM+Serif+Display&family=Libre+Baskerville:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.6 var(--bf,"Space Grotesk"),system-ui,sans-serif;background:var(--bg);color:var(--ink);background-image:linear-gradient(color-mix(in srgb,var(--pri) 7%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--pri) 7%,transparent) 1px,transparent 1px);background-size:44px 44px;min-height:100vh}
+.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:10px;padding:10px 16px;background:#10121a;color:#fff;font:13px/1.2 system-ui}
+.bar button,.bar select{font:inherit;background:#1d2130;border:1px solid #3a3f52;border-radius:8px;padding:6px 10px;color:#fff;cursor:pointer}
+.bar label{display:flex;align-items:center;gap:6px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+h2,h3,.k,.v,.num{font-family:var(--hf,"Space Grotesk"),sans-serif}
+ul,ol{list-style:none;padding:0}dl,dd{margin:0}button,input,select{font:inherit}button{cursor:pointer}
+.adm{position:relative;padding:84px 22px;--mut:color-mix(in srgb,var(--ink) 72%,var(--surf));--line:color-mix(in srgb,var(--ink) 14%,transparent)}
+.in{max-width:1160px;margin:auto;position:relative;display:grid;grid-template-columns:1.35fr 1fr;gap:24px;grid-template-areas:"head head" "info form";align-items:start}
+.head{grid-area:head}.info{grid-area:info;display:grid;grid-template-columns:1fr 1fr;gap:18px;grid-template-areas:"tabbar tabbar" "age fee" "steps steps"}.form{grid-area:form}
+.tabbar{grid-area:tabbar;display:none}.age{grid-area:age}.fee{grid-area:fee}.steps{grid-area:steps}
+.kick{display:flex;align-items:center;gap:10px;font:700 .8rem/1 var(--bf,"Space Grotesk"),sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--kick)}
+.kick:before{content:"";width:30px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--pri),var(--acc))}
+h2{font-size:clamp(1.8rem,3.8vw,2.8rem);margin:12px 0 8px;line-height:1.15}h2 em{font-style:normal;color:var(--kick)}.sub{color:var(--mut);max-width:60ch}
+.card{background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 26px 44px -34px var(--pri)}
+.card h3{font-size:1.1rem;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.card h3:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 30%,transparent)}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:baseline;padding:11px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0;padding-top:0}
+.k{font-weight:600;white-space:nowrap}.v{color:var(--mut);text-align:right}
+.fee .v{color:var(--ink);font-weight:700}
+.en{display:none}
+.steps ol{counter-reset:s;display:grid;gap:12px}
+.steps li{counter-increment:s;display:flex;gap:14px;align-items:center}
+.steps li:before{content:counter(s);flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:#fff;font:700 1rem var(--hf,"Space Grotesk"),sans-serif}
+.steps li:nth-child(even):before{background:var(--acc);color:#10131c}
+.form h3{font-size:1.35rem}.form p.note{font-size:.82rem;color:var(--mut);margin:-4px 0 14px}
+label{display:block;font-size:.88rem;font-weight:600;margin-bottom:14px}
+input,select{display:block;width:100%;margin-top:6px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 45%,transparent)}
+input[aria-invalid=true]{border-color:#c62828}
+.err{display:block;color:#b3261e;font-weight:500;font-size:.8rem;min-height:0}
+.dark .err,[data-dark] .err{color:#ff9d96}
+.btn{width:100%;border:0;border-radius:99px;padding:14px 24px;background:var(--pri);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s;box-shadow:0 14px 26px -16px var(--pri)}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.btn svg{width:18px;height:18px}
+#ST{margin-top:12px;font-weight:600;font-size:.92rem}
+/* 2 form first */
+[data-l="2"] .in{grid-template-areas:"head head" "form info"}
+/* 3 stepper top */
+[data-l="3"] .in{grid-template-columns:1fr 1fr 1.15fr;grid-template-areas:"head head head" "steps steps steps" "age fee form"}
+[data-l="3"] .info{display:contents}[data-l="3"] .steps{background:none;border:0;box-shadow:none;padding:0;margin-bottom:10px}[data-l="3"] .steps h3{display:none}
+[data-l="3"] .steps ol{grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+[data-l="3"] .steps ol:before{content:"";position:absolute;left:12.5%;right:12.5%;top:18px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--pri),var(--acc))}
+[data-l="3"] .steps li{flex-direction:column;text-align:center;gap:12px;font-weight:600;position:relative;padding:0 10px}[data-l="3"] .steps li:before{width:40px;height:40px;box-shadow:0 0 0 6px var(--bg)}
+
+/* 4 band */
+[data-l="4"] .adm{background:var(--pri);color:#fff;--mut:rgba(255,255,255,.86)}
+[data-l="4"] .kick,[data-l="4"] h2 em{color:var(--kick2)}[data-l="4"] .kick:before{background:var(--kick2)}
+[data-l="4"] .in{grid-template-columns:1fr 440px;grid-template-areas:"head form" "info form";gap:20px 56px}
+[data-l="4"] .info{grid-template-columns:1fr 1fr}[data-l="4"] .card:not(.form){background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25);box-shadow:none;--line:rgba(255,255,255,.25)}
+[data-l="4"] .card:not(.form) .v,[data-l="4"] .fee .v{color:#fff}[data-l="4"] .card:not(.form) h3:before{background:var(--kick2);box-shadow:none}
+[data-l="4"] .steps li:before{background:#fff;color:var(--pri)}[data-l="4"] .steps li:nth-child(even):before{background:var(--kick2);color:#10131c}
+[data-l="4"] .form{box-shadow:0 40px 70px -30px #000a}
+/* 5 tabbed */
+[data-l="5"] .tabbar{display:flex;gap:8px;flex-wrap:wrap}[data-l="5"] .info{grid-template-columns:1fr;grid-template-areas:"tabbar" "age"}
+[data-l="5"] .tabbar button{padding:9px 20px;border-radius:99px;border:1.5px solid var(--line);background:var(--surf);color:var(--ink);font-weight:600}
+[data-l="5"] .tabbar button[aria-selected=true]{background:var(--pri);color:#fff;border-color:transparent;box-shadow:0 10px 20px -12px var(--pri)}
+[data-l="5"] .info[data-tab="age"] :is(.fee,.steps),[data-l="5"] .info[data-tab="fee"] :is(.age,.steps),[data-l="5"] .info[data-tab="steps"] :is(.age,.fee){display:none}
+[data-l="5"] .info .age,[data-l="5"] .info .fee,[data-l="5"] .info .steps{grid-area:age;min-height:230px}
+/* 6 editorial */
+[data-l="6"] .adm{border-block:2px solid var(--ink);margin:26px 0}
+[data-l="6"] .in{grid-template-columns:1.3fr 1fr;gap:30px 60px}[data-l="6"] .info{grid-template-columns:1fr;grid-template-areas:"fee" "age" "steps";gap:34px}
+[data-l="6"] .card:not(.form){background:none;border:0;border-radius:0;box-shadow:none;padding:0}[data-l="6"] .card:not(.form) h3{font-size:.8rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}[data-l="6"] .card:not(.form) h3:before{display:none}
+[data-l="6"] .row{border-top:2px solid var(--ink);padding:14px 0}[data-l="6"] .row:first-of-type{border-top:2px solid var(--ink);padding-top:14px}
+[data-l="6"] .fee .v{font-size:clamp(1.5rem,3vw,2.3rem);color:var(--ink);font-weight:800}[data-l="6"] .fee .k{font-size:1.1rem}
+[data-l="6"] .form{border:2px solid var(--ink);border-radius:0;box-shadow:10px 10px 0 var(--acc)}
+/* 7 glass */
+[data-l="7"] .adm{background-image:radial-gradient(38% 55% at 10% 20%,color-mix(in srgb,var(--pri) 55%,transparent),transparent),radial-gradient(40% 55% at 92% 80%,color-mix(in srgb,var(--acc) 70%,transparent),transparent)}
+[data-l="7"] .in{max-width:1100px;padding:44px;border-radius:40px;background:color-mix(in srgb,var(--surf) 62%,transparent);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px);border:1px solid color-mix(in srgb,#fff 60%,transparent);box-shadow:0 40px 70px -40px var(--pri)}
+[data-l="7"] .card{background:color-mix(in srgb,var(--surf) 66%,transparent);border-color:color-mix(in srgb,#fff 65%,transparent)}
+/* 8 bento */
+[data-l="8"] .in{grid-template-columns:1.4fr 1fr;grid-template-areas:"head head" "fee form" "age form" "steps steps";gap:18px}
+[data-l="8"] .info{display:contents}
+[data-l="8"] .fee dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}[data-l="8"] .fee .row{display:flex;flex-direction:column;align-items:flex-start;border:0;background:var(--pop);color:#10131c;border-radius:18px;padding:16px!important;gap:2px}
+[data-l="8"] .fee .row:nth-child(2){background:var(--acc)}[data-l="8"] .fee .row:nth-child(3){background:var(--pri);color:#fff}[data-l="8"] .fee .v{text-align:left;font-size:1.2rem;color:inherit}
+[data-l="8"] .age{background:linear-gradient(145deg,var(--pri),color-mix(in srgb,var(--pri) 60%,var(--acc)));color:#fff;--line:rgba(255,255,255,.25)}[data-l="8"] .age .v{color:#fff}
+[data-l="8"] .steps ol{grid-template-columns:repeat(4,1fr)}[data-l="8"] .steps li{flex-direction:column;align-items:flex-start}
+/* 9 paper form */
+[data-l="9"] .in{grid-template-columns:1fr 1.15fr;gap:30px 56px}[data-l="9"] .info{grid-template-columns:1fr;grid-template-areas:"age" "fee" "steps"}
+[data-l="9"] .info .card{background:var(--pop);color:#10131c;border:0;border-radius:4px;box-shadow:0 18px 26px -16px #000a;--mut:#2b3040;--line:rgba(0,0,0,.18);position:relative}
+[data-l="9"] .info .fee{background:color-mix(in srgb,var(--acc) 55%,#fff);transform:rotate(1.4deg)}[data-l="9"] .info .age{transform:rotate(-1.2deg)}[data-l="9"] .info .steps{background:#fffdf5;transform:rotate(.8deg)}
+[data-l="9"] .info .card:before{content:"";position:absolute;left:50%;top:-10px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8a,#b01c1c);box-shadow:0 5px 6px -2px #0008}
+[data-l="9"] .info .card h3:before{display:none}[data-l="9"] .info .steps li:before{background:#10131c;color:#fff}[data-l="9"] .info .steps li:nth-child(even):before{background:var(--pri);color:#fff}
+[data-l="9"] .form{border-radius:6px;background-color:#fffdf5;color:#10131c;--mut:#3b4150;--line:rgba(0,0,0,.22);background-image:repeating-linear-gradient(transparent 0 31px,color-mix(in srgb,var(--pri) 8%,transparent) 31px 32px);padding:34px 32px;position:relative}
+[data-l="9"] .form:after{content:"ENQUIRY";position:absolute;right:22px;top:22px;border:3px solid var(--pri);color:var(--pri);font:800 .8rem var(--bf,"Space Grotesk"),sans-serif;letter-spacing:.14em;padding:4px 12px;transform:rotate(8deg);border-radius:4px}
+[data-l="9"] input,[data-l="9"] select{background:transparent;border:0;border-bottom:2px solid #10131c;border-radius:0;padding:8px 2px}
+/* 10 fee cards */
+[data-l="10"] .in{grid-template-columns:1fr 1fr;grid-template-areas:"head head" "fee fee" "age steps" "form form"}[data-l="10"] .info{display:contents}
+[data-l="10"] .fee{background:none;border:0;box-shadow:none;padding:0}[data-l="10"] .fee h3{display:none}
+[data-l="10"] .fee dl{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+[data-l="10"] .fee .row{position:relative;flex-direction:column;align-items:flex-start;text-align:left;background:var(--surf);border:1px solid var(--line);border-radius:26px;padding:28px 26px!important;gap:6px;box-shadow:0 26px 44px -34px var(--pri);overflow:hidden}
+[data-l="10"] .fee .row:nth-child(2){background:linear-gradient(160deg,var(--pri),color-mix(in srgb,var(--pri) 60%,var(--acc)));color:#fff;transform:translateY(-10px)}
+[data-l="10"] .fee .row:before{content:"";position:absolute;left:0;top:0;right:0;height:6px;background:var(--acc)}
+[data-l="10"] .fee .k{font-size:1.15rem}[data-l="10"] .fee .v{text-align:left;font-size:2rem;font-weight:800;color:inherit;line-height:1.1}
+[data-l="10"] .fee .row:nth-child(2) .v{color:#fff}
+[data-l="10"] .en{display:inline-block;margin-top:12px;padding:9px 20px;border-radius:99px;background:var(--pri);color:#fff;text-decoration:none;font-weight:700;font-size:.9rem}
+[data-l="10"] .fee .row:nth-child(2) .en{background:var(--acc);color:#10131c}
+[data-l="10"] .form{max-width:720px;width:100%;justify-self:center}[data-l="10"] .form form{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}[data-l="10"] .form form>.wide{grid-column:1/-1}
+/* finishes */
+[data-f="1"] .adm:not([data-x]){background-image:radial-gradient(40% 50% at 8% 25%,color-mix(in srgb,var(--pri) 38%,transparent),transparent),radial-gradient(40% 55% at 92% 78%,color-mix(in srgb,var(--acc) 55%,transparent),transparent)}
+[data-f="1"] .card{background:color-mix(in srgb,var(--surf) 60%,transparent);border:1px solid color-mix(in srgb,#fff 65%,transparent);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px)}
+[data-f="1"] input,[data-f="1"] select{background:color-mix(in srgb,var(--surf) 60%,transparent)}
+[data-f="2"] .card{box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--pri),0 0 0 10px var(--bg),0 0 0 12px var(--acc)}
+[data-f="2"] .btn{box-shadow:0 0 0 3px var(--surf),0 0 0 5px var(--pri)}[data-f="2"] input,[data-f="2"] select{box-shadow:0 0 0 2px var(--surf),0 0 0 3px var(--line)}
+[data-f="3"] .card{border:3px solid #10131c;border-radius:6px;box-shadow:8px 8px 0 #10131c}
+[data-f="3"] :is(input,select,.btn,.tabbar button){border:3px solid #10131c;border-radius:4px}[data-f="3"] .btn{box-shadow:4px 4px 0 #10131c}[data-f="3"] .tabbar button{box-shadow:3px 3px 0 #10131c}
+[data-f="4"] .card{border:0;border-radius:32px;box-shadow:12px 12px 26px color-mix(in srgb,var(--ink) 16%,transparent),-10px -10px 22px color-mix(in srgb,#fff 85%,transparent)}
+[data-f="4"] input,[data-f="4"] select{border:0;box-shadow:inset 4px 4px 8px color-mix(in srgb,var(--ink) 12%,transparent),inset -4px -4px 8px color-mix(in srgb,#fff 80%,transparent)}
+[data-f="4"] .btn,[data-f="4"] .tabbar button{box-shadow:6px 6px 12px color-mix(in srgb,var(--ink) 20%,transparent),-5px -5px 10px color-mix(in srgb,#fff 70%,transparent)}
+[data-f="5"] .adm{border-top:8px solid var(--acc)}[data-f="5"] .card{border-left:8px solid var(--pri)}[data-f="5"] .age{border-left-color:var(--acc)}
+[data-f="5"] .btn{border-bottom:4px solid var(--acc)}
+/* layout-specific resets for finishes */
+[data-f][data-l="6"] .card:not(.form){box-shadow:none!important;border:0!important;backdrop-filter:none;background:none}
+[data-f="3"][data-l="6"] .form{box-shadow:10px 10px 0 var(--acc)}[data-f="4"][data-l="6"] .form,[data-f="2"][data-l="6"] .form,[data-f="5"][data-l="6"] .form{border-radius:0}
+[data-f="1"][data-l="6"] .form{background:color-mix(in srgb,var(--surf) 60%,transparent)}
+[data-f][data-l="4"] .card:not(.form){background:rgba(255,255,255,.12);backdrop-filter:none;border:1px solid rgba(255,255,255,.25);box-shadow:none}
+[data-f="3"][data-l="4"] .card:not(.form){border:3px solid #fff}[data-f="5"][data-l="4"] .card:not(.form){border-left:8px solid var(--kick2)}
+[data-f][data-l="3"] .steps{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none}
+[data-f][data-l="10"] .fee{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none}
+[data-f="3"][data-l="10"] .fee .row{border:3px solid #10131c;border-radius:6px;box-shadow:6px 6px 0 #10131c}[data-f="4"][data-l="10"] .fee .row{border:0;border-radius:34px;box-shadow:10px 10px 22px color-mix(in srgb,var(--ink) 15%,transparent),-8px -8px 18px color-mix(in srgb,#fff 85%,transparent)}
+[data-f="2"][data-l="10"] .fee .row{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc)}[data-f="5"][data-l="10"] .fee .row{border-left:8px solid var(--pri)}
+[data-f="1"][data-l="10"] .fee .row:not(:nth-child(2)){background:color-mix(in srgb,var(--surf) 60%,transparent);backdrop-filter:blur(16px)}
+[data-f="3"][data-l="8"] .fee .row{border:3px solid #10131c;border-radius:6px}[data-f="2"][data-l="8"] .fee .row,[data-f="4"][data-l="8"] .fee .row{box-shadow:none}
+[data-f="3"][data-l="9"] .info .card,[data-f="3"][data-l="9"] .form{border:3px solid #10131c;border-radius:4px}[data-f="4"][data-l="9"] .info .card{border-radius:4px}[data-f="5"][data-l="9"] .info .card{border-left-width:0}
+[data-f="3"][data-l="7"] .in{border:3px solid #10131c;border-radius:8px;box-shadow:10px 10px 0 #10131c}
+[data-f][data-l="3"] .steps li:before{box-shadow:0 0 0 6px var(--bg)}
+@media(max-width:900px){
+ [data-l] .in{grid-template-columns:1fr!important;grid-template-areas:"head" "info" "form"!important}
+ [data-l] .info{grid-template-columns:1fr!important;grid-template-areas:"tabbar" "age" "fee" "steps"!important;display:grid!important}
+ [data-l="5"] .info{grid-template-areas:"tabbar" "age"!important}
+ [data-l="3"] .steps ol{grid-template-columns:1fr 1fr;row-gap:20px}[data-l="3"] .steps ol:before{display:none}[data-l="3"] .steps{background:none}
+ [data-l="8"] .fee dl,[data-l="10"] .fee dl{grid-template-columns:1fr}[data-l="8"] .steps ol{grid-template-columns:1fr 1fr}[data-l="10"] .fee .row:nth-child(2){transform:none}
+ [data-l="10"] .form form{grid-template-columns:1fr}[data-l="7"] .in{padding:22px!important}[data-l="2"] .info{order:2}
+}
+</style></head><body>
+<div class="bar"><label>Design <button id="pv" aria-label="Previous design">‹</button> <select id="V"></select> <button id="nx" aria-label="Next design">›</button></label><label>Colours <select id="P"></select></label><label>Heading font <select id="H"></select></label><label>Text font <select id="BF"></select></label><button id="R">Shuffle</button><button id="PN">Colours: ‹</button><button id="PX">Colours: ›</button></div>
+<main><section class="adm" id="admissions" aria-labelledby="adm-h"><div class="in">
+<div class="head"><p class="kick">Admissions</p><h2 id="adm-h">Admissions are <em>open for 2027–28</em></h2><p class="sub">Admissions for 2027–28 are open as per the school's age criteria and seat availability.</p></div>
+<div class="info" id="INF" data-tab="age">
+<div class="tabbar" role="tablist"><button role="tab" data-t="age" aria-selected="true">Age criteria</button><button role="tab" data-t="fee" aria-selected="false">Fees</button><button role="tab" data-t="steps" aria-selected="false">How to apply</button></div>
+<div class="card age"><h3>Age criteria</h3><dl><div class="row"><dt class="k">Nursery</dt><dd class="v">3 years by 31 March</dd></div><div class="row"><dt class="k">Class I</dt><dd class="v">6 years by 31 March</dd></div></dl></div>
+<div class="card fee"><h3>Fee overview</h3><dl><div class="row"><dt class="k">Nursery–V</dt><dd class="v">₹ 9,500 / month</dd><a class="en" href="#F">Enquire</a></div><div class="row"><dt class="k">VI–VIII</dt><dd class="v">₹ 11,000 / month</dd><a class="en" href="#F">Enquire</a></div><div class="row"><dt class="k">IX–XII</dt><dd class="v">₹ 13,000 / month</dd><a class="en" href="#F">Enquire</a></div></dl></div>
+<div class="card steps"><h3>How to apply</h3><ol><li>Submit the enquiry form</li><li>Campus visit and counselling</li><li>Student interaction</li><li>Document verification and fee payment</li></ol></div>
+</div>
+<div class="card form" id="F"><h3>Enquire now</h3><p class="note">Try it: this is a live demo school, so the form works but nothing is sent or stored.</p>
+<form id="FM" novalidate><div class="wide"><label>Parent name<input name="parentName" required maxlength="80" autocomplete="name"><span class="err"></span></label></div><div><label>Mobile number<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="10-digit number"><span class="err"></span></label></div><div><label>Child's name<input name="childName" required maxlength="80"><span class="err"></span></label></div><div class="wide"><label>Class applying for<select name="classApplying"><option>Nursery</option><option>KG</option><option>I</option><option>VI</option><option>IX</option><option>XI</option></select></label></div><div class="wide"><button class="btn" type="submit">Submit enquiry <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></button><p id="ST" role="status"></p></div></form></div>
+</div></section></main>
+<script>
+var PL=`Cobalt and marigold,f3f5fb,ffffff,111a33,2340c8,ffc53d,dfe6ff
+Pine and apricot,f4f6f2,ffffff,13261d,17543b,ffb27a,d9eedd
+Aubergine and lime,f7f4f8,ffffff,24122b,4b1d5c,c8ee5a,eedcf5
+Oxblood and sand,f8f4ef,fffdfa,2b1414,7a1f2b,e9c48a,f6dfd8
+Teal and coral,f1f7f7,ffffff,0c2a2c,0b6169,ff9478,d2efee
+Navy and mint,f2f5f8,ffffff,0d1b2e,142f5c,6fe3b4,dbe8ff
+Indigo and pink,f6f5fd,ffffff,181540,3a30a8,ffa3c7,e5e1ff
+Forest and butter,f6f6ee,ffffff,1d2410,3d5216,ffe27a,e7efc8
+Slate and orange,f2f3f5,ffffff,171b22,2d3748,ff9f43,e2e8f0
+Royal and aqua,f1f6ff,ffffff,0a1c40,0f4aa8,5ce1e6,d6e6ff
+Plum and peach,fbf5f5,ffffff,33121f,6d2142,ffbe98,fbdfe6
+Charcoal and gold,f6f5f1,ffffff,1b1a17,26241f,e5b94e,efe8d4
+Violet and sun,f7f5ff,ffffff,1f1147,5b2bd6,ffd23f,e9e0ff
+Brick and sky,f7f6f4,ffffff,27130d,9c3a22,9fd3f2,f8e1d6
+Emerald and rose,f2f8f5,ffffff,082a20,046c4e,ffb3b8,d3f1e3
+Ink and tangerine,f4f4f6,ffffff,0e0f14,15171f,ff8a3d,ffe6d3
+Midnight blue,0b1020,151c33,e9edff,3550d4,ffc53d,c9d4ff
+Deep forest,0b1712,13241c,e5f3ea,1f6b49,d7f26b,c5ecd4
+Night plum,150d1c,22162d,f3e9fb,6b2fa0,ff9ec4,ead3ff
+Graphite teal,101417,1b2227,e6eef0,0f6e75,ffb26b,c4eaec`.split("\n").map(function(r){return r.split(",")});
+function hx(h,sa,li){sa/=100;li/=100;return [0,8,4].map(function(n){var k=(n+h/30)%12,v=li-sa*Math.min(li,1-li)*Math.max(-1,Math.min(k-3,9-k,1));return ("0"+Math.round(v*255).toString(16)).slice(-2)}).join("")}
+[["Sapphire",222,42],["Ocean",205,28],["Lagoon",188,12],["Teal",174,45],["Jade",158,350],["Emerald",145,48],["Fern",120,35],["Olive",80,28],["Mustard",45,220],["Amber",32,195],["Rust",18,170],["Vermilion",6,45],["Crimson",350,190],["Ruby",338,80],["Magenta",320,160],["Orchid",300,55],["Grape",280,95],["Violet",262,40],["Iris",248,330],["Denim",214,8]].forEach(function(q){var n=q[0],h=q[1],g=q[2];
+[["light",[h,30,97],[0,0,100],[h,45,12],[h,68,27],[g,92,70],[h,80,90]],["tinted",[g,55,95],[g,60,99],[h,45,13],[h,60,25],[g,90,68],[g,75,86]],["vivid",[h,60,96],[0,0,100],[h,50,10],[h,85,h>60&&h<200?22:30],[g,100,66],[g,100,88]],["pastel",[h,50,94],[h,60,98],[h,35,18],[h,40,34],[g,80,80],[h,65,87]],["dark",[h,32,7],[h,28,12],[h,30,93],[h,65,29],[g,88,68],[g,60,85]]].forEach(function(m){PL.push([n+" "+m[0]].concat(m.slice(1).map(function(c){return hx(c[0],c[1],c[2])})))})});
+var $=function(i){return document.getElementById(i)},B=document.body,R=document.documentElement;
+function lum(h){return [0,2,4].map(function(i){var v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}).reduce(function(a,v,i){return a+v*[.2126,.7152,.0722][i]},0)}
+function cr(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+
+$("INF").onclick=function(e){var b=e.target.closest("[data-t]");if(!b)return;$("INF").dataset.tab=b.dataset.t;Array.prototype.forEach.call(document.querySelectorAll(".tabbar button"),function(x){x.setAttribute("aria-selected",x===b)})};
+$("FM").onsubmit=function(e){e.preventDefault();var f=e.target,ok=true,F=f.elements;
+ function bad(el,m){el.setAttribute("aria-invalid","true");el.parentNode.querySelector(".err").textContent=m;ok=false}
+ ["parentName","phone","childName"].forEach(function(n){var el=F[n];el.removeAttribute("aria-invalid");el.parentNode.querySelector(".err").textContent="";
+  var v=el.value.trim();if(!v)bad(el,"Please fill this in.");else if(n==="phone"&&!/^[6-9]\d{9}$/.test(v.replace(/[\s-]/g,"").replace(/^(\+91|0)/,"")))bad(el,"Enter a valid 10-digit mobile number.")});
+ var st=$("ST");if(!ok){st.textContent="Please fix the highlighted fields.";return}
+ st.textContent="Thank you, "+F.parentName.value.trim()+". This is a demo, so your enquiry was not sent or stored.";f.reset()};
+var VS=["Info and form","Form first","Stepper top","Colour band","Tabbed info","Editorial fees","Glass card","Bento tiles","Paper form","Fee cards"],FN=["As designed","Glass","Triple ring","Neo brutal","Soft clay","Colour edges"];
+VS.forEach(function(v,i){FN.forEach(function(f,j){var n=i*6+j;$("V").add(new Option((n+1)+". "+v+", "+f.toLowerCase(),n))})});PL.forEach(function(x,i){$("P").add(new Option((i+1)+". "+x[0],i))});
+function design(){var n=+$("V").value;B.dataset.l=(n/6|0)+1;B.dataset.f=n%6;try{history.replaceState(null,"","#"+(n+1)+"-"+(+$("P").value+1))}catch(e){}}
+function paint(){var c=PL[$("P").value];["bg","surf","ink","pri","acc","pop"].forEach(function(n,i){R.style.setProperty("--"+n,"#"+c[i+1])});
+ var bg=c[1],pri=c[4],acc=c[5],ink=c[3];
+ R.style.setProperty("--kick","#"+(cr(pri,bg)>=4.5?pri:cr(acc,bg)>=4.5?acc:ink));
+ var k2=[acc,c[6],"ffffff"].filter(function(x){return cr(x,pri)>=4.5})[0]||"ffffff";R.style.setProperty("--kick2","#"+k2);
+ design()}
+function step(d){$("V").value=(+$("V").value+d+60)%60;design()}
+function pstep(d){$("P").value=(+$("P").value+d+PL.length)%PL.length;paint()}
+$("V").onchange=design;$("P").onchange=paint;$("pv").onclick=function(){step(-1)};$("nx").onclick=function(){step(1)};$("PN").onclick=function(){pstep(-1)};$("PX").onclick=function(){pstep(1)};
+$("R").onclick=function(){$("P").value=Math.random()*PL.length|0;$("V").value=Math.random()*60|0;paint()};
+addEventListener("keydown",function(e){if(/SELECT|INPUT/.test(e.target.tagName))return;if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
+var FH=['Space Grotesk','Syne','Outfit','Fraunces','Playfair Display','Cormorant Garamond','Lora','Merriweather','Cinzel','Poppins','Montserrat','Sora','Raleway','Nunito','Quicksand','Fredoka','Baloo 2','Kalam','Bebas Neue','Oswald','DM Serif Display','Libre Baskerville'],FB=["Space Grotesk","Outfit","Lora","Merriweather","Poppins","Montserrat","Sora","Raleway","Nunito","Quicksand","Libre Baskerville","Fraunces"];
+function font(id,list,v){list.forEach(function(f){$(id).add(new Option(f,f))});$(id).onchange=function(){R.style.setProperty(v,'"'+$(id).value+'"')}}
+font("H",FH,"--hf");font("BF",FB,"--bf");
+var m=(location.hash.match(/^#(\d+)-(\d+)$/)||[]);if(m[1]){$("V").value=Math.min(59,m[1]-1);$("P").value=Math.min(PL.length-1,m[2]-1)}
+paint();
+</script></body></html>

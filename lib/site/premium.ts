@@ -26,7 +26,8 @@ export function hasPremiumLooks(plan: string | null | undefined, status?: string
   return status === "trial" || (typeof plan === "string" && PREMIUM_PLANS.has(plan));
 }
 
-export const isPremiumPalette = (id: string): boolean => PREMIUM_PALETTES.has(id) && !SHOWCASE_PALETTES.includes(id);
+/** The Look Lab colours (ids lab-<n>) are premium too. */
+export const isPremiumPalette = (id: string): boolean => (PREMIUM_PALETTES.has(id) || id.startsWith("lab-")) && !SHOWCASE_PALETTES.includes(id);
 export const isPremiumHero = (id: string): boolean => !SHOWCASE_HEROES.includes(id);
 
 /** Drop the premium choices a school's plan does not include. */

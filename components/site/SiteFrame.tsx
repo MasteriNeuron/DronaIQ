@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import { FileText, LogIn, MessageCircle, Phone } from "lucide-react";
-import { ALL_PALETTE_SEEDS, buildPalette, designStyle } from "@/lib/site/design";
+import { ALL_PALETTE_SEEDS, buildPalette, designStyle, softBands, softTones, type AccentChoiceParsed, type Palette } from "@/lib/site/design";
 import type { LoadedSite } from "@/lib/site/load";
 import { jsonLdString } from "@/lib/seo/site";
 import { whatsappLink } from "@/lib/security/safeHref";
@@ -14,6 +14,8 @@ import { SectionMotion } from "@/components/site/sections/SectionMotion";
 import { ContactStudio, FooterStudio } from "@/components/site/sections/Studio";
 import type { BlockContent } from "@/lib/site/blocks";
 import type { SiteSections } from "@/lib/site/sections/catalog";
+import { renderLook } from "@/lib/site/look/css";
+import { LookMotion } from "@/components/site/look/LookMotion";
 
 /** The section stylesheets a page needs: only those of the designs the school picked. */
 function sectionCss(s: SiteSections | undefined): string[] {
@@ -22,7 +24,7 @@ function sectionCss(s: SiteSections | undefined): string[] {
   if (s.nav) out.push("nav");
   if (s.button) out.push("buttons");
   if (s.nums || s.why || s.fac) out.push("base", ...(["nums", "why", "fac"] as const).filter((k) => s[k]));
-  const studios = (["adm", "events", "clubs", "faq", "tour", "accr", "news", "contact", "foot"] as const).filter((k) => s[k]);
+  const studios = (["adm", "events", "clubs", "faq", "tour", "accr", "news", "contact", "foot", "desk", "acad", "notice", "admf", "facu", "gal", "topbar"] as const).filter((k) => s[k]);
   if (studios.length) out.push("studio", ...studios);
   if (s.adm || s.events || s.clubs) out.push("bento-grid");
   return out;
@@ -31,7 +33,9 @@ function sectionCss(s: SiteSections | undefined): string[] {
 /** Bump when public/site-layouts/*.css change, so browsers fetch the new files. */
 const LAYOUT_CSS_VERSION = "10";
 /** Bump when public/site-sections/*.css change. */
-const SECTIONS_CSS_VERSION = "3";
+const SECTIONS_CSS_VERSION = "6";
+/** Bump when public/site-look/look.css changes. */
+const LOOK_CSS_VERSION = "2";
 /** Bump when public/site-heroes/*.css change. */
 const HERO_CSS_VERSION = "2";
 
@@ -47,6 +51,13 @@ function designCss(site: LoadedSite): string {
     for (const p of ALL_PALETTE_SEEDS.map(buildPalette)) css += `.sw-${p.id}{background:linear-gradient(135deg,${p.primary} 0 50%,${p.accent} 50% 100%);box-shadow:0 0 0 1px ${p.line}}`;
   }
   return css;
+}
+
+/** The soft accent colours as page-root variables (nothing when the school switched them off). */
+function accentCss(p: Palette, a: AccentChoiceParsed | undefined): string {
+  if (!a) return "";
+  const t = softTones(p, a), [b1, b2] = softBands(p, a);
+  return `.site-root{${Object.entries(t).map(([k, v]) => `--sf-${k}:${v.bg};--sf-${k}-line:${v.line};--sf-${k}-paper:${v.paper}`).join(";")};--sf-band1:${b1};--sf-band2:${b2}}`;
 }
 
 /** Four one-tap actions, mobile only. Plain links: no client JS. */
@@ -84,10 +95,13 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const { layout, palette } = site.design;
   const sec = site.env.sections;
+  const look = renderLook(sec?.look, palette);
+  const accent: AccentChoiceParsed | undefined = sec?.acc === "off" ? undefined : (sec?.acc ?? { set: 0, strength: 2 });
+  const acc = accent ? (accent.strength >= 4 ? "lively" : "subtle") : undefined;
   const footerContent = site.footer?.content as BlockContent<"footer"> | undefined;
   const admissionsContent = site.blocks.find((b) => b.type === "admissions")?.content as BlockContent<"admissions"> | undefined;
   return (
-    <div data-theme={site.theme} data-layout={layout.id} data-mode={palette.dark ? "dark" : "light"} data-btn={site.env.sections?.button} lang={site.env.lang} className="site-root min-h-dvh bg-bg pb-14 text-fg md:pb-0">
+    <div data-theme={site.theme} data-layout={layout.id} data-mode={palette.dark ? "dark" : "light"} data-btn={site.env.sections?.button} {...look?.root} data-acc={acc} lang={site.env.lang} className="site-root min-h-dvh bg-bg pb-14 text-fg md:pb-0">
       {/* Two small files: what every layout shares, and this layout's own look. Hoisted into <head> by React. */}
       <link rel="stylesheet" href={`/site-layouts/base.css?v=${LAYOUT_CSS_VERSION}`} precedence="site-layout" />
       <link rel="stylesheet" href={`/site-layouts/${layout.id}.css?v=${LAYOUT_CSS_VERSION}`} precedence="site-layout" />
@@ -98,7 +112,14 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
       {site.env.sections?.nav ? <link rel="stylesheet" href={`/site-sections/nav.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-section" /> : null}
       {site.env.sections?.button ? <link rel="stylesheet" href={`/site-sections/buttons.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-section" /> : null}
       {sectionCss(site.env.sections).map((f) => <link key={f} rel="stylesheet" href={`/site-sections/${f}.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-section" />)}
-      <style nonce={nonce} dangerouslySetInnerHTML={{ __html: designCss(site) }} />
+      <style nonce={nonce} dangerouslySetInnerHTML={{ __html: designCss(site) + accentCss(palette, accent) }} />
+      {acc ? <link rel="stylesheet" href={`/site-sections/soft.css?v=${SECTIONS_CSS_VERSION}`} precedence="site-soft" /> : null}
+      {look ? <>
+        <link rel="stylesheet" href={`/site-look/look.css?v=${LOOK_CSS_VERSION}`} precedence="site-look" />
+        {look.css ? <style nonce={nonce} dangerouslySetInnerHTML={{ __html: look.css }} /> : null}
+        {Object.keys(look.bg).length ? <div className="lk-bgl" aria-hidden {...look.bg} /> : null}
+        {look.motion ? <LookMotion /> : null}
+      </> : null}
       {chrome(site.header)}
       <main id="main">{children}</main>
       {sec?.contact ? <ContactStudio footer={footerContent} admissions={admissionsContent} design={sec.contact} env={site.env} /> : null}

@@ -38,16 +38,16 @@
 .dq-contact[data-l="9"] .info{text-align:center}
 .dq-contact[data-l="10"] .w{position:relative;grid-template-columns:1fr minmax(0,420px);grid-template-areas:"i f";padding:36px;min-height:640px;align-items:end}
 .dq-contact[data-l="10"] .map{position:absolute;inset:0}
-.dq-contact[data-l="10"] :is(.info,.dq-contact form){position:relative;z-index:1;box-shadow:0 24px 40px -24px #000a}
+.dq-contact[data-l="10"] :is(.info,form){position:relative;z-index:1;box-shadow:0 24px 40px -24px #000a}
 .dq-contact[data-l="10"] .pin{align-self:start;margin-top:60px}
 .dq-contact[data-f="1"]{background-image:radial-gradient(40% 45% at 8% 25%,color-mix(in srgb,var(--pri) 34%,transparent),transparent),radial-gradient(40% 50% at 92% 75%,color-mix(in srgb,var(--acc) 50%,transparent),transparent)}
-.dq-contact[data-f="1"] .mx :is(.info,.dq-contact form){backdrop-filter:blur(16px);opacity:.94}
-.dq-contact[data-f="2"] :is(.info,.dq-contact form,.dq-contact .map){outline:2px solid var(--pri);outline-offset:3px}
-.dq-contact[data-f="3"] .mx :is(.info,.dq-contact form,.dq-contact .map,.dq-contact .send,.dq-contact input,.dq-contact select,.dq-contact textarea){border:3px solid var(--ink);border-radius:4px}
-.dq-contact[data-f="3"] .mx :is(.info,.dq-contact form,.dq-contact .send){box-shadow:5px 5px 0 var(--ink)}
-.dq-contact[data-f="4"] .mx :is(.info,.dq-contact form,.dq-contact .send){border-radius:30px;box-shadow:inset -7px -7px 14px #0002,inset 7px 7px 14px #fff4,0 16px 26px -20px #0008}
-.dq-contact[data-f="4"] :is(input,.dq-contact select,.dq-contact textarea){border-radius:99px}
-.dq-contact[data-f="5"] :is(.info,.dq-contact form){border-top:6px solid var(--acc);border-bottom:6px solid var(--pri)}
+.dq-contact[data-f="1"] .mx :is(.info,form){backdrop-filter:blur(16px);opacity:.94}
+.dq-contact[data-f="2"] :is(.info,form,.map){outline:2px solid var(--pri);outline-offset:3px}
+.dq-contact[data-f="3"] .mx :is(.info,form,.map,.send,input,select,textarea){border:3px solid var(--ink);border-radius:4px}
+.dq-contact[data-f="3"] .mx :is(.info,form,.send){box-shadow:5px 5px 0 var(--ink)}
+.dq-contact[data-f="4"] .mx :is(.info,form,.send){border-radius:30px;box-shadow:inset -7px -7px 14px #0002,inset 7px 7px 14px #fff4,0 16px 26px -20px #0008}
+.dq-contact[data-f="4"] :is(input,select,textarea){border-radius:99px}
+.dq-contact[data-f="5"] :is(.info,form){border-top:6px solid var(--acc);border-bottom:6px solid var(--pri)}
 @media(max-width:820px){.dq-contact .mx .w{grid-template-columns:minmax(0,1fr);grid-template-areas:"i" "f" "m";gap:18px;padding:0;min-height:0}
 .dq-contact .mx .w .info{margin:0}
 .dq-contact .mx .w .map{position:relative;aspect-ratio:auto;border-radius:20px;width:100%}}

@@ -8,6 +8,9 @@
  * with ?nav=, ?btn=, ?nums=, ?why= and ?fac=. Content always comes from the school's own blocks; nothing is invented.
  */
 
+import { LOOK_AXES, LOOK_KEYS, parseLook, type LookChoice } from "@/lib/site/look/parse";
+import { accentId, parseAccent, type AccentChoiceParsed } from "@/lib/site/design";
+
 export const NAV_LAYOUTS = ["Classic", "Centered logo", "Stacked", "Floating pill", "Underline tabs", "Two-tier", "Split CTA", "Icon + label",
   "Bottom tab bar", "Ribbon logo", "Pill links", "Minimal menu", "Search bar"] as const;
 export const NAV_STYLES = ["Your colours", "Midnight navy", "Saffron", "Frosted glass", "Maroon & gold", "Forest green", "Neo outline", "Violet gradient", "Cream classic"] as const;
@@ -90,7 +93,7 @@ export function parseBento(v: unknown): BentoDesign | undefined {
 export const bentoId = (d: BentoDesign) => `L${d.layout}-S${d.style}-G${d.graphic}`;
 
 // ------------------------------------------------------------------- 60-design studios: 10 layouts x 6 finishes
-export type StudioKind = "faq" | "tour" | "accr" | "news" | "contact" | "foot";
+export type StudioKind = "faq" | "tour" | "accr" | "news" | "contact" | "foot" | "desk" | "acad" | "notice" | "admf" | "facu" | "gal" | "topbar";
 export const STUDIOS: Record<StudioKind, { name: string; layouts: readonly string[]; finishes: readonly string[] }> = {
   faq: { name: "Questions parents ask", layouts: ["School diary", "Help desk", "Chat", "Reading room", "File folder", "Arch flip cards", "Pinboard", "Timeline", "Two columns", "Big Q"], finishes: ["As designed", "Glass", "Double line", "Neo brutal", "Soft clay", "Colour edges"] },
   tour: { name: "Campus tour", layouts: ["Theatre", "Film strip", "Grand arch", "Campus map", "Index", "Widescreen", "Retro screen", "Phone story", "Porthole", "Photo wall"], finishes: ["As designed", "Glass", "Double line", "Neo brutal", "Soft clay", "Colour edges"] },
@@ -98,8 +101,27 @@ export const STUDIOS: Record<StudioKind, { name: string; layouts: readonly strin
   news: { name: "News and alumni", layouts: ["Split", "Front page", "Swipe rows", "Timeline", "Yearbook", "Voices", "Headlines", "Bento", "Spotlight", "Colour bands"], finishes: ["As designed", "Glass", "Triple ring", "Neo brutal", "Soft clay", "Colour edges"] },
   contact: { name: "Contact and map", layouts: ["Split", "Map banner", "Form first", "Three columns", "Floating card", "Centred", "Colour panel", "Airmail", "Round map", "Full map"], finishes: ["As designed", "Glass", "Triple ring", "Neo brutal", "Soft clay", "Colour edges"] },
   foot: { name: "Footer", layouts: ["Classic four", "Colour block", "Enquiry card", "Big name", "Centred", "Side panel", "Arch", "Boxed columns", "Ledger", "Island"], finishes: ["As designed", "Glass", "Double rule", "Neo brutal", "Soft clay", "Colour edge"] },
+  desk: { name: "Principal's desk", layouts: ["Classic split", "Mirrored", "Centred portrait", "Arch frame", "Colour band", "Editorial", "Glass card", "Spotlight halo", "Letter and polaroid", "Bento"], finishes: ["As designed", "Glass", "Triple ring", "Neo brutal", "Soft clay", "Colour edges"] },
+  acad: { name: "Academics", layouts: ["Tabs and cards", "Side tabs", "Staircase", "Timeline", "Colour band", "Editorial index", "Glass card", "Bento tiles", "Folder tabs", "Age ruler"], finishes: ["As designed", "Glass", "Triple ring", "Neo brutal", "Soft clay", "Colour edges"] },
+  notice: { name: "Notice board", layouts: ["Sidebar list", "Card grid", "Ledger table", "Timeline", "Colour band", "Newspaper", "Glass card", "Bento tiles", "Pinboard", "Month groups"], finishes: ["As designed", "Glass", "Triple ring", "Neo brutal", "Soft clay", "Colour edges"] },
+  admf: { name: "Admissions and enquiry form", layouts: ["Info and form", "Form first", "Stepper top", "Colour band", "Tabbed info", "Editorial fees", "Glass card", "Bento tiles", "Paper form", "Fee cards"], finishes: ["As designed", "Glass", "Triple ring", "Neo brutal", "Soft clay", "Colour edges"] },
+  facu: { name: "Faculty and achievements", layouts: ["Stacked blocks", "Tabbed", "Scoreboard split", "Topper band", "Podium bars", "Editorial", "Glass card", "Bento tiles", "Yearbook", "Scroll rails"], finishes: ["As designed", "Glass", "Triple ring", "Neo brutal", "Soft clay", "Colour edges"] },
+  gal: { name: "Photo gallery", layouts: ["Photo strip", "Masonry", "Caption grid", "Featured and thumbs", "Two-row band", "Editorial collage", "Glass card", "Bento mosaic", "Polaroid wall", "Snap carousel"], finishes: ["As designed", "Glass", "Triple ring", "Neo brutal", "Soft clay", "Colour edges"] },
+  topbar: { name: "Top bar", layouts: ["Solid strip", "Ink strip", "Light hairline", "Floating glass pill", "Two-tier", "Gradient flow strip", "Centred ticker", "Badge-led", "Split with dividers", "Ribbon with panel"], finishes: ["As designed", "Glass", "Triple ring", "Neo brutal", "Soft clay", "Colour edges"] },
 };
-export interface StudioDesign { n: number; layout: number; finish: number }
+export interface StudioDesign { n: number; layout: number; finish: number; /** Top bar only: ticker mode 1-5 and light effect 1-6. */ ticker?: number; effect?: number }
+/** The top bar file's ticker modes and light effects (design/owner/topbar.html). */
+export const TOPBAR_TICKERS = ["Scrolling marquee", "Fade rotate", "Vertical slide", "Typewriter", "Manual arrows"] as const;
+export const TOPBAR_EFFECTS = ["No effect", "Shimmer sweep", "Colour flow", "Glow pulse", "Aurora", "Live-dot pulse"] as const;
+/** Top bar ids: "D<1-60>" or "D<1-60>-A<1-5>-E<1-6>". */
+export function parseTopbar(v: unknown): StudioDesign | undefined {
+  const m = typeof v === "string" ? /^(D\d{1,2})(?:-A(\d)-E(\d))?$/.exec(v) : null;
+  const d = m ? parseStudio(m[1]) : undefined;
+  if (!d || !m) return undefined;
+  const ticker = m[2] ? Number(m[2]) : 1, effect = m[3] ? Number(m[3]) : 1;
+  return ticker >= 1 && ticker <= TOPBAR_TICKERS.length && effect >= 1 && effect <= TOPBAR_EFFECTS.length ? { ...d, ticker, effect } : undefined;
+}
+export const topbarId = (d: StudioDesign) => (d.ticker ?? 1) === 1 && (d.effect ?? 1) === 1 ? `D${d.n}` : `D${d.n}-A${d.ticker ?? 1}-E${d.effect ?? 1}`;
 export function parseStudio(v: unknown): StudioDesign | undefined {
   const m = typeof v === "string" ? /^D(\d{1,2})$/.exec(v) : null;
   const n = m ? Number(m[1]) : 0;
@@ -111,9 +133,14 @@ export interface SiteSections {
   nav?: NavDesign; button?: string; nums?: SectionDesign; why?: SectionDesign; fac?: SectionDesign;
   adm?: BentoDesign; events?: BentoDesign; clubs?: BentoDesign;
   faq?: StudioDesign; tour?: StudioDesign; accr?: StudioDesign; news?: StudioDesign; contact?: StudioDesign; foot?: StudioDesign;
+  desk?: StudioDesign; acad?: StudioDesign; notice?: StudioDesign; admf?: StudioDesign; facu?: StudioDesign; gal?: StudioDesign; topbar?: StudioDesign;
+  /** The Look layer (card style, background, motion, fonts): lib/site/look. */
+  look?: LookChoice;
+  /** Soft accent colours (lib/site/design.ts): "off", or a family and strength. Unset = Classic pastels, Subtle. */
+  acc?: AccentChoiceParsed | "off";
 }
 /** Every design option key, as it appears in brand_config.design and (for the demo) in the page address. */
-export const SECTION_KEYS = ["nav", "btn", "nums", "why", "fac", "adm", "events", "clubs", "faq", "tour", "accr", "news", "contact", "foot"] as const;
+export const SECTION_KEYS = ["nav", "btn", "nums", "why", "fac", "adm", "events", "clubs", "faq", "tour", "accr", "news", "contact", "foot", "desk", "acad", "notice", "admf", "facu", "gal", "topbar", ...LOOK_KEYS, "acc"] as const;
 export function resolveSections(choice: Record<string, unknown> | undefined, preview: Record<string, string | undefined> = {}): SiteSections {
   const pick = (k: string) => preview[k] ?? choice?.[k === "btn" ? "button" : k];
   const button = pick("btn");
@@ -122,10 +149,14 @@ export function resolveSections(choice: Record<string, unknown> | undefined, pre
     nums: parseSection("nums", pick("nums")), why: parseSection("why", pick("why")), fac: parseSection("fac", pick("fac")),
     adm: parseBento(pick("adm")), events: parseBento(pick("events")), clubs: parseBento(pick("clubs")),
     faq: parseStudio(pick("faq")), tour: parseStudio(pick("tour")), accr: parseStudio(pick("accr")), news: parseStudio(pick("news")), contact: parseStudio(pick("contact")), foot: parseStudio(pick("foot")),
+    desk: parseStudio(pick("desk")), acad: parseStudio(pick("acad")), notice: parseStudio(pick("notice")), admf: parseStudio(pick("admf")),
+    facu: parseStudio(pick("facu")), gal: parseStudio(pick("gal")), topbar: parseTopbar(pick("topbar")),
+    look: parseLook((k) => pick(k)),
+    acc: parseAccent(pick("acc")),
   };
 }
 /** Total number of design choices a school has, for the pages that say so. */
-export const DESIGN_OPTION_COUNT = NAV_COUNT + BUTTON_STYLES.length + 3 * 400 + 3 * BENTO_LAYOUTS.length * BENTO_STYLES.length * BENTO_GRAPHICS.length + 6 * 60;
+export const DESIGN_OPTION_COUNT = NAV_COUNT + BUTTON_STYLES.length + 3 * 400 + 3 * BENTO_LAYOUTS.length * BENTO_STYLES.length * BENTO_GRAPHICS.length + 13 * 60;
 
 /** Keeps only valid design choices, keyed as brand_config.design stores them ("btn" is saved as "button"). */
 export function cleanSectionChoices(raw: Record<string, unknown> | undefined): Record<string, string> {
@@ -135,6 +166,9 @@ export function cleanSectionChoices(raw: Record<string, unknown> | undefined): R
   if (s.button) out.button = s.button;
   for (const k of ["nums", "why", "fac"] as const) { const d = s[k]; if (d) out[k] = sectionId(d); }
   for (const k of ["adm", "events", "clubs"] as const) { const d = s[k]; if (d) out[k] = bentoId(d); }
-  for (const k of ["faq", "tour", "accr", "news", "contact", "foot"] as const) { const d = s[k]; if (d) out[k] = `D${d.n}`; }
+  for (const k of ["faq", "tour", "accr", "news", "contact", "foot", "desk", "acad", "notice", "admf", "facu", "gal"] as const) { const d = s[k]; if (d) out[k] = `D${d.n}`; }
+  if (s.topbar) out.topbar = topbarId(s.topbar);
+  if (s.acc) out.acc = s.acc === "off" ? "off" : accentId(s.acc);
+  for (const k of LOOK_KEYS) { const n = s.look?.[LOOK_AXES[k].field]; if (n) out[k] = String(n); }
   return out;
 }

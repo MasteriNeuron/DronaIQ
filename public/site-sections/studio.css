@@ -1,13 +1,13 @@
 /* Shared by the section studios (admissions, events, clubs, FAQ, campus tour, accreditations, news and alumni, contact,
    footer): the owner's design variables mapped onto the school's palette and fonts. */
-:is(.dq-adm,.dq-events,.dq-clubs,.dq-faq,.dq-tour,.dq-accr,.dq-news,.dq-contact,.dq-foot){--surf:var(--surface);--ink:var(--fg);--pri:var(--primary);--on-pri:var(--on-primary);--acc:var(--accent);--on-acc:var(--on-accent);--pop:var(--pop1);--on-pop:var(--on-pop1);--hf:var(--site-display);--bf:var(--site-body);position:relative;isolation:isolate;overflow:hidden;font-family:var(--site-body);color:var(--fg);background:var(--bg)}
+:is(.dq-adm,.dq-events,.dq-clubs,.dq-faq,.dq-tour,.dq-accr,.dq-news,.dq-contact,.dq-foot,.dq-desk,.dq-acad,.dq-notice,.dq-admf,.dq-facu,.dq-gal,.dq-topbar){--surf:var(--surface);--ink:var(--fg);--pri:var(--primary);--on-pri:var(--on-primary);--acc:var(--accent);--on-acc:var(--on-accent);--pop:var(--pop1);--on-pop:var(--on-pop1);--hf:var(--site-display);--bf:var(--site-body);position:relative;isolation:isolate;overflow:hidden;font-family:var(--site-body);color:var(--fg);background:var(--bg)}
 :is(.dq-adm,.dq-events,.dq-clubs) .bg{z-index:0}
 :is(.dq-adm,.dq-events,.dq-clubs) .wrap{padding-block:clamp(28px,5vw,56px)}
 .dq-bento .t>.ic{position:absolute!important}
 .dq-faq .mx,.dq-tour .mx,.dq-accr .mx,.dq-news .mx,.dq-contact .mx{padding-block:56px}
 
-:is(.dq-adm,.dq-events,.dq-clubs,.dq-faq,.dq-tour,.dq-accr,.dq-news,.dq-contact,.dq-foot) a{color:inherit}
-@media (prefers-reduced-motion:reduce){:is(.dq-adm,.dq-events,.dq-clubs,.dq-faq,.dq-tour,.dq-accr,.dq-news,.dq-contact,.dq-foot) *{animation:none!important;transition:none!important}}
+:is(.dq-adm,.dq-events,.dq-clubs,.dq-faq,.dq-tour,.dq-accr,.dq-news,.dq-contact,.dq-foot,.dq-desk,.dq-acad,.dq-notice,.dq-admf,.dq-facu,.dq-gal,.dq-topbar) a{color:inherit}
+@media (prefers-reduced-motion:reduce){:is(.dq-adm,.dq-events,.dq-clubs,.dq-faq,.dq-tour,.dq-accr,.dq-news,.dq-contact,.dq-foot,.dq-desk,.dq-acad,.dq-notice,.dq-admf,.dq-facu,.dq-gal,.dq-topbar) *{animation:none!important;transition:none!important}}
 .dq-foot .news .cta{display:inline-block;border-radius:99px;padding:12px 22px;background:var(--pri);color:var(--on-pri);font-weight:600;text-decoration:none}
 .dq-foot:is([data-l="2"],[data-l="7"],[data-l="10"]) .news .cta{background:var(--acc);color:var(--on-acc)}
 .dq-contact form .send{cursor:pointer}
@@ -17,3 +17,29 @@
 .dq-bento .g .t.fill .ic{opacity:.35}
 @container (max-width:900px){.dq-bento .g .t.fill{display:none}}
 .dq-contact .map:has(iframe) .pin{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:1;box-shadow:0 8px 20px -8px #0008}
+
+/* The 60-design section files (principal desk, academics, notice board, admissions form, faculty, gallery, topbar):
+   their text colours are worked out by script in the owner's page; here they follow the school's palette. */
+:is(.dq-desk,.dq-acad,.dq-notice,.dq-admf,.dq-facu,.dq-gal,.dq-topbar){--kick:var(--primary);--kick2:var(--on-primary);--onpri:var(--on-primary);--onacc:var(--on-accent);--tw:color-mix(in srgb,var(--primary) 20%,#000)}
+:is(.dq-desk,.dq-acad,.dq-notice,.dq-admf,.dq-facu,.dq-gal) :is(.pr,.ac,.nb,.adm,.fa,.gl){scroll-margin-top:72px}
+.dq-topbar{background:transparent;overflow:visible;font-size:inherit;line-height:1.2;color:var(--onpri)}
+.dq-topbar .mock,.dq-topbar .pg{display:none}
+.dq-topbar .tb-in a:focus-visible,.dq-topbar .tb-in button:focus-visible{outline-color:var(--onpri)}
+.dq-topbar:has(#tb-pause:checked) .tb *{animation-play-state:paused!important}
+.dq-topbar .pz{cursor:pointer;display:inline-grid;place-items:center}
+/* The language switch is a link here (a button in the owner's file): keep it out of the live-dot underline effect. */
+.dq-topbar[data-e="5"] .ct a.lg{background-image:none}.dq-topbar[data-e="5"][data-f="3"] .ct a.lg{background-color:var(--surf)}
+.dq-topbar[data-a="3"] .trk li[data-off]{display:none}
+.dq-topbar .pz input{position:absolute;opacity:0;pointer-events:none}
+.dq-gal .stage:has(+ .pause:checked),.dq-gal:has(.sw input:checked) .stage{--paused:1}
+.dq-gal:has(.sw input:checked) .rail{animation-play-state:paused!important}
+.dq-gal li.a0{--ar:4/3}.dq-gal li.a1{--ar:3/4}.dq-gal li.a2{--ar:1/1}.dq-gal li.a3{--ar:16/10}
+.dq-gal .tile .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dq-desk .frame .init{position:absolute;inset:0;display:grid;place-items:center;font-size:5rem;font-weight:700;font-family:var(--hf);color:var(--on-pri);background:linear-gradient(145deg,var(--pri),var(--acc))}
+.dq-admf .err:empty{display:none}
+.dq-notice .tag{text-decoration:none}
+.dq-acad a.tab,.dq-notice a.chip,.dq-facu a.tab,.dq-admf a.tab{text-decoration:none;display:inline-flex}
+.dq-gal .lb figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#05060b}
+.dq-gal .lb .cap{z-index:2}
+.dq-facu li.c.pp0{--p:0}.dq-facu li.c.pp5{--p:5}.dq-facu li.c.pp10{--p:10}.dq-facu li.c.pp15{--p:15}.dq-facu li.c.pp20{--p:20}.dq-facu li.c.pp25{--p:25}.dq-facu li.c.pp30{--p:30}.dq-facu li.c.pp35{--p:35}.dq-facu li.c.pp40{--p:40}.dq-facu li.c.pp45{--p:45}.dq-facu li.c.pp50{--p:50}.dq-facu li.c.pp55{--p:55}.dq-facu li.c.pp60{--p:60}.dq-facu li.c.pp65{--p:65}.dq-facu li.c.pp70{--p:70}.dq-facu li.c.pp75{--p:75}.dq-facu li.c.pp80{--p:80}.dq-facu li.c.pp85{--p:85}.dq-facu li.c.pp90{--p:90}.dq-facu li.c.pp95{--p:95}.dq-facu li.c.pp100{--p:100}
+.dq-gal .ph:has(img):before,.dq-gal .ph:has(img):after{display:none}
