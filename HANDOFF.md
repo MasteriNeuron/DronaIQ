@@ -19,7 +19,7 @@ _Last updated: 11 Dec 2026._
 | #24 | Aira answers from the school profile and the published website from day one |
 | #23 | Aira, the school assistant, on every school website and portal (migration 047) |
 
-## On branch `feat/site-designs` (local commits, not pushed: waiting for the owner's yes)
+## PR #30 (merged 11 Dec 2026, built to `prod-build` d608ce4; rollback point 774370c; owner deploys on the server)
 
 - Fix: links into the demo and school pages are full page loads (blank palette swatches and wrong colours after opening
   a design from the marketing site); phone menu in the school header.
