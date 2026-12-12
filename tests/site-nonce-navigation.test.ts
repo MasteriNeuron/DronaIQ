@@ -28,9 +28,10 @@ describe("links that change a page's design do full page loads", () => {
     for (const h of ["/demos", "/pricing", "/signup", "/school-websites"]) expect(isSchoolPageHref(h), h).toBe(false);
   });
 
-  it("the school header has a menu for phones", () => {
+  it("the school header has a menu for phones and tablets (hidden only from 1024px, where the links show)", () => {
     const h = src("components/site/blocks/HeaderBlock.tsx");
-    expect(h).toMatch(/<details className="site-menu[^"]*md:hidden"/);
+    expect(h).toMatch(/<details className="site-menu/);
     expect(src("public/site-layouts/base.css")).toMatch(/\.site-mnav-panel/);
+    expect(src("public/site-layouts/base.css")).toMatch(/@media \(min-width: 1024px\) \{[^}]*\}\n  \.site-root > header \.site-menu:not\(#dq\) \{ display: none; \}/);
   });
 });

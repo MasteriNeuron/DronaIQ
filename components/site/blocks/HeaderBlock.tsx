@@ -3,7 +3,7 @@ import type { BlockContent } from "@/lib/site/blocks";
 import { tr } from "@/lib/site/blocks";
 import { safeHref, whatsappLink } from "@/lib/security/safeHref";
 import { SITE_URL } from "@/lib/marketing/site";
-import { BookOpen, Bell, ChevronDown, FileText, Images, Info, Mail, Search, UserPlus, Home, type LucideIcon } from "lucide-react";
+import { BookOpen, Bell, ChevronDown, FileText, Images, Info, Languages, LogIn, Mail, Search, UserPlus, Home, type LucideIcon } from "lucide-react";
 import { qs, siteHref, type BlockEnv } from "../types";
 import { TopbarStudio } from "../sections/Studio2";
 
@@ -39,22 +39,24 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
               </div>
             )}
             <ul className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1">
-              {tel && <li className="hidden sm:list-item"><a href={tel} className="hover:underline">{c.phone}</a></li>}
-              {wa && <li className="hidden sm:list-item"><a href={wa} rel="noopener" className="hover:underline">WhatsApp</a></li>}
-              <li><a href={disclosure} className="hover:underline">{hi ? "CBSE अनिवार्य प्रकटीकरण" : "CBSE Mandatory Disclosure"}</a></li>
+              {tel && <li className="site-util-lg"><a href={tel} className="hover:underline">{c.phone}</a></li>}
+              {wa && <li className="site-util-lg"><a href={wa} rel="noopener" className="hover:underline">WhatsApp</a></li>}
+              <li className="site-util-md"><a href={disclosure} className="hover:underline">{hi ? "CBSE अनिवार्य प्रकटीकरण" : "CBSE Mandatory Disclosure"}</a></li>
               {c.bilingual && (
                 <li><a hrefLang={other} href={qs(env, { lang: other === "hi" ? "hi" : undefined })} className="rounded-full border border-on-primary/40 px-2 py-0.5 hover:bg-on-primary/10"
                   aria-label={other === "hi" ? "हिन्दी में देखें" : "View in English"}>{other === "hi" ? "हिन्दी" : "English"}</a></li>
               )}
-              <li><a href={`${SITE_URL}/login`} className="font-semibold underline underline-offset-2">{hi ? "स्कूल पोर्टल लॉगिन" : "School Portal Login"}</a></li>
+              <li className="site-util-md"><a href={`${SITE_URL}/login`} className="font-semibold underline underline-offset-2">{hi ? "स्कूल पोर्टल लॉगिन" : "School Portal Login"}</a></li>
             </ul>
           </div>
         </div>
       )}
-      <nav className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3" aria-label="Main">
-        <Link href={env.sitePrefix || "/"} className="flex items-center gap-3 font-display text-lg font-semibold text-primary sm:text-xl">
-          <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-on-primary">{initial}</span>
-          <span className="leading-tight">{env.tenantName}{c.affiliationNo ? <span className="block font-sans text-[11px] font-normal text-muted">{env.lang === "hi" ? "CBSE सम्बद्धता क्र." : "CBSE Affiliation No."} {c.affiliationNo}</span> : null}</span>
+      {/* One row at every width: logo and name (shrinks, at most two lines), then Apply and Menu (never shrink).
+          The widths are decided in public/site-layouts/base.css ("Responsive school header"), not with per-device rules. */}
+      <nav className="site-hdr mx-auto flex max-w-6xl items-center gap-4 px-4 py-3" aria-label="Main">
+        <Link href={env.sitePrefix || "/"} className="site-brand flex items-center gap-3 font-display text-lg font-semibold text-primary sm:text-xl">
+          <span aria-hidden className="site-brand-mark grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-on-primary">{initial}</span>
+          <span className="site-brand-text leading-tight"><span className="site-brand-name">{env.tenantName}</span>{c.affiliationNo ? <span className="site-brand-aff block font-sans text-[11px] font-normal text-muted"><span className="site-aff-long">{hi ? "CBSE सम्बद्धता क्र." : "CBSE Affiliation No."}</span><abbr className="site-aff-short" title={hi ? "CBSE सम्बद्धता क्रमांक" : "CBSE Affiliation Number"}>{hi ? "सम्ब. क्र." : "Aff. No."}</abbr> {c.affiliationNo}</span> : null}</span>
         </Link>
         <ul className="site-nav-links ml-auto hidden items-center gap-5 text-sm md:flex">
           {c.nav.map((n, i) => { const Icon = navIcon(n.href, t(n.label)); const kids = n.children ?? []; return (
@@ -67,14 +69,16 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
         </ul>
         {env.sections?.nav?.layout === 13 ? <a className="site-nav-find" href={siteHref(env, "/#notices")}><Search className="h-4 w-4" aria-hidden />{hi ? "सूचनाएँ खोजें" : "Find a notice"}</a> : null}
         {!c.utility && c.bilingual && (
-          <a className="ml-auto rounded-full border border-line px-3 py-1 text-sm dq-press md:ml-0" hrefLang={other}
+          <a className="site-hdr-lang ml-auto rounded-full border border-line px-3 py-1 text-sm dq-press md:ml-0" hrefLang={other}
              href={qs(env, { lang: other === "hi" ? "hi" : undefined })}>{other === "hi" ? "हिन्दी" : "English"}</a>
         )}
-        <a href={siteHref(env, "/#admissions")} className="site-btn dq-press ml-auto hidden !px-5 !py-2 text-sm md:ml-0 md:inline-flex">{hi ? "प्रवेश हेतु आवेदन" : "Apply Now"}</a>
+        <a href={siteHref(env, "/#admissions")} className="site-btn site-hdr-apply dq-press !px-5 !py-2 text-sm" aria-label={hi ? "प्रवेश हेतु आवेदन" : "Apply Now"}>
+          <span className="site-apply-long">{hi ? "प्रवेश हेतु आवेदन" : "Apply Now"}</span><span className="site-apply-short" aria-hidden>{hi ? "आवेदन" : "Apply"}</span>
+        </a>
         {/* Phones and small tablets: the same links in a menu (a <details>, so it works without client JS) */}
-        <details className="site-menu ml-auto md:hidden">
+        <details className="site-menu ml-auto">
           <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-line px-3.5 py-2 text-sm font-semibold text-primary" aria-label={hi ? "मेनू" : "Menu"}>
-            <span aria-hidden className="site-menu-bars" />{hi ? "मेनू" : "Menu"}
+            <span aria-hidden className="site-menu-bars" /><span className="site-menu-label">{hi ? "मेनू" : "Menu"}</span>
           </summary>
           <div className="site-mnav-panel absolute inset-x-0 top-full border-b border-line bg-bg px-4 pb-4 pt-2 shadow-lg">
             <ul className="divide-y divide-line">
@@ -84,6 +88,11 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
                 </li>
               ))}
               {tel ? <li><a className="block py-3 text-base text-fg" href={tel}>{hi ? "कॉल करें" : "Call"} {c.phone}</a></li> : null}
+            </ul>
+            <ul className="site-mnav-util" aria-label={hi ? "और लिंक" : "More links"}>
+              <li><a href={disclosure}><FileText aria-hidden />{hi ? "CBSE अनिवार्य प्रकटीकरण" : "CBSE Mandatory Disclosure"}</a></li>
+              <li><a href={`${SITE_URL}/login`}><LogIn aria-hidden />{hi ? "स्कूल पोर्टल लॉगिन" : "School Portal Login"}</a></li>
+              {c.bilingual ? <li><a hrefLang={other} href={qs(env, { lang: other === "hi" ? "hi" : undefined })}><Languages aria-hidden />{other === "hi" ? "हिन्दी में देखें" : "View in English"}</a></li> : null}
             </ul>
             <a href={siteHref(env, "/#admissions")} className="site-btn dq-press mt-3 flex w-full justify-center !py-2.5">{hi ? "प्रवेश हेतु आवेदन" : "Apply Now"}</a>
           </div>
