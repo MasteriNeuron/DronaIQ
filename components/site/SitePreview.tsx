@@ -130,7 +130,7 @@ export function SitePreview({ layoutId, paletteId, hindi, options = {} }: { layo
   };
 
   return (
-    <nav aria-label="Theme preview" className="fixed bottom-16 right-3 z-50 md:bottom-5 md:left-5 md:right-auto">
+    <nav aria-label="Theme preview" className="fixed bottom-[92px] left-3 z-50 md:bottom-5 md:left-5">
       <details className="site-preview group rounded-2xl border border-line bg-bg shadow-lg">
         <summary className="dq-press flex cursor-pointer list-none items-center gap-2 rounded-2xl p-3 text-sm font-semibold text-primary md:px-4 md:py-2">
           <PaletteIcon className="h-5 w-5 text-accent md:h-4 md:w-4" aria-hidden /><span className="sr-only md:not-sr-only">{layout.name} · {name}</span>

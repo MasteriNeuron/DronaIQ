@@ -364,7 +364,7 @@
 .site-root .site-menu[open] .site-menu-bars::after { content: ""; display: block; width: 16px; height: 2px; border-radius: 2px; background: currentColor; transform: rotate(-90deg); }
 /* Its own class name: "site-menu-panel" is the desktop drop-down of another layout (styles/themes.css), hidden until hover. */
 .site-root .site-mnav-panel { max-height: calc(100dvh - 120px); overflow-y: auto; }
-@media (min-width: 768px) { .site-root .site-menu { display: none; } }
+/* (the phone menu shows below 1024px: see "Responsive school header") */
 
 /* Sections fade in quickly and only a short way, starting just before they scroll in (Reveal early), so a long
    section never sits blank while scrolling. Reduced motion keeps everything visible (styles/dq-marketing.css). */
@@ -396,3 +396,82 @@
 /* A tab or filter is swapping its section in place (components/site/SoftSwap.tsx): dim it briefly, no layout shift. */
 .site-root .dq-swapping { opacity: .55; transition: opacity .15s ease; pointer-events: none; cursor: progress; }
 @media (prefers-reduced-motion: reduce) { .site-root .dq-swapping { transition: none; } }
+
+/* ── Responsive school header (HeaderBlock), every layout and nav bar design ──────────────────────────────────────────
+   Below 1024px one row: logo and name take the room that is left (name at most two lines, affiliation one line), Apply
+   and Menu never shrink, and the links live in the menu. From 1024px the nav bar design decides (some use two rows).
+   ":not(#dq)" outweighs the layout files and the nav bar designs, which style the header for wide screens. */
+.site-root > header .site-hdr:not(#dq) { min-width: 0; }
+@media (max-width: 1023px) { .site-root > header .site-hdr:not(#dq) { flex-wrap: nowrap; } }
+.site-root > header .site-brand:not(#dq) { flex: 1 1 auto; min-width: 0; margin-right: auto; }
+.site-root > header .site-brand-mark:not(#dq) { flex: none; }
+.site-root > header .site-brand-text:not(#dq) { display: flex; flex-direction: column; min-width: 0; }
+.site-root > header .site-brand-name:not(#dq) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; overflow-wrap: anywhere; line-height: 1.15; }
+.site-root > header .site-brand-aff:not(#dq) { display: block; margin-top: 2px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; letter-spacing: 0; }
+.site-root > header .site-hdr-apply:not(#dq) { display: inline-flex; flex: none; margin-left: 0; }
+.site-root > header .site-apply-short { display: none; }
+.site-root > header .site-aff-short { display: none; text-decoration: none; }
+.site-root > header .site-menu:not(#dq) { flex: none; margin-left: 0; justify-self: start; }
+.site-root > header .site-hdr-apply:not(#dq) { justify-self: end; }
+.site-root > header .site-nav-links:not(#dq) { display: none; }
+@media (min-width: 1024px) {
+  .site-root > header .site-nav-links:not(#dq) { display: flex; margin-left: auto; }
+  .site-root > header .site-menu:not(#dq) { display: none; }
+  .site-root > header .site-brand:not(#dq) { flex: 0 1 auto; margin-right: 0; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .site-root > header ul.site-nav-links:not(#dq) { gap: 14px; }
+}
+/* Utility bar: tablets lose the phone and WhatsApp (the round buttons have them); phones keep the ticker and the language
+   switch on one slim row, and find CBSE Disclosure and Portal Login in the menu. */
+.site-root > header .site-util-lg:not(#dq) { display: none; }
+@media (min-width: 1024px) { .site-root > header .site-util-lg:not(#dq) { display: list-item; } }
+@media (max-width: 767px) {
+  .site-root > header .site-util-md:not(#dq) { display: none; }
+  .site-root > header [role="region"] > div:not(#dq) { flex-wrap: nowrap; padding-block: 5px; }
+  .site-root > header [role="region"] .dq-ticker:not(#dq) { flex-basis: 0; }
+  .site-root > header [role="region"] ul:not(#dq) { flex: none; flex-wrap: nowrap; }
+  .site-root > header .site-hdr:not(#dq) { gap: 8px; padding: 8px 14px; }
+  .site-root > header .site-brand:not(#dq) { gap: 9px; }
+  .site-root > header .site-brand-mark:not(#dq) { width: 36px; height: 36px; font-size: 16px; }
+  .site-root > header .site-brand-name:not(#dq) { font-size: clamp(0.94rem, 0.7rem + 1.2vw, 1.12rem); }
+  .site-root > header .site-brand-aff:not(#dq) { font-size: 10.5px; }
+  .site-root > header .site-hdr-apply:not(#dq) { min-height: 38px; padding: 0 14px !important; font-size: 13px; letter-spacing: 0.02em; }
+  .site-root > header .site-menu > summary:not(#dq) { min-height: 38px; padding: 0 12px; }
+  .site-root > header .site-hdr-lang:not(#dq) { display: none; }
+}
+@media (max-width: 479px) {
+  .site-root > header .site-apply-long, .site-root > header .site-aff-long { display: none; }
+  .site-root > header .site-aff-short { display: inline; }
+  .site-root > header .site-apply-short { display: inline; }
+  .site-root > header .site-menu-label:not(#dq) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .site-root > header .site-menu > summary:not(#dq) { width: 38px; padding: 0; justify-content: center; }
+}
+.site-root .site-mnav-util { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 12px 0 0; list-style: none; border-top: 1px solid var(--line); }
+.site-root .site-mnav-util a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--primary); background: var(--surface); }
+.site-root .site-mnav-util svg { width: 15px; height: 15px; }
+
+/* ── Phone dock (components/site/PhoneDock.tsx): a floating glass bar in the school's colours, Apply raised in the middle.
+   Glass 90% and labels from the text colour keep 4.5:1 even with a dark photo under the bar (tests/site-phone-header.test.ts). */
+.site-root .site-dock:not(#dq) { position: fixed; z-index: 45; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); width: min(calc(100% - 20px), 460px); transform: translateX(-50%);
+  border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--primary) 32%, transparent);
+  background: color-mix(in srgb, var(--surface) 90%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--primary) 60%, transparent), 0 2px 8px -4px rgb(0 0 0 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.5); }
+.site-root .site-dock ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; margin: 0; padding: 5px 6px; list-style: none; }
+.site-root .site-dock a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; padding: 4px 2px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; line-height: 1.1; color: color-mix(in srgb, var(--fg) 78%, var(--surface)); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.site-root .site-dock a span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.site-root .site-dock a > svg { width: 22px; height: 22px; stroke-width: 1.8; }
+.site-root .site-dock a[aria-current="page"] { color: color-mix(in srgb, var(--primary) 80%, var(--fg)); font-weight: 700; }
+.site-root .site-dock a[aria-current="page"] > svg { stroke-width: 2.3; }
+.site-root .site-dock a:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.site-root .site-dock a:active { transform: scale(0.95); }
+.site-root .site-dock-main a { color: color-mix(in srgb, var(--primary) 80%, var(--fg)); }
+.site-root .site-dock-orb { display: grid; place-items: center; width: 56px; height: 56px; margin-top: -30px; border-radius: 50%; color: var(--on-cta);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--cta) 82%, #fff) 0%, var(--cta) 48%, color-mix(in srgb, var(--cta) 84%, #000) 100%);
+  box-shadow: 0 12px 24px -8px color-mix(in srgb, var(--cta) 75%, transparent), 0 0 0 4px color-mix(in srgb, var(--surface) 88%, transparent), 0 0 0 5.5px color-mix(in srgb, var(--primary) 22%, transparent); }
+.site-root .site-dock-orb svg { width: 26px; height: 26px; stroke-width: 2; }
+@media (max-width: 359px) { .site-root .site-dock ul { padding-inline: 3px; } .site-root .site-dock a { font-size: 10px; letter-spacing: -0.01em; padding-inline: 0; } }
+@media (min-width: 768px) { .site-root .site-dock:not(#dq) { display: none; } }
+@media (prefers-reduced-transparency: reduce) { .site-root .site-dock:not(#dq) { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-reduced-motion: reduce) { .site-root .site-dock a:active { transform: none; } }

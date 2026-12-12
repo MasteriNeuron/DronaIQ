@@ -1,17 +1,16 @@
 import type { ReactNode } from "react";
 import { headers } from "next/headers";
-import { FileText, LogIn, MessageCircle, Phone } from "lucide-react";
+import { MessageCircle, Phone } from "lucide-react";
 import { ALL_PALETTE_SEEDS, buildPalette, designStyle, softBands, softTones, type AccentChoiceParsed, type Palette } from "@/lib/site/design";
 import type { LoadedSite } from "@/lib/site/load";
 import { jsonLdString } from "@/lib/seo/site";
 import { whatsappLink } from "@/lib/security/safeHref";
-import { SITE_URL } from "@/lib/marketing/site";
 import { BlockRenderer } from "./BlockRenderer";
 import { SitePreview } from "./SitePreview";
-import { siteHref } from "./types";
 import { AiraMount } from "@/components/aira/AiraMount";
 import { SectionMotion } from "@/components/site/sections/SectionMotion";
 import { SoftSwap } from "@/components/site/SoftSwap";
+import { PhoneDock } from "@/components/site/PhoneDock";
 import { hxCss, parseHx } from "@/lib/site/heroes/studio";
 import { ContactStudio, FooterStudio } from "@/components/site/sections/Studio";
 import type { BlockContent } from "@/lib/site/blocks";
@@ -34,7 +33,7 @@ function sectionCss(s: SiteSections | undefined): string[] {
 }
 
 /** Bump when public/site-layouts/*.css change, so browsers fetch the new files. */
-const LAYOUT_CSS_VERSION = "14";
+const LAYOUT_CSS_VERSION = "15";
 /** Bump when public/site-sections/*.css change. */
 const SECTIONS_CSS_VERSION = "6";
 /** Bump when public/site-look/look.css changes. */
@@ -63,23 +62,7 @@ function accentCss(p: Palette, a: AccentChoiceParsed | undefined): string {
   return `.site-root{${Object.entries(t).map(([k, v]) => `--sf-${k}:${v.bg};--sf-${k}-line:${v.line};--sf-${k}-paper:${v.paper}`).join(";")};--sf-band1:${b1};--sf-band2:${b2}}`;
 }
 
-/** Four one-tap actions, mobile only. Plain links: no client JS. */
-function MobileActionBar({ site }: { site: LoadedSite }) {
-  const header = site.header?.content as { phone?: string; whatsappNumber?: string } | undefined;
-  const tel = header?.phone ? `tel:${header.phone.replace(/[^\d+]/g, "")}` : undefined;
-  const wa = whatsappLink(header?.whatsappNumber ?? site.env.whatsappNumber, `Hello ${site.env.tenantName}, I would like to know about admissions.`);
-  const item = "flex flex-1 flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-medium";
-  return (
-    <nav aria-label="Quick actions" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-      {tel ? <a href={tel} className={item}><Phone className="h-4 w-4" aria-hidden />Call</a> : null}
-      {wa ? <a href={wa} rel="noopener" className={item}><MessageCircle className="h-4 w-4" aria-hidden />WhatsApp</a> : null}
-      <a href={siteHref(site.env, "/#admissions")} className={`${item} bg-accent text-on-accent`}><FileText className="h-4 w-4" aria-hidden />Apply</a>
-      <a href={`${SITE_URL}/login`} className={item}><LogIn className="h-4 w-4" aria-hidden />Portal Login</a>
-    </nav>
-  );
-}
-
-/** Round WhatsApp and call buttons, bottom right, desktop only (phones get MobileActionBar). */
+/** Round WhatsApp and call buttons, bottom right, desktop only (phones get PhoneDock). */
 function FloatingContact({ site, aira }: { site: LoadedSite; aira: boolean }) {
   const header = site.header?.content as { phone?: string; whatsappNumber?: string } | undefined;
   const tel = header?.phone ? `tel:${header.phone.replace(/[^\d+]/g, "")}` : undefined;
@@ -105,7 +88,7 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
   const footerContent = site.footer?.content as BlockContent<"footer"> | undefined;
   const admissionsContent = site.blocks.find((b) => b.type === "admissions")?.content as BlockContent<"admissions"> | undefined;
   return (
-    <div data-theme={site.theme} data-layout={layout.id} data-mode={palette.dark ? "dark" : "light"} data-btn={site.env.sections?.button} {...look?.root} data-acc={acc} lang={site.env.lang} className="site-root min-h-dvh bg-bg pb-14 text-fg md:pb-0">
+    <div data-theme={site.theme} data-layout={layout.id} data-mode={palette.dark ? "dark" : "light"} data-btn={site.env.sections?.button} {...look?.root} data-acc={acc} lang={site.env.lang} className="site-root min-h-dvh bg-bg pb-28 text-fg md:pb-0">
       {/* Two small files: what every layout shares, and this layout's own look. Hoisted into <head> by React. */}
       <link rel="stylesheet" href={`/site-layouts/base.css?v=${LAYOUT_CSS_VERSION}`} precedence="site-layout" />
       <link rel="stylesheet" href={`/site-layouts/${layout.id}.css?v=${LAYOUT_CSS_VERSION}`} precedence="site-layout" />
@@ -134,7 +117,7 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
       {/* Aira, the school assistant (Scholar Pro and Enterprise, or an add-on): matches this school's palette unless the school picked a theme */}
       {site.ctx.isActive("aira_assistant") ? <AiraMount tenantId={site.env.tenantId} tenantSlug={site.ctx.tenant.slug} schoolName={site.env.tenantName} sitePaletteId={palette.id} siteDark={palette.dark} /> : null}
       <FloatingContact site={site} aira={site.ctx.isActive("aira_assistant")} />
-      <MobileActionBar site={site} />
+      <PhoneDock site={site} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(site.jsonLd) }} />
     </div>
   );

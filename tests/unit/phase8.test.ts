@@ -133,9 +133,9 @@ describe("flagship site renders demo-cbse", () => {
     expect(html).toContain("live demo school");
   });
   it("emits no inline style attributes (strict CSP)", () => expect(noImg).not.toMatch(/\sstyle=/));
-  it("the sticky mobile bar has Call, WhatsApp, Apply and Portal Login", () => {
-    const src = readFileSync("components/site/SiteFrame.tsx", "utf8");
-    for (const l of ["Call", "WhatsApp", "Apply", "Portal Login"]) expect(src).toContain(l);
+  it("the phone dock has Home, Call, Apply, WhatsApp and Login", () => {
+    const src = readFileSync("components/site/PhoneDock.tsx", "utf8");
+    for (const l of ["Home", "Call", "WhatsApp", "Apply", "Login"]) expect(src).toContain(l);
     expect(src).toMatch(/\/login/);
   });
   it("the theme switcher offers all five themes and is gated to preview tenants", () => {
