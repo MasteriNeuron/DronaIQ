@@ -475,3 +475,8 @@
 @media (min-width: 768px) { .site-root .site-dock:not(#dq) { display: none; } }
 @media (prefers-reduced-transparency: reduce) { .site-root .site-dock:not(#dq) { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-reduced-motion: reduce) { .site-root .site-dock a:active { transform: none; } }
+
+/* Text size the school chose (brand_config.design.fsz, migration 057). The site's type is in rem, so it scales from the root. */
+html:has(.site-root[data-fsz="s"]) { font-size: 93.75%; }
+html:has(.site-root[data-fsz="l"]) { font-size: 106.25%; }
+html:has(.site-root[data-fsz="xl"]) { font-size: 112.5%; }

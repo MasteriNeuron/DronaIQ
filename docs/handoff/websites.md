@@ -85,7 +85,7 @@ change it only with the owner's yes.
 
 ## Not built yet
 
-- Website content in the school's own admin console (the owner said the admin console waits). The DronaIQ team edits
+- Website content in the school's own console: built on `feat/school-site-editor` (`/admin/website/content`, migration 057). The DronaIQ team also edits
   every section, field and photo, pre-school fields included, from Founder HQ: `/hq/schools/<id>/website`
   (`components/hq/SiteContentEditor.tsx`, `PhotoLibrary.tsx`, `lib/site/editor/fields.ts`, migration 053).
 - Agent tools (MCP) to fill a school's site from its details and publish it: later work, on the same HQ calls.

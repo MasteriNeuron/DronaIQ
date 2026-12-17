@@ -143,9 +143,14 @@ export interface SiteSections {
   look?: LookChoice;
   /** Soft accent colours (lib/site/design.ts): "off", or a family and strength. Unset = Classic pastels, Subtle. */
   acc?: AccentChoiceParsed | "off";
+  /** Text size the school chose (migration 057): s, m (default), l, xl. Scales the site's rem-based type. */
+  fsz?: TextSize;
 }
+export const TEXT_SIZES = ["s", "m", "l", "xl"] as const;
+export type TextSize = (typeof TEXT_SIZES)[number];
+export const isTextSize = (v: unknown): v is TextSize => typeof v === "string" && (TEXT_SIZES as readonly string[]).includes(v);
 /** Every design option key, as it appears in brand_config.design and (for the demo) in the page address. */
-export const SECTION_KEYS = ["nav", "btn", "nums", "why", "fac", "adm", "events", "clubs", "faq", "tour", "accr", "news", "contact", "foot", "desk", "acad", "notice", "admf", "facu", "gal", "topbar", "mv", "achv", ...LOOK_KEYS, "acc"] as const;
+export const SECTION_KEYS = ["nav", "btn", "nums", "why", "fac", "adm", "events", "clubs", "faq", "tour", "accr", "news", "contact", "foot", "desk", "acad", "notice", "admf", "facu", "gal", "topbar", "mv", "achv", ...LOOK_KEYS, "acc", "fsz"] as const;
 export function resolveSections(choice: Record<string, unknown> | undefined, preview: Record<string, string | undefined> = {}): SiteSections {
   const pick = (k: string) => preview[k] ?? choice?.[k === "btn" ? "button" : k];
   const button = pick("btn");
@@ -159,6 +164,7 @@ export function resolveSections(choice: Record<string, unknown> | undefined, pre
     mv: parseStudio(pick("mv")), achv: parseStudio(pick("achv")),
     look: parseLook((k) => pick(k)),
     acc: parseAccent(pick("acc")),
+    fsz: isTextSize(pick("fsz")) && pick("fsz") !== "m" ? (pick("fsz") as TextSize) : undefined,
   };
 }
 /** Total number of design choices a school has, for the pages that say so. */
@@ -176,5 +182,6 @@ export function cleanSectionChoices(raw: Record<string, unknown> | undefined): R
   if (s.topbar) out.topbar = topbarId(s.topbar);
   if (s.acc) out.acc = s.acc === "off" ? "off" : accentId(s.acc);
   for (const k of LOOK_KEYS) { const n = s.look?.[LOOK_AXES[k].field]; if (n) out[k] = String(n); }
+  if (s.fsz) out.fsz = s.fsz;
   return out;
 }
