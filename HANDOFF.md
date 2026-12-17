@@ -24,12 +24,27 @@ _Last updated: 17 Dec 2026._
 | #24 | Aira answers from the school profile and the published website from day one |
 | #23 | Aira, the school assistant, on every school website and portal (migration 047) |
 
-## Live on dronaiq.in (checked 17 Dec 2026)
+## Built, waiting for the owner to deploy (17 Dec 2026)
 
-`main` = `5b9a73e` (#40); `prod-build` = `e5e1b77` (build of `5b9a73e`), and the live demo serves its stylesheets
-(`base.css?v=15`, phone dock). Nothing on `main` is waiting for a build.
+PR #41 (each school's own sign-in) merged as `f4f0507`; Build for MilesWeb done: `prod-build` = `9656e5c`.
+Rollback point: `e5e1b77` (build of #40, live until the owner deploys). CI note: the "Upload smoke report" step fails
+because the repository's GitHub artifact storage is full; typecheck, lint, tests, build and the smoke audit all pass.
 
-## Built on branch `feat/school-signin`, NOT pushed (waits for the owner's yes)
+## Built on branch `feat/rbac-step1`, NOT pushed (roles step 1)
+
+- Plan: `docs/architecture/rbac-audit-and-plan.md` (audit of roles, permissions and tenant isolation, six steps).
+- One permission engine: the console capabilities of `lib/admin/roles.ts` are now `console:*` permissions in
+  `lib/auth/rbac.ts`, with exactly the old grants (pinned by `tests/rbac-catalog.test.ts`); every existing role keeps
+  exactly its rights (checked against `main`).
+- `lib/auth/roleCatalog.ts`: 72 roles in 7 tiers (platform, group, school, department, teaching, non-teaching,
+  community). School roles are designations on one of the 8 database roles and can only narrow it, so RLS needs no
+  change. Platform and group roles are listed but not assignable yet (steps 3 and 4).
+- Memberships are read in one place (`lib/auth/memberships.ts`); API routes, portals and the console check
+  `canAs({ role, designation })`. Until migration 055 is applied, designation is always null: no behaviour change.
+- `supabase/pending/20261217000055_membership_designations.sql`: `tenant_memberships.designation`, server-only
+  `membership_scopes`, audit-log trigger on designation changes. Not applied.
+
+## School sign-in (merged as #41)
 
 - **Each school's own sign-in** at `dronaiq.in/s/<slug>/login`, `/forgot-password`, `/reset-password`
   (`app/sites/[tenantSlug]/login/actions.ts`, `components/auth/SchoolAuth.tsx`, `SchoolAuthShell.tsx`,
