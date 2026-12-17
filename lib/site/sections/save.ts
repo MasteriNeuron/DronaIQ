@@ -10,6 +10,7 @@ export function siteDesignPatch(form: Record<string, unknown>): Record<string, s
   if (!isLayoutId(form.layout) || !isPaletteId(form.palette)) return null;
   const chosen = cleanSectionChoices(Object.fromEntries(SECTION_KEYS.map((k) => [k, form[k]])));
   const patch: Record<string, string> = { layout: form.layout, palette: form.palette };
-  for (const k of SECTION_KEYS) { const key = k === "btn" ? "button" : k; patch[key] = chosen[key] ?? ""; }
+  // fsz (text size) is set on the Website content page; leaving it out here keeps it when the design is saved
+  for (const k of SECTION_KEYS) { if (k === "fsz") continue; const key = k === "btn" ? "button" : k; patch[key] = chosen[key] ?? ""; }
   return patch;
 }

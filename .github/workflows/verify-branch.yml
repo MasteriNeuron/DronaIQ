@@ -102,11 +102,14 @@ jobs:
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-smoke-shots
       - name: Upload smoke report
         if: always() && steps.smoke.outcome != 'skipped'
+        # The report is a convenience copy (screenshots are also pushed to ci-smoke-shots): a full artifact store must not
+        # fail a run whose checks passed. One day is enough to look at a failure.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: smoke-report
           path: smoke-out
-          retention-days: 7
+          retention-days: 1
       - name: Summary
         run: |
           echo "typecheck=${{ steps.typecheck.outcome }} lint=${{ steps.lint.outcome }} test=${{ steps.test.outcome }} build=${{ steps.build.outcome }}"

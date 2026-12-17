@@ -35,7 +35,7 @@ export const PERMISSIONS = [
   // The school admin console (/admin). These were a second list ("capabilities") in lib/admin/roles.ts; one engine now.
   "console:pulse.view", "console:attendance.view", "console:people.view", "console:fees.view", "console:fees.write", "console:crm.view", "console:crm.write",
   "console:cbse.view", "console:cbse.write", "console:dpdp.view", "console:dpdp.write", "console:dpdp.breach",
-  "console:integrations.view", "console:integrations.manage", "console:transport.manage", "console:website.manage", "console:roles.manage",
+  "console:integrations.view", "console:integrations.manage", "console:transport.manage", "console:website.manage", "console:roles.manage", "console:support.use",
   // Student details forms (migration 056): class teachers verify; approving needs admissions:enroll.
   "student_intake:verify",
 ] as const;
@@ -67,8 +67,8 @@ const ALL_MANAGEMENT_P: readonly Permission[] = [...ALL_MANAGEMENT, ...FINANCE_D
 const CONSOLE_ALL = PERMISSIONS.filter((p) => p.startsWith("console:"));
 const CONSOLE_VIEW = CONSOLE_ALL.filter((p) => p.endsWith(".view"));
 const CONSOLE_ADMIN_STAFF: Permission[] = ["console:pulse.view", "console:attendance.view", "console:people.view", "console:fees.view", "console:fees.write", "console:crm.view", "console:crm.write",
-  "console:cbse.view", "console:cbse.write", "console:dpdp.view", "console:dpdp.write", "console:integrations.view", "console:transport.manage", "console:website.manage"];
-const CONSOLE_ACCOUNTANT: Permission[] = ["console:pulse.view", "console:attendance.view", "console:fees.view", "console:fees.write", "console:integrations.view"];
+  "console:cbse.view", "console:cbse.write", "console:dpdp.view", "console:dpdp.write", "console:integrations.view", "console:transport.manage", "console:website.manage", "console:support.use"];
+const CONSOLE_ACCOUNTANT: Permission[] = ["console:pulse.view", "console:attendance.view", "console:fees.view", "console:fees.write", "console:integrations.view", "console:support.use"];
 
 export const RBAC_MATRIX: Readonly<Record<Role, readonly Permission[]>> = {
   super_admin: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify"],

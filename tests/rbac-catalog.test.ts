@@ -5,12 +5,12 @@ import { ADMIN_ROLES, CAPABILITIES, can as consoleCan, navFor, type AdminRole, t
 
 /** Step 1 of docs/architecture/rbac-audit-and-plan.md: one permission engine, a complete role catalogue, narrowing only. */
 
-// The console grants exactly as lib/admin/roles.ts had them before the merge (main 5b9a73e).
+// The console grants as lib/admin/roles.ts had them before the merge (main 5b9a73e), plus support.use (17 Dec).
 const OLD_GRANTS: Record<AdminRole, readonly Capability[]> = {
   principal: CAPABILITIES,
   trustee: CAPABILITIES.filter((c) => c.endsWith(".view")),
-  admin_staff: ["pulse.view", "attendance.view", "people.view", "fees.view", "fees.write", "crm.view", "crm.write", "cbse.view", "cbse.write", "dpdp.view", "dpdp.write", "integrations.view", "transport.manage", "website.manage"],
-  accountant: ["pulse.view", "attendance.view", "fees.view", "fees.write", "integrations.view"],
+  admin_staff: ["pulse.view", "attendance.view", "people.view", "fees.view", "fees.write", "crm.view", "crm.write", "cbse.view", "cbse.write", "dpdp.view", "dpdp.write", "integrations.view", "transport.manage", "website.manage", "support.use"],
+  accountant: ["pulse.view", "attendance.view", "fees.view", "fees.write", "integrations.view", "support.use"],
   teacher: ["attendance.view"],
 };
 

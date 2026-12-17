@@ -82,9 +82,11 @@ describe("role capabilities", () => {
   }
   it("a teacher's navigation is the Command Centre only; everyone else sees every module", () => {
     expect(navFor("teacher").map((n) => n.href)).toEqual(["/admin"]);
-    for (const r of ["principal", "admin_staff"] as const) expect(navFor(r).map((n) => n.href)).toEqual(NAV.map((n) => n.href));
-    // trustees oversee: every module except changing the website design
-    expect(navFor("trustee").map((n) => n.href)).toEqual(NAV.map((n) => n.href).filter((h) => h !== "/admin/website/design"));
+    expect(navFor("principal").map((n) => n.href)).toEqual(NAV.map((n) => n.href));
+    // admin staff run every module except handing out roles, which stays with the principal
+    expect(navFor("admin_staff").map((n) => n.href)).toEqual(NAV.map((n) => n.href).filter((h) => h !== "/admin/roles"));
+    // trustees oversee: every module except changing the website, handing out roles and raising support tickets
+    expect(navFor("trustee").map((n) => n.href)).toEqual(NAV.map((n) => n.href).filter((h) => !["/admin/website/design", "/admin/website/content", "/admin/roles", "/admin/support"].includes(h)));
   });
   it("authorizeAction checks the role first, then the entitlement", () => {
     expect(authorizeAction(ctxFor("trustee"), "fees.write", "fee_recovery")).toEqual({ ok: false, reason: "forbidden_role" });
@@ -162,9 +164,10 @@ describe("source-level guarantees", () => {
   });
   it("every console page enforces its own access check with its own path", () => {
     const pages = files.filter((f) => /app\/admin\/\(console\)\/.*page\.tsx$/.test(f));
-    expect(pages.length).toBe(9);
+    expect(pages.length).toBe(13);
     for (const p of pages) {
-      const route = "/admin" + p.replace(/^app\/admin\/\(console\)/, "").replace(/\/?page\.tsx$/, "");
+      // a page under a dynamic segment (support/[id]) checks access with its section's path
+      const route = ("/admin" + p.replace(/^app\/admin\/\(console\)/, "").replace(/\/?page\.tsx$/, "")).replace(/\/\[[^\]]+\]$/, "");
       expect(src(p), p).toContain(`requireAdmin("${route}"`);
     }
   });
