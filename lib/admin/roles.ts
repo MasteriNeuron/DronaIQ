@@ -16,7 +16,7 @@ export const CAPABILITIES = [
   "cbse.view", "cbse.write",
   "dpdp.view", "dpdp.write", "dpdp.breach",
   "integrations.view", "integrations.manage", "transport.manage",
-  "website.manage", "roles.manage",
+  "website.manage", "roles.manage", "support.use",
 ] as const;
 export type Capability = (typeof CAPABILITIES)[number];
 
@@ -36,6 +36,7 @@ export const NAV: readonly NavItem[] = [
   { href: "/admin/admissions", label: "Admissions", icon: "✦", needs: "crm.view", plugins: ["admission_crm"], blurb: "Enquiry-to-enrolment pipeline" },
   { href: "/admin/compliance", label: "Compliance", icon: "✓", needs: "cbse.view", plugins: ["cbse_disclosure", "dpdp_vault"], blurb: "CBSE Appendix IX and DPDP vault" },
   { href: "/admin/billing", label: "Plan & Billing", icon: "▤", needs: "integrations.view", plugins: [], blurb: "Trial, add-ons and WhatsApp wallet" },
+  { href: "/admin/support", label: "Help from DronaIQ", icon: "?", needs: "support.use", plugins: [], blurb: "Raise a ticket and follow the reply" },
   { href: "/admin/roles", label: "Roles and access", icon: "⚿", needs: "roles.manage", plugins: [], blurb: "Who does what in your school" },
   { href: "/admin/website/content", label: "Website content", icon: "✎", needs: "website.manage", plugins: [], blurb: "Photos, notices and the text of every section" },
   { href: "/admin/website/design", label: "Website design", icon: "◧", needs: "website.manage", plugins: [], blurb: "Layout, colours, nav bar, buttons and sections" },

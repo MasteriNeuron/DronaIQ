@@ -31,7 +31,18 @@ details forms, #44 website content editing); checked live the same day. Migratio
 tool (not `npm run db:migrate`: check both records before its next run). CI note: "Upload smoke report" fails while
 GitHub artifact storage is full; every other step passes.
 
-## School sign-in v2 and logo (PR #45, branch `feat/school-signin-v2`)
+## Built for deploy: `prod-build` = `a30f87d` (main `f8a1f2c`, PR #45). Rollback point: `6c0bbad`.
+
+## Branch `feat/school-support`, NOT pushed: Help from DronaIQ (school tickets)
+
+Schools raise tickets from the staff console (`/admin/support`, new console right `support.use`: principal, office,
+accounts) and follow one conversation per ticket; the DronaIQ team answers in Founder HQ (`/hq/support/schools`),
+setting the status (open, being worked on, waiting for the school, resolved, closed). New tickets and school replies
+alert Telegram when configured (`lib/eklavya/telegram.ts`). Separate from Eklavya's visitor tickets. Service
+`lib/modules/school-support/service.ts`; migration `supabase/pending/20261217000059_school_support_tickets.sql`
+(NOT applied). Tests: `tests/school-support.test.ts`.
+
+## School sign-in v2 and logo (PR #45, merged)
 
 Owner's feedback: the dark glossy sign-in looked wrong. Rebuilt like the platform's own sign-in: light page tinted
 with the school's colours, a panel in the school's colours (wide screens), light card, large rounded fields and a

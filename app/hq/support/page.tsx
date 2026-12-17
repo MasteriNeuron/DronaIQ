@@ -22,7 +22,9 @@ export default async function HqSupport({ searchParams }: { searchParams: Promis
   const tickets = store ? await store.listTickets(100, status).catch(() => []) : [];
   return (
     <>
-      <PageHeader title="Support tickets" subtitle="Raised by visitors and schools through Eklavya. New tickets and live-chat requests also alert you on Telegram." />
+      <PageHeader title="Support tickets" subtitle="Raised by visitors and schools through Eklavya. New tickets and live-chat requests also alert you on Telegram.">
+        <Link href="/hq/support/schools" className="text-sm font-semibold text-adm-navy underline underline-offset-4">School tickets (from the staff console)</Link>
+      </PageHeader>
       <nav aria-label="Filter by status" className="mb-4 flex flex-wrap gap-2 text-sm">
         <Link href="/hq/support" className={`${btnGhost} ${!status ? "border-adm-navy" : ""}`}>All</Link>
         {TICKET_STATUSES.map((s) => <Link key={s} href={`/hq/support?status=${encodeURIComponent(s)}`} className={`${btnGhost} ${status === s ? "border-adm-navy" : ""}`}>{s}</Link>)}
