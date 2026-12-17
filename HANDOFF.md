@@ -279,3 +279,10 @@ a dedicated IP or answers for any host. Domain sales: ResellerClub API (sandbox 
 | 11 Dec 2026 | Aira as a super-admin-granted paid service (048); security review; demo hero; merged #24–#27; guides |
 | 11 Dec 2026 | Aira (#23), handover in `claude2.md` (folded into this file) |
 | 10 Dec 2026 | Premium heroes, palettes and plan gating (#22) |
+
+## 17 Dec 2026, evening: CI made honest and green
+- The red X's were two things: the GitHub artifact storage quota (the "Upload smoke report" step) and, hidden behind it, 8 real test failures from PRs #42-#45 (the Test step has `continue-on-error`, so it showed a green tick while the final Summary failed). All 8 fixed; the suite is 117 files / 1,849 tests, green.
+- "Upload smoke report" is now `continue-on-error` with 1-day retention. GitHub still prints the quota error until old artifacts expire (they hold 7 days); it no longer fails a run. Look at the **Summary** step, not the individual ticks.
+- Migration 060 applied to production: `school_support_messages` tenant FK + index, and the designation audit trigger now uses `(select auth.uid())`. Migration 055's file is unchanged; the guard test lists it as redefined by 060.
+- The design save no longer clears the text size (`fsz`) set on the Website content page.
+- prod-build is now `9da95ad` (main `0eca4a9`: sign-in v2, school logo, Help from DronaIQ). Rollback point: `a30f87d`. Not yet deployed by the owner.
