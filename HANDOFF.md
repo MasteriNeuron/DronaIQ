@@ -49,6 +49,20 @@ because the repository's GitHub artifact storage is full; typecheck, lint, tests
   principal). Rules in `lib/admin/roleAssign.ts`: not your own role, only active accounts, only roles that fit the base
   role, never platform or group roles. Each change is audit-logged with the actor. Tests: `tests/roles-access.test.ts`.
 
+## Branch `feat/school-site-editor`
+
+- **Website content** in the staff console (`/admin/website/content`, principal and office, `website.manage`; owner's
+  request 17 Dec, so the "admin console waits" rule is lifted for this page): photo library, every section's text
+  (notices, principal's message, admissions, faculty, gallery, header, footer) with the same editor as Founder HQ, and
+  fonts (303 heading, 290 text, from the Look layer: `lkh`, `lkt`) and text size (`fsz`: s, m, l, xl; scales the
+  site from the root, `public/site-layouts/base.css`, `LAYOUT_CSS_VERSION` 16).
+- Migration 057 `supabase/migrations/20261217000057_school_site_content.sql` (APPLIED 17 Dec 2026 with the owner's yes): `school_set_site_block`,
+  `school_add_media`, `school_update_media`, `school_delete_media` (same as migration 053 but for an active principal,
+  office or school super admin of that school), and `fsz` added to `school_set_site_design`.
+- Upload link `app/api/admin/site-media` (school from the session). Migrations 055-057 were applied with Supabase's own
+  migration tool, not `npm run db:migrate`: check both records before the next `db:migrate`. Tests: `tests/school-site-editor.test.ts`.
+- Docs to update after merge: `docs/handoff/websites.md` "Not built yet" (school editing is now built).
+
 ## Branch `feat/sections-and-student-form` (on top of `feat/rbac-step1`), NOT pushed
 
 - **Classes & sections** tab in Students & Staff (`components/people/ClassesTab.tsx`): add any sections to one class

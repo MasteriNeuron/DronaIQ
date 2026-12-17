@@ -33,7 +33,7 @@ function sectionCss(s: SiteSections | undefined): string[] {
 }
 
 /** Bump when public/site-layouts/*.css change, so browsers fetch the new files. */
-const LAYOUT_CSS_VERSION = "15";
+const LAYOUT_CSS_VERSION = "16";
 /** Bump when public/site-sections/*.css change. */
 const SECTIONS_CSS_VERSION = "6";
 /** Bump when public/site-look/look.css changes. */
@@ -88,7 +88,7 @@ export async function SiteFrame({ site, children }: { site: LoadedSite; children
   const footerContent = site.footer?.content as BlockContent<"footer"> | undefined;
   const admissionsContent = site.blocks.find((b) => b.type === "admissions")?.content as BlockContent<"admissions"> | undefined;
   return (
-    <div data-theme={site.theme} data-layout={layout.id} data-mode={palette.dark ? "dark" : "light"} data-btn={site.env.sections?.button} {...look?.root} data-acc={acc} lang={site.env.lang} className="site-root min-h-dvh bg-bg pb-28 text-fg md:pb-0">
+    <div data-theme={site.theme} data-layout={layout.id} data-mode={palette.dark ? "dark" : "light"} data-btn={site.env.sections?.button} {...look?.root} data-acc={acc} data-fsz={sec?.fsz} lang={site.env.lang} className="site-root min-h-dvh bg-bg pb-28 text-fg md:pb-0">
       {/* Two small files: what every layout shares, and this layout's own look. Hoisted into <head> by React. */}
       <link rel="stylesheet" href={`/site-layouts/base.css?v=${LAYOUT_CSS_VERSION}`} precedence="site-layout" />
       <link rel="stylesheet" href={`/site-layouts/${layout.id}.css?v=${LAYOUT_CSS_VERSION}`} precedence="site-layout" />

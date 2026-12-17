@@ -46,7 +46,7 @@ function Row({ tenantId, item, update, remove }: { tenantId: string; item: Libra
  * Files go straight from the browser to storage with a five-minute signed link; a photo showing students is public only
  * with recorded parental consent (enforced again in the database).
  */
-export function PhotoLibrary({ tenantId, items, add, update, remove }: { tenantId: string; items: LibraryItem[]; add: Act; update: Act; remove: Act }) {
+export function PhotoLibrary({ tenantId, items, add, update, remove, uploadUrl = "/api/v1/hq/media/upload-url" }: { tenantId: string; items: LibraryItem[]; add: Act; update: Act; remove: Act; /** where to ask for a short-lived upload link */ uploadUrl?: string }) {
   const [key, setKey] = useState("");
   const [busy, setBusy] = useState("");
   const [sa, runA, pa] = useActionState(add, {});
@@ -57,7 +57,7 @@ export function PhotoLibrary({ tenantId, items, add, update, remove }: { tenantI
     if (file.size > 8 * 1024 * 1024) { setBusy("The photo must be under 8 MB."); return; }
     setBusy("Uploading…");
     try {
-      const r = await fetch("/api/v1/hq/media/upload-url", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenantId, contentType: file.type, size: file.size }) });
+      const r = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tenantId, contentType: file.type, size: file.size }) });
       if (!r.ok) throw new Error();
       const s = (await r.json()) as { key: string; url: string; headers: Record<string, string> };
       const put = await fetch(s.url, { method: "PUT", headers: s.headers, body: file });
