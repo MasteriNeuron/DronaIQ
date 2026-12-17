@@ -29,5 +29,6 @@ export function buildPrincipal(f: PrincipalFacts): Principal {
     sources.push(roleSource("extra_role", r.base, r.designation, reachFor(r.base, r.designation, rows, implied(r.base, f)), { startsAt: r.startsAt, endsAt: r.endsAt }));
   }
   for (const g of f.grants) { const s = grantSource(g); if (s) sources.push(s); }
-  return { userId: f.userId, tenantId: f.tenantId, tenantActive: f.tenantActive, membershipActive: f.membershipActive, sources };
+  const designations = [f.membership.designation, ...f.extraRoles.map((r) => r.designation)].filter((d): d is string => !!d);
+  return { userId: f.userId, tenantId: f.tenantId, tenantActive: f.tenantActive, membershipActive: f.membershipActive, sources, designations };
 }

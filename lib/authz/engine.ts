@@ -39,6 +39,8 @@ export interface Principal {
   tenantActive: boolean;
   membershipActive: boolean;
   sources: readonly Source[];
+  /** Catalogue roles held (main and active extra), e.g. "librarian": opens that department's portal. */
+  designations?: readonly string[];
 }
 
 /** What is being acted on. Only `tenantId` is required; the rest narrows the check (ABAC). */

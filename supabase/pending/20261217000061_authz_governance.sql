@@ -161,30 +161,6 @@ end $$;
 revoke all on function private.approval_requests_guard() from public, anon, authenticated;
 create trigger approval_requests_guard before update on public.approval_requests for each row execute function private.approval_requests_guard();
 
--- Decide a request: locks it, checks it is still open and not expired, refuses the requester and the subject, and
--- refuses anyone who is not an active member of the school. Which permission decides a kind is checked by the server
--- engine before calling (lib/modules/workflows/kinds.ts).
-create function public.approval_decide(p_tenant_id uuid, p_request_id uuid, p_actor uuid, p_decision text, p_note text)
-returns jsonb language plpgsql security definer set search_path = '' as $$
-declare r record;
-begin
-  if p_decision not in ('approved', 'rejected') then raise exception 'bad decision' using errcode = '22023'; end if;
-  if not exists (select 1 from public.tenant_memberships m where m.tenant_id = p_tenant_id and m.user_id = p_actor and m.status = 'active') then
-    raise exception 'not a member of this school' using errcode = '42501';
-  end if;
-  select * into r from public.approval_requests where tenant_id = p_tenant_id and id = p_request_id for update;
-  if not found then raise exception 'request not found' using errcode = 'P0404'; end if;
-  if r.status <> 'pending' then raise exception 'request already %', r.status using errcode = 'P0409'; end if;
-  if r.expires_at <= now() then raise exception 'request expired' using errcode = 'P0409'; end if; -- the sweep marks it expired
-  if p_actor = r.requested_by then raise exception 'you cannot decide your own request' using errcode = '42501'; end if;
-  if p_actor = r.subject_user_id then raise exception 'you cannot decide a request about yourself' using errcode = '42501'; end if;
-  update public.approval_requests set status = p_decision, decided_by = p_actor, decided_at = now(), decision_note = nullif(btrim(p_note), '')
-   where id = r.id;
-  return jsonb_build_object('id', r.id, 'kind', r.kind, 'status', p_decision, 'subject_id', r.subject_id, 'payload', r.payload);
-end $$;
-revoke all on function public.approval_decide(uuid, uuid, uuid, text, text) from public, anon, authenticated;
-grant execute on function public.approval_decide(uuid, uuid, uuid, text, text) to service_role;
-
 -- ─────────────────────────────────────────── 4. Temporary access ───────────────────────────────────────────
 
 create table public.access_grants (
@@ -301,6 +277,51 @@ begin
 end $$;
 revoke all on function private.guardian_verification_guard() from public, anon, authenticated;
 create trigger guardian_verification_guard before insert or update on public.guardian_verifications for each row execute function private.guardian_verification_guard();
+
+-- Decide a request: locks it, checks it is still open and not expired, refuses the requester, the subject and anyone
+-- who is not an active member of the school, then applies the effect IN THE SAME TRANSACTION, so a request is never
+-- approved without its effect (or the other way round). Which permission decides a kind, and whether the decider may
+-- hand out a grant, is checked by the server engine before calling (lib/modules/workflows).
+create function public.approval_decide(p_tenant_id uuid, p_request_id uuid, p_actor uuid, p_decision text, p_note text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare r record; pl jsonb; v_membership uuid; v_days int;
+begin
+  if p_decision not in ('approved', 'rejected') then raise exception 'bad decision' using errcode = '22023'; end if;
+  if not exists (select 1 from public.tenant_memberships m where m.tenant_id = p_tenant_id and m.user_id = p_actor and m.status = 'active') then
+    raise exception 'not a member of this school' using errcode = '42501';
+  end if;
+  select * into r from public.approval_requests where tenant_id = p_tenant_id and id = p_request_id for update;
+  if not found then raise exception 'request not found' using errcode = 'P0404'; end if;
+  if r.status <> 'pending' then raise exception 'request already %', r.status using errcode = 'P0409'; end if;
+  if r.expires_at <= now() then raise exception 'request expired' using errcode = 'P0409'; end if; -- the sweep marks it expired
+  if p_actor = r.requested_by then raise exception 'you cannot decide your own request' using errcode = '42501'; end if;
+  if p_actor = r.subject_user_id then raise exception 'you cannot decide a request about yourself' using errcode = '42501'; end if;
+  update public.approval_requests set status = p_decision, decided_by = p_actor, decided_at = now(), decision_note = nullif(btrim(p_note), '')
+   where id = r.id;
+  pl := r.payload;
+
+  if r.kind = 'guardian_verification' then
+    update public.guardian_verifications set status = case when p_decision = 'approved' then 'verified' else 'rejected' end, decided_by = p_actor, decided_at = now()
+     where tenant_id = p_tenant_id and approval_request_id = r.id and status = 'pending';
+    if not found then raise exception 'verification is no longer open' using errcode = 'P0409'; end if;
+  elsif r.kind = 'student_transfer' then
+    update public.student_transfers set status = p_decision, decided_by = p_actor, decided_at = now()
+     where tenant_id = p_tenant_id and approval_request_id = r.id and status = 'requested';
+    if not found then raise exception 'transfer is no longer open' using errcode = 'P0409'; end if;
+  elsif r.kind = 'substitution' and p_decision = 'approved' then
+    insert into public.teacher_substitutions (tenant_id, timetable_slot_id, substitution_date, absent_staff_id, substitute_staff_id, reason, assigned_by)
+    values (p_tenant_id, (pl ->> 'timetable_slot_id')::uuid, (pl ->> 'substitution_date')::date, (pl ->> 'absent_staff_id')::uuid, (pl ->> 'substitute_staff_id')::uuid, pl ->> 'reason', p_actor);
+  elsif r.kind = 'access_grant' and p_decision = 'approved' then
+    v_membership := (pl ->> 'membership_id')::uuid;
+    v_days := least(greatest(coalesce((pl ->> 'days')::int, 1), 1), 90);
+    insert into public.access_grants (tenant_id, membership_id, user_id, permission, scope_kind, scope_ref, expires_at, reason, granted_by, approval_request_id)
+    values (p_tenant_id, v_membership, (pl ->> 'user_id')::uuid, pl ->> 'permission', coalesce(pl ->> 'scope_kind', 'school'), nullif(pl ->> 'scope_ref', '')::uuid,
+            now() + make_interval(days => v_days), coalesce(nullif(pl ->> 'reason', ''), r.title), p_actor, r.id);
+  end if;
+  return jsonb_build_object('id', r.id, 'kind', r.kind, 'status', p_decision, 'subject_id', r.subject_id);
+end $$;
+revoke all on function public.approval_decide(uuid, uuid, uuid, text, text) from public, anon, authenticated;
+grant execute on function public.approval_decide(uuid, uuid, uuid, text, text) to service_role;
 
 -- ─────────────────────────────────────────── 6. DronaIQ HQ roles ───────────────────────────────────────────
 

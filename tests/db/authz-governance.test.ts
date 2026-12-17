@@ -198,6 +198,53 @@ describe("separation of duties on existing workflows", () => {
   });
 });
 
+describe("approvals apply their effect in the same transaction", () => {
+  const req = async (kind: string, payload: Record<string, unknown>, requester: string, subjectUser: string | null = null) =>
+    (await q<{ id: string }>(`insert into public.approval_requests (tenant_id, kind, subject_type, subject_user_id, title, payload, requested_by) values ($1, $2, $2, $3, 'Request', $4, $5) returning id`,
+      [TA, kind, subjectUser, JSON.stringify(payload), requester]))[0]!.id;
+
+  it("approving temporary access creates the grant; it expires on its own", async () => {
+    const id = await req("access_grant", { membership_id: M(2), user_id: TEACHER, permission: "exams:publish", days: 3, reason: "Results week" }, ACCOUNTANT, TEACHER);
+    await q(`select public.approval_decide($1, $2, $3, 'approved', '')`, [TA, id, PRINCIPAL]);
+    const g = await q<{ granted_by: string; days: number }>(`select granted_by, round(extract(epoch from expires_at - starts_at) / 86400) as days from public.access_grants where approval_request_id = $1`, [id]);
+    expect(g).toHaveLength(1);
+    expect(g[0]!.granted_by).toBe(PRINCIPAL);
+    expect(Number(g[0]!.days)).toBe(3);
+  });
+
+  it("a grant aimed at another person's membership rolls the whole decision back", async () => {
+    const id = await req("access_grant", { membership_id: M(3), user_id: TEACHER, permission: "exams:publish", days: 3 }, ACCOUNTANT, TEACHER);
+    expect(await code(q(`select public.approval_decide($1, $2, $3, 'approved', '')`, [TA, id, PRINCIPAL]))).toBe("42501");
+    expect((await q<{ status: string }>(`select status from public.approval_requests where id = $1`, [id]))[0]!.status).toBe("pending");
+  });
+
+  it("a guardian verification is decided with its request, and a guardian deciding it undoes both", async () => {
+    const id = await req("guardian_verification", {}, ACCOUNTANT);
+    await q(`insert into public.guardian_verifications (tenant_id, student_guardian_id, method, evidence_note, requested_by, approval_request_id) values ($1, $2, 'in_person', 'Met at office', $3, $4)`, [TA, SG, ACCOUNTANT, id]);
+    // the guardian is a member of the school (parent): the database still refuses
+    expect(await code(q(`select public.approval_decide($1, $2, $3, 'approved', '')`, [TA, id, GUARDIAN_USER]))).toBe("42501");
+    expect((await q<{ status: string }>(`select status from public.approval_requests where id = $1`, [id]))[0]!.status).toBe("pending");
+    await q(`select public.approval_decide($1, $2, $3, 'approved', '')`, [TA, id, PRINCIPAL]);
+    expect((await q<{ status: string }>(`select status from public.guardian_verifications where approval_request_id = $1`, [id]))[0]!.status).toBe("verified");
+  });
+
+  it("an approved substitution is assigned by the approver; the substitute cannot approve it", async () => {
+    const payload = { timetable_slot_id: SLOT, substitution_date: "2026-12-22", absent_staff_id: STAFF_A, substitute_staff_id: STAFF_T, reason: "Sick" };
+    const id = await req("substitution", payload, ACCOUNTANT);
+    expect(await code(q(`select public.approval_decide($1, $2, $3, 'approved', '')`, [TA, id, TEACHER]))).toBe("42501");
+    await q(`select public.approval_decide($1, $2, $3, 'approved', '')`, [TA, id, PRINCIPAL]);
+    expect((await q<{ n: number }>(`select count(*)::int as n from public.teacher_substitutions where substitution_date = '2026-12-22' and assigned_by = $1`, [PRINCIPAL]))[0]!.n).toBe(1);
+  });
+
+  it("a transfer request is approved together with the transfer", async () => {
+    const id = await req("student_transfer", {}, ACCOUNTANT);
+    await q(`update public.student_transfers set status = 'cancelled' where tenant_id = $1 and student_id = $2 and status in ('requested', 'approved')`, [TA, STUDENT]);
+    await q(`insert into public.student_transfers (tenant_id, student_id, kind, destination_school, reason, effective_on, requested_by, approval_request_id) values ($1, $2, 'outgoing', 'New School', 'Moving', '2027-01-01', $3, $4)`, [TA, STUDENT, ACCOUNTANT, id]);
+    await q(`select public.approval_decide($1, $2, $3, 'rejected', 'Fees pending')`, [TA, id, PRINCIPAL]);
+    expect((await q<{ status: string; decided_by: string }>(`select status, decided_by from public.student_transfers where approval_request_id = $1`, [id]))[0]).toEqual({ status: "rejected", decided_by: PRINCIPAL });
+  });
+});
+
 describe("DronaIQ HQ roles and support sessions", () => {
   it("the existing super admin becomes the owner; everyone else starts as a platform admin", async () => {
     const r = await q<{ user_id: string; role: string }>(`select user_id, role from public.platform_admins order by email`);
