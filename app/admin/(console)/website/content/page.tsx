@@ -9,7 +9,8 @@ import { SECTION_FIELDS, SECTION_LABEL, SINGLE_OBJECT } from "@/lib/site/editor/
 import { LOOK_HEAD_FONTS, LOOK_TEXT_FONTS } from "@/lib/site/look/fonts";
 import { publicMediaUrl } from "@/lib/site/mediaUrl";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { addMediaAction, deleteMediaAction, saveFontsAction, saveSectionAction, updateMediaAction } from "./actions";
+import { addMediaAction, deleteMediaAction, saveFontsAction, saveSectionAction, setLogoAction, updateMediaAction } from "./actions";
+import { LogoUpload } from "@/components/admin/LogoUpload";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Website content · School admin", robots: { index: false, follow: false } };
@@ -47,6 +48,11 @@ export default async function WebsiteContentPage() {
       <PageHeader title="Website content" subtitle={`${ctx.tenantName} · photos, notices and the text of every section`}>
         <a href={`/s/${encodeURIComponent(ctx.tenantSlug)}`} target="_blank" rel="noopener" className="text-sm font-semibold text-adm-navy underline underline-offset-4">Open your website</a>
       </PageHeader>
+
+      <Card title="School logo">
+        <LogoUpload current={typeof (tenant?.brand_config as { logo?: unknown } | null)?.logo === "string" ? publicMediaUrl(ctx.tenantId, (tenant!.brand_config as { logo: string }).logo) : null} save={setLogoAction} />
+        <p className="mt-3 text-xs text-adm-mute">Shows on your website header, your sign-in page and the student details form.</p>
+      </Card>
 
       <Card title="Fonts and text size">
         <ActionForm action={saveFontsAction} submitLabel="Save fonts" resetOnSuccess={false} className="grid gap-4 sm:grid-cols-3">

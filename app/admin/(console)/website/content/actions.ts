@@ -92,3 +92,14 @@ export async function saveFontsAction(_: FormState, f: FormData): Promise<FormSt
     dbError(error);
   }, "Fonts saved. Your website shows them within a minute.");
 }
+
+/** The school's logo: a file just uploaded to its own public folder, or "" to remove it. */
+export async function setLogoAction(_: FormState, f: FormData): Promise<FormState> {
+  const key = String(f.get("key") ?? "");
+  if (key.length > 300) return { ok: false, message: "Upload the logo again." };
+  return run(async (ctx) => {
+    if (key && (!key.startsWith(`tenants/${ctx.tenantId}/public/`) || /(^|\/)\.\.(\/|$)|\/\//.test(key))) throw new UserError("Upload the logo again.");
+    const { error } = await createAdminClient().rpc("school_set_logo", { p_actor: ctx.userId, p_tenant_id: ctx.tenantId, p_key: key || null });
+    dbError(error);
+  }, key ? "Logo saved. It shows on your website and sign-in page within a minute." : "Logo removed.");
+}

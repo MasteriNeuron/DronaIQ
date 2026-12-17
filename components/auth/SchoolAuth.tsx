@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useId, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import { Eye, EyeOff, KeyRound, Lock, Mail, TriangleAlert } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, KeyRound, Lock, Mail, TriangleAlert } from "lucide-react";
 import type { AuthState } from "@/app/(auth)/actions";
 import { schoolForgotAction, schoolLoginAction, schoolResetAction, schoolVerifyResetAction } from "@/app/sites/[tenantSlug]/login/actions";
 import raw from "./school-auth.module.css";
@@ -14,7 +14,7 @@ const s = raw as Record<string, string>;
 
 function Submit({ children }: { children: ReactNode }) {
   const { pending } = useFormStatus();
-  return <button type="submit" disabled={pending} className={s.btn}>{pending ? "Please wait…" : children}</button>;
+  return <button type="submit" disabled={pending} className={s.btn}>{pending ? "Please wait…" : children}<span className={s.arrow} aria-hidden><ArrowRight /></span></button>;
 }
 
 function Msg({ st }: { st: AuthState }) {

@@ -17,14 +17,14 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function StudentFormPage({ params }: P) {
   const { tenantSlug, token } = await params;
   const site = await requireSiteContext(tenantSlug);
-  const { css } = schoolLook(site);
+  const { css, logoUrl } = schoolLook(site);
   const t = site.tenant;
   const pub = createPublicIntake(createAdminClient());
   const link = await pub.openLink(token);
   const valid = link && link.tenant_id === t.id;
   const section = valid ? await pub.sectionLabel(t.id, link.section_id) : "";
   return (
-    <SchoolAuthShell css={css} wide name={t.name} place={[t.city, t.state].filter(Boolean).join(", ")}
+    <SchoolAuthShell css={css} logoUrl={logoUrl} wide name={t.name} place={[t.city, t.state].filter(Boolean).join(", ")}
       title={valid ? "Student details" : "This link has expired"}
       lead={valid ? `For ${section}. It takes about five minutes. The class teacher will check everything before it is saved.` : "Please ask your child's class teacher for a new link."}>
       {valid ? <StudentDetailsForm school={t.slug} token={token} sectionLabel={section} schoolName={t.name} /> : null}

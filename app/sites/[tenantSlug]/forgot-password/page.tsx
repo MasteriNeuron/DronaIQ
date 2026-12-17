@@ -12,10 +12,10 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 }
 
 export default async function SchoolForgotPage({ params }: P) {
-  const { site, base, css } = await loadSchoolAuth((await params).tenantSlug, "forgot-password");
+  const { site, base, css, logoUrl } = await loadSchoolAuth((await params).tenantSlug, "forgot-password");
   const t = site.tenant;
   return (
-    <SchoolAuthShell css={css} name={t.name} place={[t.city, t.state].filter(Boolean).join(", ")} title="Forgot your password?"
+    <SchoolAuthShell css={css} logoUrl={logoUrl} name={t.name} place={[t.city, t.state].filter(Boolean).join(", ")} title="Forgot your password?"
       lead="Enter the email you use for the school portal. We will send you a 6-digit code to set a new password.">
       <SchoolForgotForm school={t.slug} base={base} />
     </SchoolAuthShell>

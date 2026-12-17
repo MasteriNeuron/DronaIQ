@@ -6,6 +6,8 @@ export interface BlockEnv {
   tenantId: string;
   /** Sent with forms posted from the platform host (/s/<slug>), where the host alone does not name the school. */
   tenantSlug?: string;
+  /** The school's own logo (brand_config.logo, migration 058), or none: the header then shows the initial. */
+  logoUrl?: string | null;
   tenantName: string;
   lang: Lang;
   /** Raw query params, used for server-side tab/filter state (zero client JS). */
