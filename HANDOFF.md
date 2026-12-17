@@ -30,7 +30,7 @@ PR #41 (each school's own sign-in) merged as `f4f0507`; Build for MilesWeb done:
 Rollback point: `e5e1b77` (build of #40, live until the owner deploys). CI note: the "Upload smoke report" step fails
 because the repository's GitHub artifact storage is full; typecheck, lint, tests, build and the smoke audit all pass.
 
-## Built on branch `feat/rbac-step1`, NOT pushed (roles step 1)
+## PR #42 `feat/rbac-step1` (roles step 1): migration 055 APPLIED to production 17 Dec 2026
 
 - Plan: `docs/architecture/rbac-audit-and-plan.md` (audit of roles, permissions and tenant isolation, six steps).
 - One permission engine: the console capabilities of `lib/admin/roles.ts` are now `console:*` permissions in
@@ -41,8 +41,13 @@ because the repository's GitHub artifact storage is full; typecheck, lint, tests
   change. Platform and group roles are listed but not assignable yet (steps 3 and 4).
 - Memberships are read in one place (`lib/auth/memberships.ts`); API routes, portals and the console check
   `canAs({ role, designation })`. Until migration 055 is applied, designation is always null: no behaviour change.
-- `supabase/pending/20261217000055_membership_designations.sql`: `tenant_memberships.designation`, server-only
-  `membership_scopes`, audit-log trigger on designation changes. Not applied.
+- Migration 055 (`supabase/migrations/20261217000055_membership_designations.sql`, applied with the owner's yes):
+  `tenant_memberships.designation`, server-only `membership_scopes`, audit-log trigger on designation changes. All 6
+  memberships have no designation, so nothing changed for anyone.
+- **Roles and access** screen in the staff console (`/dashboard/roles`, owner's yes 17 Dec): the principal gives each
+  person a role from the catalogue or clears it. Needs `roles.manage` (principal and school super admin; not vice
+  principal). Rules in `lib/admin/roleAssign.ts`: not your own role, only active accounts, only roles that fit the base
+  role, never platform or group roles. Each change is audit-logged with the actor. Tests: `tests/roles-access.test.ts`.
 
 ## School sign-in (merged as #41)
 

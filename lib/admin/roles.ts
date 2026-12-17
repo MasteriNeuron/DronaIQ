@@ -16,7 +16,7 @@ export const CAPABILITIES = [
   "cbse.view", "cbse.write",
   "dpdp.view", "dpdp.write", "dpdp.breach",
   "integrations.view", "integrations.manage", "transport.manage",
-  "website.manage",
+  "website.manage", "roles.manage",
 ] as const;
 export type Capability = (typeof CAPABILITIES)[number];
 
@@ -36,6 +36,7 @@ export const NAV: readonly NavItem[] = [
   { href: "/admin/admissions", label: "Admissions", icon: "✦", needs: "crm.view", plugins: ["admission_crm"], blurb: "Enquiry-to-enrolment pipeline" },
   { href: "/admin/compliance", label: "Compliance", icon: "✓", needs: "cbse.view", plugins: ["cbse_disclosure", "dpdp_vault"], blurb: "CBSE Appendix IX and DPDP vault" },
   { href: "/admin/billing", label: "Plan & Billing", icon: "▤", needs: "integrations.view", plugins: [], blurb: "Trial, add-ons and WhatsApp wallet" },
+  { href: "/admin/roles", label: "Roles and access", icon: "⚿", needs: "roles.manage", plugins: [], blurb: "Who does what in your school" },
   { href: "/admin/website/design", label: "Website design", icon: "◧", needs: "website.manage", plugins: [], blurb: "Layout, colours, nav bar, buttons and sections" },
   { href: "/admin/integrations", label: "Integrations", icon: "⚙", needs: "integrations.view", plugins: ["whatsapp_hub", "tally_connector", "attendance_adms", "transport_compliance"], blurb: "WhatsApp, TallyPrime, biometrics and transport" },
 ];

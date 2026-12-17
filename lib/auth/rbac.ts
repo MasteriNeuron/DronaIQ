@@ -35,7 +35,7 @@ export const PERMISSIONS = [
   // The school admin console (/admin). These were a second list ("capabilities") in lib/admin/roles.ts; one engine now.
   "console:pulse.view", "console:attendance.view", "console:people.view", "console:fees.view", "console:fees.write", "console:crm.view", "console:crm.write",
   "console:cbse.view", "console:cbse.write", "console:dpdp.view", "console:dpdp.write", "console:dpdp.breach",
-  "console:integrations.view", "console:integrations.manage", "console:transport.manage", "console:website.manage",
+  "console:integrations.view", "console:integrations.manage", "console:transport.manage", "console:website.manage", "console:roles.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
