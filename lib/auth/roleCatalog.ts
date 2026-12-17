@@ -31,11 +31,12 @@ export interface RoleDef {
 }
 
 // Permission groups, used to describe each designation compactly.
-const DAY: Permission[] = ["calendar:read", "announcements:read", "notifications:read", "push:subscribe", "chatbot:ask", "ai:orchestrate", "desk:submit", "lost_found:report", "campus_ops:self_service", "hr:staff", "console:attendance.view"];
+const DAY: Permission[] = ["workflows:request", "calendar:read", "announcements:read", "notifications:read", "push:subscribe", "chatbot:ask", "ai:orchestrate", "desk:submit", "lost_found:report", "campus_ops:self_service", "hr:staff", "console:attendance.view"];
 const ACADEMIC: Permission[] = ["academics:read", "academics:manage", "timetable:read", "timetable:manage", "homework:read", "homework:manage", "exams:read", "exams:manage", "exams:marks_read",
   "report_cards:read", "promotion:read", "attendance:read", "academic_intel:curriculum_manage", "academic_intel:evidence_write", "academic_intel:read", "academic_intel:interventions_manage",
-  "classroom:read", "classroom:manage", "sis:read", "staff:read", "mis:read", "console:pulse.view", "console:attendance.view", "console:people.view"];
-const FRONT: Permission[] = ["admissions:manage", "sis:read", "console:crm.view", "console:crm.write", "lost_found:manage", "campus_ops:gate", "campus_ops:read"];
+  "classroom:read", "classroom:manage", "sis:read", "staff:read", "mis:read", "console:pulse.view", "console:attendance.view", "console:people.view",
+  "substitutes:assign", "promotion:request", "transfers:request", "approvals:read"];
+const FRONT: Permission[] = ["guardians:verify_request", "admissions:manage", "sis:read", "console:crm.view", "console:crm.write", "lost_found:manage", "campus_ops:gate", "campus_ops:read"];
 const MONEY: Permission[] = ["payments:gateway_manage", "payments:refund_request", "finance:revenue_read", "console:fees.view", "console:fees.write", "console:pulse.view"];
 const PRINCIPAL_FINAL: Permission[] = ["billing:manage", "finance:period_close", "finance:journal_reverse", "procurement:payment_release", "ai:governance"];
 
@@ -63,7 +64,7 @@ export const ROLE_CATALOG: readonly RoleDef[] = [
   { key: "trustee", label: "Trustee representative", tier: "school", base: "trustee", scope: "school", keep: "all", assignable: false },
   { key: "school_admin", label: "School admin", tier: "school", base: "principal", scope: "school", keep: "all", assignable: false },
   { key: "principal", label: "Principal", tier: "school", base: "principal", scope: "school", keep: "all", assignable: true },
-  { key: "vice_principal", label: "Vice principal", tier: "school", base: "principal", scope: "school", keep: "all", drop: [...PRINCIPAL_FINAL, "console:roles.manage"], assignable: true, note: "Everything the principal does except closing the books, releasing payments, billing, AI governance and handing out roles" },
+  { key: "vice_principal", label: "Vice principal", tier: "school", base: "principal", scope: "school", keep: "all", drop: [...PRINCIPAL_FINAL, "console:roles.manage", "access:grant", "roles:assign_extra", "payroll:approve", "org:manage"], assignable: true, note: "Everything the principal does except closing the books, releasing payments, billing, AI governance and handing out roles" },
   { key: "academic_head", label: "Academic head", tier: "school", base: "admin_staff", scope: "school", keep: [...DAY, ...ACADEMIC], assignable: true },
   { key: "operations_manager", label: "Operations manager", tier: "school", base: "admin_staff", scope: "school", assignable: true,
     keep: [...DAY, "campus_ops:read", "campus_ops:write", "campus_ops:gate", "ops:read", "ops:scan", "ops:alerts_manage", "ops:rules_manage", "transport:read", "transport:manage", "lost_found:manage", "desk:manage", "procurement:indent_create", "procurement:grn_record", "staff:read", "console:pulse.view", "console:attendance.view", "console:transport.manage"] },
@@ -76,10 +77,10 @@ export const ROLE_CATALOG: readonly RoleDef[] = [
   { key: "subject_coordinator", label: "Subject coordinator", tier: "department", base: "teacher", scope: "department", keep: "all", assignable: true },
   { key: "accountant", label: "Accountant", tier: "department", base: "accountant", scope: "school", keep: "all", assignable: true },
   { key: "fee_manager", label: "Fee manager", tier: "department", base: "accountant", scope: "school", keep: [...DAY, ...MONEY, "sis:read", "console:attendance.view"], assignable: true },
-  { key: "hr_manager", label: "HR manager", tier: "department", base: "admin_staff", scope: "school", keep: [...DAY, "staff:read", "staff:manage", "invites:manage", "hr:office", "staff_attendance:manage", "biometric:manage", "console:people.view"], assignable: true },
+  { key: "hr_manager", label: "HR manager", tier: "department", base: "admin_staff", scope: "school", keep: [...DAY, "staff:read", "staff:manage", "invites:manage", "hr:office", "staff_attendance:manage", "biometric:manage", "console:people.view", "substitutes:assign", "approvals:read"], assignable: true },
   { key: "exam_controller", label: "Exam controller", tier: "department", base: "admin_staff", scope: "school",
-    keep: [...DAY, "academics:read", "sis:read", "timetable:read", "exams:read", "exams:manage", "exams:marks_read", "exams:marks_enter", "report_cards:read", "promotion:read", "attendance:read", "certificates:manage", "console:pulse.view"], assignable: true, note: "Publishing results stays with the principal" },
-  { key: "admissions_officer", label: "Admissions officer", tier: "department", base: "admin_staff", scope: "school", keep: [...DAY, ...FRONT, "admissions:enroll", "sis:write", "calendar:manage"], assignable: true },
+    keep: [...DAY, "academics:read", "sis:read", "timetable:read", "exams:read", "exams:manage", "exams:marks_read", "exams:marks_enter", "report_cards:read", "promotion:read", "promotion:request", "attendance:read", "certificates:manage", "console:pulse.view", "approvals:read"], assignable: true, note: "Publishing results stays with the principal" },
+  { key: "admissions_officer", label: "Admissions officer", tier: "department", base: "admin_staff", scope: "school", keep: [...DAY, ...FRONT, "admissions:enroll", "sis:write", "calendar:manage", "transfers:request", "guardians:verify"], assignable: true },
   { key: "librarian", label: "Librarian", tier: "department", base: "admin_staff", scope: "school", keep: [...DAY, "sis:read", "staff:read", "classroom:read", "campus_life:read", "campus_life:record"], assignable: true },
   { key: "transport_manager", label: "Transport manager", tier: "department", base: "admin_staff", scope: "school", keep: [...DAY, "transport:read", "transport:manage", "sis:read", "campus_ops:read", "ops:read", "console:transport.manage"], assignable: true },
   { key: "counsellor", label: "Counsellor", tier: "department", base: "teacher", scope: "assigned_students", keep: [...DAY, "sis:read", "academic_intel:read", "academic_intel:evidence_write", "academic_intel:interventions_manage", "campus_life:read", "campus_life:record", "messaging:participate"], assignable: true },
