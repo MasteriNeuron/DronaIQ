@@ -23,14 +23,19 @@ const BOOTSTRAP = `
 export type Actor = { role: "anon" | "authenticated" | "service_role"; userId?: string };
 
 /** A database with every migration applied, or only those whose file name sorts before `before` (to test a migration against existing data). */
-export async function createDb(opts: { before?: string } = {}) {
+export async function createDb(opts: { before?: string; pending?: boolean } = {}) {
   const db = new PGlite();
   await db.exec(BOOTSTRAP);
   for (const f of migrationFiles().filter((n) => !opts.before || n < opts.before)) {
     await db.exec(readFileSync(join(MIGRATIONS, f), "utf8"));
   }
+  // `pending: true` also applies supabase/pending (SQL written but not yet applied to production), in order
+  if (opts.pending) for (const f of pendingFiles()) await db.exec(readFileSync(join(PENDING, f), "utf8"));
   return db;
 }
+
+const PENDING = join(process.cwd(), "supabase", "pending");
+export const pendingFiles = () => { try { return readdirSync(PENDING).filter((n) => n.endsWith(".sql")).sort(); } catch { return []; } };
 
 export const migrationFiles = () => readdirSync(MIGRATIONS).filter((n) => n.endsWith(".sql")).sort();
 /** Applies one migration file to an existing database. */
