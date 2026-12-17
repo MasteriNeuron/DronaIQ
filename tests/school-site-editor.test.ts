@@ -5,7 +5,7 @@ import { can, navFor } from "@/lib/admin/roles";
 
 /** The school edits its own website (migration 057): who may, which school, and the text size choice. */
 const actions = readFileSync("app/admin/(console)/website/content/actions.ts", "utf8");
-const sql = readFileSync("supabase/pending/20261217000057_school_site_content.sql", "utf8");
+const sql = readFileSync("supabase/migrations/20261217000057_school_site_content.sql", "utf8");
 const upload = readFileSync("app/api/admin/site-media/route.ts", "utf8");
 
 describe("who may edit", () => {
