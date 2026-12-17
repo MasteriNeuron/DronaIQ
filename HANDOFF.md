@@ -28,19 +28,19 @@ _Last updated: 17 Dec 2026 (evening)._
 
 The owner deployed build `6c0bbad` (main `60842f3`: #41 school sign-in, #42 roles step 1, #43 sections and student
 details forms, #44 website content editing); checked live the same day. Migrations 055-058 applied with Supabase's own
-tool (not `npm run db:migrate`: check both records before its next run). CI note: "Upload smoke report" fails while
-GitHub artifact storage is full; every other step passes.
+tool (not `npm run db:migrate`: check both records before its next run). CI: "Upload smoke report" now keeps reports 1 day and
+cannot fail a run (`continue-on-error`); the old 7-day reports (about 1.1 GB) expire by 19 Dec.
 
 ## Built for deploy: `prod-build` = `a30f87d` (main `f8a1f2c`, PR #45). Rollback point: `6c0bbad`.
 
-## Branch `feat/school-support`, NOT pushed: Help from DronaIQ (school tickets)
+## Branch `feat/school-support`: Help from DronaIQ (school tickets), migration 059 APPLIED 17 Dec
 
 Schools raise tickets from the staff console (`/admin/support`, new console right `support.use`: principal, office,
 accounts) and follow one conversation per ticket; the DronaIQ team answers in Founder HQ (`/hq/support/schools`),
 setting the status (open, being worked on, waiting for the school, resolved, closed). New tickets and school replies
 alert Telegram when configured (`lib/eklavya/telegram.ts`). Separate from Eklavya's visitor tickets. Service
-`lib/modules/school-support/service.ts`; migration `supabase/pending/20261217000059_school_support_tickets.sql`
-(NOT applied). Tests: `tests/school-support.test.ts`.
+`lib/modules/school-support/service.ts`; migration `supabase/migrations/20261217000059_school_support_tickets.sql`
+(applied with the owner's yes). Tests: `tests/school-support.test.ts`.
 
 ## School sign-in v2 and logo (PR #45, merged)
 

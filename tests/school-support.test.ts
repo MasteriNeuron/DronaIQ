@@ -7,7 +7,7 @@ import { NewTicket } from "@/lib/modules/school-support/service";
 const svc = readFileSync("lib/modules/school-support/service.ts", "utf8");
 const actions = readFileSync("app/admin/(console)/support/actions.ts", "utf8");
 const hq = readFileSync("app/hq/support/schools/actions.ts", "utf8");
-const sql = readFileSync("supabase/pending/20261217000059_school_support_tickets.sql", "utf8");
+const sql = readFileSync("supabase/migrations/20261217000059_school_support_tickets.sql", "utf8");
 
 describe("who can raise tickets", () => {
   it("principal, office and accounts staff; not teachers or trustees", () => {
