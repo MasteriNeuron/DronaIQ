@@ -49,6 +49,22 @@ because the repository's GitHub artifact storage is full; typecheck, lint, tests
   principal). Rules in `lib/admin/roleAssign.ts`: not your own role, only active accounts, only roles that fit the base
   role, never platform or group roles. Each change is audit-logged with the actor. Tests: `tests/roles-access.test.ts`.
 
+## Branch `feat/sections-and-student-form` (on top of `feat/rbac-step1`), NOT pushed
+
+- **Classes & sections** tab in Students & Staff (`components/people/ClassesTab.tsx`): add any sections to one class
+  or to several at once ("A-H", "1-4", or own names such as Ganga, Yamuna; Hindi works), rename, remove (only empty
+  sections). Parser `lib/academics/sectionNames.ts`. Uses the existing `/api/v1/academics/sections` routes.
+- **Student details forms** (migration 056, APPLIED 17 Dec 2026 with the owner's yes):
+  the class teacher (or office) makes a 30-day form link per section (`/s/<slug>/student-form/<token>`, school-branded,
+  works on a custom domain, token stored only as a hash) and shares it on WhatsApp; families fill it on the phone;
+  check 1: the class teacher of that section (or office) marks it checked, correcting fields if needed; check 2: the
+  principal or office (`admissions:enroll`), a different person, approves with the admission number, which creates the
+  student, guardians and enrollment through `sis.createStudent`. Download for Excel at every step. No Aadhaar asked.
+  Files: `lib/student-intake/`, `lib/modules/student-intake/service.ts`, `app/api/v1/student-intake/`,
+  `components/people/IntakeQueue.tsx` (console tab "Student details" and `/portal/teacher/student-details`),
+  `components/auth/StudentDetailsForm.tsx`. New permission `student_intake:verify` (teacher, office, principal).
+  Tests: `tests/section-names.test.ts`, `tests/student-intake.test.ts`.
+
 ## School sign-in (merged as #41)
 
 - **Each school's own sign-in** at `dronaiq.in/s/<slug>/login`, `/forgot-password`, `/reset-password`

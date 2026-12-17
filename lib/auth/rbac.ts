@@ -36,6 +36,8 @@ export const PERMISSIONS = [
   "console:pulse.view", "console:attendance.view", "console:people.view", "console:fees.view", "console:fees.write", "console:crm.view", "console:crm.write",
   "console:cbse.view", "console:cbse.write", "console:dpdp.view", "console:dpdp.write", "console:dpdp.breach",
   "console:integrations.view", "console:integrations.manage", "console:transport.manage", "console:website.manage", "console:roles.manage",
+  // Student details forms (migration 056): class teachers verify; approving needs admissions:enroll.
+  "student_intake:verify",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -69,15 +71,15 @@ const CONSOLE_ADMIN_STAFF: Permission[] = ["console:pulse.view", "console:attend
 const CONSOLE_ACCOUNTANT: Permission[] = ["console:pulse.view", "console:attendance.view", "console:fees.view", "console:fees.write", "console:integrations.view"];
 
 export const RBAC_MATRIX: Readonly<Record<Role, readonly Permission[]>> = {
-  super_admin: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL],
-  principal: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL],
-  admin_staff: [...ALL_MANAGEMENT, ...CONSOLE_ADMIN_STAFF],
+  super_admin: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify"],
+  principal: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify"],
+  admin_staff: [...ALL_MANAGEMENT, ...CONSOLE_ADMIN_STAFF, "student_intake:verify"],
   trustee: [...CONSOLE_VIEW, "academics:read", "sis:read", "staff:read", "attendance:read", "calendar:read", "announcements:read", "timetable:read", "exams:read", "promotion:read", "notifications:read", "mis:read", "campus_ops:self_service", "chatbot:ask", "ai:orchestrate", "ops:read"],
   accountant: [...CONSOLE_ACCOUNTANT, "academics:read", "sis:read", "calendar:read", "announcements:read", "payments:gateway_manage", "payments:refund_request", "notifications:read", "mis:read", ...FINANCE_DAILY,
     "campus_ops:read", "campus_ops:write", "campus_ops:self_service", "hr:staff", "campus_life:read", "campus_life:record", "chatbot:ask", "ai:orchestrate", "ai:mis_query",
     "desk:submit", "lost_found:report", "classroom:read", "push:subscribe"],
   teacher: [
-    "console:attendance.view", "academics:read", "sis:read", "attendance:mark", "attendance:read", "calendar:read", "announcements:read", "timetable:read",
+    "console:attendance.view", "student_intake:verify", "academics:read", "sis:read", "attendance:mark", "attendance:read", "calendar:read", "announcements:read", "timetable:read",
     "homework:read", "homework:manage", "exams:read", "exams:marks_read", "exams:marks_enter", "report_cards:read",
     "messaging:participate", "notifications:read", "portal:read",
     "academic_intel:evidence_write", "academic_intel:read", "academic_intel:interventions_manage", "academic_intel:grading_approve",

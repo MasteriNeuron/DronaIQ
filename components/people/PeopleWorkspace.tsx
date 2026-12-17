@@ -2,13 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Badge, Card, Empty, Table, Td, btnGhost, btnGold, btnPrimary, inputCls } from "@/components/admin/ui";
+import { ClassesTab } from "./ClassesTab";
+import { IntakeQueue } from "./IntakeQueue";
 
 /**
  * Students, staff and invitations for the school console. Every call goes to /api/v1 (permission, school and plugin
  * are re-checked there); `x-tenant-id` only picks between schools the user really belongs to.
  */
-type Tab = "students" | "staff" | "invitations";
-type Perms = { studentsWrite: boolean; staffRead: boolean; staffWrite: boolean; invite: boolean; setupClasses: boolean };
+type Tab = "students" | "classes" | "details" | "staff" | "invitations";
+type Perms = { studentsWrite: boolean; staffRead: boolean; staffWrite: boolean; invite: boolean; setupClasses: boolean; intake: boolean; approveIntake: boolean };
 type Section = { id: string; label: string };
 type Student = { id: string; admission_no: string; full_name: string; class_label?: string | null; section?: string | null; status: string; enrollment?: { section_id?: string; roll_no?: number | null } | null };
 type Staff = { id: string; employee_code: string; full_name: string; email: string | null; phone: string | null; designation: string | null; staff_category: string; status: string; user_id?: string | null };
@@ -64,7 +66,7 @@ function InviteLink({ issued, school, onDone }: { issued: Issued; school: string
 
 export function PeopleWorkspace({ tenantId, schoolName, perms, initialTab }: { tenantId: string; schoolName: string; perms: Perms; initialTab: Tab }) {
   const api = useApi(tenantId);
-  const tabs: Tab[] = ["students", ...(perms.staffRead ? (["staff"] as Tab[]) : []), ...(perms.invite ? (["invitations"] as Tab[]) : [])];
+  const tabs: Tab[] = ["students", "classes", ...(perms.intake ? (["details"] as Tab[]) : []), ...(perms.staffRead ? (["staff"] as Tab[]) : []), ...(perms.invite ? (["invitations"] as Tab[]) : [])];
   const [tab, setTab] = useState<Tab>(tabs.includes(initialTab) ? initialTab : "students");
   const [issued, setIssued] = useState<Issued | null>(null);
 
@@ -82,12 +84,14 @@ export function PeopleWorkspace({ tenantId, schoolName, perms, initialTab }: { t
         {tabs.map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
             className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === t ? "bg-adm-navy text-white" : "border border-adm-line bg-white text-adm-ink hover:bg-adm-canvas"}`}>
-            {t === "students" ? "Students" : t === "staff" ? "Staff" : "Invitations"}
+            {t === "students" ? "Students" : t === "classes" ? "Classes & sections" : t === "details" ? "Student details" : t === "staff" ? "Staff" : "Invitations"}
           </button>
         ))}
       </div>
       {issued ? <InviteLink issued={issued} school={schoolName} onDone={() => setIssued(null)} /> : null}
       {tab === "students" && <StudentsTab api={api} perms={perms} invite={invite} />}
+      {tab === "classes" && <ClassesTab api={api} canEdit={perms.setupClasses} />}
+      {tab === "details" && <IntakeQueue tenantId={tenantId} canApprove={perms.approveIntake} />}
       {tab === "staff" && <StaffTab api={api} perms={perms} invite={invite} />}
       {tab === "invitations" && <InvitationsTab api={api} invite={invite} issuedKey={issued?.link ?? ""} />}
     </div>
