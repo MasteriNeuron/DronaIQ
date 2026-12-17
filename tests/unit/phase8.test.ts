@@ -136,7 +136,8 @@ describe("flagship site renders demo-cbse", () => {
   it("the phone dock has Home, Call, Apply, WhatsApp and Login", () => {
     const src = readFileSync("components/site/PhoneDock.tsx", "utf8");
     for (const l of ["Home", "Call", "WhatsApp", "Apply", "Login"]) expect(src).toContain(l);
-    expect(src).toMatch(/\/login/);
+    // Login opens the school's own sign-in (/s/<slug>/login, tests/school-signin.test.ts)
+    expect(src).toContain("schoolLoginHref(");
   });
   it("the theme switcher offers all five themes and is gated to preview tenants", () => {
     const src = readFileSync("components/site/SiteFrame.tsx", "utf8");
