@@ -263,8 +263,6 @@ a dedicated IP or answers for any host. Domain sales: ResellerClub API (sandbox 
 
 ## Not built yet
 
-- Website content in the school's own admin console (the owner said the admin console waits). The DronaIQ team fills it
-  from Founder HQ instead (below).
 - Agent tools (MCP) so an agent given a school's details fills every field, picks the design and publishes the site: the
   owner asked for this as later work. Build them on the same calls the HQ editor uses (`hq_set_site_block`,
   `hq_add_media`, `school_set_site_design`) so the agent gets the same validation and audit trail.
@@ -285,4 +283,4 @@ a dedicated IP or answers for any host. Domain sales: ResellerClub API (sandbox 
 - "Upload smoke report" is now `continue-on-error` with 1-day retention. GitHub still prints the quota error until old artifacts expire (they hold 7 days); it no longer fails a run. Look at the **Summary** step, not the individual ticks.
 - Migration 060 applied to production: `school_support_messages` tenant FK + index, and the designation audit trigger now uses `(select auth.uid())`. Migration 055's file is unchanged; the guard test lists it as redefined by 060.
 - The design save no longer clears the text size (`fsz`) set on the Website content page.
-- prod-build is now `9da95ad` (main `0eca4a9`: sign-in v2, school logo, Help from DronaIQ). Rollback point: `a30f87d`. Not yet deployed by the owner.
+- prod-build is now `9da95ad` (main `0eca4a9`: sign-in v2, school logo, Help from DronaIQ). Rollback point: `a30f87d`. Deployed by the owner 17 Dec 2026, 19:30 IST; checked live (school sign-in title, Help from DronaIQ page).
