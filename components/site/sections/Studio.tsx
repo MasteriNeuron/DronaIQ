@@ -2,7 +2,7 @@ import { tr, type BlockContent } from "@/lib/site/blocks";
 import type { StudioDesign } from "@/lib/site/sections/catalog";
 import { safeHref } from "@/lib/security/safeHref";
 import { SITE_URL } from "@/lib/marketing/site";
-import { siteHref, type BlockEnv } from "../types";
+import { siteHref, type BlockEnv, schoolLoginHref } from "../types";
 import { EnquiryForm } from "../blocks/EnquiryForm";
 
 /**
@@ -87,7 +87,7 @@ export function FooterStudio({ footer, header, design, env }: { footer: BlockCon
           <nav aria-label={hi ? "विद्यालय" : "School"}><h3>{hi ? "विद्यालय" : "School"}</h3><ul>{nav.slice(half).map((n) => <li key={n.href}><a href={n.href}>{n.label}</a></li>)}</ul></nav>
           <nav aria-label={hi ? "अभिभावकों के लिए" : "For parents"}><h3>{hi ? "अभिभावकों के लिए" : "For parents"}</h3><ul>
             <li><a href={siteHref(env, "/mandatory-public-disclosure")}>{hi ? "अनिवार्य प्रकटीकरण" : "Mandatory disclosure"}</a></li>
-            <li><a href={`${SITE_URL}/login`}>{hi ? "स्कूल पोर्टल" : "School portal login"}</a></li>
+            <li><a href={schoolLoginHref(env, SITE_URL)}>{hi ? "स्कूल पोर्टल" : "School portal login"}</a></li>
             {footer.legalLinks.map((l) => <li key={l.href}><a href={siteHref(env, safeHref(l.href))}>{t(l.label)}</a></li>)}
           </ul></nav>
         </div>
