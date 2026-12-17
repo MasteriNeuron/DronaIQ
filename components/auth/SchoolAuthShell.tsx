@@ -39,6 +39,9 @@ export async function SchoolAuthShell({ css, name, place, title, lead, children,
   return (
     <main className={s.page}>
       <style nonce={nonce} dangerouslySetInnerHTML={{ __html: css }} />
+      <span className={s.aurora} aria-hidden />
+      <span className={s.grain} aria-hidden />
+      <span className={s.mark} aria-hidden>{schoolInitials(name)}</span>
       <div className={s.card}>
         <div className={s.crest}>
           <span className={s.mono} aria-hidden>{schoolInitials(name)}</span>

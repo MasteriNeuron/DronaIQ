@@ -1,30 +1,59 @@
 /* A school's own sign-in pages. Colours come from the school's palette, set as CSS variables by the page. */
+/* Background: a deep night in the school's own primary colour, slow aurora light, a fine star-dot grain and the
+   school's initials as a huge watermark. The card is glossy glass over it. */
 .page {
-  box-sizing: border-box;
-  min-height: 100dvh; display: grid; place-items: center; padding: 32px 16px;
-  background: radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 60%),
-    radial-gradient(900px 500px at 110% 110%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%), var(--bg);
+  box-sizing: border-box; position: relative; isolation: isolate; overflow: hidden;
+  min-height: 100dvh; display: grid; place-items: center; padding: 40px 16px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--primary) 70%, #04060f) 0%, color-mix(in srgb, var(--primary) 38%, #02030a) 55%, #02030a 100%);
   color: var(--fg); font-family: var(--site-body, system-ui, sans-serif);
 }
+.aurora, .aurora::before, .aurora::after { position: absolute; border-radius: 50%; filter: blur(70px); pointer-events: none; }
+.aurora { z-index: -2; width: 62vmax; height: 62vmax; left: -18vmax; top: -24vmax; opacity: .75;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 85%, transparent), transparent 62%);
+  animation: drift 22s ease-in-out infinite alternate; }
+.aurora::before { content: ""; width: 54vmax; height: 54vmax; left: 70vmax; top: 48vmax; filter: blur(10px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--pop2, var(--secondary)) 75%, transparent), transparent 62%); opacity: .85; }
+.aurora::after { content: ""; width: 40vmax; height: 40vmax; left: 46vmax; top: 6vmax; filter: blur(10px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--pop1, var(--accent)) 60%, transparent), transparent 65%); opacity: .55; }
+@keyframes drift { to { transform: translate(8vmax, 6vmax) rotate(18deg) scale(1.08); } }
+.grain { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(rgba(255,255,255,.22) 1px, transparent 1.2px); background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%); }
+.mark { position: absolute; z-index: -1; right: -2vmax; bottom: -6vmax; pointer-events: none; user-select: none;
+  font: 800 min(42vmax, 520px)/1 var(--site-display, serif); letter-spacing: -.04em;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.09); }
 .card {
-  box-sizing: border-box; width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
-  padding: 32px 28px 28px; box-shadow: 0 1px 2px color-mix(in srgb, var(--fg) 6%, transparent), 0 18px 48px -18px color-mix(in srgb, var(--primary) 35%, transparent);
+  box-sizing: border-box; position: relative; width: 100%; max-width: 440px; border-radius: 26px; padding: 34px 30px 28px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--surface) 97%, transparent), color-mix(in srgb, var(--surface) 88%, transparent));
+  backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid rgba(255,255,255,.55);
+  box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 -1px 0 rgba(0,0,0,.04) inset,
+    0 30px 80px -20px rgba(0,0,0,.55), 0 0 0 1px color-mix(in srgb, var(--primary) 20%, transparent);
 }
+/* the gloss: a soft light band across the top of the card */
+.card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(170deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.14) 18%, transparent 38%); }
+/* a thin coloured rim of the school's accent at the top */
+.card::after { content: ""; position: absolute; left: 28px; right: 28px; top: -1px; height: 3px; border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--primary), transparent); }
 .crest { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
 .mono {
-  flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
-  background: var(--primary); color: var(--on-primary); font: 700 19px/1 var(--site-display, serif); letter-spacing: .02em;
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent);
+  position: relative; overflow: hidden; flex: none; width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--primary) 80%, #fff) 0%, var(--primary) 45%, color-mix(in srgb, var(--primary) 70%, #000) 100%);
+  color: var(--on-primary); font: 700 20px/1 var(--site-display, serif); letter-spacing: .02em;
+  box-shadow: 0 1px 0 rgba(255,255,255,.45) inset, 0 0 0 2px color-mix(in srgb, var(--accent) 75%, transparent), 0 10px 22px -8px color-mix(in srgb, var(--primary) 80%, transparent);
 }
+.mono::after { content: ""; position: absolute; inset: 0 0 52% 0; background: linear-gradient(rgba(255,255,255,.38), rgba(255,255,255,.04)); }
 .school { font: 700 18px/1.25 var(--site-display, serif); margin: 0; color: var(--fg); }
 .place { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
-.title { font: 700 24px/1.2 var(--site-display, serif); margin: 0 0 4px; }
+.title { font: 700 26px/1.2 var(--site-display, serif); margin: 0 0 4px; }
 .lead { margin: 0 0 22px; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
 .form { display: grid; gap: 16px; }
 .field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--fg); }
 .box { position: relative; }
 .box input {
-  width: 100%; box-sizing: border-box; height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg);
+  width: 100%; box-sizing: border-box; height: 50px; border-radius: 14px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 88%, transparent); box-shadow: 0 1px 2px rgba(0,0,0,.05) inset;
   color: var(--fg); font: inherit; font-size: 15px; padding: 0 44px 0 42px; outline: none; transition: border-color .15s, box-shadow .15s;
 }
 .box input::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
@@ -50,10 +79,17 @@
 .row { display: flex; justify-content: flex-end; margin-top: -6px; }
 .link { font-size: 14px; font-weight: 600; color: var(--accent-ink, var(--primary)); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .btn {
-  height: 50px; border: 0; border-radius: 12px; background: var(--cta); color: var(--on-cta); font: inherit; font-size: 16px; font-weight: 700;
-  cursor: pointer; transition: filter .15s, transform .15s;
+  position: relative; overflow: hidden; height: 52px; border: 0; border-radius: 14px; color: var(--on-cta); font: inherit; font-size: 16px; font-weight: 700; letter-spacing: .01em;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cta) 78%, #fff) 0%, var(--cta) 48%, color-mix(in srgb, var(--cta) 82%, #000) 100%);
+  box-shadow: 0 1px 0 rgba(255,255,255,.45) inset, 0 -2px 0 rgba(0,0,0,.18) inset, 0 12px 24px -10px color-mix(in srgb, var(--cta) 85%, transparent);
+  cursor: pointer; transition: filter .15s, transform .15s, box-shadow .15s;
 }
-.btn:hover { filter: brightness(1.06); }
+/* glossy top half and a light sweep on hover */
+.btn::before { content: ""; position: absolute; inset: 0 0 50% 0; background: linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,.06)); pointer-events: none; }
+.btn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transition: left .6s ease; pointer-events: none; }
+.btn:hover::after { left: 120%; }
+.btn:hover { filter: brightness(1.05); transform: translateY(-1px); }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .7; cursor: progress; }
 .ok, .err { margin: 0; border-radius: 12px; padding: 11px 14px; font-size: 14px; line-height: 1.45; }
@@ -61,5 +97,5 @@
 .err { background: #fef3f2; color: #b42318; border: 1px solid #fecdca; }
 .foot { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; color: var(--muted); }
 .foot a { color: var(--accent-ink, var(--primary)); font-weight: 600; }
-@media (max-width: 420px) { .card { padding: 26px 20px 22px; border-radius: 16px; } }
-@media (prefers-reduced-motion: reduce) { .box input, .btn { transition: none; } }
+@media (max-width: 420px) { .card { padding: 28px 20px 22px; border-radius: 22px; } .mark { font-size: 62vmax; right: -12vmax; } }
+@media (prefers-reduced-motion: reduce) { .box input, .btn, .btn::after { transition: none; } .aurora { animation: none; } }
