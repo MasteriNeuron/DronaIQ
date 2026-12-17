@@ -41,6 +41,8 @@ export interface Principal {
   sources: readonly Source[];
   /** Catalogue roles held (main and active extra), e.g. "librarian": opens that department's portal. */
   designations?: readonly string[];
+  /** Base roles held (main and extra): the role portals (teacher, parent, student) follow these, not permissions. */
+  bases?: readonly Role[];
 }
 
 /** What is being acted on. Only `tenantId` is required; the rest narrows the check (ABAC). */
@@ -159,8 +161,10 @@ export function reachFor(base: Role, designation: string | null | undefined, row
   };
 }
 
+export const BASE_LABEL: Readonly<Record<Role, string>> = { super_admin: "School super admin", trustee: "Trustee", principal: "Principal", admin_staff: "Office staff", accountant: "Accountant", teacher: "Teacher", parent: "Parent", student: "Student" };
+
 export function roleSource(kind: "membership" | "extra_role", base: Role, designation: string | null | undefined, reach: Reach, window: { startsAt?: string | null; endsAt?: string | null } = {}): Source {
-  const label = (roleDef(designation)?.base === base ? roleDef(designation)!.label : base.replace("_", " "));
+  const label = roleDef(designation)?.base === base ? roleDef(designation)!.label : BASE_LABEL[base];
   return { kind, label: kind === "membership" ? label : `${label} (additional role)`, permissions: effectivePermissions(base, designation), reach, ...window };
 }
 

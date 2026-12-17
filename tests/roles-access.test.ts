@@ -46,7 +46,10 @@ describe("the server action stays inside the school", () => {
   const src = readFileSync("app/admin/(console)/roles/actions.ts", "utf8");
   it("reads and writes the membership only with the school from the session, needs roles.manage and writes the audit log", () => {
     expect(src).toContain('runAdminAction("roles.manage"');
-    expect(src.match(/\.eq\("tenant_id", ctx\.tenantId\)/g)?.length).toBe(2);
+    // every database statement in the actions names the school from the session (never one from the form)
+    const statements = src.split("db.from(").slice(1).map((x) => x.slice(0, x.indexOf(";")));
+    expect(statements.length).toBeGreaterThanOrEqual(10);
+    for (const st of statements) expect(st).toContain("ctx.tenantId");
     expect(src).not.toMatch(/f\.get\("tenant/);
     expect(src).toContain("writeAuditLog(");
   });

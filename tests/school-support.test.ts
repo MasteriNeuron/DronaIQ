@@ -15,8 +15,9 @@ describe("who can raise tickets", () => {
     for (const r of ["teacher", "trustee"] as const) expect(can(r, "support.use")).toBe(false);
     expect(navFor("accountant").map((n) => n.label)).toContain("Help from DronaIQ");
   });
-  it("only platform admins answer, from Founder HQ", () => {
-    expect(hq.match(/await requirePlatformAdmin\(\)/g)?.length).toBe(2);
+  it("only DronaIQ staff with the support right answer, from Founder HQ", () => {
+    expect(hq.match(/await requireHqPermission\("hq:support\.reply"\)/g)?.length).toBe(2);
+    expect(hq).not.toMatch(/requirePlatformAdmin\(\)/);
   });
 });
 

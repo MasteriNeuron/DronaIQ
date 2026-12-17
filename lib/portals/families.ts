@@ -83,8 +83,10 @@ export function portalsFor(p: Principal, designations: readonly string[] = p.des
   if ([...held].some((x) => x.startsWith("console:") && x !== "console:attendance.view") || held.has("console:attendance.view") && held.has("staff:read")) out.push({ key: "console", label: "School console", href: "/dashboard", blurb: "Run the school" });
   if (held.has("approvals:read") || held.has("approvals:decide") || held.has("workflows:request")) out.push({ key: "approvals", label: "Requests and approvals", href: "/portal/workspace#approvals", blurb: "Raise requests and decide others'" });
   for (const d of DEPARTMENTS) if (resolveDepartment(p, d.key, designations)) out.push({ key: `dept:${d.key}`, label: d.label, href: `/portal/dept/${d.key}`, blurb: d.blurb });
-  if (held.has("exams:marks_enter") && held.has("attendance:mark")) out.push({ key: "teacher", label: "Teacher", href: "/portal/teacher", blurb: "Classes, attendance and marks" });
-  if (held.has("sis:read_own_children")) out.push({ key: "parent", label: "Parent", href: "/portal/parent", blurb: "Your children" });
-  if (held.has("sis:read_self")) out.push({ key: "student", label: "Student", href: "/portal/student", blurb: "Your school day" });
+  // role portals follow the roles a person really holds (a principal is not offered the teacher portal)
+  const bases = new Set(p.bases ?? []);
+  if (bases.has("teacher")) out.push({ key: "teacher", label: "Teacher", href: "/portal/teacher", blurb: "Classes, attendance and marks" });
+  if (bases.has("parent") && held.has("sis:read_own_children")) out.push({ key: "parent", label: "Parent", href: "/portal/parent", blurb: "Your children" });
+  if (bases.has("student") && held.has("sis:read_self")) out.push({ key: "student", label: "Student", href: "/portal/student", blurb: "Your school day" });
   return out;
 }

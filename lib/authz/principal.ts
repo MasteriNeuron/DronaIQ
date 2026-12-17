@@ -30,5 +30,6 @@ export function buildPrincipal(f: PrincipalFacts): Principal {
   }
   for (const g of f.grants) { const s = grantSource(g); if (s) sources.push(s); }
   const designations = [f.membership.designation, ...f.extraRoles.map((r) => r.designation)].filter((d): d is string => !!d);
-  return { userId: f.userId, tenantId: f.tenantId, tenantActive: f.tenantActive, membershipActive: f.membershipActive, sources, designations };
+  const bases = [...new Set([f.membership.base, ...f.extraRoles.map((r) => r.base)].filter((b): b is Role => !!b))];
+  return { userId: f.userId, tenantId: f.tenantId, tenantActive: f.tenantActive, membershipActive: f.membershipActive, sources, designations, bases };
 }

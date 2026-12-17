@@ -121,6 +121,7 @@ describe("portal families", () => {
     expect(keys).toContain("teacher");
     expect(keys).toContain("parent");
     expect(portalsFor(P("teacher")).map((x) => x.key)).not.toContain("parent");
+    expect(portalsFor(P("principal")).map((x) => x.key)).not.toContain("teacher"); // permissions alone never open a role portal
   });
   it("an unknown department is not a portal", () => {
     expect(resolveDepartment(P("principal"), "secret-lab")).toBeNull();
