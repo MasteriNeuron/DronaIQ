@@ -98,7 +98,7 @@ export function ClassesTab({ api, canEdit }: { api: ApiFn; canEdit: boolean }) {
               </div>
             </fieldset>
             <label className="block text-sm font-medium text-adm-ink">Sections
-              <input name="names" required maxLength={300} className={`${inputCls} mt-1 max-w-md`} placeholder="A-H, or Ganga, Yamuna, Kaveri" />
+              <input name="names" required maxLength={300} className={`${inputCls} mt-1 block max-w-md`} placeholder="A-H, or Ganga, Yamuna, Kaveri" />
               <span className="mt-1 block text-xs font-normal text-adm-mute">A range like A-H adds A, B, C… H. Separate your own names with commas. Up to 20 characters each.</span>
             </label>
             <button type="submit" className={btnPrimary} disabled={busy}>{busy ? "Adding…" : "Add sections"}</button>

@@ -25,6 +25,11 @@ export function schoolInitials(name: string): string {
 export async function loadSchoolAuth(tenantSlug: string, page: "login" | "forgot-password" | "reset-password", query = "") {
   const site = await requireSiteContext(tenantSlug);
   if (!(await siteMount(tenantSlug))) redirect(`${SITE_URL}/s/${site.tenant.slug}/${page}${query}`);
+  return schoolLook(site);
+}
+
+/** The school's colours for these pages (any host: used by the student details form too). */
+export function schoolLook(site: Awaited<ReturnType<typeof requireSiteContext>>) {
   if (site.tenant.status === "suspended") notFound();
   const brand = site.tenant.brandConfig as { design?: { layout?: string; palette?: string } };
   const design = resolveDesign(allowedLooks(brand.design, hasPremiumLooks(site.tenant.plan, site.tenant.status)), site.tenant.themeId);
@@ -32,8 +37,8 @@ export async function loadSchoolAuth(tenantSlug: string, page: "login" | "forgot
   return { site, base: `/s/${site.tenant.slug}`, css: `.${s.page}{${vars}}` };
 }
 
-export async function SchoolAuthShell({ css, name, place, title, lead, children, foot }: {
-  css: string; name: string; place?: string | null; title: string; lead: string; children: ReactNode; foot?: ReactNode;
+export async function SchoolAuthShell({ css, name, place, title, lead, children, foot, wide }: {
+  css: string; name: string; place?: string | null; title: string; lead: string; children: ReactNode; foot?: ReactNode; wide?: boolean;
 }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
@@ -42,7 +47,7 @@ export async function SchoolAuthShell({ css, name, place, title, lead, children,
       <span className={s.aurora} aria-hidden />
       <span className={s.grain} aria-hidden />
       <span className={s.mark} aria-hidden>{schoolInitials(name)}</span>
-      <div className={s.card}>
+      <div className={wide ? `${s.card} ${s.wide}` : s.card}>
         <div className={s.crest}>
           <span className={s.mono} aria-hidden>{schoolInitials(name)}</span>
           <div><p className={s.school}>{name}</p>{place ? <p className={s.place}>{place}</p> : null}</div>

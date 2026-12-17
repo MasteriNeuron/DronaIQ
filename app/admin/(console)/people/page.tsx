@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Locked, PageHeader } from "@/components/admin/ui";
 import { PeopleWorkspace } from "@/components/people/PeopleWorkspace";
 import { requireAdmin } from "@/lib/admin/server";
-import { can } from "@/lib/auth/rbac";
+import { can, canAs } from "@/lib/auth/rbac";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Students & Staff", robots: { index: false, follow: false } };
@@ -22,11 +22,13 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
     staffWrite: can(ctx.role, "staff:manage"),
     invite: can(ctx.role, "invites:manage"),
     setupClasses: can(ctx.role, "academics:manage"),
+    intake: canAs(ctx, "student_intake:verify"),
+    approveIntake: canAs(ctx, "admissions:enroll"),
   };
   return (
     <>
       <PageHeader title="Students & Staff" subtitle="Add students with their parent, add staff, and invite them to sign in to their portal." />
-      <PeopleWorkspace tenantId={ctx.tenantId} schoolName={ctx.tenantName} perms={perms} initialTab={tab === "staff" || tab === "invitations" || tab === "classes" ? tab : "students"} />
+      <PeopleWorkspace tenantId={ctx.tenantId} schoolName={ctx.tenantName} perms={perms} initialTab={tab === "staff" || tab === "invitations" || tab === "classes" || tab === "details" ? tab : "students"} />
     </>
   );
 }

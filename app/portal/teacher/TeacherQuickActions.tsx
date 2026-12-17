@@ -82,6 +82,13 @@ export function TeacherQuickActions({
       highlight: unreadParentMessages > 0,
     },
     {
+      label: "Student Details Forms",
+      description: "Share a form with families, then check what they send",
+      href: "/portal/teacher/student-details",
+      icon: <ClipboardList className="h-4 w-4" />,
+      highlight: false,
+    },
+    {
       label: "Assigned Sections",
       description: "Review your class & subject allocations",
       href: "#sections",
