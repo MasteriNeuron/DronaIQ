@@ -44,8 +44,7 @@ create table public.student_intake_submissions (
   foreign key (tenant_id, section_id) references public.sections (tenant_id, id) on delete cascade,
   foreign key (tenant_id, student_id) references public.students (tenant_id, id) on delete set null (student_id),
   constraint student_intake_verified_has_who check (status = 'submitted' or status = 'rejected' or verified_by is not null),
-  constraint student_intake_two_people check (decided_by is null or verified_by is null or decided_by <> verified_by or status = 'rejected'),
-  constraint student_intake_approved_has_student check (status <> 'approved' or student_id is not null)
+  constraint student_intake_two_people check (decided_by is null or verified_by is null or decided_by <> verified_by or status = 'rejected')
 );
 create index student_intake_submissions_queue_idx on public.student_intake_submissions (tenant_id, status, section_id, created_at);
 

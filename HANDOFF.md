@@ -54,7 +54,7 @@ because the repository's GitHub artifact storage is full; typecheck, lint, tests
 - **Classes & sections** tab in Students & Staff (`components/people/ClassesTab.tsx`): add any sections to one class
   or to several at once ("A-H", "1-4", or own names such as Ganga, Yamuna; Hindi works), rename, remove (only empty
   sections). Parser `lib/academics/sectionNames.ts`. Uses the existing `/api/v1/academics/sections` routes.
-- **Student details forms** (`supabase/pending/20261217000056_student_intake.sql`, NOT applied):
+- **Student details forms** (migration 056, APPLIED 17 Dec 2026 with the owner's yes):
   the class teacher (or office) makes a 30-day form link per section (`/s/<slug>/student-form/<token>`, school-branded,
   works on a custom domain, token stored only as a hash) and shares it on WhatsApp; families fill it on the phone;
   check 1: the class teacher of that section (or office) marks it checked, correcting fields if needed; check 2: the

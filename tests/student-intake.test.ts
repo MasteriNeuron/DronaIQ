@@ -50,7 +50,7 @@ describe("approval makes the register entry", () => {
 
 describe("the two checks", () => {
   const svc = readFileSync("lib/modules/student-intake/service.ts", "utf8");
-  const sql = readFileSync("supabase/pending/20261217000056_student_intake.sql", "utf8");
+  const sql = readFileSync("supabase/migrations/20261217000056_student_intake.sql", "utf8");
   it("approval needs a teacher's check first and a different person", () => {
     expect(svc).toContain('s.status !== "verified"');
     expect(svc).toContain("s.verified_by === a.userId");
