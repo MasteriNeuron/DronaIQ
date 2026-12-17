@@ -32,6 +32,10 @@ export const PERMISSIONS = [
   "campus_ops:read", "campus_ops:write", "campus_ops:gate", "campus_ops:approve", "campus_ops:self_service", "hr:office", "hr:staff", "hr:approve", "payroll:manage",
   "campus_life:read", "campus_life:record", "campus_life:manage", "campus_life:approve", "chatbot:ask", "ai:orchestrate", "ai:mis_query", "ai:brief", "ai:proposals_review", "ai:knowledge_sync", "ai:governance", "billing:read", "billing:manage", "ops:read", "ops:scan", "ops:alerts_manage", "ops:rules_manage", "transport:read", "transport:manage", "transport:parent_read", "chatbot:admin",
   "desk:submit", "desk:manage", "lost_found:report", "lost_found:manage", "credentials:manage", "credentials:scan", "alumni:manage", "classroom:read", "classroom:manage", "push:subscribe",
+  // The school admin console (/admin). These were a second list ("capabilities") in lib/admin/roles.ts; one engine now.
+  "console:pulse.view", "console:attendance.view", "console:people.view", "console:fees.view", "console:fees.write", "console:crm.view", "console:crm.write",
+  "console:cbse.view", "console:cbse.write", "console:dpdp.view", "console:dpdp.write", "console:dpdp.breach",
+  "console:integrations.view", "console:integrations.manage", "console:transport.manage", "console:website.manage",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -57,16 +61,23 @@ const FINANCE_DAILY: readonly Permission[] = ["finance:coa_manage", "finance:jou
 const ALL_MANAGEMENT_P: readonly Permission[] = [...ALL_MANAGEMENT, ...FINANCE_DAILY, ...PRINCIPAL_ONLY];
 
 
+/** Console grants, exactly as lib/admin/roles.ts had them before the merge (tests/rbac-catalog.test.ts pins them). */
+const CONSOLE_ALL = PERMISSIONS.filter((p) => p.startsWith("console:"));
+const CONSOLE_VIEW = CONSOLE_ALL.filter((p) => p.endsWith(".view"));
+const CONSOLE_ADMIN_STAFF: Permission[] = ["console:pulse.view", "console:attendance.view", "console:people.view", "console:fees.view", "console:fees.write", "console:crm.view", "console:crm.write",
+  "console:cbse.view", "console:cbse.write", "console:dpdp.view", "console:dpdp.write", "console:integrations.view", "console:transport.manage", "console:website.manage"];
+const CONSOLE_ACCOUNTANT: Permission[] = ["console:pulse.view", "console:attendance.view", "console:fees.view", "console:fees.write", "console:integrations.view"];
+
 export const RBAC_MATRIX: Readonly<Record<Role, readonly Permission[]>> = {
-  super_admin: ALL_MANAGEMENT_P,
-  principal: ALL_MANAGEMENT_P,
-  admin_staff: ALL_MANAGEMENT,
-  trustee: ["academics:read", "sis:read", "staff:read", "attendance:read", "calendar:read", "announcements:read", "timetable:read", "exams:read", "promotion:read", "notifications:read", "mis:read", "campus_ops:self_service", "chatbot:ask", "ai:orchestrate", "ops:read"],
-  accountant: ["academics:read", "sis:read", "calendar:read", "announcements:read", "payments:gateway_manage", "payments:refund_request", "notifications:read", "mis:read", ...FINANCE_DAILY,
+  super_admin: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL],
+  principal: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL],
+  admin_staff: [...ALL_MANAGEMENT, ...CONSOLE_ADMIN_STAFF],
+  trustee: [...CONSOLE_VIEW, "academics:read", "sis:read", "staff:read", "attendance:read", "calendar:read", "announcements:read", "timetable:read", "exams:read", "promotion:read", "notifications:read", "mis:read", "campus_ops:self_service", "chatbot:ask", "ai:orchestrate", "ops:read"],
+  accountant: [...CONSOLE_ACCOUNTANT, "academics:read", "sis:read", "calendar:read", "announcements:read", "payments:gateway_manage", "payments:refund_request", "notifications:read", "mis:read", ...FINANCE_DAILY,
     "campus_ops:read", "campus_ops:write", "campus_ops:self_service", "hr:staff", "campus_life:read", "campus_life:record", "chatbot:ask", "ai:orchestrate", "ai:mis_query",
     "desk:submit", "lost_found:report", "classroom:read", "push:subscribe"],
   teacher: [
-    "academics:read", "sis:read", "attendance:mark", "attendance:read", "calendar:read", "announcements:read", "timetable:read",
+    "console:attendance.view", "academics:read", "sis:read", "attendance:mark", "attendance:read", "calendar:read", "announcements:read", "timetable:read",
     "homework:read", "homework:manage", "exams:read", "exams:marks_read", "exams:marks_enter", "report_cards:read",
     "messaging:participate", "notifications:read", "portal:read",
     "academic_intel:evidence_write", "academic_intel:read", "academic_intel:interventions_manage", "academic_intel:grading_approve",
@@ -88,7 +99,11 @@ export function can(role: string, permission: Permission): boolean {
 export const INVITABLE_ROLES = ["principal", "admin_staff", "accountant", "teacher", "parent", "student"] as const;
 export type InvitableRole = (typeof INVITABLE_ROLES)[number];
 
-export interface TenantContext { userId: string; tenantId: string; role: Role }
+export interface TenantContext {
+  userId: string; tenantId: string; role: Role;
+  /** Optional designation from lib/auth/roleCatalog.ts (vice_principal, librarian...): it can only narrow `role`. */
+  designation?: string | null;
+}
 
 export class PermissionError extends Error {
   readonly status = 403;
@@ -99,14 +114,23 @@ export class PermissionError extends Error {
 }
 
 /** Throws unless the caller's role holds the permission. The tenant always comes from the validated session, never the request body. */
-export function assertPermission(ctx: Pick<TenantContext, "role">, permission: Permission): void {
-  if (!can(ctx.role, permission)) throw new PermissionError(permission);
+export function assertPermission(ctx: Pick<TenantContext, "role" | "designation">, permission: Permission): void {
+  if (!canAs(ctx, permission)) throw new PermissionError(permission);
 }
+
+/** `can` for a membership: the base role's grant AND, when set, the designation's narrower set. */
+export function canAs(ctx: Pick<TenantContext, "role" | "designation">, permission: Permission): boolean {
+  if (!can(ctx.role, permission)) return false;
+  return ctx.designation ? designationHook.allows(ctx.role as Role, ctx.designation, permission) : true;
+}
+
+/** Filled by lib/auth/roleCatalog.ts (kept as a hook so the catalogue can import this file without a cycle). */
+export const designationHook: { allows(base: Role, designation: string, p: Permission): boolean } = { allows: () => true };
 
 /** True when the role may only see the students it teaches (RLS enforces the same rule for direct database reads). */
 export const isTeacherScoped = (role: Role) => role === "teacher";
 
-export interface MembershipRow { tenantId: string; role: string; status: string }
+export interface MembershipRow { tenantId: string; role: string; status: string; designation?: string | null }
 
 /** Picks the school a request acts on: the one active membership, or the one the caller names and is actually a member of. */
 export function pickMembership(memberships: MembershipRow[], requestedTenantId: string | null): MembershipRow | null {

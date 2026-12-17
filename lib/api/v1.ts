@@ -2,7 +2,8 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAuthenticatedUser } from "@/lib/auth/session";
 import { tenantById } from "@/lib/tenant/memo";
-import { assertPermission, can, pickMembership, type Permission, type TenantContext } from "@/lib/auth/rbac";
+import { assertPermission, pickMembership, type Permission, type TenantContext, canAs } from "@/lib/auth/rbac";
+import { readMemberships } from "@/lib/auth/memberships";
 import { assertPluginEnabled } from "@/lib/plugins/registry";
 import { createAcademicsService } from "@/lib/modules/academics/service";
 import { createStaffService } from "@/lib/modules/staff/service";
@@ -42,14 +43,13 @@ export async function requireTenantPermission(req: Request, permission: Permissi
   if (WRITES.has(req.method) && !isSameOriginWrite(req.headers)) throw new ApiError(403, "forbidden");
   const user = await getAuthenticatedUser();
   if (!user) throw new ApiError(401, "unauthenticated");
-  const { data, error } = await createAdminClient().from("tenant_memberships").select("tenant_id, role, status").eq("user_id", user.id);
+  const { rows: mine, error } = await readMemberships(user.id);
   if (error) throw new ApiError(500, "server_error");
-  const mine = (data ?? []).map((m) => ({ tenantId: m.tenant_id as string, role: m.role as string, status: m.status as string }));
   const m = pickMembership(mine, req.headers.get("x-tenant-id"));
   if (!m) throw new ApiError(mine.some((x) => x.status === "active") ? 400 : 403, mine.some((x) => x.status === "active") ? "tenant_required" : "forbidden");
-  const ctx: TenantContext = { userId: user.id, tenantId: m.tenantId, role: m.role as TenantContext["role"] };
+  const ctx: TenantContext = { userId: user.id, tenantId: m.tenantId, role: m.role as TenantContext["role"], designation: m.designation ?? null };
   const wanted = Array.isArray(permission) ? (permission as readonly Permission[]) : [permission as Permission];
-  if (!wanted.some((p) => can(ctx.role, p))) assertPermission(ctx, wanted[0]!);
+  if (!wanted.some((p) => canAs(ctx, p))) assertPermission(ctx, wanted[0]!);
   // the school check and the plugin check are independent reads: run them together, then apply both
   const [tenant, plugin_] = await Promise.allSettled([tenantById(m.tenantId), assertPluginEnabled(ctx.tenantId, plugin ?? "core.rbac")]);
   if (tenant.status === "rejected") throw tenant.reason;

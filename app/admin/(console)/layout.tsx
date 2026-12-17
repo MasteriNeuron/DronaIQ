@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "School admin", robots: { index: fals
 export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
   const ctx = await peekAdmin();
   if (!ctx) return <>{children}</>;
-  const items = navFor(ctx.role).map((n) => ({ href: n.href.replace(/^\/admin/, "/dashboard"), label: n.label, icon: n.icon, locked: n.plugins.length > 0 && !n.plugins.some((p) => ctx.active.has(p)) }));
+  const items = navFor(ctx.role, ctx.designation).map((n) => ({ href: n.href.replace(/^\/admin/, "/dashboard"), label: n.label, icon: n.icon, locked: n.plugins.length > 0 && !n.plugins.some((p) => ctx.active.has(p)) }));
   const portal = portalLinkFor(ctx.role);
   /** The school's public website (opens in a new tab). */
   const siteUrl = `/s/${encodeURIComponent(ctx.tenantSlug)}`;

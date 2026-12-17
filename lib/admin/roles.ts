@@ -1,4 +1,6 @@
 import type { PluginKey } from "@/lib/plugins/keys";
+import { canAs, type Permission } from "@/lib/auth/rbac";
+import "@/lib/auth/roleCatalog";
 
 /** Roles allowed into the school admin. Parents and students use their own portals; a `super_admin` membership uses the principal portal. */
 export const ADMIN_ROLES = ["trustee", "principal", "admin_staff", "accountant", "teacher"] as const;
@@ -18,20 +20,11 @@ export const CAPABILITIES = [
 ] as const;
 export type Capability = (typeof CAPABILITIES)[number];
 
-const ALL_VIEW = CAPABILITIES.filter((c) => c.endsWith(".view"));
-const GRANTS: Record<AdminRole, readonly Capability[]> = {
-  principal: CAPABILITIES,
-  // Trustees oversee: every view, no mutation.
-  trustee: ALL_VIEW,
-  // Front office: money, enquiries, disclosures and consents; but not breach handling, credentials or WhatsApp tokens.
-  admin_staff: ["pulse.view", "attendance.view", "people.view", "fees.view", "fees.write", "crm.view", "crm.write", "cbse.view", "cbse.write", "dpdp.view", "dpdp.write", "integrations.view", "transport.manage", "website.manage"],
-  // Accounts office: fees and TallyPrime; no admissions, consents, disclosures or credentials.
-  accountant: ["pulse.view", "attendance.view", "fees.view", "fees.write", "integrations.view"],
-  // Teachers see attendance exceptions only: no fees, no consents, no admissions.
-  teacher: ["attendance.view"],
-};
-
-export const can = (role: AdminRole, cap: Capability): boolean => GRANTS[role].includes(cap);
+/**
+ * One permission engine: console capabilities are the `console:*` permissions of lib/auth/rbac.ts, with the same
+ * grants as before. A designation (lib/auth/roleCatalog.ts) can narrow them further.
+ */
+export const can = (role: AdminRole, cap: Capability, designation?: string | null): boolean => canAs({ role, designation }, `console:${cap}` as Permission);
 
 export interface NavItem { href: string; label: string; icon: string; needs: Capability; plugins: readonly PluginKey[]; blurb: string }
 
@@ -55,8 +48,8 @@ export function portalLinkFor(role: AdminRole): { href: "/portal/principal" | "/
 }
 
 /** A module is visible in the nav when the role may view at least one of its areas (compliance has two). */
-export function navFor(role: AdminRole): NavItem[] {
-  return NAV.filter((n) => can(role, n.needs) || (n.href === "/admin/compliance" && can(role, "dpdp.view")));
+export function navFor(role: AdminRole, designation?: string | null): NavItem[] {
+  return NAV.filter((n) => can(role, n.needs, designation) || (n.href === "/admin/compliance" && can(role, "dpdp.view", designation)));
 }
 export const MARKETPLACE_COPY: Record<PluginKey, string> = {
   website_core: "School website", cbse_disclosure: "CBSE Appendix IX disclosures", dpdp_vault: "DPDP consent vault", fee_recovery: "Fee recovery",
