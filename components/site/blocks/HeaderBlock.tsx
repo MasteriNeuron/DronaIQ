@@ -4,7 +4,7 @@ import { tr } from "@/lib/site/blocks";
 import { safeHref, whatsappLink } from "@/lib/security/safeHref";
 import { SITE_URL } from "@/lib/marketing/site";
 import { BookOpen, Bell, ChevronDown, FileText, Images, Info, Languages, LogIn, Mail, Search, UserPlus, Home, type LucideIcon } from "lucide-react";
-import { qs, siteHref, type BlockEnv } from "../types";
+import { qs, siteHref, type BlockEnv, schoolLoginHref } from "../types";
 import { TopbarStudio } from "../sections/Studio2";
 
 /** Icons for the "Icon + label" nav bar, picked from what each link is about. */
@@ -46,7 +46,7 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
                 <li><a hrefLang={other} href={qs(env, { lang: other === "hi" ? "hi" : undefined })} className="rounded-full border border-on-primary/40 px-2 py-0.5 hover:bg-on-primary/10"
                   aria-label={other === "hi" ? "हिन्दी में देखें" : "View in English"}>{other === "hi" ? "हिन्दी" : "English"}</a></li>
               )}
-              <li className="site-util-md"><a href={`${SITE_URL}/login`} className="font-semibold underline underline-offset-2">{hi ? "स्कूल पोर्टल लॉगिन" : "School Portal Login"}</a></li>
+              <li className="site-util-md"><a href={schoolLoginHref(env, SITE_URL)} className="font-semibold underline underline-offset-2">{hi ? "स्कूल पोर्टल लॉगिन" : "School Portal Login"}</a></li>
             </ul>
           </div>
         </div>
@@ -91,7 +91,7 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
             </ul>
             <ul className="site-mnav-util" aria-label={hi ? "और लिंक" : "More links"}>
               <li><a href={disclosure}><FileText aria-hidden />{hi ? "CBSE अनिवार्य प्रकटीकरण" : "CBSE Mandatory Disclosure"}</a></li>
-              <li><a href={`${SITE_URL}/login`}><LogIn aria-hidden />{hi ? "स्कूल पोर्टल लॉगिन" : "School Portal Login"}</a></li>
+              <li><a href={schoolLoginHref(env, SITE_URL)}><LogIn aria-hidden />{hi ? "स्कूल पोर्टल लॉगिन" : "School Portal Login"}</a></li>
               {c.bilingual ? <li><a hrefLang={other} href={qs(env, { lang: other === "hi" ? "hi" : undefined })}><Languages aria-hidden />{other === "hi" ? "हिन्दी में देखें" : "View in English"}</a></li> : null}
             </ul>
             <a href={siteHref(env, "/#admissions")} className="site-btn dq-press mt-3 flex w-full justify-center !py-2.5">{hi ? "प्रवेश हेतु आवेदन" : "Apply Now"}</a>

@@ -46,3 +46,8 @@ export const qs = (env: BlockEnv, patch: Record<string, string | undefined>) => 
   const s = p.toString();
   return `${env.basePath}${s ? `?${s}` : ""}`;
 };
+
+/** The school's own sign-in page. Always on the platform host, where the portal's session cookie lives. */
+export function schoolLoginHref(env: Pick<BlockEnv, "tenantSlug">, siteUrl: string): string {
+  return env.tenantSlug ? `${siteUrl}/s/${env.tenantSlug}/login` : `${siteUrl}/login`;
+}

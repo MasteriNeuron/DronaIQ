@@ -14,8 +14,8 @@ export interface PreschoolContact { phone?: string; whatsappNumber?: string; sch
  * phones, and round WhatsApp and call buttons on larger screens. The 19 themed designs carry their own WhatsApp and email
  * buttons, so they get no round ones. Aira (passed in as `aira`) sits at the bottom right; round buttons move above it.
  */
-export function PreschoolChrome({ design, contact, lang, aira, children }: {
-  design: PreschoolDesign; contact: PreschoolContact; lang: "en" | "hi"; aira?: ReactNode; children: ReactNode;
+export function PreschoolChrome({ design, contact, lang, aira, children, loginHref }: {
+  design: PreschoolDesign; contact: PreschoolContact; lang: "en" | "hi"; aira?: ReactNode; children: ReactNode; /** the school's own sign-in page */ loginHref?: string;
 }) {
   const themed = design.set === "themed";
   const tel = contact.phone ? `tel:${contact.phone.replace(/[^\d+]/g, "")}` : undefined;
@@ -36,7 +36,7 @@ export function PreschoolChrome({ design, contact, lang, aira, children }: {
         {tel ? <a href={tel} className={item}><Phone className="h-4 w-4" aria-hidden />Call</a> : null}
         {wa ? <a href={wa} rel="noopener" className={item}><MessageCircle className="h-4 w-4" aria-hidden />WhatsApp</a> : null}
         <a href={themed ? "#admission" : "#admissions"} className={`${item} bg-accent text-on-accent`}><FileText className="h-4 w-4" aria-hidden />Apply</a>
-        <a href={`${SITE_URL}/login`} className={item}><LogIn className="h-4 w-4" aria-hidden />Portal Login</a>
+        <a href={loginHref ?? `${SITE_URL}/login`} className={item}><LogIn className="h-4 w-4" aria-hidden />Portal Login</a>
       </nav>
     </div>
   );

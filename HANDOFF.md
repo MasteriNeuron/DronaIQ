@@ -4,7 +4,7 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 12 Dec 2026._
+_Last updated: 17 Dec 2026._
 
 ## In `main` (merged)
 
@@ -24,7 +24,29 @@ _Last updated: 12 Dec 2026._
 | #24 | Aira answers from the school profile and the published website from day one |
 | #23 | Aira, the school assistant, on every school website and portal (migration 047) |
 
-## Built on branch `phone-header-dock`, NOT pushed (waits for the owner's yes)
+## Live on dronaiq.in (checked 17 Dec 2026)
+
+`main` = `5b9a73e` (#40); `prod-build` = `e5e1b77` (build of `5b9a73e`), and the live demo serves its stylesheets
+(`base.css?v=15`, phone dock). Nothing on `main` is waiting for a build.
+
+## Built on branch `feat/school-signin`, NOT pushed (waits for the owner's yes)
+
+- **Each school's own sign-in** at `dronaiq.in/s/<slug>/login`, `/forgot-password`, `/reset-password`
+  (`app/sites/[tenantSlug]/login/actions.ts`, `components/auth/SchoolAuth.tsx`, `SchoolAuthShell.tsx`,
+  `school-auth.module.css`). School name, initials and the school's own palette; no platform name, no Google, no email
+  code: email and password only. Strong passwords on reset (`lib/auth/password.ts`). Only people with an ACTIVE
+  membership in that school get in: anyone else gets "Incorrect email or password." and is signed out, so the page never
+  confirms who belongs to a school. On success the school is remembered (`dq_admin_tenant`) and each role goes to its own
+  home (`postLoginDestination`). On a school's own domain the pages redirect to the platform host, because the portal's
+  session cookie lives there. Every "Portal Login" link on school and pre-school sites now points there
+  (`schoolLoginHref` in `components/site/types.ts`). The email reset link returns to the school's page
+  (`app/auth/callback/route.ts`). Tests: `tests/school-signin.test.ts`.
+- Limits: the reset email itself still comes from the single auth email template (per-school email needs our own mail
+  sender). Someone who opens `/dashboard` signed out still lands on the platform's `/login`.
+- In this workspace `vitest` cannot start (its native `rolldown` binary is missing and package installs are off); the new
+  tests ran through an esbuild stand-in (18/18). CI runs the full suite on push.
+
+## Earlier branch `phone-header-dock` (merged as #40 and deployed)
 
 - **Responsive school header** (`HeaderBlock`, base.css "Responsive school header"), every layout and nav bar design:
   below 1024px one row (logo and name shrink, name at most two lines, affiliation one line; Apply and Menu never shrink);

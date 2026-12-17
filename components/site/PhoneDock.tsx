@@ -2,7 +2,7 @@ import { Bell, GraduationCap, Home, LogIn, MessageCircle, Phone } from "lucide-r
 import type { LoadedSite } from "@/lib/site/load";
 import { whatsappLink } from "@/lib/security/safeHref";
 import { SITE_URL } from "@/lib/marketing/site";
-import { siteHref } from "./types";
+import { siteHref, schoolLoginHref } from "./types";
 
 /**
  * The phone dock: a floating glass bar in the school's own colours, with Apply as the raised centre button. Phones only
@@ -23,7 +23,7 @@ export function PhoneDock({ site }: { site: LoadedSite }) {
         {tel ? item(tel, hi ? "कॉल" : "Call", Phone) : item(siteHref(site.env, "/#notices"), hi ? "सूचनाएँ" : "Notices", Bell)}
         <li className="site-dock-main"><a href={siteHref(site.env, "/#admissions")}><span className="site-dock-orb"><GraduationCap aria-hidden /></span><span>{hi ? "आवेदन" : "Apply"}</span></a></li>
         {wa ? item(wa, "WhatsApp", MessageCircle, { rel: "noopener" }) : item(siteHref(site.env, "/#contact"), hi ? "संपर्क" : "Contact", MessageCircle)}
-        {item(`${SITE_URL}/login`, hi ? "लॉगिन" : "Login", LogIn)}
+        {item(schoolLoginHref(site.env, SITE_URL), hi ? "लॉगिन" : "Login", LogIn)}
       </ul>
     </nav>
   );

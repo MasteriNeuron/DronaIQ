@@ -41,7 +41,9 @@ export async function GET(request: NextRequest) {
     return fail();
   }
 
-  if (recovery || next === "/reset-password") return redirectToPath("/reset-password");
+  // A school's own reset page (/s/<slug>/reset-password) keeps the reset inside that school's look.
+  const schoolReset = typeof next === "string" && /^\/s\/[a-z0-9][a-z0-9-]{1,61}[a-z0-9]\/reset-password$/.test(next) ? next : null;
+  if (recovery || next === "/reset-password" || schoolReset) return redirectToPath(schoolReset ?? "/reset-password");
   const { data } = await supabase.auth.getUser();
   if (!data.user) return fail();
   return redirectToPath(await landingFor(data.user.id, next));

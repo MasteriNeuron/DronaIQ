@@ -5,7 +5,7 @@ import { selectGalleryItems } from "@/lib/gallery/items";
 import { siteImageUrl } from "@/lib/site/mediaUrl";
 import { safeHref, whatsappLink } from "@/lib/security/safeHref";
 import { SITE_URL } from "@/lib/marketing/site";
-import { qs, siteHref, type BlockEnv } from "../types";
+import { qs, siteHref, type BlockEnv, schoolLoginHref } from "../types";
 import { EnquiryForm } from "../blocks/EnquiryForm";
 import { Lightbox, TabBar, TopbarTicker } from "./Studio2Client";
 
@@ -310,7 +310,7 @@ export function TopbarStudio({ c, design, env }: { c: BlockContent<"header">; de
           <a className="md" href={siteHref(env, "/mandatory-public-disclosure")}>{hi ? "सीबीएसई अनिवार्य प्रकटीकरण" : "CBSE Mandatory Disclosure"}</a>
         </div><div className="cb">
           {c.bilingual ? <a className="lg" hrefLang={other} href={qs(env, { lang: other === "hi" ? "hi" : undefined })} aria-label={other === "hi" ? "हिन्दी में देखें" : "View in English"}>{other === "hi" ? "हिन्दी" : "English"}</a> : null}
-          <a className="pt" href={`${SITE_URL}/login`}>{hi ? "स्कूल पोर्टल लॉगिन" : "School Portal Login"}</a>
+          <a className="pt" href={schoolLoginHref(env, SITE_URL)}>{hi ? "स्कूल पोर्टल लॉगिन" : "School Portal Login"}</a>
           {ticker.length ? <label className="pz" aria-label={hi ? "सूचनाएँ रोकें" : "Pause announcements"}><input id="tb-pause" type="checkbox" role="switch" />❚❚</label> : null}
         </div></div>
       </div></div>

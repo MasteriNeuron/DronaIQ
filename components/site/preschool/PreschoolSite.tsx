@@ -1,3 +1,5 @@
+import { schoolLoginHref } from "@/components/site/types";
+import { SITE_URL } from "@/lib/marketing/site";
 import type { LoadedSite } from "@/lib/site/load";
 import { jsonLdString } from "@/lib/seo/site";
 import { ALL_PALETTE_SEEDS, buildPalette } from "@/lib/site/design";
@@ -28,7 +30,7 @@ export function PreschoolSite({ site }: { site: LoadedSite }) {
         sitePaletteId={nearestSitePalette(design.id, ALL_PALETTE_SEEDS.map(buildPalette))} />
     : null;
   return (
-    <PreschoolChrome design={design} contact={contact} lang={env.lang === "hi" ? "hi" : "en"} aira={aira}>
+    <PreschoolChrome design={design} contact={contact} lang={env.lang === "hi" ? "hi" : "en"} aira={aira} loginHref={schoolLoginHref(env, SITE_URL)}>
       <PreschoolPage design={design} values={toValues(content)} enquirySlug={env.canEnquire ? ctx.tenant.slug : null} demo={env.demo === true} extraCss={preschoolChromeCss(design.id)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(site.jsonLd) }} />
     </PreschoolChrome>
