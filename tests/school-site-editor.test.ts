@@ -27,7 +27,7 @@ describe("who may edit", () => {
 describe("only the signed-in school", () => {
   it("actions take the school from the session, never from the form", () => {
     expect(actions).not.toMatch(/f\.get\("tenantId"\)/);
-    expect(actions.match(/p_tenant_id: ctx\.tenantId/g)?.length).toBe(5);
+    expect(actions.match(/p_tenant_id: ctx\.tenantId/g)?.length).toBe(6); // sections, 3 photo calls, fonts, logo
     expect(actions).toContain('runAdminAction("website.manage"');
   });
   it("uploads go into the school's own public folder", () => {

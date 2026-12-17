@@ -69,7 +69,7 @@ describe("nav bar, button and section designs for school websites", () => {
   });
 
   it("sign-up keeps only valid choices and saves them with the school's design", () => {
-    expect([...SECTION_KEYS].sort()).toEqual(["acad", "acc", "accr", "achv", "adm", "admf", "btn", "clubs", "contact", "desk", "events", "fac", "facu", "faq", "foot", "gal", "lka", "lkb", "lkh", "lks", "lkt", "mv", "nav", "news", "notice", "nums", "topbar", "tour", "why"]);
+    expect([...SECTION_KEYS].sort()).toEqual(["acad", "acc", "accr", "achv", "adm", "admf", "btn", "clubs", "contact", "desk", "events", "fac", "facu", "faq", "foot", "fsz", "gal", "lka", "lkb", "lkh", "lks", "lkt", "mv", "nav", "news", "notice", "nums", "topbar", "tour", "why"]);
     const raw = { nav: "a3-s2", btn: BUTTON_STYLES[4]![0], nums: "L2-V3", adm: "L5-S2-G3", faq: "D12", foot: "D99", tour: "", why: "<script>" };
     const clean = cleanSectionChoices(raw);
     expect(clean).toEqual({ nav: "a3-s2", button: BUTTON_STYLES[4]![0], nums: "L2-V3", adm: "L5-S2-G3", faq: "D12" });
@@ -105,12 +105,14 @@ describe("nav bar, button and section designs for school websites", () => {
     expect(p.faq).toBe("");
     expect(p.nav).toBe("");
     expect(Object.keys(p).sort()).toEqual(["acad", "acc", "accr", "achv", "adm", "admf", "button", "clubs", "contact", "desk", "events", "fac", "facu", "faq", "foot", "gal", "layout", "lka", "lkb", "lkh", "lks", "lkt", "mv", "nav", "news", "notice", "nums", "palette", "topbar", "tour", "why"]);
+    expect(p.fsz).toBeUndefined(); // the text size belongs to the Website content page: saving the design keeps it
     for (const v of Object.values(p)) expect(v).toMatch(/^[A-Za-z0-9-]{0,40}$/); // what the database function accepts
     expect(can("principal", "website.manage") && can("admin_staff", "website.manage")).toBe(true);
     expect(can("accountant", "website.manage") || can("teacher", "website.manage") || can("trustee", "website.manage")).toBe(false);
     expect(navFor("principal").some((n) => n.href === "/admin/website/design")).toBe(true);
     const more = src("supabase/migrations/20261212000054_site_design_mission_board.sql");
-    for (const k of SECTION_KEYS) expect(more).toContain(`'${k === "btn" ? "button" : k}'`); // every key the page saves is one the database accepts
+    const latest = src("supabase/migrations/20261217000057_school_site_content.sql"); // the current school_set_site_design (adds fsz)
+    for (const k of SECTION_KEYS) expect(latest).toContain(`'${k === "btn" ? "button" : k}'`); // every key the database accepts
     expect(more).toContain("grant execute on function public.school_set_site_design(uuid, uuid, jsonb) to service_role");
     const sql = src("supabase/migrations/20261211000051_school_site_design.sql");
     expect(sql).toContain("grant execute on function public.school_set_site_design(uuid, uuid, jsonb) to service_role");
