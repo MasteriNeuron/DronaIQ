@@ -36,7 +36,7 @@ because the repository's GitHub artifact storage is full; typecheck, lint, tests
 - One permission engine: the console capabilities of `lib/admin/roles.ts` are now `console:*` permissions in
   `lib/auth/rbac.ts`, with exactly the old grants (pinned by `tests/rbac-catalog.test.ts`); every existing role keeps
   exactly its rights (checked against `main`).
-- `lib/auth/roleCatalog.ts`: 72 roles in 7 tiers (platform, group, school, department, teaching, non-teaching,
+- `lib/auth/roleCatalog.ts`: 66 roles in 7 tiers (platform, group, school, department, teaching, non-teaching,
   community). School roles are designations on one of the 8 database roles and can only narrow it, so RLS needs no
   change. Platform and group roles are listed but not assignable yet (steps 3 and 4).
 - Memberships are read in one place (`lib/auth/memberships.ts`); API routes, portals and the console check
