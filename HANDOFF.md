@@ -4,7 +4,48 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 17 Dec 2026 (evening)._
+_Last updated: 17 Dec 2026 (night)._
+
+## Branch `feat/authz-v2`: identity, authorization and governance (steps 2-6), NOT merged, migration 061 NOT applied
+
+Plan and audit: `docs/architecture/authz-v2.md`. One decision engine for every surface; nothing a user had before changes.
+
+- **Engine** `lib/authz/engine.ts` (pure): tenant isolation → status → role sources (main role, extra roles, temporary
+  grants, group roles, HQ support sessions) → scope/ABAC reach (school, campus, department, class/section, subject,
+  student, own) → decision with a reason. `decideApproval` adds separation of duties. `dataScope` filters lists.
+  Loader `lib/authz/load.ts` (server; tolerates the 061 tables being absent = fewer rights, never more).
+- **Wired in**: `requireTenantPermission` (API), `requireAdmin` and `runAdminAction` (console). Fast path unchanged: the
+  main role decides exactly as before (an exhaustive test compares every role × designation × permission with `canAs`);
+  extra roles and grants are loaded only when it says no.
+- **Migration 061** (`supabase/pending/20261217000061_authz_governance.sql`): campuses, departments, school groups and
+  their schools and people, `membership_roles` (many roles, one account), `access_grants` (≤ 90 days, revocable),
+  `approval_requests` + `approval_decide` (effect applied in the same transaction), `student_transfers`,
+  `guardian_verifications`, `platform_admins.role` (existing super admin → owner), `platform_support_sessions`
+  (≤ 8 h; write needs a second HQ person), self-approval triggers on leave, payroll and substitutions (these were
+  possible before: a principal could approve their own leave), RLS helpers honour extra roles, audit triggers, and
+  `authz_expire_sweep` (run by `/api/cron/daily`). Tested on real Postgres over today's schema: `tests/db/authz-governance.test.ts` (22).
+- **Workflows** `lib/modules/workflows`: guardian verification, transfer, promotion request, substitute teacher,
+  temporary access; leave and payroll keep their tables (guarded by triggers). API: `/api/v1/approvals`,
+  `/api/v1/approvals/[id]/decision`, `/api/v1/access-grants/[id]/revoke`, `/api/v1/authz/me`.
+- **Portal families** `lib/portals/families.ts`: `/portal/workspace` (every portal a person's roles open, plus requests
+  and approvals) and `/portal/dept/[dept]` for examinations, admissions, finance, HR, library, transport, reception and
+  medical, resolved per person. Group (trust) portal `/portal/group/[slug]`, read-only with live counts.
+- **Console** Roles and access: additional roles, temporary access, campuses and departments, pinning a role to a
+  campus or department. **HQ**: `/hq/team` (only the owner changes HQ roles), `/hq/groups`; HQ support replies now need
+  `hq:support.reply`.
+- Tests: `tests/authz-engine.test.ts` (21), `tests/authz-workflows.test.ts` (18), `tests/db/authz-governance.test.ts` (22).
+
+**Owner steps, in order:** review the PR → yes to merge → back up the database → yes to apply 061 → build → deploy.
+The code can deploy before 061: the new screens then say the database update is pending.
+
+**Not done yet (honest list):** department screens for examinations, library and medical (their portals show requests
+only); HQ support-session screens (table and rules exist, no UI); MFA for privileged roles; moving the ~385 older
+database functions that check `m.role` inline onto the helpers (they ignore extra roles: can only refuse, never
+over-grant); completing an approved transfer (moving the student) is still a manual step; group people get no school
+console (read-only overview only); remaining HQ pages still use the general HQ gate, not per-permission checks.
+
+**Known risks:** `principalFor` adds two parallel reads when the main role says no (only then); the HQ groups page finds
+a person by email by paging the auth user list (fine at today's size).
 
 ## In `main` (merged)
 
