@@ -26,7 +26,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   return (
     <>
       <PageHeader title="Students & Staff" subtitle="Add students with their parent, add staff, and invite them to sign in to their portal." />
-      <PeopleWorkspace tenantId={ctx.tenantId} schoolName={ctx.tenantName} perms={perms} initialTab={tab === "staff" || tab === "invitations" ? tab : "students"} />
+      <PeopleWorkspace tenantId={ctx.tenantId} schoolName={ctx.tenantName} perms={perms} initialTab={tab === "staff" || tab === "invitations" || tab === "classes" ? tab : "students"} />
     </>
   );
 }
