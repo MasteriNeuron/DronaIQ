@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
-import { CircleCheck } from "lucide-react";
+import { ArrowRight, CircleCheck } from "lucide-react";
 import { submitStudentDetailsAction, type IntakeState } from "@/app/sites/[tenantSlug]/student-form/[token]/actions";
 import raw from "./school-auth.module.css";
 
@@ -10,7 +10,7 @@ const s = raw as Record<string, string>;
 
 function Submit() {
   const { pending } = useFormStatus();
-  return <button type="submit" disabled={pending} className={s.btn}>{pending ? "Sending…" : "Send details to the school"}</button>;
+  return <button type="submit" disabled={pending} className={s.btn}>{pending ? "Sending…" : "Send details to the school"}<span className={s.arrow} aria-hidden><ArrowRight /></span></button>;
 }
 
 const F = ({ id, label, opt, children }: { id: string; label: string; opt?: boolean; children: React.ReactNode }) => (

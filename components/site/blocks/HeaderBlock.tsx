@@ -55,7 +55,10 @@ export function HeaderBlock({ c, env }: { c: BlockContent<"header">; env: BlockE
           The widths are decided in public/site-layouts/base.css ("Responsive school header"), not with per-device rules. */}
       <nav className="site-hdr mx-auto flex max-w-6xl items-center gap-4 px-4 py-3" aria-label="Main">
         <Link href={env.sitePrefix || "/"} className="site-brand flex items-center gap-3 font-display text-lg font-semibold text-primary sm:text-xl">
-          <span aria-hidden className="site-brand-mark grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-on-primary">{initial}</span>
+          {env.logoUrl
+            // eslint-disable-next-line @next/next/no-img-element -- the school's own logo from its public storage
+            ? <img src={env.logoUrl} alt="" width={40} height={40} className="site-brand-logo h-10 w-10 shrink-0 rounded-lg object-contain" />
+            : <span aria-hidden className="site-brand-mark grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-on-primary">{initial}</span>}
           <span className="site-brand-text leading-tight"><span className="site-brand-name">{env.tenantName}</span>{c.affiliationNo ? <span className="site-brand-aff block font-sans text-[11px] font-normal text-muted"><span className="site-aff-long">{hi ? "CBSE सम्बद्धता क्र." : "CBSE Affiliation No."}</span><abbr className="site-aff-short" title={hi ? "CBSE सम्बद्धता क्रमांक" : "CBSE Affiliation Number"}>{hi ? "सम्ब. क्र." : "Aff. No."}</abbr> {c.affiliationNo}</span> : null}</span>
         </Link>
         <ul className="site-nav-links ml-auto hidden items-center gap-5 text-sm md:flex">

@@ -160,3 +160,16 @@ describe("school sign-in pages carry the school's brand only", () => {
     expect(schoolInitials("Kendriya Vidyalaya No. 2")).toBe("KN");
   });
 });
+
+describe("school pages carry the school's own name and logo", () => {
+  it("browser tab titles drop the platform suffix for every page under the school's site", () => {
+    expect(readFileSync("app/sites/[tenantSlug]/layout.tsx", "utf8")).toContain('template: "%s"');
+  });
+  it("the logo can only come from the school's own public folder", () => {
+    const sql = readFileSync("supabase/migrations/20261217000058_school_logo.sql", "utf8");
+    expect(sql).toContain("private.can_edit_school_site(p_tenant_id, p_actor)");
+    expect(sql).toContain("starts_with(p_key, 'tenants/' || p_tenant_id::text || '/public/')");
+    const action = readFileSync("app/admin/(console)/website/content/actions.ts", "utf8");
+    expect(action).toContain('rpc("school_set_logo", { p_actor: ctx.userId, p_tenant_id: ctx.tenantId');
+  });
+});

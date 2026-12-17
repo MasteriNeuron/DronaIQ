@@ -1,3 +1,4 @@
+import { publicMediaUrl } from "@/lib/site/mediaUrl";
 import { SECTION_KEYS, resolveSections } from "@/lib/site/sections/catalog";
 import { allowedLooks, hasPremiumLooks } from "./premium";
 import "server-only";
@@ -120,6 +121,7 @@ async function assembleSite(ctx: SiteContext, pageSlug: string | "disclosure", s
     preschool: isPreschool && pageSlug === "" ? { design: allowedPreschoolDesign(canPreview && first(sp.design) ? first(sp.design) : brandDesign?.preschool, premium) } : null,
     env: {
       tenantId, tenantSlug: ctx.tenant.slug, tenantName: ctx.tenant.name, lang, query, basePath: path,
+      logoUrl: typeof (ctx.tenant.brandConfig as { logo?: unknown }).logo === "string" ? publicMediaUrl(tenantId, (ctx.tenant.brandConfig as { logo: string }).logo) : null,
       canEnquire: !mount.demo && ctx.isActive("admission_crm"), sitePrefix: mount.prefix, demo: mount.demo, disclosures, media,
       navPages: pages.filter((p) => p.showInNav).map((p) => ({ slug: p.slug, title: p.title })),
       whatsappNumber: brand.contact?.whatsapp, enquiryStatus: first(sp.enquiry), layoutHero: design.layout.hero, layoutPhoto: design.layout.photo, heroDesign, sections,

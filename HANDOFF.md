@@ -4,7 +4,7 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 17 Dec 2026._
+_Last updated: 17 Dec 2026 (evening)._
 
 ## In `main` (merged)
 
@@ -24,11 +24,29 @@ _Last updated: 17 Dec 2026._
 | #24 | Aira answers from the school profile and the published website from day one |
 | #23 | Aira, the school assistant, on every school website and portal (migration 047) |
 
-## Built, waiting for the owner to deploy (17 Dec 2026)
+## Deployed 17 Dec 2026
 
-PR #41 (each school's own sign-in) merged as `f4f0507`; Build for MilesWeb done: `prod-build` = `9656e5c`.
-Rollback point: `e5e1b77` (build of #40, live until the owner deploys). CI note: the "Upload smoke report" step fails
-because the repository's GitHub artifact storage is full; typecheck, lint, tests, build and the smoke audit all pass.
+The owner deployed build `6c0bbad` (main `60842f3`: #41 school sign-in, #42 roles step 1, #43 sections and student
+details forms, #44 website content editing); checked live the same day. Migrations 055-058 applied with Supabase's own
+tool (not `npm run db:migrate`: check both records before its next run). CI note: "Upload smoke report" fails while
+GitHub artifact storage is full; every other step passes.
+
+## School sign-in v2 and logo (PR #45, branch `feat/school-signin-v2`)
+
+Owner's feedback: the dark glossy sign-in looked wrong. Rebuilt like the platform's own sign-in: light page tinted
+with the school's colours, a panel in the school's colours (wide screens), light card, large rounded fields and a
+56 px rounded button with an arrow. Principals upload the school logo (Website content → School logo,
+`components/admin/LogoUpload.tsx`); stored as `brand_config.logo` by `school_set_logo` (migration 058, applied with
+the owner's yes) and shown on the sign-in pages, the student details form and the website header. School pages' tab
+titles no longer carry the platform name (`app/sites/[tenantSlug]/layout.tsx`).
+
+## Custom domains (next, waits on owner setup)
+
+Cloudflare for SaaS (100 custom hostnames free, then $0.10 a month each) issues certificates for schools' domains.
+Host header override is Enterprise-only, and MilesWeb shared hosting answers only for domains added in its panel, so
+a small Cloudflare Worker must forward school domains to dronaiq.in with the original host in a signed header. Owner
+first: move dronaiq.in DNS to Cloudflare (free plan), enable Cloudflare for SaaS, and ask MilesWeb whether the app has
+a dedicated IP or answers for any host. Domain sales: ResellerClub API (sandbox available). Nothing built yet.
 
 ## PR #42 `feat/rbac-step1` (roles step 1): migration 055 APPLIED to production 17 Dec 2026
 
