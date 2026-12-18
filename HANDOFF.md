@@ -6,12 +6,10 @@ such as `claude2.md`.
 
 _Last updated: 17 Dec 2026 (evening)._
 
-## Branch `feat/link-only-auth`: no 6-digit code for sign-up and password reset (18 Dec 2026, NOT pushed)
-- Owner asked: "6-digit OTP has to go" for **reset and sign-up verification**. Both now work by the emailed link only (`/auth/callback`, token hash); the code box and the code-entry actions (`verifySignupAction`, `verifyResetCodeAction`, `schoolVerifyResetAction`) are removed. Forms show "check your email" with a resend link. Same answer whether or not the account exists, and the rate limits are unchanged.
-- Covers the main site (`app/(auth)`, `components/auth/AuthForms.tsx`) and the school-site forgot-password (`components/auth/SchoolAuth.tsx`, `app/sites/[tenantSlug]/login/actions.ts`).
-- **Owner must paste `supabase/templates/signup.html` and `reset_pass.html` into the Supabase email templates when this ships** (the new code expects emails without a code; old emails with a code just point to the same link). Until then nothing in production changes.
-- **Left as is (not named by the owner):** email-code *sign-in* (`requestLoginOtpAction`, `otp.html`, `core/notifications/email/templates/otp.ts`, Eklavya FAQ line) and `reauth.html`. Say the word to remove those too.
-- Tests: `tests/school-signin.test.ts` 20/20 (stand-in runner); `tests/unit/phase8.test.ts` cannot run in the stand-in runner (same as on main), CI must run it.
+## Branch `fix/otp-length`: emailed code is 6 to 8 digits (18 Dec 2026, local only, NOT pushed)
+- Owner correction: the 6-digit code stays (code and link, as before). The real bug: the project's email-code length is 8, so emails carried 8 digits while the forms (`maxLength 6`, `\d{6}`) and actions rejected them. Fix: `lib/auth/otp.ts` and `otp-format.ts` accept 6 to 8 digits in sign-in, sign-up and reset (main site and school sites); copy says "code", not "6-digit".
+- The link-only change (PR #48) is reverted on this branch. `prod-build` currently holds the link-only build (`6c147e5`): do not deploy it; the last good build is `9da95ad`.
+- Owner can also set Supabase "Email OTP length" to 6 (Auth settings, owner only) so emails show 6; the code works with either.
 
 ## In `main` (merged)
 

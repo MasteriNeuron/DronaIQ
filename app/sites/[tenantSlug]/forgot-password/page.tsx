@@ -16,7 +16,7 @@ export default async function SchoolForgotPage({ params }: P) {
   const t = site.tenant;
   return (
     <SchoolAuthShell css={css} logoUrl={logoUrl} name={t.name} place={[t.city, t.state].filter(Boolean).join(", ")} title="Forgot your password?"
-      lead="Enter the email you use for the school portal. We will email you a link to set a new password.">
+      lead="Enter the email you use for the school portal. We will send you a code to set a new password.">
       <SchoolForgotForm school={t.slug} base={base} />
     </SchoolAuthShell>
   );

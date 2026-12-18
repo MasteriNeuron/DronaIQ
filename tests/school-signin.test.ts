@@ -10,6 +10,7 @@ const st = vi.hoisted(() => ({
   cookies: new Map<string, { value: string; opts: Record<string, unknown> }>(),
   signedOut: 0,
   updated: null as string | null,
+  verified: [] as string[],
 }));
 
 class Redirect extends Error { constructor(public url: string) { super(`NEXT_REDIRECT:${url}`); } }
@@ -27,7 +28,7 @@ vi.mock("@/lib/supabase/server", () => ({
       getUser: async () => ({ data: { user: st.user } }),
       updateUser: async ({ password }: { password: string }) => { st.updated = password; return { error: null }; },
       resetPasswordForEmail: async () => ({ error: null }),
-      verifyOtp: async ({ token }: { token: string }) => (token === "123456" ? { error: null } : { error: { message: "bad" } }),
+      verifyOtp: async ({ token }: { token: string }) => { st.verified.push(token); return token === "123456" || token === "12345678" ? { error: null } : { error: { message: "bad" } }; },
     },
   }),
 }));
@@ -52,7 +53,7 @@ vi.mock("@/lib/tenant/store", () => ({
   },
 }));
 
-const { schoolLoginAction, schoolResetAction, schoolForgotAction } = await import("@/app/sites/[tenantSlug]/login/actions");
+const { schoolLoginAction, schoolResetAction, schoolForgotAction, schoolVerifyResetAction } = await import("@/app/sites/[tenantSlug]/login/actions");
 const form = (o: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, v); return f; };
 const redirected = async (p: Promise<unknown>) => { try { await p; return null; } catch (e) { if (e instanceof Redirect) return e.url; throw e; } };
 let n = 0;
@@ -108,13 +109,24 @@ describe("school sign-in", () => {
 describe("school password reset", () => {
   it("answers the same whether or not the email has an account", async () => {
     const r = await schoolForgotAction({}, form({ school: "green-valley", email: "nobody@example.com" }));
-    expect(r).toMatchObject({ ok: true, step: "sent" });
-    expect(r.message).not.toMatch(/6-digit|code/i);
+    expect(r).toMatchObject({ ok: true, step: "code" });
   });
 
-  it("no longer offers a typed code: the action is gone, only the emailed link resets", async () => {
-    const mod = await import("@/app/sites/[tenantSlug]/login/actions");
-    expect("schoolVerifyResetAction" in mod).toBe(false);
+  it("checks the code and stays inside the school", async () => {
+    expect(await redirected(schoolVerifyResetAction({}, form({ school: "green-valley", email: "a@example.com", code: "123456" })))).toBe("/s/green-valley/reset-password");
+    const bad = await schoolVerifyResetAction({}, form({ school: "green-valley", email: "a@example.com", code: "000000" }));
+    expect(bad.message).toMatch(/wrong or has expired/);
+  });
+
+  it("takes the 8-digit code the email carries as well as a 6-digit one, and refuses other lengths before asking the server", async () => {
+    st.verified = [];
+    expect(await redirected(schoolVerifyResetAction({}, form({ school: "green-valley", email: "a@example.com", code: "12345678" })))).toBe("/s/green-valley/reset-password");
+    expect(await redirected(schoolVerifyResetAction({}, form({ school: "green-valley", email: "a@example.com", code: "123456" })))).toBe("/s/green-valley/reset-password");
+    for (const code of ["12345", "123456789", "1234abcd"]) {
+      const r = await schoolVerifyResetAction({}, form({ school: "green-valley", email: "a@example.com", code }));
+      expect(r.ok).toBe(false);
+    }
+    expect(st.verified).toEqual(["12345678", "123456"]);
   });
 
   it("refuses a weak password and mismatched copies", async () => {

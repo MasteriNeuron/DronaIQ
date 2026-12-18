@@ -1,4 +1,5 @@
 "use server";
+import { OtpCode } from "@/lib/auth/otp";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -15,7 +16,7 @@ export interface AuthState { ok?: boolean; message?: string; step?: "code" | "se
 const perIp = createRateLimiter({ limit: 10, windowMs: 10 * 60_000 });
 const perEmail = createRateLimiter({ limit: 5, windowMs: 10 * 60_000 });
 const Email = z.email().max(254).transform((e) => e.trim().toLowerCase());
-const Code = z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code.");
+const Code = OtpCode;
 const BUSY: AuthState = { ok: false, message: "Too many attempts. Please wait a few minutes." };
 const GENERIC: AuthState = { ok: false, message: "Incorrect email or password." };
 
@@ -49,12 +50,12 @@ export async function requestLoginOtpAction(_: AuthState, f: FormData): Promise<
   const supabase = await createSupabaseServerClient();
   await supabase.auth.signInWithOtp({ email: e.data, options: { shouldCreateUser: false } });
   // Same response whether or not the account exists.
-  return { ok: true, step: "code", email: e.data, message: "If that email is registered, a 6-digit code is on its way." };
+  return { ok: true, step: "code", email: e.data, message: "If that email is registered, a code is on its way." };
 }
 
 export async function verifyLoginOtpAction(_: AuthState, f: FormData): Promise<AuthState> {
   const e = Email.safeParse(f.get("email")), c = Code.safeParse(f.get("code"));
-  if (!e.success || !c.success) return { ok: false, step: "code", email: String(f.get("email") ?? ""), message: "Enter the 6-digit code from your email." };
+  if (!e.success || !c.success) return { ok: false, step: "code", email: String(f.get("email") ?? ""), message: "Enter the code from your email." };
   if (await limited("otpv", e.data)) return { ...BUSY, step: "code", email: e.data };
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.verifyOtp({ email: e.data, token: c.data, type: "email" });
@@ -64,8 +65,8 @@ export async function verifyLoginOtpAction(_: AuthState, f: FormData): Promise<A
 
 /**
  * Sign-up: every detail is checked the way the forms on the site check them (a real name, an email whose domain takes
- * mail, a mobile number that fits its country, a school name in words). The account is then confirmed by the link in the
- * email Supabase sends (no code to type).
+ * mail, a mobile number that fits its country, a school name in words). The account is then confirmed with the 6-digit
+ * code Supabase emails (the same email also carries a link, for anyone who prefers it).
  */
 export async function signupAction(_: AuthState, f: FormData): Promise<AuthState> {
   const g = (k: string) => f.get(k);
@@ -91,27 +92,48 @@ export async function signupAction(_: AuthState, f: FormData): Promise<AuthState
   });
   if (error && !/registered|exists/i.test(error.message)) return { ok: false, message: "We could not create the account. Please try again." };
   // Same answer if the address already has an account: that person signs in instead, and nobody learns who is registered.
-  return { ok: true, step: "sent", email: email.value, message: "We emailed you a link to confirm your email." };
+  return { ok: true, step: "code", email: email.value, message: "We emailed you a code. Enter it to verify your email." };
+}
+
+export async function verifySignupAction(_: AuthState, f: FormData): Promise<AuthState> {
+  const e = Email.safeParse(f.get("email")), c = Code.safeParse(f.get("code"));
+  if (!e.success || !c.success) return { ok: false, step: "code", email: String(f.get("email") ?? ""), message: "Enter the code from your email." };
+  if (await limited("signupv", e.data)) return { ...BUSY, step: "code", email: e.data };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.verifyOtp({ email: e.data, token: c.data, type: "signup" });
+  if (error) return { ok: false, step: "code", email: e.data, message: "That code is wrong or has expired. Check the latest email, or send a new code." };
+  return routeAfterLogin("/onboarding");
 }
 
 export async function resendSignupAction(_: AuthState, f: FormData): Promise<AuthState> {
   const e = Email.safeParse(f.get("email"));
   if (!e.success) return { ok: false, message: "Start again with your email address." };
-  if (await limited("signupr", e.data)) return { ...BUSY, step: "sent", email: e.data };
+  if (await limited("signupr", e.data)) return { ...BUSY, step: "code", email: e.data };
   const supabase = await createSupabaseServerClient();
   await supabase.auth.resend({ type: "signup", email: e.data, options: { emailRedirectTo: `${authOrigin(await headers())}/auth/callback?next=/onboarding` } });
-  return { ok: true, step: "sent", email: e.data, message: "A new link is on its way. Use the latest email." };
+  return { ok: true, step: "code", email: e.data, message: "A new code is on its way. Use the latest email." };
 }
 
-/** Forgot password: a one-time link by email. The answer is the same whether or not the address has an account. */
+/** Forgot password: a 6-digit code (and a link) by email. The answer is the same whether or not the address has an account. */
 export async function forgotPasswordAction(_: AuthState, f: FormData): Promise<AuthState> {
   const e = Email.safeParse(f.get("email"));
   if (!e.success) return { ok: false, message: "Enter the email you signed up with." };
-  const sent: AuthState = { ok: true, step: "sent", email: e.data, message: "If that email has an account, a reset link is on its way." };
+  const sent: AuthState = { ok: true, step: "code", email: e.data, message: "If that email has an account, a code is on its way." };
   if (await limited("forgot", e.data)) return BUSY;
   const supabase = await createSupabaseServerClient();
   await supabase.auth.resetPasswordForEmail(e.data, { redirectTo: `${authOrigin(await headers())}/auth/callback?next=${encodeURIComponent("/reset-password")}` });
   return sent;
+}
+
+/** The reset code signs the person in for this one purpose; they then choose a new password on /reset-password. */
+export async function verifyResetCodeAction(_: AuthState, f: FormData): Promise<AuthState> {
+  const e = Email.safeParse(f.get("email")), c = Code.safeParse(f.get("code"));
+  if (!e.success || !c.success) return { ok: false, step: "code", email: String(f.get("email") ?? ""), message: "Enter the code from your email." };
+  if (await limited("forgotv", e.data)) return { ...BUSY, step: "code", email: e.data };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.verifyOtp({ email: e.data, token: c.data, type: "recovery" });
+  if (error) return { ok: false, step: "code", email: e.data, message: "That code is wrong or has expired. Request a new one." };
+  redirect("/reset-password");
 }
 
 export async function resetPasswordAction(_: AuthState, f: FormData): Promise<AuthState> {
