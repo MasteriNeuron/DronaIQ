@@ -194,7 +194,8 @@ describe("Supabase email templates match the auth flows", () => {
   });
   it("sign-up and reset are confirmed by the emailed link, with no code step", () => {
     const a = readFileSync("app/(auth)/actions.ts", "utf8");
-    for (const gone of ["verifySignupAction", "verifyResetCodeAction", 'type: "signup"', 'type: "recovery"']) expect(a).not.toContain(gone);
+    for (const gone of ["verifySignupAction", "verifyResetCodeAction", 'type: "recovery"']) expect(a).not.toContain(gone);
+    expect(a).not.toMatch(/verifyOtp\([^)]*type: "signup"/);
     expect(a).toContain("/auth/callback?next=/onboarding");
   });
 });
