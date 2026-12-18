@@ -14,11 +14,11 @@ export default async function HqTeam() {
   const me = await requirePlatformAdmin();
   const myRole = await hqRoleOf(me.id);
   const { data } = await createAdminClient().from("platform_admins").select("*").order("email");
-  const team = (data ?? []).map((r) => ({ userId: String(r.user_id), email: String(r.email), role: isHqRole(r.role) ? r.role : r.is_super === true ? "owner" : "platform_admin" }));
+  const team = (data ?? []).map((r) => ({ userId: String(r.user_id), email: String(r.email), role: isHqRole(r.role) ? r.role : r.role !== null && r.role !== undefined ? "unrecognised" : r.is_super === true ? "owner" : "platform_admin" }));
   const canManage = hqCan(myRole, "hq:admins.manage");
   return (
     <>
-      <PageHeader title="DronaIQ team" subtitle={`You are ${HQ_ROLE_LABEL[myRole]}`} />
+      <PageHeader title="DronaIQ team" subtitle={`You are ${myRole === "unrecognised" ? "without a recognised role" : HQ_ROLE_LABEL[myRole]}`} />
       <Card title={`Team (${team.length})`}>
         <ul className="divide-y divide-adm-line">
           {team.map((t) => (
@@ -28,9 +28,9 @@ export default async function HqTeam() {
                 <ActionForm action={setHqRoleAction} submitLabel="Save" resetOnSuccess={false} className="flex items-center gap-2" buttonClassName="inline-flex items-center rounded-lg border border-adm-line bg-white px-3 py-1.5 text-sm">
                   <input type="hidden" name="userId" value={t.userId} />
                   <label className="sr-only" htmlFor={`r-${t.userId}`}>Role for {t.email}</label>
-                  <select id={`r-${t.userId}`} name="role" defaultValue={t.role} className={inputCls}>{HQ_ROLES.map((r) => <option key={r} value={r}>{HQ_ROLE_LABEL[r]}</option>)}</select>
+                  <select id={`r-${t.userId}`} name="role" defaultValue={t.role === "unrecognised" ? "" : t.role} className={inputCls}>{t.role === "unrecognised" ? <option value="" disabled>Unrecognised: choose a role</option> : null}{HQ_ROLES.map((r) => <option key={r} value={r}>{HQ_ROLE_LABEL[r]}</option>)}</select>
                 </ActionForm>
-              ) : <Badge tone={t.role === "owner" ? "navy" : "neutral"}>{HQ_ROLE_LABEL[t.role as keyof typeof HQ_ROLE_LABEL]}</Badge>}
+              ) : <Badge tone={t.role === "owner" ? "navy" : "neutral"}>{t.role === "unrecognised" ? "Unrecognised" : HQ_ROLE_LABEL[t.role as keyof typeof HQ_ROLE_LABEL]}</Badge>}
             </li>
           ))}
         </ul>

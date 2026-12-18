@@ -35,8 +35,14 @@ export const HQ_MATRIX: Readonly<Record<HqRole, readonly HqPermission[]>> = {
 };
 
 export const isHqRole = (v: unknown): v is HqRole => typeof v === "string" && (HQ_ROLES as readonly string[]).includes(v);
-/** Unknown or missing roles (a row from before migration 061) get the platform-admin set, which is what they had. */
-export const hqCan = (role: string | null | undefined, p: HqPermission) => HQ_MATRIX[isHqRole(role) ? role : "platform_admin"].includes(p);
+/**
+ * A role that is absent (null or undefined: a row from before migration 061) gets the platform-admin set, which is what
+ * it had. A role that is present but not one of ours (a typo, a role from a later version) gets nothing: fail closed.
+ */
+export const hqCan = (role: string | null | undefined, p: HqPermission) => {
+  if (role === null || role === undefined) return HQ_MATRIX.platform_admin.includes(p);
+  return isHqRole(role) && HQ_MATRIX[role].includes(p);
+};
 
 /** Only the owner manages HQ staff, and nobody changes their own HQ role. */
 export function mayChangeHqRole(actor: { userId: string; role: string }, target: { userId: string }, next: string): { ok: true } | { ok: false; message: string } {

@@ -37,17 +37,20 @@ export async function requirePlatformAdminApi(): Promise<HqUser> {
  * The HQ person's role (migration 061: platform_admins.role). Before that column exists the existing super admin counts
  * as the owner and everyone else as a platform admin, which is exactly what they could do until now.
  */
-export async function hqRoleOf(userId: string): Promise<HqRole> {
+export async function hqRoleOf(userId: string): Promise<HqRole | "unrecognised"> {
   const { data } = await createAdminClient().from("platform_admins").select("*").eq("user_id", userId).maybeSingle();
   const row = (data ?? {}) as { role?: unknown; is_super?: unknown };
-  return isHqRole(row.role) ? row.role : row.is_super === true ? "owner" : "platform_admin";
+  if (isHqRole(row.role)) return row.role;
+  // A role value we do not know is refused outright, even for a super admin: only a missing role takes the legacy default.
+  if (row.role !== null && row.role !== undefined) return "unrecognised";
+  return row.is_super === true ? "owner" : "platform_admin";
 }
 
 /** Gate for an HQ page or action that needs one HQ permission (lib/authz/org.ts). Anyone else gets the same 404. */
 export async function requireHqPermission(permission: HqPermission): Promise<HqUser & { role: HqRole }> {
   const u = await requirePlatformAdmin();
   const role = await hqRoleOf(u.id);
-  if (!hqCan(role, permission)) notFound();
+  if (!isHqRole(role) || !hqCan(role, permission)) notFound();
   return { ...u, role };
 }
 
@@ -55,6 +58,6 @@ export async function requireHqPermission(permission: HqPermission): Promise<HqU
 export async function requireHqPermissionApi(permission: HqPermission): Promise<HqUser & { role: HqRole }> {
   const u = await requirePlatformAdminApi();
   const role = await hqRoleOf(u.id);
-  if (!hqCan(role, permission)) throw new ApiError(404, "not_found");
+  if (!isHqRole(role) || !hqCan(role, permission)) throw new ApiError(404, "not_found");
   return { ...u, role };
 }

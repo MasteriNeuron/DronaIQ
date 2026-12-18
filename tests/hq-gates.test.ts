@@ -64,8 +64,18 @@ describe("HQ gates", () => {
   });
 
   it("a row from before migration 061 (no role) keeps the platform-admin set and nothing more", () => {
+    // A role that is present but unknown (typo, later version) gets nothing; only an absent role takes the legacy default.
+    for (const bad of ["billng", "OWNER", "", " owner", "superuser", "unrecognised"]) for (const p of ["hq:schools.read", "hq:billing.read", "hq:site.edit", "hq:admins.manage"] as const) expect(hqCan(bad, p), `${JSON.stringify(bad)} ${p}`).toBe(false);
     expect(hqCan(null, "hq:billing.manage")).toBe(false);
     expect(hqCan(undefined, "hq:schools.manage")).toBe(true);
     expect(hqCan("garbage", "hq:admins.manage")).toBe(false);
+  });
+});
+
+describe("hqRoleOf refuses a role value it does not know", () => {
+  it("never turns an unknown role into owner or platform admin, even for a super admin row", () => {
+    const src = readFileSync("lib/hq/server.ts", "utf8");
+    expect(src).toMatch(/row\.role !== null && row\.role !== undefined\) return "unrecognised"/);
+    expect(src.match(/!isHqRole\(role\) \|\| !hqCan\(role, permission\)/g)?.length).toBe(2);
   });
 });

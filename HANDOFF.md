@@ -6,6 +6,9 @@ such as `claude2.md`.
 
 _Last updated: 17 Dec 2026 (night)._
 
+## PR #47 re-audit follow-up (18 Dec 2026)
+- Real CI on `e0592cd` failed 4 tests that still expected the old HQ gate; assertions updated. An HQ role that is present but unknown is now refused (`hqCan`, `hqRoleOf` return "unrecognised"); only an absent role takes the legacy platform-admin default. Still open: rehearse 061 and 062 on a production-schema copy; RLS honours extra roles school-wide by base role.
+
 ## Branch `feat/authz-v2`: identity, authorization and governance (steps 2-6), NOT merged, migrations 061 and 062 NOT applied
 
 Plan and audit: `docs/architecture/authz-v2.md`. One decision engine for every surface; nothing a user had before changes.
