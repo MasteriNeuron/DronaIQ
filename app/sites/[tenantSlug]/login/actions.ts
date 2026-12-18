@@ -1,4 +1,5 @@
 "use server";
+import { OtpCode } from "@/lib/auth/otp";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -22,7 +23,7 @@ const perIp = createRateLimiter({ limit: 10, windowMs: 10 * 60_000 });
 const perEmail = createRateLimiter({ limit: 5, windowMs: 10 * 60_000 });
 const Email = z.email().max(254).transform((e) => e.trim().toLowerCase());
 const Slug = z.string().regex(/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/);
-const Code = z.string().trim().regex(/^\d{6}$/);
+const Code = OtpCode;
 const BUSY: AuthState = { ok: false, message: "Too many attempts. Please wait a few minutes." };
 const GENERIC: AuthState = { ok: false, message: "Incorrect email or password." };
 
@@ -72,13 +73,13 @@ export async function schoolForgotAction(_: AuthState, f: FormData): Promise<Aut
   if (await limited("sforgot", e.data)) return BUSY;
   const supabase = await createSupabaseServerClient();
   await supabase.auth.resetPasswordForEmail(e.data, { redirectTo: `${authOrigin(await headers())}/auth/callback?next=${encodeURIComponent(`/s/${school.slug}/reset-password`)}` });
-  return { ok: true, step: "code", email: e.data, message: "If that email has an account, a 6-digit code is on its way." };
+  return { ok: true, step: "code", email: e.data, message: "If that email has an account, a code is on its way." };
 }
 
 export async function schoolVerifyResetAction(_: AuthState, f: FormData): Promise<AuthState> {
   const school = await schoolFrom(f);
   const e = Email.safeParse(f.get("email")), c = Code.safeParse(f.get("code"));
-  if (!school || !e.success || !c.success) return { ok: false, step: "code", email: String(f.get("email") ?? ""), message: "Enter the 6-digit code from your email." };
+  if (!school || !e.success || !c.success) return { ok: false, step: "code", email: String(f.get("email") ?? ""), message: "Enter the code from your email." };
   if (await limited("sforgotv", e.data)) return { ...BUSY, step: "code", email: e.data };
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.verifyOtp({ email: e.data, token: c.data, type: "recovery" });

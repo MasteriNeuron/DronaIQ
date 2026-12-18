@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useId, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+import { OTP_INPUT_PATTERN } from "@/lib/auth/otp-format";
 import { ArrowRight, Eye, EyeOff, KeyRound, Lock, Mail, TriangleAlert } from "lucide-react";
 import type { AuthState } from "@/app/(auth)/actions";
 import { schoolForgotAction, schoolLoginAction, schoolResetAction, schoolVerifyResetAction } from "@/app/sites/[tenantSlug]/login/actions";
@@ -110,8 +111,8 @@ function CodeField({ email }: { email: string }) {
   const id = useId();
   return (
     <div className={s.field}>
-      <label htmlFor={id}>6-digit code</label>
-      <div className={s.box}><KeyRound aria-hidden className={s.ico} /><input id={id} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required /></div>
+      <label htmlFor={id}>Code from your email</label>
+      <div className={s.box}><KeyRound aria-hidden className={s.ico} /><input id={id} name="code" inputMode="numeric" autoComplete="one-time-code" pattern={OTP_INPUT_PATTERN} minLength={6} maxLength={8} required /></div>
       <p className={s.hint}>Sent to {email}. It expires in one hour.</p>
     </div>
   );

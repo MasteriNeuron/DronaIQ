@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useId, useState, type ComponentType, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+import { OTP_INPUT_PATTERN } from "@/lib/auth/otp-format";
 import Link from "next/link";
 import { ArrowRight, Building2, Eye, EyeOff, Lock, Mail, MailCheck, TriangleAlert, User, KeyRound, type LucideProps } from "lucide-react";
 import {
@@ -104,7 +105,7 @@ function CodeForm({ action, email, next, label }: { action: (p: AuthState, f: Fo
     <form action={run} className="space-y-4">
       <input type="hidden" name="email" value={email} />
       {next ? <input type="hidden" name="next" value={next} /> : null}
-      <Field label="6-digit code" icon={KeyRound} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required hint={`Sent to ${email}`} />
+      <Field label="Code from your email" icon={KeyRound} name="code" inputMode="numeric" autoComplete="one-time-code" pattern={OTP_INPUT_PATTERN} minLength={6} maxLength={8} required hint={`Sent to ${email}`} />
       <Msg s={s} />
       <Submit>{label}</Submit>
     </form>
@@ -163,7 +164,7 @@ export function LoginPanel({ next }: { next?: string }) {
         <form action={runOtp} className="space-y-4">
           <Field label="Work email" icon={Mail} name="email" type="email" required autoComplete="email" placeholder="you@school.edu.in" />
           <Msg s={otp} />
-          <Submit>Email me a 6-digit code</Submit>
+          <Submit>Email me a code</Submit>
         </form>
       )}
     </div>
@@ -188,7 +189,7 @@ function CodeStep({ title, email, children }: { title: string; email: string; ch
       <div className="space-y-2 text-sm text-dq-navy/75">
         <span className="grid h-12 w-12 place-items-center rounded-full bg-dq-green-soft text-dq-green"><MailCheck className="h-6 w-6" /></span>
         <p className="text-lg font-bold text-dq-navy">{title}</p>
-        <p>We sent a 6-digit code to <strong className="text-dq-navy">{email}</strong>. It expires in 10 minutes.</p>
+        <p>We sent a code to <strong className="text-dq-navy">{email}</strong>. It expires in 10 minutes.</p>
       </div>
       {children}
     </div>
