@@ -1,0 +1,3 @@
+module.exports=[336146,a=>{"use strict";var b=a.i(187924),c=a.i(572131);a.s(["Reveal",0,function({children:a,delay:d,as:e="div",className:f="",early:g=!1}){let h=(0,c.useRef)(null),[i,j]=(0,c.useState)(!1);return(0,c.useEffect)(()=>{let a=h.current;if(!a)return;let b=new IntersectionObserver(([a])=>{a?.isIntersecting&&(j(!0),b.disconnect())},g?{threshold:0,rootMargin:"0px 0px 15% 0px"}:{threshold:.12,rootMargin:"0px 0px -6% 0px"});return b.observe(a),()=>b.disconnect()},[g]),(0,b.jsx)(e,{ref:h,"data-visible":i?"true":"false",className:`dq-reveal ${d?`dq-delay-${d}`:""} ${f}`,children:a})}])}];
+
+//# sourceMappingURL=components_marketing_Reveal_tsx_1-px8r6fkvudt._.js.map

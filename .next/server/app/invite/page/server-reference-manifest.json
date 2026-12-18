@@ -1,0 +1,15 @@
+{
+  "node": {
+    "60b812daf46949546a7182287bb96075fab5d045ad": {
+      "workers": {
+        "app/invite/page": {
+          "moduleId": 82327,
+          "async": false
+        }
+      },
+      "exportedName": "acceptInviteAction",
+      "filename": "app/invite/actions.ts"
+    }
+  },
+  "edge": {}
+}

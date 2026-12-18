@@ -1,0 +1,3 @@
+module.exports=[982463,a=>{"use strict";var b=a.i(187924),c=a.i(393996);a.s(["PrintInvoiceButton",0,function(){return(0,b.jsx)("button",{type:"button",onClick:()=>window.print(),className:`${c.default.printButton} rounded-lg bg-blue-900 px-4 py-2 text-sm font-semibold text-white`,children:"Print invoice"})}])},393996,a=>{a.v({money:"-ME61G_money",printButton:"-ME61G_printButton",sheet:"-ME61G_sheet"})}];
+
+//# sourceMappingURL=app_portal_principal_billing_invoices_%5Bid%5D_0cyazx_-6ts8_._.js.map

@@ -1,0 +1,3 @@
+{
+  "/api/integrations/adms/[tenantSlug]/devicecmd/route": "app/api/integrations/adms/[tenantSlug]/devicecmd/route.js"
+}

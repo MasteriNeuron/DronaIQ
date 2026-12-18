@@ -1,0 +1,3 @@
+{
+  "/api/v1/attendance/sections/[sectionId]/daily/route": "app/api/v1/attendance/sections/[sectionId]/daily/route.js"
+}

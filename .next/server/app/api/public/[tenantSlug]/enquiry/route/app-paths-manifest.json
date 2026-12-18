@@ -1,0 +1,3 @@
+{
+  "/api/public/[tenantSlug]/enquiry/route": "app/api/public/[tenantSlug]/enquiry/route.js"
+}

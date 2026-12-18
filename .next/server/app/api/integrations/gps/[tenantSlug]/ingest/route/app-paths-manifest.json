@@ -1,0 +1,3 @@
+{
+  "/api/integrations/gps/[tenantSlug]/ingest/route": "app/api/integrations/gps/[tenantSlug]/ingest/route.js"
+}

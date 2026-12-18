@@ -1,0 +1,3 @@
+{
+  "/api/integrations/tally/sync/route": "app/api/integrations/tally/sync/route.js"
+}

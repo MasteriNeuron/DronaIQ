@@ -1,0 +1,3 @@
+module.exports=[945513,a=>{"use strict";var b=a.i(187924);a.s(["default",0,function({retry:a}){return(0,b.jsxs)("div",{role:"alert",className:"rounded-xl border border-amber-300 bg-white p-6 shadow-sm",children:[(0,b.jsx)("h1",{className:"text-xl font-semibold text-adm-navy",children:"This page could not load"}),(0,b.jsx)("p",{className:"mt-2 text-sm text-adm-mute",children:"Your data is safe. This is usually a short network problem. Try again, or open another page from the menu."}),(0,b.jsx)("button",{type:"button",onClick:()=>a(),className:"mt-4 rounded-lg bg-adm-navy px-4 py-2 text-sm font-medium text-white hover:bg-adm-navy-2",children:"Try again"})]})}])}];
+
+//# sourceMappingURL=app_admin_%28console%29_error_tsx_1xis-rivy5c0m._.js.map

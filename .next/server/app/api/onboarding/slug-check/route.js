@@ -1,0 +1,13 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/onboarding/slug-check/route.js")
+R.c("server/chunks/[root-of-the-server]__09j5jf824xq1_._.js")
+R.c("server/chunks/node_modules_next_dist_11hka1g78n6g5._.js")
+R.c("server/chunks/node_modules_next_1zdbrneapig6o._.js")
+R.c("server/chunks/_172bee7p1vqzx._.js")
+R.c("server/chunks/_04-so93xcja0a._.js")
+R.c("server/chunks/lib_supabase_admin_ts_055kwkt4o-eiv._.js")
+R.c("server/chunks/[root-of-the-server]__15bjnu5yieigz._.js")
+R.c("server/chunks/node_modules_next_dist_0ku_biribeqcf._.js")
+R.c("server/chunks/node_modules_next_1_14bcs2pb4w8._.js")
+R.c("server/chunks/_next-internal_server_app_api_onboarding_slug-check_route_actions_13eckstq4f7qc.js")
+R.m(947045)
+module.exports=R.m(947045).exports

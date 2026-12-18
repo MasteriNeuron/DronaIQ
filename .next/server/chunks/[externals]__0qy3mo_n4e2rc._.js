@@ -1,0 +1,3 @@
+module.exports=[449719,(e,r,t)=>{r.exports=e.x("assert",()=>require("assert"))},500874,(e,r,t)=>{r.exports=e.x("buffer",()=>require("buffer"))},921517,(e,r,t)=>{r.exports=e.x("http",()=>require("http"))},524836,(e,r,t)=>{r.exports=e.x("https",()=>require("https"))},504446,(e,r,t)=>{r.exports=e.x("net",()=>require("net"))},446786,(e,r,t)=>{r.exports=e.x("os",()=>require("os"))},688947,(e,r,t)=>{r.exports=e.x("stream",()=>require("stream"))},755004,(e,r,t)=>{r.exports=e.x("tls",()=>require("tls"))},870722,(e,r,t)=>{r.exports=e.x("tty",()=>require("tty"))},792509,(e,r,t)=>{r.exports=e.x("url",()=>require("url"))},224361,(e,r,t)=>{r.exports=e.x("util",()=>require("util"))}];
+
+//# sourceMappingURL=%5Bexternals%5D__0qy3mo_n4e2rc._.js.map

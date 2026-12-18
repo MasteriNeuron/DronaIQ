@@ -1,0 +1,3 @@
+{
+  "/sites/[tenantSlug]/sitemap.xml/route": "app/sites/[tenantSlug]/sitemap.xml/route.js"
+}

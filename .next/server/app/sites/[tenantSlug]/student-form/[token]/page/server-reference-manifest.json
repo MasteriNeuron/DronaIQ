@@ -1,0 +1,15 @@
+{
+  "node": {
+    "60289f7935bba7162fbbbab0ec5b092b3e65398db7": {
+      "workers": {
+        "app/sites/[tenantSlug]/student-form/[token]/page": {
+          "moduleId": 714635,
+          "async": false
+        }
+      },
+      "exportedName": "submitStudentDetailsAction",
+      "filename": "app/sites/[tenantSlug]/student-form/[token]/actions.ts"
+    }
+  },
+  "edge": {}
+}

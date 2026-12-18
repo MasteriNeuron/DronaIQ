@@ -1,0 +1,6 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+
+Sitemap: https://dronaiq.in/sitemap.xml

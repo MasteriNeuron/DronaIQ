@@ -1,0 +1,3 @@
+{
+  "/api/v1/bulk-import/jobs/[id]/route": "app/api/v1/bulk-import/jobs/[id]/route.js"
+}

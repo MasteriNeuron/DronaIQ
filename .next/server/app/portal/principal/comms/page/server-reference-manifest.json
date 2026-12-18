@@ -1,0 +1,15 @@
+{
+  "node": {
+    "00628a206a71bf73ea2bb8a502812208a977d93ea1": {
+      "workers": {
+        "app/portal/principal/comms/page": {
+          "moduleId": 745746,
+          "async": false
+        }
+      },
+      "exportedName": "signOutAllAction",
+      "filename": "app/(auth)/actions.ts"
+    }
+  },
+  "edge": {}
+}

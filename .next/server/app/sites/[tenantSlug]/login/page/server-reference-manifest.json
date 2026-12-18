@@ -1,0 +1,45 @@
+{
+  "node": {
+    "60a15a11b90313c7330587e478257946d4a9ddd3e4": {
+      "workers": {
+        "app/sites/[tenantSlug]/login/page": {
+          "moduleId": 570865,
+          "async": false
+        }
+      },
+      "exportedName": "schoolForgotAction",
+      "filename": "app/sites/[tenantSlug]/login/actions.ts"
+    },
+    "608798a9bb4d408fb924d2f676b536934ff4f178e6": {
+      "workers": {
+        "app/sites/[tenantSlug]/login/page": {
+          "moduleId": 570865,
+          "async": false
+        }
+      },
+      "exportedName": "schoolLoginAction",
+      "filename": "app/sites/[tenantSlug]/login/actions.ts"
+    },
+    "600b99578404aed72571eac64754d47593faffb12b": {
+      "workers": {
+        "app/sites/[tenantSlug]/login/page": {
+          "moduleId": 570865,
+          "async": false
+        }
+      },
+      "exportedName": "schoolResetAction",
+      "filename": "app/sites/[tenantSlug]/login/actions.ts"
+    },
+    "608d0ebd861ca549959400bfa78668a4de915f649c": {
+      "workers": {
+        "app/sites/[tenantSlug]/login/page": {
+          "moduleId": 570865,
+          "async": false
+        }
+      },
+      "exportedName": "schoolVerifyResetAction",
+      "filename": "app/sites/[tenantSlug]/login/actions.ts"
+    }
+  },
+  "edge": {}
+}

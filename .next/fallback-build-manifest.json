@@ -1,0 +1,15 @@
+{
+  "pages": {
+    "/_app": []
+  },
+  "devFiles": [],
+  "polyfillFiles": [],
+  "lowPriorityFiles": [
+    "static/IsUpYPcM0o-RyeJC-Xber/_buildManifest.js",
+    "static/IsUpYPcM0o-RyeJC-Xber/_ssgManifest.js",
+    "static/IsUpYPcM0o-RyeJC-Xber/_clientMiddlewareManifest.js"
+  ],
+  "rootMainFiles": [],
+  "rootMainFilesTree": {},
+  "pagesChunkGroupBootstrapParams": {}
+}

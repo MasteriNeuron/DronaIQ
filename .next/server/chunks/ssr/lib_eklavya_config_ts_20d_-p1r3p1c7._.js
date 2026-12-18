@@ -1,0 +1,3 @@
+module.exports=[547072,a=>{"use strict";let b=["Open","In Progress","Awaiting Customer","Resolved","Closed"];a.s(["m",0,{pricing:"Plans and pricing",demo:"Book a demo",features:"Features and plugins",setup:"Setting up my school",billing:"Billing or payment",login:"Login or account",technical:"Technical problem",feedback:"Suggestion or feedback",general:"General question",human:"Talk to a person"},"A",0,"Eklavya","d",0,"support@dronaiq.in","x",0,b,"$",0,a=>"string"==typeof a&&b.includes(a)])}];
+
+//# sourceMappingURL=lib_eklavya_config_ts_20d_-p1r3p1c7._.js.map

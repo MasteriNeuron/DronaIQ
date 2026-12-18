@@ -1,0 +1,25 @@
+{
+  "node": {
+    "608103340fefe8ccff9e3f5cd509beecd125cdd069": {
+      "workers": {
+        "app/admin/login/page": {
+          "moduleId": 797857,
+          "async": false
+        }
+      },
+      "exportedName": "magicLinkAction",
+      "filename": "app/admin/login/actions.ts"
+    },
+    "60be1f07209701e71591494105a6f7fdae0dde50e9": {
+      "workers": {
+        "app/admin/login/page": {
+          "moduleId": 797857,
+          "async": false
+        }
+      },
+      "exportedName": "signInAction",
+      "filename": "app/admin/login/actions.ts"
+    }
+  },
+  "edge": {}
+}

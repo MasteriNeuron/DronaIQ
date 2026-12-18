@@ -1,0 +1,3 @@
+{
+  "/api/integrations/adms/[tenantSlug]/cdata/route": "app/api/integrations/adms/[tenantSlug]/cdata/route.js"
+}

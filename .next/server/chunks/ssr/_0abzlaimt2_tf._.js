@@ -1,0 +1,3 @@
+module.exports=[278933,a=>{"use strict";var b=a.i(187924),c=a.i(572131),d=a.i(673589);a.s(["MockAdmin",0,function({data:a,tab:e}){return(0,c.useState)(()=>{}),(0,b.jsx)(d.AiraAdminConsole,{schoolName:"Drona Public School",initialTab:e})}])},216524,a=>{a.v(b=>Promise.all(["server/chunks/ssr/lib_aira_engine_ts_0g5ptsuu27-fy._.js","server/chunks/ssr/components_aira_AiraPanel_tsx_0b_aj38r3hcja._.js"].map(b=>a.l(b))).then(()=>b(125806)))}];
+
+//# sourceMappingURL=_0abzlaimt2_tf._.js.map

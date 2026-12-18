@@ -1,0 +1,3 @@
+{
+  "/api/cron/certificate-expiry/route": "app/api/cron/certificate-expiry/route.js"
+}

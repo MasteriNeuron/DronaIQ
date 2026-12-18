@@ -1,0 +1,3 @@
+{
+  "/api/integrations/adms/[tenantSlug]/getrequest/route": "app/api/integrations/adms/[tenantSlug]/getrequest/route.js"
+}

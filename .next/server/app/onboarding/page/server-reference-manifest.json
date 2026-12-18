@@ -1,0 +1,15 @@
+{
+  "node": {
+    "60b4fd04a5a6db64bc2698f8980967c6bcc895b7d5": {
+      "workers": {
+        "app/onboarding/page": {
+          "moduleId": 187210,
+          "async": false
+        }
+      },
+      "exportedName": "createSchoolAction",
+      "filename": "app/onboarding/actions.ts"
+    }
+  },
+  "edge": {}
+}

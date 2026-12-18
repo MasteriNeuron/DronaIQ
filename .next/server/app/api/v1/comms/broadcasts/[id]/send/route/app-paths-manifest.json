@@ -1,0 +1,3 @@
+{
+  "/api/v1/comms/broadcasts/[id]/send/route": "app/api/v1/comms/broadcasts/[id]/send/route.js"
+}

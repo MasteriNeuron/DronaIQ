@@ -1,0 +1,3 @@
+module.exports=[406168,e=>{"use strict";e.s(["A",0,500,"D",0,1e4,"h",0,"WhatsApp is metered at 1.25x Meta's INR Cloud API rates through a prepaid wallet. Messages are paid for before they are sent, so there are no surprise bills and the balance can never go negative. Parent AI replies on WhatsApp are metered the same way; in-app use is unlimited.","g",0,50,"o",0,6,"Q",0,"Already paid your current website or ERP vendor for the year? Show us the invoice and we credit the months you have prepaid, up to 6 months, so you don't pay twice while you switch. Subject to invoice verification."])}];
+
+//# sourceMappingURL=lib_pricing_config_ts_1d5p5e1mcrzz0._.js.map

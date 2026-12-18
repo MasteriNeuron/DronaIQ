@@ -1,0 +1,1 @@
+.hiHyxG_panel{opacity:0;transition:opacity .15s,transform .15s;transform:translateY(-4px)}.hiHyxG_panelOpen{opacity:1;transform:translateY(0)}.hiHyxG_chevron{transition:transform .16s}.hiHyxG_chevronOpen{transform:rotate(180deg)}@media (prefers-reduced-motion:reduce){.hiHyxG_panel,.hiHyxG_chevron{transition:none}.hiHyxG_panel{transform:none}}

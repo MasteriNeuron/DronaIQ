@@ -1,0 +1,3 @@
+{
+  "/sites/[tenantSlug]/robots.txt/route": "app/sites/[tenantSlug]/robots.txt/route.js"
+}

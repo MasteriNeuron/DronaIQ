@@ -1,0 +1,26 @@
+{
+  "pages": {},
+  "app": {
+    "[project]/app/portal/parent/transport/page": [
+      "static/media/Inter-s.p.0gsaq8ukbf34m.woff2",
+      "static/media/Poppins_400-s.p.26axoheojcvao.woff2",
+      "static/media/Poppins_500-s.p.01tiwsu2c6vk3.woff2",
+      "static/media/Poppins_600-s.p.14nztc_w4mkh_.woff2",
+      "static/media/Poppins_700-s.p.3raw8inii9jva.woff2",
+      "static/media/Poppins_800-s.p.3qrzxqg0i1y27.woff2",
+      "static/media/Manrope-s.p.1p_a2k8qd5zhp.woff2",
+      "static/media/Cormorant_500-s.p.1ua6lqq3rsqyo.woff2",
+      "static/media/Cormorant_600-s.p.2k7r9iymu8ux8.woff2",
+      "static/media/Cormorant_500_italic-s.p.0p-d800d619j9.woff2",
+      "static/media/Cormorant_600_italic-s.p.36f5qh6i-as_c.woff2",
+      "static/media/NotoSerifDevanagari_500-s.p.2v0j72ap_qjyf.woff2",
+      "static/media/NotoSerifDevanagari_600-s.p.3uufs7rg33v-x.woff2",
+      "static/media/NotoSansDevanagari_400-s.p.0fii10556k5p5.woff2",
+      "static/media/NotoSansDevanagari_600-s.p.2thc-msd355t9.woff2",
+      "static/media/NotoSansDevanagari_700-s.p.3pt979g6h8o-2.woff2",
+      "static/media/Fraunces-s.p.1v4l5w6-86t-v.woff2"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pagesUsingSizeAdjust": false
+}
