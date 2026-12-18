@@ -263,8 +263,8 @@ describe("platform subscription billing routes", () => {
     }
     for (const w of ["billing/checkout/order/route.ts", "billing/checkout/verify/route.ts", "billing/subscription/cancel/route.ts"]) expect(billing.find((r) => r.rel === w)!.src, w).toMatch(/"billing:manage"/);
   });
-  it("keeps the platform HQ route behind the platform-admin check and nothing else", () => {
-    for (const rel of PLATFORM) { const r = routes.find((x) => x.rel === rel)!; expect(r.src, rel).toMatch(/await requirePlatformAdminApi\(\)/); expect(r.src, rel).not.toMatch(/tenant_memberships|x-tenant-id/); }
+  it("keeps the platform HQ route behind a named HQ permission and nothing else", () => {
+    for (const rel of PLATFORM) { const r = routes.find((x) => x.rel === rel)!; expect(r.src, rel).toMatch(/await requireHqPermissionApi\("hq:[a-z_.]+"\)/); expect(r.src, rel).not.toMatch(/tenant_memberships|x-tenant-id/); }
   });
   it("is for the principal and super admin only", () => {
     for (const p of ["billing:read", "billing:manage"] as const) expect(ROLES.filter((r) => can(r, p)).sort(), p).toEqual(["principal", "super_admin"]);

@@ -114,9 +114,10 @@ describe("temporary access", () => {
 });
 
 describe("approvals: separation of duties", () => {
+  let seq = 0; // each fixture request is distinct: an identical pending request is refused (migration 062)
   const open = async (requester: string, subjectUser: string | null = null, kind = "leave") =>
-    (await q<{ id: string }>(`insert into public.approval_requests (tenant_id, kind, subject_type, subject_user_id, title, requested_by)
-      values ($1, $2, 'staff_leave_request', $3, 'Leave for two days', $4) returning id`, [TA, kind, subjectUser, requester]))[0]!.id;
+    (await q<{ id: string }>(`insert into public.approval_requests (tenant_id, kind, subject_type, subject_user_id, title, requested_by, payload)
+      values ($1, $2, 'staff_leave_request', $3, 'Leave for two days', $4, jsonb_build_object('fixture', $5::int)) returning id`, [TA, kind, subjectUser, requester, ++seq]))[0]!.id;
   const decide = (id: string, actor: string, tenant = TA) => q(`select public.approval_decide($1, $2, $3, 'approved', 'ok')`, [tenant, id, actor]);
 
   it("the requester, the person it is about, a stranger and another school can never decide", async () => {

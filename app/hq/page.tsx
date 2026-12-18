@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Card, PageHeader, Stat } from "@/components/admin/ui";
 import Link from "next/link";
-import { requirePlatformAdmin } from "@/lib/hq/server";
+import { requireHqPermission } from "@/lib/hq/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Overview · Founder HQ", robots: { index: false, follow: false } };
 
 export default async function HqOverview() {
-  await requirePlatformAdmin();
+  await requireHqPermission("hq:schools.read");
   const { data } = await createAdminClient().rpc("hq_overview");
   const o = (data ?? {}) as { trial?: number; active?: number; suspended?: number; students?: number; active_school_students?: number };
   return (

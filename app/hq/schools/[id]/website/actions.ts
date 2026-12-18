@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requirePlatformAdmin } from "@/lib/hq/server";
+import { requireHqPermission } from "@/lib/hq/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BLOCK_TYPES, blockSchemas, type BlockType } from "@/lib/site/blocks";
 import { forgetSite } from "@/lib/site/memo";
@@ -18,7 +18,7 @@ function where(path: (string | number | symbol)[]): string {
 
 /** Saves one section of a school's site. The content must match the block's schema exactly (lib/site/blocks.ts). */
 export async function saveSectionAction(_: FormState, f: FormData): Promise<FormState> {
-  const admin = await requirePlatformAdmin();
+  const admin = await requireHqPermission("hq:site.edit");
   const base = z.object({ tenantId: Id, blockType: z.enum(BLOCK_TYPES as [BlockType, ...BlockType[]]), enabled: z.enum(["true", "false"]) })
     .safeParse({ tenantId: f.get("tenantId"), blockType: f.get("blockType"), enabled: f.get("enabled") });
   if (!base.success) return fail("Invalid request.");
@@ -51,7 +51,7 @@ const mediaArgs = (f: FormData) => ({
 
 /** Records a photo the team has just uploaded (the browser uploads it straight to storage with a short-lived link). */
 export async function addMediaAction(_: FormState, f: FormData): Promise<FormState> {
-  const admin = await requirePlatformAdmin();
+  const admin = await requireHqPermission("hq:site.edit");
   const p = z.object({ tenantId: Id, key: z.string().max(300) }).and(MediaFields).safeParse({ tenantId: f.get("tenantId"), key: f.get("key"), ...mediaArgs(f) });
   if (!p.success) return fail("Check the photo details.");
   if (!p.data.key.startsWith(`tenants/${p.data.tenantId}/public/`) || /(^|\/)\.\.(\/|$)|\/\//.test(p.data.key)) return fail("Upload the photo again.");
@@ -67,7 +67,7 @@ export async function addMediaAction(_: FormState, f: FormData): Promise<FormSta
 }
 
 export async function updateMediaAction(_: FormState, f: FormData): Promise<FormState> {
-  const admin = await requirePlatformAdmin();
+  const admin = await requireHqPermission("hq:site.edit");
   const p = z.object({ tenantId: Id, id: Id, sort: z.coerce.number().int().min(0).max(100000) }).and(MediaFields)
     .safeParse({ tenantId: f.get("tenantId"), id: f.get("id"), sort: f.get("sort") ?? 0, ...mediaArgs(f) });
   if (!p.success) return fail("Check the photo details.");
@@ -83,7 +83,7 @@ export async function updateMediaAction(_: FormState, f: FormData): Promise<Form
 }
 
 export async function deleteMediaAction(_: FormState, f: FormData): Promise<FormState> {
-  const admin = await requirePlatformAdmin();
+  const admin = await requireHqPermission("hq:site.edit");
   const p = z.object({ tenantId: Id, id: Id }).safeParse({ tenantId: f.get("tenantId"), id: f.get("id") });
   if (!p.success) return fail("Invalid request.");
   const { error } = await createAdminClient().rpc("hq_delete_media", { p_actor: admin.id, p_tenant_id: p.data.tenantId, p_id: p.data.id });

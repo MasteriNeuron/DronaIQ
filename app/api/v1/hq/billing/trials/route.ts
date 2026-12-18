@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ApiError, errorResponse, json, readJson, isSameOriginWrite } from "@/lib/api/errors";
-import { requirePlatformAdminApi } from "@/lib/hq/server";
+import { requireHqPermissionApi } from "@/lib/hq/server";
 import { call } from "@/lib/db/rpc";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -11,7 +11,7 @@ const trialInput = z.object({
 
 export async function POST(req: Request): Promise<Response> {
   try {
-    const actor = await requirePlatformAdminApi();
+    const actor = await requireHqPermissionApi("hq:billing.manage");
     if (!isSameOriginWrite(req.headers)) throw new ApiError(403, "forbidden");
     const input = trialInput.parse(await readJson(req));
     const trial = await call(createAdminClient(), "billing_create_trial", {

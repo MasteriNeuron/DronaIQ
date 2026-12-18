@@ -88,3 +88,26 @@ The app tolerates the tables being absent (empty extra roles, grants and request
   helpers is follow-up work, module by module.
 - Group and HQ roles are read-only into schools by default; any write into a school still needs a school membership.
 - Grant expiry is enforced by the decision (`expires_at > now()`), and a sweep marks expired grants for the audit trail.
+
+## 5. Remediation after the independent audit (migration 062)
+
+Audit verdict on the first version of this branch: do not merge (2 high, 7 medium). Each finding and its fix:
+
+| Id | Finding | Fix | Evidence |
+|---|---|---|---|
+| H1 | HQ roles were labels; four files used the permission check | every HQ page, action and route names an `hq:` permission | `tests/hq-gates.test.ts` |
+| H2 | scoped grants and pinned roles passed route checks school-wide | refused in service, ignored by loader, forbidden by constraints, UI notice | `tests/authz-load.test.ts`, `tests/authz-workflows.test.ts`, AUD-TEN-5 |
+| M1 | separation-of-duties triggers covered UPDATE only | INSERT and UPDATE, approver validated, frozen after decision, payroll order enforced | AUD-SOD-1..5 |
+| M2 | scope loader failed open | `membership_scopes` read throws | `tests/authz-load.test.ts` |
+| M3 | `approval_decide` trusted the caller | database authority check; non-delegable permissions refused | AUD-TEN-3, AUD-TEN-4 |
+| M4 | grant `scope_ref` not validated | only school-wide grants exist, so no reference to validate | AUD-TEN-5 |
+| M5 | duplicate pending requests | unique index | AUD-TEN-6 |
+| M6 | creator lost in audit; groups, campuses, departments unaudited | creator columns; audit triggers; `group_audit_logs` | AUD-AUDIT-1, AUD-AUDIT-2 |
+| M7 | RLS honours extra roles by base role only | documented in section 4 and HANDOFF; pinned roles can no longer exist | this document |
+| L1 | stray `tests/.tmp-*.ts` | removed | git |
+| L2 | inbox capped before filtering | filter first, then cap | `tests/authz-workflows.test.ts` |
+| L3 | `has_access_grant` unused | documented as for future policies | HANDOFF |
+| L5 | three foreign keys without an index | indexes in 062 | catalog check in AUD-ROLL-1 |
+| L4, L6 | transfer and guardian verification advisory; no fee-waiver path | disclosed, not changed | HANDOFF |
+
+Rollback for 061 and 062 together: `supabase/rollback/20261217000061_062_authz_rollback.sql`, proven by catalog diff (AUD-ROLL-1).

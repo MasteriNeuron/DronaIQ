@@ -2,7 +2,7 @@ import { schoolSiteLabel } from "@/lib/seo/site";
 import type { Metadata } from "next";
 import { Badge, Card, PageHeader, inputCls, btnGhost } from "@/components/admin/ui";
 import { HqSchoolControls } from "@/components/admin/HqSchoolControls";
-import { requirePlatformAdmin } from "@/lib/hq/server";
+import { requireHqPermission } from "@/lib/hq/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isPlanId, PLANS } from "@/lib/plans/catalog";
 
@@ -12,7 +12,7 @@ interface Row { id: string; slug: string; name: string; city: string | null; sta
 const TONE = { trial: "gold", active: "ok", suspended: "bad" } as const;
 
 export default async function HqSchools({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  await requirePlatformAdmin();
+  await requireHqPermission("hq:schools.read");
   const q = ((await searchParams).q ?? "").slice(0, 60);
   const { data } = await createAdminClient().rpc("hq_schools", { p_search: q || null });
   const rows = (Array.isArray(data) ? data : []) as Row[];

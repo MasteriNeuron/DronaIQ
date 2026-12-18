@@ -170,9 +170,16 @@ export function roleSource(kind: "membership" | "extra_role", base: Role, design
 
 export interface GrantRow { permission: string; scopeKind: string; scopeRef: string | null; startsAt: string; expiresAt: string; revokedAt: string | null }
 
-/** A temporary grant: one permission, its scope, its window. Revoked or unknown permissions give nothing. */
+/**
+ * Permissions a temporary grant can never carry: they let the holder hand out or decide access themselves, so a grant of
+ * one would be privilege escalation. Mirrored in the database (approval_decide, access_grants check, migration 062).
+ */
+export const NON_DELEGABLE_PERMISSIONS: readonly string[] = ["access:grant", "roles:assign_extra", "org:manage", "approvals:decide", "console:roles.manage"];
+export const isDelegable = (permission: string) => !NON_DELEGABLE_PERMISSIONS.includes(permission);
+
+/** A temporary grant: one permission, its scope, its window. Revoked, unknown or non-delegable permissions give nothing. */
 export function grantSource(g: GrantRow): Source | null {
-  if (g.revokedAt || !isPermission(g.permission)) return null;
+  if (g.revokedAt || !isPermission(g.permission) || !isDelegable(g.permission)) return null;
   const reach: Reach = g.scopeKind === "school" ? SCHOOL_REACH : {
     ...NO_REACH,
     campuses: g.scopeKind === "campus" && g.scopeRef ? [g.scopeRef] : [],
@@ -187,7 +194,7 @@ export function grantSource(g: GrantRow): Source | null {
 
 /** A grant can only hand out what the granter could do themselves, school-wide (no laundering of narrow rights). */
 export function mayGrant(granter: Principal, permission: string, now = new Date()): boolean {
-  if (!isPermission(permission)) return false;
+  if (!isPermission(permission) || !isDelegable(permission)) return false;
   return allows(granter, "access:grant", undefined, now) && allows(granter, permission, { tenantId: granter.tenantId }, now);
 }
 

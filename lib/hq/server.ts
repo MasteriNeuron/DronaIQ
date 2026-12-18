@@ -50,3 +50,11 @@ export async function requireHqPermission(permission: HqPermission): Promise<HqU
   if (!hqCan(role, permission)) notFound();
   return { ...u, role };
 }
+
+/** Same as requireHqPermission for HQ API routes: a platform admin without the permission gets the same bare 404 JSON. */
+export async function requireHqPermissionApi(permission: HqPermission): Promise<HqUser & { role: HqRole }> {
+  const u = await requirePlatformAdminApi();
+  const role = await hqRoleOf(u.id);
+  if (!hqCan(role, permission)) throw new ApiError(404, "not_found");
+  return { ...u, role };
+}

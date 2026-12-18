@@ -6,7 +6,7 @@ such as `claude2.md`.
 
 _Last updated: 17 Dec 2026 (night)._
 
-## Branch `feat/authz-v2`: identity, authorization and governance (steps 2-6), NOT merged, migration 061 NOT applied
+## Branch `feat/authz-v2`: identity, authorization and governance (steps 2-6), NOT merged, migrations 061 and 062 NOT applied
 
 Plan and audit: `docs/architecture/authz-v2.md`. One decision engine for every surface; nothing a user had before changes.
 
@@ -33,7 +33,44 @@ Plan and audit: `docs/architecture/authz-v2.md`. One decision engine for every s
 - **Console** Roles and access: additional roles, temporary access, campuses and departments, pinning a role to a
   campus or department. **HQ**: `/hq/team` (only the owner changes HQ roles), `/hq/groups`; HQ support replies now need
   `hq:support.reply`.
-- Tests: `tests/authz-engine.test.ts` (21), `tests/authz-workflows.test.ts` (18), `tests/db/authz-governance.test.ts` (22).
+- Tests: `tests/authz-engine.test.ts` (21), `tests/authz-workflows.test.ts` (21), `tests/authz-load.test.ts` (9),
+  `tests/hq-gates.test.ts` (7), `tests/db/authz-governance.test.ts` (22), `tests/db/authz-attacks.test.ts` (19, the audit's adversarial tests).
+
+**Security remediation after the independent audit (PR #47, 17 Dec 2026).** Read this before enabling anything new:
+- **Migration 062** (`supabase/pending/20261217000062_authz_hardening.sql`) is applied right after 061. Rollback for both:
+  `supabase/rollback/20261217000061_062_authz_rollback.sql` (kept out of `pending`, so nothing runs it by accident; data in the new tables is lost).
+- **HQ**: every HQ page, action and API route names a specific `hq:` permission (`requireHqPermission`, `requireHqPermissionApi`).
+  Only `app/hq/layout.tsx` and `app/hq/team/page.tsx` use the plain platform-admin gate. `tests/hq-gates.test.ts` walks `app/hq`
+  and `app/api/v1/hq` and fails if a new route has no named permission. A row without a role is `platform_admin`, which
+  cannot suspend schools or manage billing; the existing production admin is the owner, so nobody loses anything.
+- **Scoped access is switched off.** Temporary access can only be school-wide, and a role cannot be pinned to a campus or
+  department, because the school's pages do not apply scopes yet (a scope would read as school-wide). Refused in the service,
+  ignored by the loader, forbidden by the database (`access_grants_school_only`, `membership_scopes_no_role_pin`), and the
+  Roles page says so. Turn it back on only together with resource-level checks in the handlers.
+- **Fail closed.** A failed read of `membership_scopes` throws (`AuthzLoadError`), and every caller turns a throw into a refusal.
+  Failed reads of things that only give rights (extra roles, grants, sections, children) count as empty.
+- **Never lent out:** `access:grant`, `roles:assign_extra`, `org:manage`, `approvals:decide`, `console:roles.manage`
+  (`NON_DELEGABLE_PERMISSIONS`; the same list in the database, held equal by a test).
+- **`approval_decide` checks the decider's authority in the database**: promotions, transfers and temporary access need
+  the principal or super admin; routine kinds also admin staff and accountants. Teachers, parents, students and trustees decide nothing.
+- **Separation of duties** on INSERT and UPDATE for leave and payroll: approver or reviewer must be an active member of the
+  same school, never the applicant or preparer, and cannot be rewritten after the decision; payroll goes
+  draft → pending_approval → approved → locked with no skipping.
+- **Audit trail:** the creator is recorded on creation; campuses, departments, group schools are in `dpdp_audit_logs`; groups and
+  group memberships (no school) are in the append-only `group_audit_logs`.
+- **Duplicate pending requests** are refused (same school, kind, requester, subject and content).
+
+**Limits still true (disclosed on purpose):**
+- Guardian verification and student transfer are **advisory only**: approving one records the decision and the audit trail, but
+  does not yet restrict what an unverified guardian sees, and a transfer does not move the student (section, campus) or end
+  enrolment. Staff must still do the move. `campus_change` is the same.
+- RLS honours an extra role by its base role, school-wide (`private.is_tenant_member`, `private.member_role_in`). The ~385
+  older `security definer` functions still read only the main role. So an extra role can be honoured by RLS where an
+  older function refuses (never the other way for a pinned role: those no longer exist). Moving the old functions to the helpers is follow-up.
+- A pin on a **main** role (rows in `membership_scopes` with no role id, from before 061) is not applied by the fast path
+  either; the pin form is removed and the page says so.
+- `has_access_grant` is defined for future policies and no policy uses it yet.
+- No fee-waiver write path exists; waivers are not raised through approvals yet.
 
 **Owner steps, in order:** review the PR → yes to merge → back up the database → yes to apply 061 → build → deploy.
 The code can deploy before 061: the new screens then say the database update is pending.

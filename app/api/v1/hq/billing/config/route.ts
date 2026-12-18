@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ApiError, errorResponse, json, readJson, isSameOriginWrite } from "@/lib/api/errors";
-import { requirePlatformAdminApi } from "@/lib/hq/server";
+import { requireHqPermissionApi } from "@/lib/hq/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { call } from "@/lib/db/rpc";
 
@@ -14,7 +14,7 @@ const configInput = z.object({
 
 export async function GET(): Promise<Response> {
   try {
-    await requirePlatformAdminApi();
+    await requireHqPermissionApi("hq:billing.read");
     const { data, error } = await createAdminClient().from("platform_billing_config")
       .select("supplier_legal_name,supplier_address,supplier_gstin,gst_bps,trial_days,grace_days,expiry_days_after_suspend,updated_at")
       .eq("id", true).single();
@@ -25,7 +25,7 @@ export async function GET(): Promise<Response> {
 
 export async function PUT(req: Request): Promise<Response> {
   try {
-    const actor = await requirePlatformAdminApi();
+    const actor = await requireHqPermissionApi("hq:billing.manage");
     if (!isSameOriginWrite(req.headers)) throw new ApiError(403, "forbidden");
     const input = configInput.parse(await readJson(req));
     const updated = await call<Record<string, unknown>>(createAdminClient(), "billing_hq_config_set", {

@@ -6,7 +6,7 @@ import { SCHOOL_MANAGED_BASES } from "@/lib/admin/roleAssign";
 import { designationsFor, roleDef } from "@/lib/auth/roleCatalog";
 import { isRole, type Role } from "@/lib/auth/rbac";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { addExtraRoleAction, addOrgUnitAction, endExtraRoleAction, grantAccessAction, pinScopeAction, revokeAccessAction, setDesignationAction } from "./actions";
+import { addExtraRoleAction, addOrgUnitAction, endExtraRoleAction, grantAccessAction, revokeAccessAction, setDesignationAction } from "./actions";
 import { consolePrincipal } from "@/lib/admin/server";
 import { allows, heldPermissions, dataScope } from "@/lib/authz/engine";
 import { roleDef as catalogRole } from "@/lib/auth/roleCatalog";
@@ -174,7 +174,7 @@ export default async function RolesPage() {
 
       {gov.ready && canOrg ? (
         <Card title="Campuses and departments">
-          <p className="mb-3 text-sm text-adm-mute">Pin a person&apos;s role to one campus or department and they see and act only there: a campus head runs their campus, a head of department their department.</p>
+          <p className="mb-3 text-sm text-adm-mute">Add the campuses and departments of your school. They are used to organise people and reports.</p>
           <div className="grid gap-4 lg:grid-cols-2">
             <ActionForm action={addOrgUnitAction} submitLabel="Add campus" className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
               <input type="hidden" name="what" value="campus" />
@@ -188,12 +188,7 @@ export default async function RolesPage() {
           </div>
           <p className="mt-3 text-sm">{gov.campuses.length ? `Campuses: ${gov.campuses.map((c) => c.name).join(", ")}` : "No campuses yet (a single-campus school needs none)."}</p>
           <p className="text-sm">{gov.departments.length ? `Departments: ${gov.departments.map((d) => d.name).join(", ")}` : "No departments yet."}</p>
-          {gov.campuses.length + gov.departments.length ? (
-            <ActionForm action={pinScopeAction} submitLabel="Pin" className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
-              <label className="grid gap-1 text-xs text-adm-mute">Person<select name="membership" required className={inputCls}><option value="">Choose…</option>{others.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-              <label className="grid gap-1 text-xs text-adm-mute">Only at<select name="target" required className={inputCls}><option value="">Choose…</option>{gov.campuses.map((c) => <option key={c.id} value={`campus:${c.id}`}>Campus: {c.name}</option>)}{gov.departments.map((d) => <option key={d.id} value={`department:${d.id}`}>Department: {d.name}</option>)}</select></label>
-            </ActionForm>
-          ) : null}
+          <p className="mt-3 rounded-lg border border-adm-line bg-white p-3 text-sm text-adm-mute">Limiting a person to one campus or department is not switched on yet, because the school&apos;s pages do not apply it. Campuses and departments are for organising and reporting for now. Temporary access can only be given for the whole school.</p>
           {gov.scopes.length ? <ul className="mt-3 text-sm text-adm-mute">{gov.scopes.map((x, i) => <li key={i}>{people.find((p) => p.id === x.membershipId)?.name ?? "Account"}: only at {x.label}</li>)}</ul> : null}
         </Card>
       ) : null}

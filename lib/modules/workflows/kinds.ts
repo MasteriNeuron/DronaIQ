@@ -45,7 +45,7 @@ export const RAISE_SCHEMA = {
   ]),
   promotion: z.object({ fromSectionId: uuid, toSessionId: uuid, reason }),
   substitution: z.object({ timetableSlotId: uuid, substitutionDate: z.iso.date(), absentStaffId: uuid, substituteStaffId: uuid, reason }),
-  access_grant: z.object({ membershipId: uuid, permission: z.string().regex(/^[a-z_]+:[a-z_.]+$/), days: z.number().int().min(1).max(90), scopeKind: z.enum(["school", "campus", "department", "class", "section", "subject", "student"]).default("school"), scopeRef: uuid.nullable().default(null), reason }),
+  access_grant: z.object({ membershipId: uuid, permission: z.string().regex(/^[a-z_]+:[a-z_.]+$/), days: z.number().int().min(1).max(90), scopeKind: z.literal("school").default("school"), scopeRef: z.null().default(null), reason }),
 } as const;
 export type RaiseInput<K extends RequestKind> = z.infer<(typeof RAISE_SCHEMA)[K]>;
 

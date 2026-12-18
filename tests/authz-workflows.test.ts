@@ -150,3 +150,36 @@ describe("console rules for extra roles and temporary access", () => {
     expect(decideGrant(g, () => false).ok).toBe(false);
   });
 });
+
+describe("remediation of the pre-merge audit (H2, M3, L2)", () => {
+  const MEM = "20000000-0000-4000-8000-000000000001";
+  const grant = (over: Record<string, unknown> = {}) => ({ membershipId: MEM, permission: "exams:marks_read", days: 3, reason: "Cover for exams", ...over });
+  const principal = P("principal");
+  const failure = async (p: Promise<unknown>) => { try { await p; return null; } catch (e) { return e as { status?: number }; } };
+
+  it("temporary access limited to a class, section, student, campus or department is refused (not enforced by the pages yet)", async () => {
+    const f = fakeDb({});
+    for (const scopeKind of ["class", "section", "student", "campus", "department", "subject"]) {
+      const e = await failure(createWorkflowService(f.db as never).raise(principal, "access_grant", grant({ scopeKind, scopeRef: OTHER })));
+      expect(e?.status, scopeKind).toBe(400);
+    }
+    expect((await failure(createWorkflowService(f.db as never).raise(principal, "access_grant", grant({ scopeRef: OTHER }))))?.status).toBe(400);
+  });
+  it("permissions that must never be lent out are refused when raising, and by the grant form", async () => {
+    const f = fakeDb({});
+    for (const permission of ["access:grant", "roles:assign_extra", "org:manage", "approvals:decide", "console:roles.manage"]) {
+      expect((await failure(createWorkflowService(f.db as never).raise(principal, "access_grant", grant({ permission }))))?.status, permission).toBe(400);
+    }
+  });
+  it("the inbox applies the permission filter before any cap: a decidable request is not hidden behind 200 newer ones the person cannot decide", async () => {
+    const mk = (i: number, requestedBy: string) => ({ id: `30000000-0000-4000-8000-${String(i).padStart(12, "0")}`, kind: "promotion", title: "Request for approval", status: "pending", requested_by: requestedBy, subject_user_id: null, campus_id: null,
+      department_kind: null, created_at: "2026-12-17", expires_at: "2027-01-17", decided_by: null, decision_note: null });
+    // the 200 newest were raised by the principal themself (nobody decides their own request); the 201st is someone else's
+    const rows = [...Array.from({ length: 200 }, (_, i) => mk(i, ME)), mk(999, OTHER)];
+    const db = { from: () => { let from = 0, to = 0; const b: Record<string, unknown> = {}; for (const m of ["select", "eq", "gt", "order"]) b[m] = () => b; b.range = (a: number, z: number) => { from = a; to = z; return b; };
+      b.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: rows.slice(from, to + 1), error: null }).then(ok); return b; } };
+    const inbox = await createWorkflowService(db as never).inbox(principal);
+    expect(inbox.map((r) => r.id)).toEqual([mk(999, OTHER).id]);
+    expect(await createWorkflowService(db as never).inbox(P("teacher"))).toEqual([]);
+  });
+});

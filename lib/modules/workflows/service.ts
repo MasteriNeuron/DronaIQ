@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isPermission, type Permission } from "@/lib/auth/rbac";
 import { ApiError } from "@/lib/api/errors";
-import { allows, decideApproval, mayGrant, type Principal } from "@/lib/authz/engine";
+import { allows, decideApproval, isDelegable, mayGrant, type Principal } from "@/lib/authz/engine";
 import { KIND, RAISE_SCHEMA, decisionError, isRequestKind, type RequestKind } from "./kinds";
 
 /**
@@ -88,9 +88,15 @@ export function createWorkflowService(db: SupabaseClient) {
       }
 
       // access_grant
+      const raw = (input ?? {}) as { scopeKind?: unknown; scopeRef?: unknown };
+      if ((raw.scopeKind !== undefined && raw.scopeKind !== "school") || (raw.scopeRef !== undefined && raw.scopeRef !== null)) {
+        // Resource-level checks are not applied by the school's pages yet, so a grant limited to one class, section or student
+        // would act on the whole school. Until they are, temporary access is school-wide only (audit finding H2).
+        throw new ApiError(400, "invalid_request", "Temporary access can only be given for the whole school for now. Limiting it to one campus, class or student is not enforced yet.");
+      }
       const v = RAISE_SCHEMA.access_grant.parse(input);
       if (!isPermission(v.permission)) throw new ApiError(400, "invalid_request", "Unknown permission.");
-      if ((v.scopeKind === "school") !== (v.scopeRef === null)) throw new ApiError(400, "invalid_request", "Choose where the access applies.");
+      if (!isDelegable(v.permission)) throw new ApiError(400, "invalid_request", "That permission cannot be given as temporary access.");
       const m = await one(db.from("tenant_memberships").select("id, user_id, status").eq("tenant_id", t).eq("id", v.membershipId).maybeSingle(), "That person is not in your school.") as { user_id: string; status: string };
       if (m.status !== "active") throw new ApiError(400, "invalid_request", "That account is not active.");
       return insertRequest(p, kind, { title: `Temporary access: ${v.permission} for ${v.days} days`, subjectType: "tenant_membership", subjectUserId: m.user_id, payload: {
@@ -98,10 +104,24 @@ export function createWorkflowService(db: SupabaseClient) {
     },
 
     /** Open requests this person may decide: everyone else's, of kinds they decide, within their scope. */
+    /** Pending requests this person may decide. The permission filter runs BEFORE any cap: it pages through the school's
+     *  pending requests (newest first) until it has enough that the person may decide, so a busy school's old-but-theirs
+     *  requests are not hidden behind 200 newer ones they cannot decide (audit finding L2). */
     async inbox(p: Principal): Promise<RequestRow[]> {
-      const { data, error } = await db.from("approval_requests").select(COLS).eq("tenant_id", p.tenantId).eq("status", "pending").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(200);
-      if (error) return [];
-      return (data ?? []).map((r) => toRow(r as Record<string, unknown>)).filter((r) => isRequestKind(r.kind) && decideApproval(p, KIND[r.kind].decide, { tenantId: p.tenantId, requestedBy: r.requestedBy, subjectUserId: r.subjectUserId, campusId: r.campusId }).allow);
+      const PAGE = 200, WANT = 200, MAX_PAGES = 10;
+      const out: RequestRow[] = [];
+      for (let page = 0; page < MAX_PAGES && out.length < WANT; page++) {
+        const { data, error } = await db.from("approval_requests").select(COLS).eq("tenant_id", p.tenantId).eq("status", "pending").gt("expires_at", new Date().toISOString())
+          .order("created_at", { ascending: false }).range(page * PAGE, page * PAGE + PAGE - 1);
+        if (error) return [];
+        const rows = (data ?? []).map((r) => toRow(r as Record<string, unknown>));
+        for (const r of rows) {
+          if (out.length >= WANT) break;
+          if (isRequestKind(r.kind) && decideApproval(p, KIND[r.kind].decide, { tenantId: p.tenantId, requestedBy: r.requestedBy, subjectUserId: r.subjectUserId, campusId: r.campusId }).allow) out.push(r);
+        }
+        if (rows.length < PAGE) break;
+      }
+      return out;
     },
 
     async mine(p: Principal): Promise<RequestRow[]> {

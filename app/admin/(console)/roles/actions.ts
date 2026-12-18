@@ -136,8 +136,8 @@ export async function addOrgUnitAction(_: FormState, f: FormData): Promise<FormS
     await principalOrFail(ctx, "org:manage");
     const db = createAdminClient();
     const { error } = p.data.what === "campus"
-      ? await db.from("campuses").insert({ tenant_id: ctx.tenantId, name: p.data.name, code: (p.data.code || p.data.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "campus" })
-      : DEPT_KINDS.includes(p.data.kind) ? await db.from("departments").insert({ tenant_id: ctx.tenantId, name: p.data.name, kind: p.data.kind, campus_id: /^[0-9a-f-]{36}$/.test(p.data.campus) ? p.data.campus : null }) : { error: { code: "bad_kind" } as { code: string } };
+      ? await db.from("campuses").insert({ tenant_id: ctx.tenantId, created_by: ctx.userId, name: p.data.name, code: (p.data.code || p.data.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "campus" })
+      : DEPT_KINDS.includes(p.data.kind) ? await db.from("departments").insert({ tenant_id: ctx.tenantId, created_by: ctx.userId, name: p.data.name, kind: p.data.kind, campus_id: /^[0-9a-f-]{36}$/.test(p.data.campus) ? p.data.campus : null }) : { error: { code: "bad_kind" } as { code: string } };
     if (missingTable(error)) throw new UserError(NEEDS_061);
     if (error?.code === "bad_kind") throw new UserError("Choose what kind of department it is.");
     if (error?.code === "23505") throw new UserError("That name or code is already used.");
@@ -149,27 +149,11 @@ export async function addOrgUnitAction(_: FormState, f: FormData): Promise<FormS
   return { ok: true, message: "Added." };
 }
 
-const ScopeInput = z.object({ membership: z.uuid(), target: z.string().regex(/^(campus|department):[0-9a-f-]{36}$/) });
-
-/** Pins a person's role to one campus or department: they then see and act only there (lib/authz scopes). */
-export async function pinScopeAction(_: FormState, f: FormData): Promise<FormState> {
-  const p = ScopeInput.safeParse({ membership: f.get("membership"), target: f.get("target") ?? "" });
-  if (!p.success) return { ok: false, message: "Choose a campus or department." };
-  const [kind, refId] = p.data.target.split(":") as ["campus" | "department", string];
-  const r = await runAdminAction("roles.manage", undefined, async (ctx) => {
-    await principalOrFail(ctx, "org:manage");
-    const db = createAdminClient();
-    const { data: m } = await db.from("tenant_memberships").select("id, user_id").eq("id", p.data.membership).eq("tenant_id", ctx.tenantId).maybeSingle();
-    if (!m) throw new UserError("That person is not in your school.");
-    if (String(m.user_id) === ctx.userId) throw new UserError("You cannot narrow your own role. Ask another principal.");
-    const { data: unit } = await db.from(kind === "campus" ? "campuses" : "departments").select("id, name").eq("tenant_id", ctx.tenantId).eq("id", refId).maybeSingle();
-    if (!unit) throw new UserError("That is not in your school.");
-    const { error } = await db.from("membership_scopes").insert({ tenant_id: ctx.tenantId, membership_id: m.id, kind, ref_id: refId, ref_label: String(unit.name).slice(0, 120), created_by: ctx.userId });
-    if (missingTable(error)) throw new UserError(NEEDS_061);
-    if (error) throw error;
-    await writeAuditLog(db, { tenantId: ctx.tenantId, actorUserId: ctx.userId, actorRole: ctx.role, action: "membership.scope_pinned", resourceType: "tenant_membership", resourceId: String(m.id), metadata: { kind, ref: refId } });
-  });
-  if (!r.ok) return { ok: false, message: r.error };
-  revalidatePath("/admin/roles");
-  return { ok: true, message: "Their role now applies there only." };
+/**
+ * Pinning a role to one campus or department is switched off. The pages behind the console do not apply a pin yet, so it
+ * would look like a restriction and restrict nothing (audit finding H2). Re-enable once handlers use resource-level checks.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export async function pinScopeAction(_: FormState, _f: FormData): Promise<FormState> {
+  return { ok: false, message: "Limiting a role to one campus or department is not available yet: the school's pages do not apply it, so it would not restrict anything." };
 }

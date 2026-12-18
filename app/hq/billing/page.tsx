@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { PlatformHqBillingDashboard } from "@/components/billing-ui/PlatformHqBillingDashboard";
-import { requirePlatformAdmin } from "@/lib/hq/server";
+import { requireHqPermission } from "@/lib/hq/server";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Billing · Founder HQ", robots: { index: false, follow: false } };
 
 export default async function HqBillingPage() {
-  await requirePlatformAdmin();
+  await requireHqPermission("hq:billing.read");
   return (
     <div className="space-y-5">
       <header>

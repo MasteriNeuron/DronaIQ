@@ -1,5 +1,6 @@
 import { designationsFor, roleDef } from "@/lib/auth/roleCatalog";
 import { isRole, type Role } from "@/lib/auth/rbac";
+import { isDelegable } from "@/lib/authz/engine";
 
 /**
  * The rules for handing out a designation in a school (the "Roles and access" screen). Pure, so every rule is tested
@@ -59,6 +60,7 @@ export function decideGrant(i: GrantInput, actorMayGrant: (permission: string) =
   if (i.target.status !== "active") return { ok: false, message: "This person's account is not active." };
   if (!Number.isInteger(i.days) || i.days < 1 || i.days > 90) return { ok: false, message: "Choose between 1 and 90 days." };
   if (i.reason.trim().length < 5) return { ok: false, message: "Say why (at least a few words): it goes in the audit log." };
+  if (!isDelegable(i.permission)) return { ok: false, message: "That permission cannot be given as temporary access." };
   if (!actorMayGrant(i.permission)) return { ok: false, message: "You can only give access you hold yourself, across the whole school." };
   return { ok: true };
 }
