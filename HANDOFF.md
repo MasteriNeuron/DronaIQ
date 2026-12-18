@@ -6,6 +6,13 @@ such as `claude2.md`.
 
 _Last updated: 17 Dec 2026 (evening)._
 
+## Branch `feat/link-only-auth`: no 6-digit code for sign-up and password reset (18 Dec 2026, NOT pushed)
+- Owner asked: "6-digit OTP has to go" for **reset and sign-up verification**. Both now work by the emailed link only (`/auth/callback`, token hash); the code box and the code-entry actions (`verifySignupAction`, `verifyResetCodeAction`, `schoolVerifyResetAction`) are removed. Forms show "check your email" with a resend link. Same answer whether or not the account exists, and the rate limits are unchanged.
+- Covers the main site (`app/(auth)`, `components/auth/AuthForms.tsx`) and the school-site forgot-password (`components/auth/SchoolAuth.tsx`, `app/sites/[tenantSlug]/login/actions.ts`).
+- **Owner must paste `supabase/templates/signup.html` and `reset_pass.html` into the Supabase email templates when this ships** (the new code expects emails without a code; old emails with a code just point to the same link). Until then nothing in production changes.
+- **Left as is (not named by the owner):** email-code *sign-in* (`requestLoginOtpAction`, `otp.html`, `core/notifications/email/templates/otp.ts`, Eklavya FAQ line) and `reauth.html`. Say the word to remove those too.
+- Tests: `tests/school-signin.test.ts` 20/20 (stand-in runner); `tests/unit/phase8.test.ts` cannot run in the stand-in runner (same as on main), CI must run it.
+
 ## In `main` (merged)
 
 | PR | What |

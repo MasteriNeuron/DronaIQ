@@ -22,7 +22,6 @@ const perIp = createRateLimiter({ limit: 10, windowMs: 10 * 60_000 });
 const perEmail = createRateLimiter({ limit: 5, windowMs: 10 * 60_000 });
 const Email = z.email().max(254).transform((e) => e.trim().toLowerCase());
 const Slug = z.string().regex(/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/);
-const Code = z.string().trim().regex(/^\d{6}$/);
 const BUSY: AuthState = { ok: false, message: "Too many attempts. Please wait a few minutes." };
 const GENERIC: AuthState = { ok: false, message: "Incorrect email or password." };
 
@@ -63,7 +62,7 @@ export async function schoolLoginAction(_: AuthState, f: FormData): Promise<Auth
   return enterSchool(school.id, roles, f.get("next"));
 }
 
-/** Forgot password: a 6-digit code by email; the same answer whether or not the address has an account. */
+/** Forgot password: a one-time link by email; the same answer whether or not the address has an account. */
 export async function schoolForgotAction(_: AuthState, f: FormData): Promise<AuthState> {
   const school = await schoolFrom(f);
   const e = Email.safeParse(f.get("email"));
@@ -72,18 +71,7 @@ export async function schoolForgotAction(_: AuthState, f: FormData): Promise<Aut
   if (await limited("sforgot", e.data)) return BUSY;
   const supabase = await createSupabaseServerClient();
   await supabase.auth.resetPasswordForEmail(e.data, { redirectTo: `${authOrigin(await headers())}/auth/callback?next=${encodeURIComponent(`/s/${school.slug}/reset-password`)}` });
-  return { ok: true, step: "code", email: e.data, message: "If that email has an account, a 6-digit code is on its way." };
-}
-
-export async function schoolVerifyResetAction(_: AuthState, f: FormData): Promise<AuthState> {
-  const school = await schoolFrom(f);
-  const e = Email.safeParse(f.get("email")), c = Code.safeParse(f.get("code"));
-  if (!school || !e.success || !c.success) return { ok: false, step: "code", email: String(f.get("email") ?? ""), message: "Enter the 6-digit code from your email." };
-  if (await limited("sforgotv", e.data)) return { ...BUSY, step: "code", email: e.data };
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.verifyOtp({ email: e.data, token: c.data, type: "recovery" });
-  if (error) return { ok: false, step: "code", email: e.data, message: "That code is wrong or has expired. Request a new one." };
-  redirect(`/s/${school.slug}/reset-password`);
+  return { ok: true, step: "sent", email: e.data, message: "If that email has an account, a reset link is on its way." };
 }
 
 /** A new password: 10+ characters with mixed case, a number and a symbol, not the email (lib/auth/password.ts). */
@@ -92,7 +80,7 @@ export async function schoolResetAction(_: AuthState, f: FormData): Promise<Auth
   const pw = String(f.get("password") ?? ""), again = String(f.get("confirm") ?? "");
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getUser();
-  if (!school || !data.user) return { ok: false, message: "This reset code has expired. Request a new one." };
+  if (!school || !data.user) return { ok: false, message: "This reset link has expired. Request a new one." };
   const bad = passwordProblem(pw, { email: data.user.email ?? undefined });
   if (bad) return { ok: false, message: bad };
   if (pw !== again) return { ok: false, message: "The two passwords do not match." };

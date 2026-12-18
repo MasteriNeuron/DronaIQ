@@ -187,12 +187,15 @@ describe("Supabase email templates match the auth flows", () => {
       expect(t(n), n).toContain(`{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=${type}`);
       expect(t(n), n).not.toContain("{{ .ConfirmationURL }}");
     }
-    for (const n of ["otp", "reauth", "signup", "reset_pass"]) expect(t(n), n).toContain("{{ .Token }}");
+    for (const n of ["otp", "reauth"]) expect(t(n), n).toContain("{{ .Token }}");
   });
-  it("sign-up and reset are confirmed with the emailed code, and the link in the same email still works", () => {
+  it("sign-up and password-reset emails carry a link only, no 6-digit code", () => {
+    for (const n of ["signup", "reset_pass"]) { expect(t(n), n).not.toContain("{{ .Token }}"); expect(t(n), n).not.toMatch(/6-digit/i); }
+  });
+  it("sign-up and reset are confirmed by the emailed link, with no code step", () => {
     const a = readFileSync("app/(auth)/actions.ts", "utf8");
-    expect(a).toContain("verifySignupAction"); expect(a).toContain('type: "signup"');
-    expect(a).toContain("verifyResetCodeAction"); expect(a).toContain('type: "recovery"');
+    for (const gone of ["verifySignupAction", "verifyResetCodeAction", 'type: "recovery"']) expect(a).not.toContain(gone);
+    expect(a).not.toMatch(/verifyOtp\([^)]*type: "signup"/);
     expect(a).toContain("/auth/callback?next=/onboarding");
   });
 });
