@@ -463,7 +463,7 @@ describe("7 IndexNow verification, URL validation, and retry behaviour", () => {
 
   it("gates the HQ IndexNow admin API behind Platform Admin, same-origin check, and rate limit", () => {
     const src = readFileSync(join(ROOT, "app/api/v1/hq/seo/indexnow/route.ts"), "utf8");
-    expect(src).toMatch(/await requirePlatformAdminApi\(\)/);
+    expect(src).toMatch(/await requireHqPermissionApi\("hq:site\.edit"\)/);
     expect(src).toMatch(/isSameOriginWrite/);
     expect(src).toMatch(/createRateLimiter/);
     expect(src).not.toMatch(/INDEXNOW_KEY/);

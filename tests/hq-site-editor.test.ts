@@ -62,10 +62,10 @@ describe("Founder HQ website content editor", () => {
     expect(sql.match(/private\.audit\(/g)?.length).toBe(4);
     expect(sql).toContain("not coalesce(p_contains_students, true) or coalesce(p_consent, false)");
     const actions = src("app/hq/schools/[id]/website/actions.ts");
-    expect(actions.match(/await requirePlatformAdmin\(\)/g)?.length).toBe(4);
+    expect(actions.match(/await requireHqPermission\("hq:site\.edit"\)/g)?.length).toBe(4);
     expect(actions).toContain("blockSchemas[base.data.blockType].safeParse(json)");
     const route = src("app/api/v1/hq/media/upload-url/route.ts");
-    expect(route).toContain("requirePlatformAdminApi");
+    expect(route).toContain("requireHqPermissionApi");
     expect(route).toContain("isSameOriginWrite");
     expect(route).toContain('visibility: "public"');
     for (const f of ["components/hq/SiteContentEditor.tsx", "components/hq/PhotoLibrary.tsx", "app/hq/schools/[id]/website/page.tsx"]) expect(src(f)).not.toContain("style={{");
