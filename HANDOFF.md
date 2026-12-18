@@ -6,6 +6,11 @@ such as `claude2.md`.
 
 _Last updated: 17 Dec 2026 (evening)._
 
+## Branch `fix/otp-length`: emailed code is 6 to 8 digits (18 Dec 2026, local only, NOT pushed)
+- Owner correction: the 6-digit code stays (code and link, as before). The real bug: the project's email-code length is 8, so emails carried 8 digits while the forms (`maxLength 6`, `\d{6}`) and actions rejected them. Fix: `lib/auth/otp.ts` and `otp-format.ts` accept 6 to 8 digits in sign-in, sign-up and reset (main site and school sites); copy says "code", not "6-digit".
+- The link-only change (PR #48) is reverted on this branch. `prod-build` currently holds the link-only build (`6c147e5`): do not deploy it; the last good build is `9da95ad`.
+- Owner can also set Supabase "Email OTP length" to 6 (Auth settings, owner only) so emails show 6; the code works with either.
+
 ## In `main` (merged)
 
 | PR | What |
