@@ -4,8 +4,8 @@ import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { ArrowRight, Building2, Eye, EyeOff, Lock, Mail, MailCheck, TriangleAlert, User, KeyRound, type LucideProps } from "lucide-react";
 import {
-  passwordLoginAction, requestLoginOtpAction, verifyLoginOtpAction, signupAction, resendSignupAction,
-  forgotPasswordAction, resetPasswordAction, type AuthState,
+  passwordLoginAction, requestLoginOtpAction, verifyLoginOtpAction, signupAction, verifySignupAction, resendSignupAction,
+  forgotPasswordAction, verifyResetCodeAction, resetPasswordAction, type AuthState,
 } from "@/app/(auth)/actions";
 import { checkEmail } from "@/lib/forms/email";
 import { checkPersonName, checkSchoolName } from "@/lib/forms/name";
@@ -170,25 +170,25 @@ export function LoginPanel({ next }: { next?: string }) {
   );
 }
 
-/** "Didn't get it?" under the link-sent message: sends a fresh link to the same address. */
+/** "Didn't get it?" under a code form: sends a fresh code to the same address. */
 function Resend({ action, email }: { action: (p: AuthState, f: FormData) => Promise<AuthState>; email: string }) {
   const [s, run] = useActionState(action, {});
   return (
     <form action={run} className="text-center text-sm text-dq-navy/70">
       <input type="hidden" name="email" value={email} />
-      No email? Check spam, or <button type="submit" className="font-semibold text-dq-navy underline decoration-dq-saffron underline-offset-4">send a new link</button>.
+      No email? Check spam, or <button type="submit" className="font-semibold text-dq-navy underline decoration-dq-saffron underline-offset-4">send a new code</button>.
       {s.message ? <span role="status" className="mt-1 block text-xs">{s.message}</span> : null}
     </form>
   );
 }
 
-function SentStep({ title, email, children }: { title: string; email: string; children: ReactNode }) {
+function CodeStep({ title, email, children }: { title: string; email: string; children: ReactNode }) {
   return (
     <div className="space-y-4">
       <div className="space-y-2 text-sm text-dq-navy/75">
         <span className="grid h-12 w-12 place-items-center rounded-full bg-dq-green-soft text-dq-green"><MailCheck className="h-6 w-6" /></span>
         <p className="text-lg font-bold text-dq-navy">{title}</p>
-        <p>We sent a link to <strong className="text-dq-navy">{email}</strong>. Open it on any device to continue. It expires in 10 minutes.</p>
+        <p>We sent a 6-digit code to <strong className="text-dq-navy">{email}</strong>. It expires in 10 minutes.</p>
       </div>
       {children}
     </div>
@@ -197,11 +197,12 @@ function SentStep({ title, email, children }: { title: string; email: string; ch
 
 export function SignupPanel() {
   const [s, run] = useActionState(signupAction, {});
-  if (s.step === "sent" && s.email) {
+  if (s.step === "code" && s.email) {
     return (
-      <SentStep title="Confirm your email" email={s.email}>
+      <CodeStep title="Verify your email" email={s.email}>
+        <CodeForm action={verifySignupAction} email={s.email} label="Verify and continue" />
         <Resend action={resendSignupAction} email={s.email} />
-      </SentStep>
+      </CodeStep>
     );
   }
   const fe = s.fields ?? {};
@@ -226,18 +227,19 @@ export function SignupPanel() {
 
 export function ForgotForm() {
   const [s, run] = useActionState(forgotPasswordAction, {});
-  if (s.step === "sent" && s.email) {
+  if (s.step === "code" && s.email) {
     return (
-      <SentStep title="Check your email" email={s.email}>
+      <CodeStep title="Check your email" email={s.email}>
+        <CodeForm action={verifyResetCodeAction} email={s.email} label="Continue to a new password" />
         <Resend action={forgotPasswordAction} email={s.email} />
-      </SentStep>
+      </CodeStep>
     );
   }
   return (
     <form action={run} className="space-y-4">
       <Field label="Work email" icon={Mail} name="email" type="email" required autoComplete="email" placeholder="you@school.edu.in" />
       <Msg s={s} />
-      <Submit>Email me a reset link</Submit>
+      <Submit>Email me a reset code</Submit>
     </form>
   );
 }

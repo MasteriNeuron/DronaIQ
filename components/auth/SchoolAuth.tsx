@@ -1,9 +1,9 @@
 "use client";
 import { useActionState, useId, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import { ArrowRight, Eye, EyeOff, Lock, Mail, TriangleAlert } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, KeyRound, Lock, Mail, TriangleAlert } from "lucide-react";
 import type { AuthState } from "@/app/(auth)/actions";
-import { schoolForgotAction, schoolLoginAction, schoolResetAction } from "@/app/sites/[tenantSlug]/login/actions";
+import { schoolForgotAction, schoolLoginAction, schoolResetAction, schoolVerifyResetAction } from "@/app/sites/[tenantSlug]/login/actions";
 import raw from "./school-auth.module.css";
 
 /**
@@ -81,13 +81,18 @@ export function SchoolLoginForm({ school, next, base }: { school: string; next?:
 
 export function SchoolForgotForm({ school, base }: { school: string; base: string }) {
   const [st, run] = useActionState(schoolForgotAction, {});
-  if (st.ok && st.step === "sent") {
+  const [vs, verify] = useActionState(schoolVerifyResetAction, {});
+  if (st.ok && st.step === "code") {
+    const email = st.email ?? "";
     return (
-      <div className={s.form}>
-        <Msg st={st} />
-        <p className={s.hint}>Open the link in the email we sent to {st.email}. It works on any device and expires in 10 minutes.</p>
+      <form action={verify} className={s.form}>
+        <input type="hidden" name="school" value={school} />
+        <input type="hidden" name="email" value={email} />
+        <Msg st={vs.message ? vs : st} />
+        <CodeField email={email} />
+        <Submit>Continue</Submit>
         <div className={s.row}><a href={`${base}/forgot-password`} className={s.link}>Use a different email</a></div>
-      </div>
+      </form>
     );
   }
   return (
@@ -95,9 +100,20 @@ export function SchoolForgotForm({ school, base }: { school: string; base: strin
       <input type="hidden" name="school" value={school} />
       <EmailField value={st.email} />
       <Msg st={st} />
-      <Submit>Send reset link</Submit>
+      <Submit>Send code</Submit>
       <div className={s.row}><a href={`${base}/login`} className={s.link}>Back to sign in</a></div>
     </form>
+  );
+}
+
+function CodeField({ email }: { email: string }) {
+  const id = useId();
+  return (
+    <div className={s.field}>
+      <label htmlFor={id}>6-digit code</label>
+      <div className={s.box}><KeyRound aria-hidden className={s.ico} /><input id={id} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} required /></div>
+      <p className={s.hint}>Sent to {email}. It expires in one hour.</p>
+    </div>
   );
 }
 
