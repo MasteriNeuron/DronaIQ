@@ -5,7 +5,7 @@ import { join } from "node:path";
 const MIGRATIONS = join(process.cwd(), "supabase", "migrations");
 
 /** Minimal stand-in for the Supabase-provided roles, auth schema and auth.uid(). */
-const BOOTSTRAP = `
+export const BOOTSTRAP = `
   create role anon nologin;
   create role authenticated nologin;
   create role service_role nologin bypassrls;

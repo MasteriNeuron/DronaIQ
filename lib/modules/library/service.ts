@@ -1,14 +1,15 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { writeCampusAuditLog, type CampusOpsActor } from "@/lib/modules/campus-ops/shared";
 import {
   calculateOverdueFinePaise,
-  checkLoanEligibility,
   exportOverdueLoansCsv,
   formatOpacBook,
   type OpacBookRow,
 } from "./engine";
+import { mapLibraryRpcError } from "./errors";
 import {
   createBookSchema,
   createReservationSchema,
@@ -16,7 +17,6 @@ import {
   patchBookSchema,
   returnLoanSchema,
   waiveFineSchema,
-  type BorrowerType,
 } from "./schemas";
 
 const LIBRARY_OFFICE_ROLES = new Set(["super_admin", "principal", "admin_staff", "accountant"]);
@@ -33,19 +33,15 @@ export function createLibraryService(db: SupabaseClient) {
   }
 
 
-  /** Which borrower records this caller may act for: themselves, or (for a parent) their linked children. */
+  /**
+   * Which borrower records this caller may act for. A parent's children come from the database's verified guardian check
+   * (active parent, linked guardian record AND the Module 4 access contract); a bare family link is never enough.
+   */
   async function ownBorrowerIds(actor: CampusOpsActor): Promise<{ studentIds: string[]; staffId: string | null }> {
-    if (actor.role === "student") {
-      const { data } = await db.from("students").select("id").eq("tenant_id", actor.tenantId).eq("user_id", actor.userId).maybeSingle();
-      return { studentIds: data ? [data.id as string] : [], staffId: null };
-    }
-    if (actor.role === "parent") {
-      const { data: guardian } = await db.from("guardians").select("id").eq("tenant_id", actor.tenantId).eq("user_id", actor.userId).maybeSingle();
-      if (!guardian) return { studentIds: [], staffId: null };
-      const { data: links } = await db.from("student_guardians").select("student_id").eq("tenant_id", actor.tenantId).eq("guardian_id", guardian.id as string);
-      return { studentIds: (links ?? []).map((l) => l.student_id as string), staffId: null };
-    }
-    return { studentIds: [], staffId: await resolveStaffIdForUser(actor.tenantId, actor.userId) };
+    const { data, error } = await db.rpc("library_my_borrowers_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId });
+    if (error) throw mapLibraryRpcError(error);
+    const r = (data ?? {}) as { student_ids?: string[]; staff_id?: string | null };
+    return { studentIds: r.student_ids ?? [], staffId: r.staff_id ?? null };
   }
 
   return {
@@ -121,45 +117,14 @@ export function createLibraryService(db: SupabaseClient) {
       return formatOpacBook(data as OpacBookRow);
     },
 
-    async updateBook(actor: CampusOpsActor, bookId: string, input: unknown, ipHash?: string) {
+    async updateBook(actor: CampusOpsActor, bookId: string, input: unknown, _ipHash?: string) {
+
       const parsed = patchBookSchema.parse(input);
-
-      const { data: current, error: fetchErr } = await db
-        .from("library_books")
-        .select("*")
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", bookId)
-        .maybeSingle();
-
-      if (fetchErr) throw new ApiError(500, "server_error");
-      if (!current) throw new ApiError(404, "not_found");
-
-      const nextTotal = parsed.total_copies ?? Number(current.total_copies);
-      const nextAvail = parsed.available_copies ?? Number(current.available_copies);
-      if (nextAvail > nextTotal) {
-        throw new ApiError(422, "invalid_value", "available_copies cannot exceed total_copies");
-      }
-
-      const { data, error } = await db
-        .from("library_books")
-        .update({ ...parsed, updated_at: new Date().toISOString() })
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", bookId)
-        .select("*")
-        .single();
-
-      if (error) throw new ApiError(500, "server_error");
-
-      await writeCampusAuditLog(db, {
-        tenantId: actor.tenantId,
-        actorUserId: actor.userId,
-        actorRole: actor.role,
-        action: "library.book.updated",
-        resourceType: "library_books",
-        resourceId: bookId,
-        ipHash,
-      });
-
+      // Copy counts are derived from the physical copies: changing total_copies adds or retires copies, and available_copies cannot be edited.
+      void _ipHash;
+      const patch = Object.fromEntries(Object.entries(parsed).filter(([, v]) => v !== undefined));
+      const { data, error } = await db.rpc("library_book_update_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_book_id: bookId, p_patch: patch });
+      if (error) throw mapLibraryRpcError(error);
       return formatOpacBook(data as OpacBookRow);
     },
 
@@ -182,31 +147,10 @@ export function createLibraryService(db: SupabaseClient) {
           const staffId = await resolveStaffIdForUser(actor.tenantId, actor.userId);
           if (!staffId) return [];
           query = query.eq("staff_id", staffId);
-        } else if (actor.role === "parent") {
-          const { data: guardian } = await db
-            .from("guardians")
-            .select("id")
-            .eq("tenant_id", actor.tenantId)
-            .eq("user_id", actor.userId)
-            .maybeSingle();
-          if (!guardian) return [];
-          const { data: links } = await db
-            .from("student_guardians")
-            .select("student_id")
-            .eq("tenant_id", actor.tenantId)
-            .eq("guardian_id", guardian.id as string);
-          const wardIds = (links ?? []).map((l) => l.student_id as string);
-          if (wardIds.length === 0) return [];
-          query = query.in("student_id", wardIds);
-        } else if (actor.role === "student") {
-          const { data: student } = await db
-            .from("students")
-            .select("id")
-            .eq("tenant_id", actor.tenantId)
-            .eq("user_id", actor.userId)
-            .maybeSingle();
-          if (!student) return [];
-          query = query.eq("student_id", student.id as string);
+        } else if (actor.role === "parent" || actor.role === "student") {
+          const own = await ownBorrowerIds(actor);
+          if (own.studentIds.length === 0) return [];
+          query = query.in("student_id", own.studentIds);
         } else {
           throw new ApiError(403, "forbidden");
         }
@@ -251,137 +195,60 @@ export function createLibraryService(db: SupabaseClient) {
 
     async issueLoan(actor: CampusOpsActor, input: unknown) {
       const parsed = issueLoanSchema.parse(input);
-
-      // Pre-check eligibility cleanly before calling RPC
-      const { data: book, error: bookErr } = await db
-        .from("library_books")
-        .select("id, is_reference_only, available_copies")
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", parsed.book_id)
-        .maybeSingle();
-
-      if (bookErr) throw new ApiError(500, "server_error");
-      if (!book) throw new ApiError(404, "not_found", "Book not found");
-
-      const activeQuery = db
-        .from("library_loans")
-        .select("id", { count: "exact", head: true })
-        .eq("tenant_id", actor.tenantId)
-        .eq("status", "issued");
-
-      const { count } =
-        parsed.borrower_type === "student"
-          ? await activeQuery.eq("student_id", parsed.student_id!)
-          : await activeQuery.eq("staff_id", parsed.staff_id!);
-
-      const eligibility = checkLoanEligibility({
-        isReferenceOnly: Boolean(book.is_reference_only),
-        availableCopies: Number(book.available_copies),
-        borrowerType: parsed.borrower_type as BorrowerType,
-        activeLoanCount: count ?? 0,
-        maxLoansOverride: parsed.max_active_loans,
-      });
-
-      if (!eligibility.ok) {
-        throw new ApiError(409, "loan_not_eligible", eligibility.reason);
-      }
-
-      const { data, error } = await db.rpc("issue_library_book", {
+      // Eligibility (copy state, borrower limits from the school policy, reference-only, active student) is decided inside the transaction.
+      const { data, error } = await db.rpc("library_issue_v1", {
         p_tenant_id: actor.tenantId,
+        p_actor_id: actor.userId,
         p_book_id: parsed.book_id,
         p_borrower_type: parsed.borrower_type,
         p_student_id: parsed.student_id ?? null,
         p_staff_id: parsed.staff_id ?? null,
-        p_accession_no: parsed.accession_no,
+        p_accession_no: parsed.accession_no ?? null,
         p_due_on: parsed.due_on,
-        p_max_active_loans: eligibility.limit,
-        p_issued_by: actor.userId,
+        p_idempotency_key: parsed.idempotency_key ?? randomUUID(),
+        p_reservation_id: parsed.reservation_id ?? null,
+        p_max_active_loans: parsed.max_active_loans ?? null,
       });
-
       if (error) {
-        if (error.code === "P0404") throw new ApiError(404, "not_found", error.message);
-        if (error.code === "P0409" || error.code === "23505") {
-          throw new ApiError(409, "conflict", error.message);
-        }
-        if (error.code === "22023" || error.code === "23503") {
-          throw new ApiError(422, "invalid_value", error.message);
-        }
-        throw new ApiError(500, "server_error");
+        const e = mapLibraryRpcError(error);
+        // keep the code existing clients already handle for a refused loan
+        if (e.status === 409 && error.code === "P0409") throw new ApiError(409, "loan_not_eligible", error.message ?? undefined);
+        throw e;
       }
-
       return data;
     },
 
     async returnLoan(actor: CampusOpsActor, loanId: string, input: unknown) {
       const parsed = returnLoanSchema.parse(input ?? {});
-
-      const { data, error } = await db.rpc("return_library_book", {
+      const { data, error } = await db.rpc("library_return_v1", {
         p_tenant_id: actor.tenantId,
+        p_actor_id: actor.userId,
         p_loan_id: loanId,
         p_return_status: parsed.return_status,
         p_return_date: parsed.return_date ?? null,
-        p_fine_per_day_paise: parsed.fine_per_day_paise,
-        p_grace_days: parsed.grace_days,
+        p_fine_per_day_paise: parsed.fine_per_day_paise ?? null,
+        p_grace_days: parsed.grace_days ?? null,
         p_max_fine_paise: parsed.max_fine_paise ?? null,
-        p_returned_to: actor.userId,
+        // an explicit max_fine_paise (including null = no cap) overrides the school policy, as the legacy API did
+        p_override_max_fine: parsed.max_fine_paise !== undefined,
+        p_replacement_charge_paise: parsed.replacement_charge_paise ?? null,
       });
-
       if (error) {
-        if (error.code === "P0404") throw new ApiError(404, "not_found", error.message);
-        if (error.code === "P0409") throw new ApiError(409, "invalid_transition", error.message);
-        if (error.code === "22023") throw new ApiError(422, "invalid_value", error.message);
-        throw new ApiError(500, "server_error");
+        const e = mapLibraryRpcError(error);
+        if (error.code === "P0409") throw new ApiError(409, "invalid_transition", error.message ?? undefined);
+        throw e;
       }
-
       return data;
     },
 
-    async waiveFine(actor: CampusOpsActor, loanId: string, input: unknown, ipHash?: string) {
+    async waiveFine(actor: CampusOpsActor, loanId: string, input: unknown, _ipHash?: string) {
+      void _ipHash;
       const parsed = waiveFineSchema.parse(input);
-
-      const { data: loan, error: fetchErr } = await db
-        .from("library_loans")
-        .select("*")
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", loanId)
-        .maybeSingle();
-
-      if (fetchErr) throw new ApiError(500, "server_error");
-      if (!loan) throw new ApiError(404, "not_found");
-      if (loan.fine_status !== "pending") {
-        throw new ApiError(
-          409,
-          "invalid_transition",
-          `Fine status is '${loan.fine_status}', expected 'pending'`,
-        );
+      const { data, error } = await db.rpc("library_fine_waive_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_loan_id: loanId, p_reason: parsed.fine_waiver_reason });
+      if (error) {
+        if (error.code === "P0409") throw new ApiError(409, "invalid_transition", error.message ?? undefined);
+        throw mapLibraryRpcError(error);
       }
-
-      const { data, error } = await db
-        .from("library_loans")
-        .update({
-          fine_status: "waived",
-          fine_waived_by: actor.userId,
-          fine_waiver_reason: parsed.fine_waiver_reason,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", loanId)
-        .select("*")
-        .single();
-
-      if (error) throw new ApiError(500, "server_error");
-
-      await writeCampusAuditLog(db, {
-        tenantId: actor.tenantId,
-        actorUserId: actor.userId,
-        actorRole: actor.role,
-        action: "library.fine.waived",
-        resourceType: "library_loans",
-        resourceId: loanId,
-        ipHash,
-        metadata: { fine_paise: loan.fine_paise, fine_waiver_reason: parsed.fine_waiver_reason },
-      });
-
       return data;
     },
 
@@ -418,79 +285,35 @@ export function createLibraryService(db: SupabaseClient) {
       return data ?? [];
     },
 
-    async createReservation(actor: CampusOpsActor, input: unknown, ipHash?: string) {
+    async createReservation(actor: CampusOpsActor, input: unknown, _ipHash?: string) {
+      void _ipHash;
       const parsed = createReservationSchema.parse(input);
-
-      if (!LIBRARY_OFFICE_ROLES.has(actor.role)) {
-        const own = await ownBorrowerIds(actor);
-        const allowed = parsed.borrower_type === "student" ? !!parsed.student_id && own.studentIds.includes(parsed.student_id) : own.staffId !== null && parsed.staff_id === own.staffId;
-        if (!allowed) throw new ApiError(403, "forbidden", "You can only reserve books for yourself or your own child");
-      }
-
-      const { data, error } = await db
-        .from("library_reservations")
-        .insert({
-          tenant_id: actor.tenantId,
-          book_id: parsed.book_id,
-          borrower_type: parsed.borrower_type,
-          student_id: parsed.student_id ?? null,
-          staff_id: parsed.staff_id ?? null,
-          status: "queued",
-          expires_on: parsed.expires_on ?? null,
-        })
-        .select("*")
-        .single();
-
-      if (error) {
-        if (error.code === "23503") throw new ApiError(422, "invalid_reference");
-        throw new ApiError(500, "server_error");
-      }
-
-      await writeCampusAuditLog(db, {
-        tenantId: actor.tenantId,
-        actorUserId: actor.userId,
-        actorRole: actor.role,
-        action: "library.reservation.created",
-        resourceType: "library_reservations",
-        resourceId: data.id as string,
-        ipHash,
+      const { data, error } = await db.rpc("library_reservation_create_v1", {
+        p_tenant_id: actor.tenantId,
+        p_actor_id: actor.userId,
+        p_book_id: parsed.book_id,
+        p_borrower_type: parsed.borrower_type,
+        p_student_id: parsed.student_id ?? null,
+        p_staff_id: parsed.staff_id ?? null,
+        p_expires_on: parsed.expires_on ?? null,
+        p_idempotency_key: parsed.idempotency_key ?? randomUUID(),
       });
-
+      if (error) {
+        if (error.code === "42501") throw new ApiError(403, "forbidden", "You can only reserve books for yourself or your own child");
+        if (error.code === "23503") throw new ApiError(422, "invalid_reference");
+        throw mapLibraryRpcError(error);
+      }
       return data;
     },
 
-    async cancelReservation(actor: CampusOpsActor, reservationId: string, ipHash?: string) {
-      if (!LIBRARY_OFFICE_ROLES.has(actor.role)) {
-        const { data: current } = await db.from("library_reservations").select("student_id, staff_id").eq("tenant_id", actor.tenantId).eq("id", reservationId).maybeSingle();
-        if (!current) throw new ApiError(404, "not_found");
-        const own = await ownBorrowerIds(actor);
-        const mine = (current.student_id !== null && own.studentIds.includes(current.student_id as string)) || (current.staff_id !== null && own.staffId !== null && current.staff_id === own.staffId);
+    async cancelReservation(actor: CampusOpsActor, reservationId: string, _ipHash?: string) {
+      void _ipHash;
+      const { data, error } = await db.rpc("library_reservation_cancel_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_reservation_id: reservationId });
+      if (error) {
         // a reservation that is not yours looks exactly like one that does not exist
-        if (!mine) throw new ApiError(404, "not_found");
+        if (error.code === "42501" || error.code === "P0409") throw new ApiError(404, "not_found");
+        throw mapLibraryRpcError(error);
       }
-
-      const { data, error } = await db
-        .from("library_reservations")
-        .update({ status: "cancelled" })
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", reservationId)
-        .in("status", ["queued", "ready_for_pickup"])
-        .select("*")
-        .maybeSingle();
-
-      if (error) throw new ApiError(500, "server_error");
-      if (!data) throw new ApiError(404, "not_found");
-
-      await writeCampusAuditLog(db, {
-        tenantId: actor.tenantId,
-        actorUserId: actor.userId,
-        actorRole: actor.role,
-        action: "library.reservation.cancelled",
-        resourceType: "library_reservations",
-        resourceId: reservationId,
-        ipHash,
-      });
-
       return data;
     },
   };
