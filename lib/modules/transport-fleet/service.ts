@@ -30,6 +30,9 @@ export interface TransportActor {
 
 type DbError = { code?: string; message?: string; hint?: string | null };
 
+/** A trip still marked in_progress after this many hours is treated as stale (never closed) and is not shown as the live trip. */
+export const ACTIVE_TRIP_MAX_AGE_HOURS = 16;
+
 /**
  * Maps database errors to HTTP errors WITHOUT ever forwarding the database message (it can carry table, constraint and
  * value details). Only a short, fixed, human-safe text chosen from the machine hint is returned.
@@ -186,7 +189,7 @@ export function createTransportFleetService(db: SupabaseClient) {
     /**
      * Child-level tracking. Order matters and every step fails closed:
      *  1) authorization (guardian: Module 4 access + tracking consent; staff: transport:read),
-     *  2) the student's own ACTIVE assignment, 3) that route's in-progress trip today,
+     *  2) the student's own ACTIVE assignment, 3) that route's in-progress trip that started within ACTIVE_TRIP_MAX_AGE_HOURS (a never-closed stale trip is not shown),
      *  4) nothing once the student has been dropped off / absent, 5) only the latest UNEXPIRED ping of that trip.
      */
     async getParentChildTracking(actor: TransportActor, studentId: string) {
@@ -206,9 +209,11 @@ export function createTransportFleetService(db: SupabaseClient) {
       if (assigns.length > 1) throw new ApiError(409, "conflict", "conflicting assignments");
       const assign = assigns[0]!;
 
-      const today = new Date().toISOString().slice(0, 10);
+      // The current trip is found by TIMESTAMP, never by calendar date: trip_date is written with the database session's current_date,
+      // so comparing it with a date derived here mixed two time zones for several hours around midnight (UTC vs Asia/Kolkata).
+      const startedSince = new Date(Date.now() - ACTIVE_TRIP_MAX_AGE_HOURS * 3_600_000).toISOString();
       const { data: trips, error: tErr } = await db.from("transport_trips").select("id, direction, status, delay_minutes, last_stop_id, last_ping_at")
-        .eq("tenant_id", actor.tenantId).eq("route_id", assign.route_id).eq("status", "in_progress").eq("trip_date", today).order("started_at", { ascending: false }).limit(1);
+        .eq("tenant_id", actor.tenantId).eq("route_id", assign.route_id).eq("status", "in_progress").gte("started_at", startedSince).order("started_at", { ascending: false }).limit(1);
       if (tErr) throw new ApiError(500, "server_error");
       const trip = trips?.[0];
       if (!trip) return none;

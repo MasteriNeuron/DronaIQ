@@ -1,15 +1,11 @@
 /**
  * Module 15 remediation — real PostgreSQL adversarial suite (synthetic data only).
  * Run: DATABASE_URL=postgres://postgres@/postgres?host=/tmp/pg&port=54329 node tests/db/module15-remediation.pg.mjs
- * Exit 0 only if every check passes AND the disposable database was dropped.
+ * Exit 0 only if every check passes, exactly 38 checks ran, no exception escaped and the disposable database was dropped (runSuite).
  */
-import { createDatabase, makeSchool, apply, allocate, createRunner, eq, ok, fails, strongKey, asUser } from "./module15-pg-harness.mjs";
-import process from "node:process";
+import { runSuite, makeSchool, apply, allocate, eq, ok, fails, strongKey, asUser } from "./module15-pg-harness.mjs";
 
-const db = await createDatabase();
-const R = createRunner("module15-remediation");
-let exit = 1;
-try {
+await runSuite({ name: "module15-remediation", expectedTests: 38, async body({ db, R }) {
   const c = await db.connect();
   const q = (sql, p) => c.query(sql, p).then((r) => r.rows);
 
@@ -217,7 +213,7 @@ try {
   await R.test("H2 evidence tables cannot be written by service_role directly (RPC only)", async () => {
     const s = await makeSchool(c); await startTrip(s);
     await c.query("begin"); await c.query("set local role service_role");
-    const e = await fails(c.query("insert into public.transport_gps_events (tenant_id, trip_id, vehicle_id, latitude, longitude, recorded_at, expires_at) values ($1,$2,$3,1,1,now(),now()+interval '1 hour')", [s.tenant, (await c.query("select 1")).rows[0] && s.vehicle, s.vehicle]).catch((x) => { throw x; }), "42501").finally(() => c.query("rollback"));
+    await fails(c.query("insert into public.transport_gps_events (tenant_id, trip_id, vehicle_id, latitude, longitude, recorded_at, expires_at) values ($1,$2,$3,1,1,now(),now()+interval '1 hour')", [s.tenant, (await c.query("select 1")).rows[0] && s.vehicle, s.vehicle]).catch((x) => { throw x; }), "42501").finally(() => c.query("rollback"));
   });
   await R.test("H3 prune physically deletes expired rows only; staff RLS hides expired rows before pruning", async () => {
     const s = await makeSchool(c); await enable(s); const trip = await startTrip(s);
@@ -333,12 +329,4 @@ try {
   });
 
   await c.end();
-} catch (e) {
-  console.error("HARNESS ERROR:", e.stack ?? e);
-} finally {
-  const failed = R.summary();
-  try { await db.drop(); console.log("cleanup: disposable database dropped"); exit = failed === 0 ? 0 : 1; }
-  catch (e) { console.error("CLEANUP FAILED:", e.message); exit = 1; }
-}
-console.log(exit === 0 ? "PASS: module15-remediation (all checks passed, cleanup verified)" : "FAIL: module15-remediation");
-process.exit(exit);
+}});

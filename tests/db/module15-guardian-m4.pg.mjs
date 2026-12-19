@@ -9,19 +9,16 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import { createDatabase, makeSchool, createRunner, eq, ok, fails } from "./module15-pg-harness.mjs";
+import { runSuite, makeSchool, eq, fails } from "./module15-pg-harness.mjs";
 
 const dir = process.env.M4_MIGRATIONS_DIR;
 if (!dir) { console.error("NOT RUN: set M4_MIGRATIONS_DIR to a folder with the Module 4 migration files."); process.exit(2); }
-const db = await createDatabase();
-const R = createRunner("module15-guardian-m4");
-let exit = 1;
-try {
+await runSuite({ name: "module15-guardian-m4", expectedTests: 8, async body({ db, R }) {
   const c = await db.connect();
   const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
   for (const f of files) await c.query(readFileSync(path.join(dir, f), "utf8"));
-  await c.query(readFileSync(path.resolve("supabase/migrations/20261219015002_m15_transport_remediation.sql"), "utf8"));
-  console.log(`\n[setup] ${db.migrations} repo migrations + ${files.length} Module 4 files applied; remediation re-applied after Module 4`);
+  for (const f of ["20261219015002_m15_transport_remediation.sql", "20261219015003_m15_acceptance_guardian_rls.sql"]) await c.query(readFileSync(path.resolve("supabase/migrations", f), "utf8"));
+  console.log(`\n[setup] ${db.migrations} repo migrations + ${files.length} Module 4 files applied; M15 follow-up migrations re-applied after Module 4`);
 
   const s = await makeSchool(c);
   const parent = s.users.parent, stu = s.students[0];
@@ -62,11 +59,5 @@ try {
     const n = (await c.query("select count(*)::int n from public.transport_gps_events")).rows[0].n; await c.query("rollback");
     eq(n, 0);
   });
-  ok(true);
-  exit = R.summary() === 0 ? 0 : 1;
-} catch (e) { console.error("SUITE ERROR:", e.message); exit = 1; }
-finally {
-  try { await db.drop(); console.log("cleanup: disposable database dropped"); } catch (e) { console.error("CLEANUP FAILED:", e.message); exit = 1; }
-}
-console.log(exit === 0 ? "PASS: module15-guardian-m4" : "FAIL: module15-guardian-m4");
-process.exit(exit);
+  await c.end();
+}});

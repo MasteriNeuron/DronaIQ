@@ -3,7 +3,8 @@
  *
  * It builds a DISPOSABLE database on the server named by DATABASE_URL (a role that may CREATE DATABASE), applies the test
  * bootstrap (Supabase-style roles and auth.uid()) and every file in supabase/migrations in order, hands the suites a connected
- * admin client, and finally DROPS the database. A suite run therefore only passes when setup, every assertion AND cleanup succeed.
+ * admin client, and finally DROPS the database. A suite run therefore only passes when setup, every assertion, the EXPECTED NUMBER OF
+ * ASSERTIONS and cleanup all succeed, and no unexpected exception escaped (see runSuite).
  * Synthetic data only. Nothing here reads real credentials or touches any non-disposable database.
  */
 import { readFileSync, readdirSync } from "node:fs";
@@ -41,20 +42,34 @@ export async function createDatabase() {
   admin.on("error", () => {});
   const setup = new pg.Client({ connectionString: url });
   setup.on("error", () => {});
-  await setup.connect();
-  await setup.query(readFileSync(path.join(here, "pg-bootstrap.sql"), "utf8"));
   const dir = path.join(repo, "supabase", "migrations");
   const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
-  for (const f of files) {
-    try { await setup.query(readFileSync(path.join(dir, f), "utf8")); }
-    catch (e) { throw new Error(`migration ${f} failed: ${e.message}`); }
+  try {
+    await setup.connect();
+    await setup.query(readFileSync(path.join(here, "pg-bootstrap.sql"), "utf8"));
+    for (const f of files) {
+      try { await setup.query(readFileSync(path.join(dir, f), "utf8")); }
+      catch (e) { throw new Error(`migration ${f} failed: ${e.message}`); }
+    }
+    // Idempotency of the follow-up migrations: applying each a second time must succeed.
+    for (const f of ["20261219015002_m15_transport_remediation.sql", "20261219015003_m15_acceptance_guardian_rls.sql"]) {
+      try { await setup.query(readFileSync(path.join(dir, f), "utf8")); }
+      catch (e) { throw new Error(`re-applying ${f} failed: ${e.message}`); }
+    }
+  } catch (e) {
+    // A failed setup must not leak a database.
+    await setup.end().catch(() => {});
+    await admin.query("select pg_terminate_backend(pid) from pg_stat_activity where datname = $1 and pid <> pg_backend_pid()", [name]).catch(() => {});
+    await admin.query(`drop database if exists ${name}`).catch(() => {});
+    await admin.end().catch(() => {});
+    throw e;
   }
-  // Idempotency of the remediation migration: applying it a second time must succeed.
-  await setup.query(readFileSync(path.join(dir, "20261219015002_m15_transport_remediation.sql"), "utf8"));
+  const clients = new Set();
   return {
     pg: pg, name, url, setup, migrations: files.length,
-    async connect() { const c = new pg.Client({ connectionString: url }); c.on("error", () => {}); await c.connect(); return c; },
+    async connect() { const c = new pg.Client({ connectionString: url }); c.on("error", () => {}); await c.connect(); clients.add(c); return c; },
     async drop() {
+      for (const c of clients) await c.end().catch(() => {});
       await setup.end().catch(() => {});
       await admin.query("select pg_terminate_backend(pid) from pg_stat_activity where datname = $1 and pid <> pg_backend_pid()", [name]);
       await admin.query(`drop database ${name}`);
@@ -103,8 +118,45 @@ export function createRunner(name) {
       try { await fn(); results.push(["PASS", title]); console.log(`  PASS  ${title}`); }
       catch (e) { failed++; results.push(["FAIL", title]); console.log(`  FAIL  ${title}\n        ${String(e.message ?? e).split("\n")[0]}`); }
     },
+    get count() { return results.length; },
     summary() { const p = results.filter((r) => r[0] === "PASS").length; console.log(`\n${name}: ${p} passed, ${failed} failed, ${results.length} total`); return failed; },
   };
+}
+
+/**
+ * The only way a Module 15 database suite may finish. It exits 0 ONLY when
+ *   1. the disposable database was created and every migration applied,
+ *   2. the body ran to completion without ANY exception (an error outside R.test is a failure, not a skipped check),
+ *   3. every assertion passed AND exactly `expectedTests` assertions ran (a silently skipped or duplicated test is a failure),
+ *   4. the disposable database was dropped and verified gone.
+ * Unhandled rejections and uncaught exceptions are failures too. Anything else exits 1; "not run" (missing server) is exit 2.
+ */
+export async function runSuite({ name, expectedTests, body, before }) {
+  if (!Number.isInteger(expectedTests) || expectedTests < 1) throw new Error("runSuite needs a positive integer expectedTests");
+  const problems = [];
+  const R = createRunner(name);
+  const fatal = (kind) => (e) => { console.error(`${kind}:`, e?.stack ?? e); process.exit(1); };
+  process.on("unhandledRejection", fatal("UNHANDLED REJECTION"));
+  process.on("uncaughtException", fatal("UNCAUGHT EXCEPTION"));
+  if (before) await before();
+  let db = null;
+  try {
+    db = await createDatabase();
+    await body({ db, R });
+  } catch (e) {
+    problems.push(`unexpected exception outside an assertion: ${String(e?.message ?? e).split("\n")[0]}`);
+    console.error("SUITE ERROR:", e?.stack ?? e);
+  }
+  const failed = R.summary();
+  if (failed) problems.push(`${failed} assertion(s) failed`);
+  if (R.count !== expectedTests) problems.push(`expected ${expectedTests} assertions but ${R.count} ran`);
+  if (db) {
+    try { await db.drop(); console.log("cleanup: disposable database dropped"); }
+    catch (e) { problems.push(`cleanup failed: ${e.message}`); console.error("CLEANUP FAILED:", e.message); }
+  }
+  for (const p of problems) console.error(`  PROBLEM: ${p}`);
+  console.log(problems.length === 0 ? `PASS: ${name} (${R.count}/${expectedTests} assertions, no stray exception, cleanup verified)` : `FAIL: ${name}`);
+  process.exit(problems.length === 0 ? 0 : 1);
 }
 
 export const eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m ?? "not equal"}: got ${JSON.stringify(a)} expected ${JSON.stringify(b)}`); };

@@ -2,17 +2,13 @@
  * Module 15 multi-connection PostgreSQL concurrency harness (replaces the audited version, which crashed at cleanup
  * and could exit non-zero with no PASS line). Every scenario uses several REAL connections.
  * It builds a disposable database, runs the scenarios, ALWAYS drops the database, and exits 0 only if every scenario
- * passed AND cleanup succeeded. Without DATABASE_URL it reports NOT RUN and exits 2 (never a false PASS).
+ * passed, exactly 5 ran, no exception escaped AND cleanup succeeded (runSuite). Without DATABASE_URL it reports NOT RUN and exits 2 (never a false PASS).
  */
-import process from "node:process";
-import { createDatabase, makeSchool, apply, allocate, createRunner, eq, ok, strongKey } from "./module15-pg-harness.mjs";
+import { runSuite, makeSchool, apply, allocate, eq, ok, strongKey } from "./module15-pg-harness.mjs";
 
-const db = await createDatabase();
-const R = createRunner("module15-concurrency");
-let exit = 1;
-const many = async (n) => Promise.all(Array.from({ length: n }, () => db.connect()));
-const end = (cs) => Promise.all(cs.map((x) => x.end()));
-try {
+await runSuite({ name: "module15-concurrency", expectedTests: 5, async body({ db, R }) {
+  const many = async (n) => Promise.all(Array.from({ length: n }, () => db.connect()));
+  const end = (cs) => Promise.all(cs.map((x) => x.end()));
   const c = await db.connect();
   const q = (sql, p) => c.query(sql, p).then((r) => r.rows);
 
@@ -71,12 +67,4 @@ try {
   });
 
   await c.end();
-} catch (e) {
-  console.error("HARNESS ERROR:", e.stack ?? e);
-} finally {
-  const failed = R.summary();
-  try { await db.drop(); console.log("cleanup: disposable database dropped"); exit = failed === 0 ? 0 : 1; }
-  catch (e) { console.error("CLEANUP FAILED:", e.message); exit = 1; }
-}
-console.log(exit === 0 ? "PASS: module15-concurrency (all scenarios passed, cleanup verified)" : "FAIL: module15-concurrency");
-process.exit(exit);
+}});
