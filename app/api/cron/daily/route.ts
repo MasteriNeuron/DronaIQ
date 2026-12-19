@@ -21,8 +21,10 @@ export async function GET(request: Request) {
       dpdp.tenants++; dpdp.age18Alerts += r.age18Alerts; dpdp.erasuresScheduled += r.erasuresScheduled;
     }
     const transport = await call(db, "transport_run_daily", { p_as_of: day });
+    // Backstop for the hourly /api/cron/transport-gps-prune job: expired live-location pings must not outlive their retention.
+    const gpsPrune = await call(db, "transport_prune_gps_events", { p_batch: 5000, p_max_batches: 20 });
     const billing = await call(db, "billing_lifecycle_run", { p_now: new Date().toISOString() });
     const pulse = await runPrincipalPulse({ db, requirePlugin, notify: getDispatcher().notify }, day);
-    return Response.json({ day, fees, dpdp, transport, billing, pulse }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ day, fees, dpdp, transport, gpsPrune, billing, pulse }, { headers: { "Cache-Control": "no-store" } });
   } catch { return Response.json({ error: "failed" }, { status: 500 }); }
 }

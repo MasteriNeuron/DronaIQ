@@ -6,8 +6,9 @@
  */
 
 export interface GpsPingInput {
-  vehicle_id: string;
-  trip_id: string;
+  /** Identity is derived server-side from the authenticated device; these are never trusted from a client. */
+  vehicle_id?: string;
+  trip_id?: string;
   latitude: number;
   longitude: number;
   speed_kmph?: number | null;

@@ -10,7 +10,9 @@ import {
   applyForSeatSchema,
   createMaintenanceLogSchema,
   createZoneSchema,
-  ingestGpsPingSchema,
+  devicePingSchema,
+  proposeClearanceSchema,
+  IDEM_KEY,
   recordFuelLogSchema,
   upsertVehicleSpecSchema,
 } from "@/lib/modules/transport-fleet/schemas";
@@ -96,7 +98,7 @@ describe("Module 15 Zod schemas & privacy rules", () => {
           total_cost_paise: 360_000,
           odometer_km: 12000,
           receipt_vault_key: bad,
-          idempotency_key: "fuel-bad-1",
+          idempotency_key: "fuel-bad-key-0000001",
         }).success,
       ).toBe(false);
     }
@@ -107,7 +109,7 @@ describe("Module 15 Zod schemas & privacy rules", () => {
         total_cost_paise: 360_000,
         odometer_km: 12000,
         receipt_vault_key: "tenants/t1/transport/fuel-1.pdf",
-        idempotency_key: "fuel-ok-1",
+        idempotency_key: "fuel-ok-key-00000001",
       }).success,
     ).toBe(true);
   });
@@ -117,7 +119,15 @@ describe("Module 15 Zod schemas & privacy rules", () => {
     expect(createZoneSchema.safeParse({ code: "Z1", name: "Zone 1", min_distance_km: 0, max_distance_km: 5, tenant_id: ID }).success).toBe(false);
     expect(upsertVehicleSpecSchema.safeParse({ vehicle_id: ID, chassis_last4: "FULLCHASSIS12345" }).success).toBe(false);
     expect(upsertVehicleSpecSchema.safeParse({ vehicle_id: ID, chassis_last4: "9X2A", engine_last4: "7K4B" }).success).toBe(true);
-    expect(ingestGpsPingSchema.safeParse({ trip_id: ID, vehicle_id: ID, latitude: 28.6, longitude: 77.2, tenant_id: ID }).success).toBe(false);
+    const ping = { latitude: 28.6, longitude: 77.2, recorded_at: "2026-12-20T05:30:00.000Z" };
+    expect(devicePingSchema.safeParse(ping).success).toBe(true);
+    // identity and tenancy are never client supplied
+    expect(devicePingSchema.safeParse({ ...ping, trip_id: ID }).success).toBe(false);
+    expect(devicePingSchema.safeParse({ ...ping, vehicle_id: ID }).success).toBe(false);
+    expect(devicePingSchema.safeParse({ ...ping, tenant_id: ID }).success).toBe(false);
+    expect(devicePingSchema.safeParse({ ...ping, recorded_at: "yesterday" }).success).toBe(false);
+    // H5: the spec schema cannot carry an odometer
+    expect(upsertVehicleSpecSchema.safeParse({ vehicle_id: ID, current_odometer_km: 0 }).success).toBe(false);
     expect(
       applyForSeatSchema.safeParse({
         student_id: ID,
@@ -125,7 +135,7 @@ describe("Module 15 Zod schemas & privacy rules", () => {
         requested_route_id: ID,
         pickup_stop_id: ID,
         drop_stop_id: ID,
-        idempotency_key: "app-0001",
+        idempotency_key: "app-key-0000000001",
       }).success,
     ).toBe(true);
   });
@@ -138,5 +148,19 @@ describe("Module 15 Zod schemas & privacy rules", () => {
     expect(can("parent", "transport:parent_read")).toBe(true);
     expect(can("student", "transport:parent_read")).toBe(false);
     expect(can("teacher", "transport:manage")).toBe(false);
+  });
+
+  it("requires strong idempotency keys and evidence-shaped clearance proposals", () => {
+    for (const bad of ["", "short", "a".repeat(15), "has space in the key 1234", "x".repeat(161), "emoji-key-\u{1F600}-0000"]) expect(IDEM_KEY.safeParse(bad).success).toBe(false);
+    for (const good of ["0b7e3a52-9d41-4c1c-9a54-3d7a1f2b9c10", "client:2026-12-20.retry_1"]) expect(IDEM_KEY.safeParse(good).success).toBe(true);
+    const base = { student_id: ID, academic_session_id: ID, clearance_status: "cleared", idempotency_key: "0b7e3a52-9d41-4c1c-9a54-3d7a1f2b9c10" };
+    expect(proposeClearanceSchema.safeParse(base).success).toBe(true);
+    expect(proposeClearanceSchema.safeParse({ ...base, tenant_id: ID }).success).toBe(false);
+    expect(proposeClearanceSchema.safeParse({ ...base, approved_by: ID }).success).toBe(false);
+  });
+
+  it("keeps accountants out of fleet management (service derives permissions from the same RBAC table as the routes)", () => {
+    expect(can("accountant", "transport:manage")).toBe(false);
+    expect(can("accountant", "transport:read")).toBe(false);
   });
 });

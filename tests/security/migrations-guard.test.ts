@@ -39,7 +39,7 @@ describe("migration source guard", () => {
       "platform_admins", "plugin_catalog", "pulse_digests", "site_blocks", "site_pages", "student_invoices", "students", "tally_connectors", "tally_ledger_map", "tally_sync_queue", "tenant_entitlements",
       "tenant_memberships", "tenant_wallets", "tenants",
       "student_transport_assignments", "transport_boarding_events", "transport_documents", "transport_notices", "transport_partners", "transport_routes", "transport_staff", "transport_stops", "transport_telemetry_daily", "transport_trips", "transport_vehicles", "upi_mandates", "wallet_ledger",
-      "transport_zones", "transport_vehicle_specs", "transport_applications", "transport_gps_events", "transport_incidents", "transport_maintenance_logs", "transport_fuel_logs", "transport_charge_schedules", "transport_fee_clearance_snapshots",
+      "transport_zones", "transport_vehicle_specs", "transport_applications", "transport_gps_events", "transport_incidents", "transport_maintenance_logs", "transport_fuel_logs", "transport_charge_schedules", "transport_fee_clearance_snapshots", "transport_fee_clearance_history",
       "webhook_events", "whatsapp_accounts", "whatsapp_templates",
       "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist",
       "campus_credentials", "credential_scans", "alumni_profiles", "feedback_tickets", "feedback_ticket_events", "lost_found_items", "lost_found_claims", "classroom_links", "push_subscriptions",
@@ -54,7 +54,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(199);
+    expect(scoped.length).toBe(200);
     for (const t of scoped) {
       expect(t.body, t.name).toMatch(/tenant_id\s+uuid\s+not\s+null\s+references\s+public\.tenants\s*\(id\)/i);
       const leadingIndex = new RegExp(`create\\s+(?:unique\\s+)?index\\s+\\w+\\s+on\\s+public\\.${t.name}\\s*\\(\\s*tenant_id\\b`, "i");

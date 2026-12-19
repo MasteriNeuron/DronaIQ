@@ -1,3 +1,5 @@
+> **Superseded.** An independent audit rejected the submission this report describes. Its status, the fixes and the remaining dependencies are in `MODULE_15_REMEDIATION_REPORT.md` at the repository root. Treat any "complete" claim below as withdrawn.
+
 # Module 15 — Transport & Fleet Management — Final Backend Report
 
 - **Agent:** `DRONAIQ-AGENT-03` (Antigravity / Gemini)

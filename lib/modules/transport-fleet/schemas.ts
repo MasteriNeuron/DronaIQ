@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/** Strong, opaque client-generated key (e.g. a UUID). Short or guessable keys are rejected. */
+export const IDEM_KEY = z.string().trim().regex(/^[A-Za-z0-9._:-]{16,160}$/, "idempotency_key must be 16-160 characters of letters, digits . _ : -");
+
 const privateVaultKey = z.string().trim().min(3).max(300).refine(
   (k) => !/^(https?:\/\/|data:|\/)/i.test(k) && !k.includes(".."),
   { message: "must be a private relative vault key" },
@@ -24,7 +27,7 @@ export const upsertVehicleSpecSchema = z.object({
   model_year: z.number().int().min(1990).max(2100).nullable().optional(),
   chassis_last4: z.string().trim().regex(/^[A-Z0-9]{4}$/).nullable().optional(),
   engine_last4: z.string().trim().regex(/^[A-Z0-9]{4}$/).nullable().optional(),
-  current_odometer_km: z.number().min(0).max(2_000_000).default(0),
+  // The odometer is deliberately NOT part of this schema: only a fuel log can advance it (strict() rejects the field).
   wheelchair_accessible: z.boolean().default(false),
   cctv_installed: z.boolean().default(false),
   gps_device_ref: z.string().trim().max(80).nullable().optional(),
@@ -39,21 +42,11 @@ export const applyForSeatSchema = z.object({
   pickup_stop_id: z.string().uuid(),
   drop_stop_id: z.string().uuid(),
   needs_accessibility: z.boolean().default(false),
-  idempotency_key: z.string().trim().min(4).max(160),
+  idempotency_key: IDEM_KEY,
 }).strict();
 
 export const allocateSeatSchema = z.object({
   allow_waitlist: z.boolean().default(true),
-}).strict();
-
-export const ingestGpsPingSchema = z.object({
-  trip_id: z.string().uuid(),
-  vehicle_id: z.string().uuid(),
-  latitude: z.number().min(-90).max(90),
-  longitude: z.number().min(-180).max(180),
-  speed_kmph: z.number().min(0).max(200).nullable().optional(),
-  heading_deg: z.number().min(0).max(360).nullable().optional(),
-  provider_ref: z.string().trim().min(1).max(60).default("adapter"),
 }).strict();
 
 export const reportIncidentSchema = z.object({
@@ -64,7 +57,7 @@ export const reportIncidentSchema = z.object({
   incident_type: z.enum(["emergency", "missed_pickup", "breakdown", "accident", "delay", "speeding", "safety_complaint", "other"]),
   severity: z.enum(["low", "medium", "high", "critical"]).default("medium"),
   summary: z.string().trim().min(3).max(500),
-  idempotency_key: z.string().trim().min(4).max(160),
+  idempotency_key: IDEM_KEY,
 }).strict();
 
 export const resolveIncidentSchema = z.object({
@@ -83,6 +76,7 @@ export const createMaintenanceLogSchema = z.object({
   next_service_due_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   receipt_vault_key: privateVaultKey.optional(),
   status: z.enum(["open", "in_progress", "completed", "cancelled"]).default("open"),
+  idempotency_key: IDEM_KEY,
 }).strict();
 
 export const recordFuelLogSchema = z.object({
@@ -94,7 +88,7 @@ export const recordFuelLogSchema = z.object({
   odometer_km: z.number().min(0).max(2_000_000),
   vendor_name: z.string().trim().max(120).optional(),
   receipt_vault_key: privateVaultKey.optional(),
-  idempotency_key: z.string().trim().min(4).max(160),
+  idempotency_key: IDEM_KEY,
 }).strict();
 
 export const createChargeScheduleSchema = z.object({
@@ -106,11 +100,32 @@ export const createChargeScheduleSchema = z.object({
   effective_to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 }).strict();
 
-export const recordFeeClearanceSchema = z.object({
+export const proposeClearanceSchema = z.object({
   student_id: z.string().uuid(),
   academic_session_id: z.string().uuid(),
   clearance_status: z.enum(["cleared", "pending_dues", "waived", "not_applicable"]),
   outstanding_paise: z.number().int().min(0).max(100_000_000).default(0),
-  source_invoice_ref: z.string().trim().max(120).optional(),
+  /** Reference to the finance evidence (invoice / receipt number). Required to propose "cleared". */
+  evidence_ref: z.string().trim().min(3).max(120).optional(),
+  reason: z.string().trim().min(5).max(500).optional(),
+  idempotency_key: IDEM_KEY,
+}).strict();
+
+export const decideClearanceSchema = z.object({
+  approve: z.boolean(),
+  note: z.string().trim().max(500).optional(),
+}).strict();
+
+export const cancelApplicationSchema = z.object({
   reason: z.string().trim().max(500).optional(),
+}).strict();
+
+/** Body of a signed device ping. Vehicle and trip are NOT accepted here: they are derived server-side from the authenticated device. */
+export const devicePingSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  speed_kmph: z.number().min(0).max(200).nullable().optional(),
+  heading_deg: z.number().min(0).max(360).nullable().optional(),
+  recorded_at: z.string().datetime({ offset: true }),
+  provider_ref: z.string().trim().min(1).max(60).regex(/^[A-Za-z0-9._:-]+$/).default("device"),
 }).strict();

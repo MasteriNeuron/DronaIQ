@@ -1,70 +1,82 @@
 /**
- * Multi-connection PostgreSQL concurrency harness for Module 15 (Transport & Fleet).
- * Requires a disposable local PostgreSQL database via DATABASE_URL with migrations applied.
- * Tests genuinely parallel:
- *   1. transport_allocate_seat on a 1-seat vehicle -> exactly 1 allocated, 1 waitlisted.
- *   2. transport_record_fuel_log with competing odometer readings -> no lost update / rollback allowed.
+ * Module 15 multi-connection PostgreSQL concurrency harness (replaces the audited version, which crashed at cleanup
+ * and could exit non-zero with no PASS line). Every scenario uses several REAL connections.
+ * It builds a disposable database, runs the scenarios, ALWAYS drops the database, and exits 0 only if every scenario
+ * passed AND cleanup succeeded. Without DATABASE_URL it reports NOT RUN and exits 2 (never a false PASS).
  */
 import process from "node:process";
+import { createDatabase, makeSchool, apply, allocate, createRunner, eq, ok, strongKey } from "./module15-pg-harness.mjs";
 
-const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl) {
-  console.log("SKIP: DATABASE_URL is not set; multi-connection PostgreSQL concurrency verification for Module 15 was not executed.");
-  process.exit(0);
-}
-
-let pg;
+const db = await createDatabase();
+const R = createRunner("module15-concurrency");
+let exit = 1;
+const many = async (n) => Promise.all(Array.from({ length: n }, () => db.connect()));
+const end = (cs) => Promise.all(cs.map((x) => x.end()));
 try {
-  pg = await import("pg");
-} catch {
-  console.log("SKIP: optional dependency 'pg' is not installed; install it in a local test environment to execute Module 15 concurrency tests.");
-  process.exit(0);
-}
+  const c = await db.connect();
+  const q = (sql, p) => c.query(sql, p).then((r) => r.rows);
 
-const { Client } = pg;
-async function connect() {
-  const c = new Client({ connectionString: databaseUrl });
-  await c.connect();
-  return c;
-}
+  await R.test("same idempotency key from 8 connections -> one application, identical ids", async () => {
+    const s = await makeSchool(c); const key = strongKey(); const cs = await many(8);
+    const res = await Promise.all(cs.map((x) => apply(x, s, s.users.parent, s.students[0], key)));
+    await end(cs);
+    eq(res.filter((r) => !r.replayed).length, 1); eq(new Set(res.map((r) => r.application.id)).size, 1);
+  });
 
-const setup = await connect();
-const c1 = await connect();
-const c2 = await connect();
+  await R.test("6 applicants, 2 seats, concurrent allocation -> exactly 2 seats, queue positions 1..4", async () => {
+    const s = await makeSchool(c, { seats: 2, students: 6 });
+    const ids = []; for (let i = 0; i < 6; i++) ids.push((await apply(c, s, s.users.parent, s.students[i], strongKey())).application.id);
+    const cs = await many(6);
+    const res = await Promise.all(ids.map((id, i) => allocate(cs[i], s, s.users.admin, id)));
+    await end(cs);
+    eq(res.filter((r) => r.status === "allocated").length, 2);
+    eq((await q("select count(*)::int n from public.student_transport_assignments where tenant_id=$1 and status='active'", [s.tenant]))[0].n, 2);
+    eq((await q("select array_agg(waitlist_position order by waitlist_position) p from public.transport_applications where tenant_id=$1 and status='waitlisted'", [s.tenant]))[0].p, [1, 2, 3, 4]);
+  });
 
-try {
-  const actor = "15000000-0000-4000-8000-000000000099";
-  await setup.query(`insert into auth.users (id) values ($1) on conflict do nothing`, [actor]);
-  const t = await setup.query(
-    `insert into public.tenants (slug, board, name, status) values ($1, 'CBSE', 'M15 Concurrency', 'active') returning id`,
-    [`m15-conc-${Date.now()}`],
-  );
-  const tenantId = t.rows[0].id;
-  const sess = await setup.query(
-    `insert into public.academic_sessions (tenant_id, name, starts_on, ends_on, is_active, status) values ($1, '2026-27', '2026-04-01', '2027-03-31', true, 'active') returning id`,
-    [tenantId],
-  );
-  const s1 = await setup.query(`insert into public.students (tenant_id, admission_no, full_name, class_label) values ($1, 'C1', 'Conc 1', '1-A') returning id`, [tenantId]);
-  const s2 = await setup.query(`insert into public.students (tenant_id, admission_no, full_name, class_label) values ($1, 'C2', 'Conc 2', '1-A') returning id`, [tenantId]);
-  const v = await setup.query(`insert into public.transport_vehicles (tenant_id, reg_no, seats, active) values ($1, 'DL09CC1234', 1, true) returning id`, [tenantId]);
-  const d = await setup.query(`insert into public.transport_staff (tenant_id, role, full_name, gender, vehicle_id, active) values ($1, 'driver', 'Conc Driver', 'male', $2, true) returning id`, [tenantId, v.rows[0].id]);
-  const r = await setup.query(`insert into public.transport_routes (tenant_id, route_code, name, vehicle_id, driver_id, status) values ($1, 'RC1', 'Conc Route', $2, $3, 'active') returning id`, [tenantId, v.rows[0].id, d.rows[0].id]);
-  const st1 = await setup.query(`insert into public.transport_stops (tenant_id, route_id, stop_order, name) values ($1, $2, 1, 'Stop 1') returning id`, [tenantId, r.rows[0].id]);
+  await R.test("concurrent seat release + new allocation: no oversell and FIFO promotion holds", async () => {
+    const s = await makeSchool(c, { seats: 1, students: 3 });
+    const ids = []; for (let i = 0; i < 3; i++) ids.push((await apply(c, s, s.users.parent, s.students[i], strongKey())).application.id);
+    for (const id of ids) await allocate(c, s, s.users.admin, id);
+    const [c1, c2] = await many(2);
+    await Promise.all([
+      c1.query("update public.student_transport_assignments set status='ended', effective_to=current_date where tenant_id=$1 and student_id=$2", [s.tenant, s.students[0]]),
+      allocate(c2, s, s.users.admin, ids[2]),
+    ]);
+    await end([c1, c2]);
+    const active = await q("select student_id from public.student_transport_assignments where tenant_id=$1 and status='active'", [s.tenant]);
+    eq(active.length, 1, "never more active riders than seats");
+    ok(active[0].student_id === s.students[1], "the earliest waiter (not the later applicant) holds the seat");
+  });
 
-  const a1 = await setup.query(`select public.transport_apply_for_seat($1, $2, $3, $4, $5, $6, $6, false, $7) as res`, [tenantId, actor, s1.rows[0].id, sess.rows[0].id, r.rows[0].id, st1.rows[0].id, `ca1-${Date.now()}`]);
-  const a2 = await setup.query(`select public.transport_apply_for_seat($1, $2, $3, $4, $5, $6, $6, false, $7) as res`, [tenantId, actor, s2.rows[0].id, sess.rows[0].id, r.rows[0].id, st1.rows[0].id, `ca2-${Date.now()}`]);
+  await R.test("fuel logging from 6 connections on one vehicle: odometer equals the highest accepted reading, never decreases", async () => {
+    const s = await makeSchool(c); const cs = await many(6); const vals = [900, 1400, 1100, 2000, 1700, 1500];
+    const res = await Promise.allSettled(vals.map((v, i) => cs[i].query("select public.transport_record_fuel_log($1,$2,$3,current_date,'diesel',10,100000,$4,'v',null,$5)", [s.tenant, s.users.admin, s.vehicle, v, strongKey()])));
+    await end(cs);
+    const okVals = vals.filter((_, i) => res[i].status === "fulfilled");
+    const odo = Number((await q("select current_odometer_km o from public.transport_vehicle_specs where vehicle_id=$1", [s.vehicle]))[0].o);
+    eq(odo, Math.max(...okVals));
+    const logs = await q("select odometer_km o from public.transport_fuel_logs where tenant_id=$1", [s.tenant]);
+    ok(logs.length === okVals.length, "every accepted log persisted");
+  });
 
-  const allocs = await Promise.all([
-    c1.query(`select public.transport_allocate_seat($1, $2, $3, true) as res`, [tenantId, actor, a1.rows[0].res.application.id]),
-    c2.query(`select public.transport_allocate_seat($1, $2, $3, true) as res`, [tenantId, actor, a2.rows[0].res.application.id]),
-  ]);
-  const statuses = allocs.map((x) => x.rows[0].res.status).sort();
-  if (statuses.join(",") !== "allocated,waitlisted") {
-    throw new Error(`Expected allocated,waitlisted on 1-seat parallel allocation, got ${statuses.join(",")}`);
-  }
+  await R.test("GPS ingest from 4 connections for the same timestamp: one row, others duplicates", async () => {
+    const s = await makeSchool(c);
+    await q("insert into public.transport_vehicle_specs (tenant_id, vehicle_id, gps_enabled) values ($1,$2,true) on conflict (tenant_id, vehicle_id) do update set gps_enabled=true", [s.tenant, s.vehicle]);
+    await q("insert into public.transport_trips (tenant_id, route_id, vehicle_id, trip_date, direction, status, started_at) values ($1,$2,$3,current_date,'pickup','in_progress',now())", [s.tenant, s.route, s.vehicle]);
+    const at = new Date(Date.now() - 3000).toISOString(); const cs = await many(4);
+    const res = await Promise.all(cs.map((x) => x.query("select public.transport_ingest_gps_ping($1,$2,28.6,77.2,30,90,$3) r", [s.tenant, s.vehicle, at]).then((r) => r.rows[0].r)));
+    await end(cs);
+    eq(res.filter((r) => r.accepted).length, 1); eq((await q("select count(*)::int n from public.transport_gps_events where tenant_id=$1", [s.tenant]))[0].n, 1);
+  });
 
-  await setup.query(`delete from public.tenants where id = $1`, [tenantId]);
-  console.log("PASS: Module 15 multi-connection PostgreSQL concurrency checks passed.");
+  await c.end();
+} catch (e) {
+  console.error("HARNESS ERROR:", e.stack ?? e);
 } finally {
-  await Promise.allSettled([setup.end(), c1.end(), c2.end()]);
+  const failed = R.summary();
+  try { await db.drop(); console.log("cleanup: disposable database dropped"); exit = failed === 0 ? 0 : 1; }
+  catch (e) { console.error("CLEANUP FAILED:", e.message); exit = 1; }
 }
+console.log(exit === 0 ? "PASS: module15-concurrency (all scenarios passed, cleanup verified)" : "FAIL: module15-concurrency");
+process.exit(exit);

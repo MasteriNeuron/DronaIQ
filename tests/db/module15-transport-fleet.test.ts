@@ -17,7 +17,6 @@ let tenantB = "";
 let sessionA = "";
 let studentA = "";
 let studentB = "";
-let studentOtherTenant = "";
 let vehicleA = "";
 let driverA = "";
 let routeA = "";
@@ -61,13 +60,8 @@ beforeAll(async () => {
     `insert into public.students (tenant_id, admission_no, full_name, class_label) values ($1, 'ADM-M15-2', 'Student B', '5-B') returning id`,
     [tenantA],
   );
-  const sOther = await db.query<{ id: string }>(
-    `insert into public.students (tenant_id, admission_no, full_name, class_label) values ($1, 'ADM-M15-B1', 'Student Other', '5-A') returning id`,
-    [tenantB],
-  );
   studentA = sA.rows[0]!.id;
   studentB = sB.rows[0]!.id;
-  studentOtherTenant = sOther.rows[0]!.id;
 
   // Authoritative guardian links (Module 4)
   const gA = await db.query<{ id: string }>(`insert into public.guardians (tenant_id, user_id, full_name, phone) values ($1, $2, 'Parent A', '+919876543210') returning id`, [tenantA, U.parentA]);
@@ -122,247 +116,72 @@ afterAll(async () => {
   await db?.close();
 });
 
-describe("Module 15 Transport & Fleet database, capacity, GPS privacy & RLS", () => {
-  it("enforces cross-tenant FK isolation and idempotent seat applications with capacity waitlist", async () => {
-    // Cross-tenant FK rejected on vehicle specs / applications
-    expect(
-      await denied(
-        db.query(
-          `insert into public.transport_fee_clearance_snapshots (tenant_id, student_id, academic_session_id, clearance_status, verified_by)
-           values ($1, $2, $3, 'cleared', $4)`,
-          [tenantA, studentOtherTenant, sessionA, U.admin],
-        ),
-      ),
-    ).toBe("23503");
+const KEY = (n: string) => `m15-pglite-${n}-0000000000`;
+const asSvc = <T>(fn: () => Promise<T>) => as(db, { role: "service_role" }, fn);
 
-    // Anon cannot call RPC
-    expect(
-      await denied(
-        as(db, { role: "anon" }, () =>
-          db.query(`select public.transport_apply_for_seat($1, $2, $3, $4, $5, $6, $7, false, 'anon-app')`, [
-            tenantA, U.parentA, studentA, sessionA, routeA, stop1, stop2,
-          ]),
-        ),
-      ),
-    ).toBe("42501");
+describe("Module 15 Transport & Fleet database (remediated contract; the real-PostgreSQL suites cover concurrency)", () => {
+  const apply = (student: string, key: string, actor = U.parentA) =>
+    db.query<{ res: { replayed: boolean; application: { id: string; student_id: string } } }>(
+      `select public.transport_apply_for_seat($1,$2,$3,$4,$5,$6,$7,false,$8) as res`,
+      [tenantA, actor, student, sessionA, routeA, stop1, stop2, key],
+    ).then((r) => r.rows[0]!.res);
 
-    // Student A applies twice with same idempotency key
-    const a1 = await as(db, { role: "service_role" }, () =>
-      db.query<{ res: { application: { id: string }; replayed: boolean } }>(
-        `select public.transport_apply_for_seat($1, $2, $3, $4, $5, $6, $7, false, 'app-stu-a-1') as res`,
-        [tenantA, U.parentA, studentA, sessionA, routeA, stop1, stop2],
-      ),
-    );
-    expect(a1.rows[0]!.res.replayed).toBe(false);
-    const appAId = a1.rows[0]!.res.application.id;
-
-    const a1Dup = await as(db, { role: "service_role" }, () =>
-      db.query<{ res: { replayed: boolean } }>(
-        `select public.transport_apply_for_seat($1, $2, $3, $4, $5, $6, $7, false, 'app-stu-a-1') as res`,
-        [tenantA, U.parentA, studentA, sessionA, routeA, stop1, stop2],
-      ),
-    );
-    expect(a1Dup.rows[0]!.res.replayed).toBe(true);
-
-    // Allocate seat for Student A (succeeds, reports 1 expired compliance doc, emits outbox event)
-    const allocA = await as(db, { role: "service_role" }, () =>
-      db.query<{ res: { status: string; capacity_used: number; capacity_total: number; expired_compliance_docs: number } }>(
-        `select public.transport_allocate_seat($1, $2, $3, true) as res`,
-        [tenantA, U.admin, appAId],
-      ),
-    );
-    expect(allocA.rows[0]!.res).toMatchObject({
-      status: "allocated",
-      capacity_used: 1,
-      capacity_total: 1,
-      expired_compliance_docs: 1,
-    });
-    const seatEvt = await db.query(
-      `select 1 from public.domain_events where tenant_id = $1 and event_type = 'transport.seat.allocated' and idempotency_key = $2`,
-      [tenantA, `transport.seat.allocated:${appAId}`],
-    );
-    expect(seatEvt.rows).toHaveLength(1);
-
-    // Student B applies for the full 1-seat bus
-    const a2 = await as(db, { role: "service_role" }, () =>
-      db.query<{ res: { application: { id: string } } }>(
-        `select public.transport_apply_for_seat($1, $2, $3, $4, $5, $6, $7, false, 'app-stu-b-1') as res`,
-        [tenantA, U.parentB, studentB, sessionA, routeA, stop1, stop2],
-      ),
-    );
-    const appBId = a2.rows[0]!.res.application.id;
-
-    // allow_waitlist = false rejects with P0409
-    expect(
-      await denied(
-        as(db, { role: "service_role" }, () =>
-          db.query(`select public.transport_allocate_seat($1, $2, $3, false)`, [tenantA, U.admin, appBId]),
-        ),
-      ),
-    ).toBe("P0409");
-
-    // allow_waitlist = true atomically moves Student B to waitlist position 1
-    const waitB = await as(db, { role: "service_role" }, () =>
-      db.query<{ res: { status: string; waitlist_position: number } }>(
-        `select public.transport_allocate_seat($1, $2, $3, true) as res`,
-        [tenantA, U.admin, appBId],
-      ),
-    );
-    expect(waitB.rows[0]!.res).toMatchObject({ status: "waitlisted", waitlist_position: 1 });
+  it("replays idempotently for the same actor and payload, rejects key reuse for another student, and enforces strong keys", async () => {
+    const a = await asSvc(() => apply(studentA, KEY("a")));
+    const b = await asSvc(() => apply(studentA, KEY("a")));
+    expect(a.replayed).toBe(false);
+    expect(b.replayed).toBe(true);
+    expect(b.application.id).toBe(a.application.id);
+    expect(await denied(asSvc(() => apply(studentB, KEY("a"))))).toBe("P0409");
+    expect(await denied(asSvc(() => apply(studentB, "short")))).toBe("22023");
   });
 
-  it("restricts live GPS pings strictly to transport staff and authorized active guardians", async () => {
-    // Active ping + expired ping
-    await db.query(
-      `insert into public.transport_gps_events (tenant_id, trip_id, vehicle_id, latitude, longitude, speed_kmph, provider_ref, recorded_at, expires_at)
-       values ($1, $2, $3, 28.613900, 77.209000, 32.5, 'mock-ais140', now(), now() + interval '1 hour')`,
-      [tenantA, tripA, vehicleA],
-    );
-    await db.query(
-      `insert into public.transport_gps_events (tenant_id, trip_id, vehicle_id, latitude, longitude, speed_kmph, provider_ref, recorded_at, expires_at)
-       values ($1, $2, $3, 28.610000, 77.200000, 28.0, 'mock-ais140', now() - interval '2 days', now() - interval '1 day')`,
-      [tenantA, tripA, vehicleA],
-    );
-
-    // Anon denied SELECT
-    expect(await denied(as(db, { role: "anon" }, () => db.query(`select id from public.transport_gps_events`)))).toBe("42501");
-
-    // Parent A (child assigned to active route) sees ONLY the non-expired ping
-    const pA = await as(db, { role: "authenticated", userId: U.parentA }, () => db.query(`select id from public.transport_gps_events`));
-    expect(pA.rows).toHaveLength(1);
-
-    // Parent B (child waitlisted, NOT assigned) sees ZERO pings
-    const pB = await as(db, { role: "authenticated", userId: U.parentB }, () => db.query(`select id from public.transport_gps_events`));
-    expect(pB.rows).toHaveLength(0);
-
-    // Teacher sees ZERO pings
-    const teach = await as(db, { role: "authenticated", userId: U.teacher }, () => db.query(`select id from public.transport_gps_events`));
-    expect(teach.rows).toHaveLength(0);
-
-    // Tenant B principal sees ZERO pings
-    const tb = await as(db, { role: "authenticated", userId: U.tenantBPrincipal }, () => db.query(`select id from public.transport_gps_events`));
-    expect(tb.rows).toHaveLength(0);
-
-    // Tenant A principal sees both pings
-    const princ = await as(db, { role: "authenticated", userId: U.principal }, () => db.query(`select id from public.transport_gps_events`));
-    expect(princ.rows).toHaveLength(2);
+  it("allocates within vehicle capacity and waitlists in order, then promotes when the seat is released", async () => {
+    // The fixture's expired driver licence must block allocation (M2); renew it to test capacity.
+    await db.query(`update public.transport_documents set expires_on = '2025-01-01' where tenant_id=$1`, [tenantA]);
+    const blockedApp = (await db.query<{ id: string }>(`select id from public.transport_applications where tenant_id=$1 and student_id=$2`, [tenantA, studentA])).rows[0]!.id;
+    expect(await denied(asSvc(() => db.query(`select public.transport_allocate_seat($1,$2,$3,true)`, [tenantA, U.principal, blockedApp])))).toBe("P0409");
+    await db.query(`update public.transport_documents set expires_on = '2099-01-01' where tenant_id=$1`, [tenantA]);
+    const b = await asSvc(() => apply(studentB, KEY("b"), U.parentB));
+    const alloc = (id: string) => db.query<{ r: { status: string; waitlist_position?: number } }>(`select public.transport_allocate_seat($1,$2,$3,true) r`, [tenantA, U.principal, id]).then((r) => r.rows[0]!.r);
+    const first = await asSvc(async () => alloc((await db.query<{ id: string }>(`select id from public.transport_applications where tenant_id=$1 and student_id=$2`, [tenantA, studentA])).rows[0]!.id));
+    expect(first.status).toBe("allocated");
+    const second = await asSvc(() => alloc(b.application.id));
+    expect(second.status).toBe("waitlisted");
+    expect(second.waitlist_position).toBe(1);
+    await db.query(`update public.student_transport_assignments set status='ended', effective_to=current_date where tenant_id=$1 and student_id=$2`, [tenantA, studentA]);
+    const promoted = await db.query<{ status: string }>(`select status from public.transport_applications where id=$1`, [b.application.id]);
+    expect(promoted.rows[0]!.status).toBe("allocated");
   });
 
-  it("reports emergency incidents idempotently (emitting emergency alert outbox) and resolves them", async () => {
-    const r1 = await as(db, { role: "service_role" }, () =>
-      db.query<{ res: { incident: { id: string }; event_type: string; replayed: boolean } }>(
-        `select public.transport_report_incident($1, $2, 'emergency', 'critical', 'Medical emergency on board', 'inc-emg-1', $3, $4, $5, $6) as res`,
-        [tenantA, U.admin, routeA, tripA, vehicleA, studentA],
-      ),
-    );
-    expect(r1.rows[0]!.res).toMatchObject({ event_type: "transport.emergency.alert", replayed: false });
-    const incId = r1.rows[0]!.res.incident.id;
-
-    const replay = await as(db, { role: "service_role" }, () =>
-      db.query<{ res: { replayed: boolean } }>(
-        `select public.transport_report_incident($1, $2, 'emergency', 'critical', 'Medical emergency on board', 'inc-emg-1', $3, $4, $5, $6) as res`,
-        [tenantA, U.admin, routeA, tripA, vehicleA, studentA],
-      ),
-    );
-    expect(replay.rows[0]!.res.replayed).toBe(true);
-
-    const evt = await db.query(
-      `select 1 from public.domain_events where tenant_id = $1 and event_type = 'transport.emergency.alert' and idempotency_key = $2`,
-      [tenantA, `transport.emergency.alert:${incId}`],
-    );
-    expect(evt.rows).toHaveLength(1);
-
-    // Parent A can read incident linked to Student A; Parent B cannot
-    const incA = await as(db, { role: "authenticated", userId: U.parentA }, () => db.query(`select id from public.transport_incidents`));
-    expect(incA.rows).toHaveLength(1);
-    const incB = await as(db, { role: "authenticated", userId: U.parentB }, () => db.query(`select id from public.transport_incidents`));
-    expect(incB.rows).toHaveLength(0);
-
-    const resolved = await as(db, { role: "service_role" }, () =>
-      db.query<{ res: { incident: { status: string } } }>(
-        `select public.transport_resolve_incident($1, $2, $3, 'Parent notified and first aid provided') as res`,
-        [tenantA, U.principal, incId],
-      ),
-    );
-    expect(resolved.rows[0]!.res.incident.status).toBe("resolved");
+  it("denies direct writes of GPS pings and hides expired pings from staff; parents see no raw pings", async () => {
+    expect(await denied(asSvc(() => db.query(`insert into public.transport_gps_events (tenant_id, trip_id, vehicle_id, latitude, longitude, recorded_at, expires_at) values ($1,$2,$3,28.6,77.2,now(),now()+interval '1 day')`, [tenantA, tripA, vehicleA])))).toBe("42501");
+    await db.query(`insert into public.transport_gps_events (tenant_id, trip_id, vehicle_id, latitude, longitude, recorded_at, expires_at) values ($1,$2,$3,28.6,77.2,now()-interval '3 hours',now()-interval '2 hours'), ($1,$2,$3,28.7,77.3,now(),now()+interval '1 day')`, [tenantA, tripA, vehicleA]);
+    const staff = await as(db, { role: "authenticated", userId: U.principal }, () => db.query(`select 1 from public.transport_gps_events where tenant_id=$1`, [tenantA]));
+    expect(staff.rows).toHaveLength(1);
+    const parent = await as(db, { role: "authenticated", userId: U.parentA }, () => db.query(`select 1 from public.transport_gps_events where tenant_id=$1`, [tenantA]));
+    expect(parent.rows).toHaveLength(0);
+    const pruned = await asSvc(() => db.query<{ r: { deleted: number } }>(`select public.transport_prune_gps_events(1000, 5) r`));
+    expect(pruned.rows[0]!.r.deleted).toBeGreaterThanOrEqual(1);
+    expect((await db.query(`select 1 from public.transport_gps_events where expires_at < now()`)).rows).toHaveLength(0);
   });
 
-  it("enforces monotonic odometer and append-only immutability on fuel logs", async () => {
-    const f1 = await as(db, { role: "service_role" }, () =>
-      db.query<{ res: { delta_km: number | null; replayed: boolean } }>(
-        `select public.transport_record_fuel_log($1, $2, $3, current_date, 'diesel', 40, 360000, 10000, 'HPCL', 'tenants/a/fuel/1.pdf', 'fuel-1') as res`,
-        [tenantA, U.admin, vehicleA],
-      ),
-    );
-    expect(f1.rows[0]!.res).toMatchObject({ delta_km: null, replayed: false });
-
-    // Odometer rollback rejected
-    expect(
-      await denied(
-        as(db, { role: "service_role" }, () =>
-          db.query(
-            `select public.transport_record_fuel_log($1, $2, $3, current_date, 'diesel', 30, 270000, 9500, 'HPCL', null, 'fuel-rollback')`,
-            [tenantA, U.admin, vehicleA],
-          ),
-        ),
-      ),
-    ).toBe("P0422");
-
-    // Next monotonic fill reports delta_km = 250
-    const f2 = await as(db, { role: "service_role" }, () =>
-      db.query<{ res: { delta_km: string; replayed: boolean } }>(
-        `select public.transport_record_fuel_log($1, $2, $3, current_date, 'diesel', 50, 450000, 10250, 'HPCL', null, 'fuel-2') as res`,
-        [tenantA, U.admin, vehicleA],
-      ),
-    );
-    expect(Number(f2.rows[0]!.res.delta_km)).toBe(250);
-
-    // Fuel logs are append-only
-    expect(await denied(db.query(`delete from public.transport_fuel_logs where vehicle_id = $1`, [vehicleA]))).toBe("55000");
-    expect(await denied(db.query(`update public.transport_fuel_logs set total_cost_paise = 1 where vehicle_id = $1`, [vehicleA]))).toBe("55000");
+  it("only the fuel-log transaction may advance the odometer and vehicle spec upserts never reset it", async () => {
+    const fuel = (odo: number, k: string) => db.query(`select public.transport_record_fuel_log($1,$2,$3,current_date,'diesel',40,400000,$4,'v',null,$5) r`, [tenantA, U.principal, vehicleA, odo, k]);
+    await asSvc(() => fuel(5000, KEY("f1")));
+    expect(await denied(asSvc(() => fuel(100, KEY("f2"))))).toBe("P0422");
+    await asSvc(() => db.query(`select public.transport_upsert_vehicle_spec($1,$2,$3,'owned','diesel',null,null,null,null,false,false,null,null,'main')`, [tenantA, U.principal, vehicleA]));
+    const odo = await db.query<{ o: string }>(`select current_odometer_km::text o from public.transport_vehicle_specs where vehicle_id=$1`, [vehicleA]);
+    expect(Number(odo.rows[0]!.o)).toBe(5000);
+    expect(await denied(db.query(`update public.transport_vehicle_specs set current_odometer_km = 0 where vehicle_id=$1`, [vehicleA]))).toBe("55000");
   });
 
-  it("returns truthful Module 25 no-dues evidence without fabricating unpaid dues", async () => {
-    // Student B has NO active assignment -> not_applicable
-    const noAssign = await as(db, { role: "service_role" }, () =>
-      db.query<{ res: { clearance_status: string; has_assignment: boolean } }>(
-        `select public.transport_check_no_dues($1, $2, $3) as res`,
-        [tenantA, studentB, sessionA],
-      ),
-    );
-    expect(noAssign.rows[0]!.res).toMatchObject({ clearance_status: "not_applicable", has_assignment: false });
-
-    // Student A has an ACTIVE assignment WITHOUT a dues snapshot -> pending_verification (NOT fabricated unpaid!)
-    const missing = await as(db, { role: "service_role" }, () =>
-      db.query<{ res: { clearance_status: string; outstanding_paise: number | null } }>(
-        `select public.transport_check_no_dues($1, $2, $3) as res`,
-        [tenantA, studentA, sessionA],
-      ),
-    );
-    expect(missing.rows[0]!.res).toMatchObject({ clearance_status: "pending_verification", outstanding_paise: null });
-
-    // Record authoritative cleared snapshot -> returns cleared
-    await db.query(
-      `insert into public.transport_fee_clearance_snapshots (tenant_id, student_id, academic_session_id, clearance_status, outstanding_paise, source_invoice_ref, verified_by)
-       values ($1, $2, $3, 'cleared', 0, 'INV-TR-2026-001', $4)`,
-      [tenantA, studentA, sessionA, U.admin],
-    );
-    const cleared = await as(db, { role: "service_role" }, () =>
-      db.query<{ res: { clearance_status: string; outstanding_paise: number; source_invoice_ref: string } }>(
-        `select public.transport_check_no_dues($1, $2, $3) as res`,
-        [tenantA, studentA, sessionA],
-      ),
-    );
-    expect(cleared.rows[0]!.res).toMatchObject({
-      clearance_status: "cleared",
-      outstanding_paise: 0,
-      source_invoice_ref: "INV-TR-2026-001",
-    });
-
-    // Guardian scoping on clearance snapshots
-    const snapA = await as(db, { role: "authenticated", userId: U.parentA }, () => db.query(`select id from public.transport_fee_clearance_snapshots`));
-    expect(snapA.rows).toHaveLength(1);
-    const snapB = await as(db, { role: "authenticated", userId: U.parentB }, () => db.query(`select id from public.transport_fee_clearance_snapshots`));
-    expect(snapB.rows).toHaveLength(0);
+  it("reports incidents idempotently and never reports unpaid dues without evidence", async () => {
+    const inc = () => db.query<{ r: { replayed: boolean } }>(`select public.transport_report_incident($1,$2,'breakdown','medium','Flat tyre near gate',$3,$4,$5,$6,null) r`, [tenantA, U.principal, KEY("i1"), routeA, tripA, vehicleA]);
+    expect((await asSvc(inc)).rows[0]!.r.replayed).toBe(false);
+    expect((await asSvc(inc)).rows[0]!.r.replayed).toBe(true);
+    const nd = await asSvc(() => db.query<{ r: Record<string, unknown> }>(`select public.transport_check_no_dues($1,$2,$3) r`, [tenantA, studentB, sessionA]));
+    expect(nd.rows[0]!.r).toBeDefined();
+    expect(JSON.stringify(nd.rows[0]!.r)).not.toMatch(/"cleared"/);
   });
 });

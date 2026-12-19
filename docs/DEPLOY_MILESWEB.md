@@ -170,15 +170,16 @@ date    # note the server time zone: cron times below are server time
 | Daily: late fees, DPDP age-18 and erasure, transport, Principal Pulse | `30 0 * * *` (06:00 IST) | `curl -fsS -m 120 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/daily >/dev/null` |
 | Certificate expiry events (60/30/7 days, expiry) | `45 0 * * *` (06:15 IST) | `curl -fsS -m 60 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/certificate-expiry >/dev/null` |
 | Event outbox (lead capture, reminders, alerts) | `*/5 * * * *` | `curl -fsS -m 60 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/domain-events >/dev/null` |
+| Transport live-location retention (physically deletes expired GPS pings) | `7 * * * *` (hourly) | `curl -fsS -m 60 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/transport-gps-prune >/dev/null` |
 
-If the server time zone is IST, use `0 6 * * *` and `15 6 * * *` instead. `-f` makes `curl` fail on 4xx/5xx so cPanel can email you the error. All three jobs are idempotent; a missed run is caught up by the next one. **Check**: run each command once by hand and expect JSON, not `Unauthorized`.
+If the server time zone is IST, use `0 6 * * *` and `15 6 * * *` instead. `-f` makes `curl` fail on 4xx/5xx so cPanel can email you the error. All four jobs are idempotent; a missed run is caught up by the next one. **Check**: run each command once by hand and expect JSON, not `Unauthorized`.
 
 ## 8. Post-deploy smoke test (from your PC)
 
 ```bash
 PLATFORM_URL=https://dronaiq.in DEMO_URL=https://demo-cbse.dronaiq.in npm run smoke:live
 ```
-It is read-only and sends no secrets. It checks `200` on `/`, `/pricing`, `/dpdp-readiness-check`, `/api/health`, the demo school's home and `/mandatory-public-disclosure`; that `/admin` redirects (302/307) to `/admin/login` on your own host; and that the three cron routes and both webhooks answer `401` to anonymous callers. Exit code `1` means something failed.
+It is read-only and sends no secrets. It checks `200` on `/`, `/pricing`, `/dpdp-readiness-check`, `/api/health`, the demo school's home and `/mandatory-public-disclosure`; that `/admin` redirects (302/307) to `/admin/login` on your own host; and that the cron routes and both webhooks answer `401` to anonymous callers. Exit code `1` means something failed.
 
 ## 9. First-login check
 
@@ -205,3 +206,14 @@ It is read-only and sends no secrets. It checks `200` on `/`, `/pricing`, `/dpdp
 - [ ] `https://dronaiq.in/robots.txt`, `https://dronaiq.in/sitemap.xml`, and (if configured) `https://dronaiq.in/<INDEXNOW_KEY>.txt` return 200 on the canonical HTTPS non-www origin
 - [ ] `npm run smoke:live` passes
 - [ ] Demo password changed or account disabled before onboarding real schools
+
+## Transport GPS devices (vehicle trackers)
+
+Trackers post signed pings to `POST /api/device/transport-gps` (outside `/api/v1`, no cookies). Each vehicle has its own credential:
+a school administrator issues or rotates it from the vehicle's GPS credential action (`POST /api/v1/transport/fleet/vehicles/<id>/gps-credential`);
+the token is shown once and is derived from `INTEGRATION_KEY_SECRET`, so keep that secret set (32+ characters) or the endpoint answers `503`.
+Every request must carry `x-dronaiq-device` (the vehicle id), `x-dronaiq-timestamp` and `x-dronaiq-signature` (HMAC of the body, within 5 minutes).
+Rotating or disabling the credential (`DELETE` on the same path) stops the old token at once. Pings older than 24 hours are deleted by the hourly job above;
+the daily cron also runs the same prune as a backstop.
+
+Optional status flags (informational only, they do not enable ingestion; the per-vehicle credential does): `TRANSPORT_GPS_PROVIDER_ENABLED` (`true` to show the provider as configured) and `TRANSPORT_GPS_PROVIDER_NAME` (a label shown on the status endpoint).
