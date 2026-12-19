@@ -12,6 +12,7 @@ import { supabaseTenantStore } from "@/lib/tenant/store";
 import { PUBLIC_SLUG } from "@/lib/public-site/data";
 import { checkPersonName } from "@/lib/forms/name";
 import { checkPhone } from "@/lib/forms/phone";
+import { utmInput } from "@/lib/modules/site-publishing/schemas";
 
 const limiter = createRateLimiter({ limit: 5, windowMs: 10 * 60_000 });
 
@@ -65,14 +66,24 @@ export async function POST(request: NextRequest) {
   const d = parsed.data;
   const phone = d.phone.replace(/^(\+91|91|0)/, "");
 
-  // One lead per parent+child per day, so double-submits and retries are harmless.
+  // One lead per parent+child per day, so double-submits and retries are harmless. The receipt and the outbox event are written
+  // in one transaction; "sent" is shown only after that commit. Attribution comes from optional hidden fields on the form.
   const day = new Date().toISOString().slice(0, 10);
-  const idempotencyKey = `admission.lead:${createHash("sha256").update(`${phone}|${d.childName.toLowerCase()}|${day}`).digest("hex").slice(0, 40)}`;
+  const idempotencyKey = createHash("sha256").update(`${phone}|${d.childName.toLowerCase()}|${day}`).digest("hex").slice(0, 40);
+  const field = (k: string) => { const v = form?.get(k); return typeof v === "string" ? v.slice(0, 100) : undefined; };
+  const utm = utmInput.parse({ source: field("utm_source"), medium: field("utm_medium"), campaign: field("utm_campaign"), term: field("utm_term"), content: field("utm_content") });
+  let referrerHost: string | null = null;
+  try { const r = request.headers.get("referer"); referrerHost = r ? new URL(r).host : null; } catch { referrerHost = null; }
+  const pageSlug = (field("page") ?? "").replace(/[^a-z0-9/-]/g, "").slice(0, 120);
 
   const db = createAdminClient();
-  const { error } = await db.rpc("emit_domain_event", {
-    p_tenant_id: ctx.tenant.id, p_event_type: "admission.lead.created", p_idempotency_key: idempotencyKey,
-    p_payload: { parent_name: d.parentName, phone: `+91${phone}`, child_name: d.childName, class_applying: d.classApplying, source: "website" },
+  const secretForIp = process.env.AUDIT_IP_HASH_SECRET;
+  const { error } = await db.rpc("site_enquiry_receive", {
+    p_tenant: ctx.tenant.id, p_idem: idempotencyKey,
+    p_fields: { parent_name: d.parentName, phone: `+91${phone}`, child_name: d.childName, class_applying: d.classApplying },
+    p_utm: utm, p_page_slug: pageSlug || null, p_referrer_host: referrerHost,
+    p_consent: field("consent") === "yes", p_consent_version: field("consent_version") ?? null,
+    p_ip_hash: secretForIp ? hashIp(ip, secretForIp) : null,
   });
   if (error) return new NextResponse("Unable to record enquiry", { status: 502 });
 

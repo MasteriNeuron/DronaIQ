@@ -11,6 +11,10 @@ _Last updated: 17 Dec 2026 (evening)._
 - The link-only change (PR #48) is reverted on this branch. `prod-build` currently holds the link-only build (`6c147e5`): do not deploy it; the last good build is `9da95ad`.
 - Owner can also set Supabase "Email OTP length" to 6 (Auth settings, owner only) so emails show 6; the code works with either.
 
+## Branch `feat/m1-website-backend`: Module 1 backend (19 Dec 2026, local only, NOT pushed, migration 063 NOT applied)
+
+Publishing workflow with revisions and approval, redirects, durable enquiry receipts, website cache consumers, scheduled publishing. Details in `docs/handoff/websites.md`. Verified on a real PostgreSQL 16: 59 migrations replay, 67 SQL checks, parallel publish and scheduler runs; full vitest 1,868 passed; typecheck and lint clean; production build not run. Waits for the owner's yes before push, PR or applying 063. Adds optional env vars `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_API_TOKEN` and a cron call to `/api/cron/site-schedule`.
+
 ## In `main` (merged)
 
 | PR | What |
