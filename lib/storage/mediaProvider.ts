@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { CopyObjectCommand, DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 export type Visibility = "public" | "private";
@@ -108,6 +108,38 @@ export function createMediaProvider(config: MediaConfig, client?: S3Client) {
       return getSignedUrl(s3, new GetObjectCommand({ Bucket: config.bucket, Key: input.key }), {
         expiresIn: Math.min(Math.max(input.expiresIn ?? 300, 30), MAX_READ_URL_SECONDS),
       });
+    },
+
+    /** Size and type of a stored object (used to verify an upload the server did not see). */
+    async headObject(input: { tenantId: string; key: string }) {
+      assertTenantKey(input.tenantId, input.key);
+      const r = await s3.send(new HeadObjectCommand({ Bucket: config.bucket, Key: input.key }));
+      return { size: Number(r.ContentLength ?? 0), contentType: r.ContentType ?? null };
+    },
+
+    /** Reads at most `maxBytes` of an object (the whole object when it is smaller). */
+    async readObject(input: { tenantId: string; key: string; maxBytes: number }): Promise<Uint8Array> {
+      assertTenantKey(input.tenantId, input.key);
+      const r = await s3.send(new GetObjectCommand({ Bucket: config.bucket, Key: input.key, Range: `bytes=0-${Math.max(0, input.maxBytes - 1)}` }));
+      if (!r.Body) throw new MediaPolicyError("object has no content");
+      return r.Body.transformToByteArray();
+    },
+
+    /** Server-side copy from a tenant's private/ object to the SAME file name in public/. The only way an object becomes public. */
+    async copyToPublic(input: { tenantId: string; privateKey: string; publicKey: string; contentType: string }) {
+      assertTenantKey(input.tenantId, input.privateKey, "private");
+      assertTenantKey(input.tenantId, input.publicKey, "public");
+      if (input.privateKey.slice(input.privateKey.lastIndexOf("/")) !== input.publicKey.slice(input.publicKey.lastIndexOf("/"))) throw new MediaPolicyError("file names must match");
+      await s3.send(new CopyObjectCommand({
+        Bucket: config.bucket, Key: input.publicKey, CopySource: `${config.bucket}/${input.privateKey.split("/").map(encodeURIComponent).join("/")}`,
+        MetadataDirective: "REPLACE", ContentType: input.contentType, CacheControl: PUBLIC_CACHE_CONTROL,
+      }));
+    },
+
+    /** Deleting a missing object is not an error (the call is repeatable). */
+    async deleteObject(input: { tenantId: string; key: string }) {
+      assertTenantKey(input.tenantId, input.key);
+      await s3.send(new DeleteObjectCommand({ Bucket: config.bucket, Key: input.key }));
     },
 
     /** Stable cacheable URL, only for objects under the tenant's public/ prefix. */
