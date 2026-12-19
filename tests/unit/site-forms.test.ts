@@ -61,8 +61,8 @@ describe("receiveSubmission", () => {
     const out = await receiveSubmission(db, { ...base, submission: { ...sub, website: "spam" } });
     expect(out).toEqual({ kind: "accepted", submissionId: "s1", replayed: false });
     expect(calls).toHaveLength(1);
-    expect(calls[0].fn).toBe("site_form_receive");
-    expect(calls[0].args).toMatchObject({ p_tenant: T, p_form_key: "open_day", p_idem: "idem-0001-abcd", p_trap: true, p_ip_hash: "h" });
+    expect(calls[0]!.fn).toBe("site_form_receive");
+    expect(calls[0]!.args).toMatchObject({ p_tenant: T, p_form_key: "open_day", p_idem: "idem-0001-abcd", p_trap: true, p_ip_hash: "h" });
   });
   it("reports replays, rejections and error classes", async () => {
     expect(await receiveSubmission(fakeDb({ data: { submission_id: "s1", status: "queued", replayed: true } }).db, base)).toMatchObject({ kind: "accepted", replayed: true });
