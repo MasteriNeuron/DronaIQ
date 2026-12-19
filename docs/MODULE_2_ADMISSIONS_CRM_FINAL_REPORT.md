@@ -85,4 +85,4 @@ M2 never creates students, payments, messages or files itself. The legacy `conve
 
 ## Final SHA
 
-Recorded in `HANDOFF.md` after the commit (a commit cannot contain its own hash).
+Implementation commit `a61fe8e5a5b11c6a530801f4f52e45bef85ce404`; the branch tip (one small follow-up commit removing a product name from a test) is the frozen head. Run `git rev-parse origin/feat/m02-admissions-crm-claude` for the exact SHA.

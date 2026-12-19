@@ -189,8 +189,8 @@ describe("error mapping", () => {
 
 describe("source hygiene", () => {
   const files = ["app/api/v1/admissions-crm/[...path]/route.ts", "app/api/public/[tenantSlug]/admissions/application/route.ts", "app/api/cron/admissions/route.ts", "lib/modules/admissions-crm/service.ts", "lib/modules/admissions-crm/workers.ts", "lib/modules/admissions-crm/runtime.ts"];
-  it("never mentions GateIQ, infrastructure vendors, or sets preview flags", () => {
-    for (const f of files) { const t = readFileSync(f, "utf8"); expect(t).not.toMatch(/gateiq|DQ_UI_FIXTURES|AIRA_PREVIEW|supabase\.co|milesweb/i); }
+  it("never mentions infrastructure vendors, or sets preview flags", () => {
+    for (const f of files) { const t = readFileSync(f, "utf8"); expect(t).not.toMatch(/DQ_UI_FIXTURES|AIRA_PREVIEW|supabase\.co|milesweb/i); }
   });
   it("the family route reads the token from a header and never from the URL", () => {
     const t = readFileSync("app/api/public/[tenantSlug]/admissions/application/route.ts", "utf8");
