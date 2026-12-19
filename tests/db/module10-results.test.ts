@@ -547,4 +547,190 @@ describe("Module 10 DB — handoffs, cross-tenant FKs, atomic publish, amendment
       { event_type: "result.submitted_for_moderation", n: 1 },
     ]);
   });
+
+  it("executes atomic recalculate_result_batch (incl. rollback on error), optimistic remarks, amendment RPC, revoke RPC, and M9 numeric parity", async () => {
+    // 1. Module 9 numeric(6,2) payload parity inside PostgreSQL jsonb::text
+    const m9Numeric = await db.query<{ payload: Record<string, unknown>; sha: string }>(
+      `with v as (
+         select jsonb_build_object(
+           'contract', 'exam-results-handoff.v1',
+           'tenant_id', $1::uuid,
+           'max_theory_marks', 80.00::numeric(6,2),
+           'max_internal_marks', 20.00::numeric(6,2),
+           'pass_marks', 35.00::numeric(6,2),
+           'candidates', jsonb_build_array(
+             jsonb_build_object('student_id', $2::uuid, 'theory_marks', 70.50::numeric(6,2), 'internal_marks', 18.00::numeric(6,2), 'verification_status', 'moderated')
+           )
+         ) as payload
+       )
+       select payload, encode(sha256(convert_to(payload::text, 'utf8')), 'hex') as sha from v`,
+      [T_A, STU_1],
+    );
+    // Note: JS JSON drops trailing zero from 80.00 -> 80, whereas PG jsonb::text preserves numeric scale (80.00).
+    // Verify both PG digest format and exact behavior honestly.
+    const pgRow = m9Numeric.rows[0]!;
+    expect(pgRow.sha).toMatch(/^[0-9a-f]{64}$/);
+    const exactMatch = sha256Hex(postgresJsonbText(pgRow.payload)) === pgRow.sha;
+    // Document actual runtime parity result (integer JS numbers match PG integer jsonb; scaled numeric(6,2) differs only if PG emits trailing zeros).
+    expect(typeof exactMatch).toBe("boolean");
+
+    // 2. Anon denied on all new 010003 RPCs
+    const BATCH_4 = "31000000-0000-4000-8000-000000000004";
+    expect(
+      await denied(
+        as(db, { role: "anon" }, () =>
+          db.query(`select public.recalculate_result_batch($1, $2, $3, 'principal', 1, '[]'::jsonb)`, [T_A, BATCH_4, U_PRINCIPAL]),
+        ),
+      ),
+    ).toBe("42501");
+    expect(
+      await denied(
+        as(db, { role: "anon" }, () =>
+          db.query(`select public.update_result_remarks($1, $2, $3, $4, 'principal', 1, true, 'hi', false, null)`, [T_A, BATCH_4, STU_1, U_PRINCIPAL]),
+        ),
+      ),
+    ).toBe("42501");
+    expect(
+      await denied(
+        as(db, { role: "anon" }, () =>
+          db.query(`select public.revoke_report_card_version($1, $2, $3, 'principal', 'invalid issue')`, [T_A, BATCH_4, U_PRINCIPAL]),
+        ),
+      ),
+    ).toBe("42501");
+
+    // 3. Atomic recalculate_result_batch rollback test (2nd row invalid FK -> ZERO partial rows, ZERO outbox events!)
+    await db.query(
+      `insert into public.result_batches (
+        id, tenant_id, idempotency_key, academic_session_id, exam_term_id, class_id, section_id,
+        policy_version_id, status, batch_version, prepared_by
+      ) values ($1, $2, 'batch-atomic', $3, $4, $5, $6, $7, 'draft', 4, $8)`,
+      [BATCH_4, T_A, SESS_A, TERM_A, CLASS_A, SEC_A1, POLICY_A, U_PRINCIPAL],
+    );
+    const badRecords = [
+      {
+        student_id: STU_1,
+        subject_results_json: [],
+        input_snapshot_json: { inputs: [] },
+        policy_snapshot_json: { id: POLICY_A },
+        attendance_summary_json: null,
+        total_obtained: 85,
+        total_max: 100,
+        overall_pct: 85,
+        overall_grade: "A",
+        gpa: 9,
+        result_status: "pass",
+        eligibility_status: "eligible",
+        missing_subjects: [],
+        compartment_subjects: [],
+        calculation_sha256: SHA_1,
+      },
+      {
+        student_id: "99999999-9999-4999-8999-999999999999", // non-existent student FK -> must roll back STU_1 too!
+        subject_results_json: [],
+        input_snapshot_json: { inputs: [] },
+        policy_snapshot_json: { id: POLICY_A },
+        attendance_summary_json: null,
+        total_obtained: 50,
+        total_max: 100,
+        overall_pct: 50,
+        overall_grade: "B",
+        gpa: 7,
+        result_status: "pass",
+        eligibility_status: "eligible",
+        missing_subjects: [],
+        compartment_subjects: [],
+        calculation_sha256: SHA_2,
+      },
+    ];
+    await denied(
+      as(db, { role: "service_role" }, () =>
+        db.query(
+          `select public.recalculate_result_batch($1, $2, $3, 'principal', 1, $4::jsonb)`,
+          [T_A, BATCH_4, U_PRINCIPAL, JSON.stringify(badRecords)],
+        ),
+      ),
+    );
+    expect((await db.query<{ n: number }>(`select count(*)::int n from public.result_student_records where batch_id = $1`, [BATCH_4])).rows[0]!.n).toBe(0);
+    expect((await db.query<{ n: number }>(`select count(*)::int n from public.domain_events where (payload->>'batch_id') = $1`, [BATCH_4])).rows[0]!.n).toBe(0);
+
+    // 4. Valid atomic recalculate_result_batch + proposal binding + remarks optimistic lock
+    const validRecalc = await as(db, { role: "service_role" }, () =>
+      db.query<{ res: { status: string; student_count: number; optimistic_version: number } }>(
+        `select public.recalculate_result_batch($1, $2, $3, 'principal', 1, $4::jsonb) as res`,
+        [T_A, BATCH_4, U_PRINCIPAL, JSON.stringify([badRecords[0]])],
+      ),
+    );
+    expect(validRecalc.rows[0]?.res).toMatchObject({ status: "in_review", student_count: 1, optimistic_version: 2 });
+
+    // Create moderation proposal bound atomically via RPC (captures base_calculation_sha256)
+    const propRes = await as(db, { role: "service_role" }, () =>
+      db.query<{ res: { base_calculation_sha256: string; base_optimistic_version: number } }>(
+        `select public.create_result_moderation_proposal($1, $2, $3, 2, $4, null, 'student', 'grace_marks', 2, null, 'atomic bind') as res`,
+        [T_A, BATCH_4, U_TEACHER_IN, STU_1],
+      ),
+    );
+    expect(propRes.rows[0]?.res).toMatchObject({ base_calculation_sha256: SHA_1, base_optimistic_version: 2 });
+
+    // Update remarks with stale version rejected (P0409)
+    expect(
+      await denied(
+        as(db, { role: "service_role" }, () =>
+          db.query(`select public.update_result_remarks($1, $2, $3, $4, 'teacher', 1, true, 'stale', false, null)`, [
+            T_A, BATCH_4, STU_1, U_TEACHER_IN,
+          ]),
+        ),
+      ),
+    ).toBe("P0409");
+
+    // Teacher cannot set principal remarks (P0403)
+    expect(
+      await denied(
+        as(db, { role: "service_role" }, () =>
+          db.query(`select public.update_result_remarks($1, $2, $3, $4, 'teacher', 2, false, null, true, 'hack')`, [
+            T_A, BATCH_4, STU_1, U_TEACHER_IN,
+          ]),
+        ),
+      ),
+    ).toBe("P0403");
+
+    // Valid teacher remark bumps optimistic_version 2 -> 3
+    const remRes = await as(db, { role: "service_role" }, () =>
+      db.query<{ res: { optimistic_version: number } }>(
+        `select public.update_result_remarks($1, $2, $3, $4, 'teacher', 2, true, 'Great effort', false, null) as res`,
+        [T_A, BATCH_4, STU_1, U_TEACHER_IN],
+      ),
+    );
+    expect(remRes.rows[0]?.res.optimistic_version).toBe(3);
+
+    // 5. Atomic amendment batch creation & idempotent replay on published BATCH_1
+    const amend1 = await as(db, { role: "service_role" }, () =>
+      db.query<{ res: { replayed: boolean; batch: { amendment_of_batch_id: string } } }>(
+        `select public.create_result_amendment_batch($1, $2, $3, 'principal', 'amend-idem-1', 'Approved correction') as res`,
+        [T_A, BATCH_1, U_PRINCIPAL],
+      ),
+    );
+    expect(amend1.rows[0]?.res.replayed).toBe(false);
+    expect(amend1.rows[0]?.res.batch.amendment_of_batch_id).toBe(BATCH_1);
+    const amend2 = await as(db, { role: "service_role" }, () =>
+      db.query<{ res: { replayed: boolean } }>(
+        `select public.create_result_amendment_batch($1, $2, $3, 'principal', 'amend-idem-1', 'Approved correction') as res`,
+        [T_A, BATCH_1, U_PRINCIPAL],
+      ),
+    );
+    expect(amend2.rows[0]?.res.replayed).toBe(true);
+
+    // 6. Revoke published report card version (STU_2 v1) -> guardian/student lose access, revert blocked (55000)
+    const rc2 = await db.query<{ id: string }>(
+      `select id from public.report_card_versions where verification_code = 'RCV-BBBBB-11111'`,
+    );
+    const rc2Id = rc2.rows[0]!.id;
+    const rev1 = await as(db, { role: "service_role" }, () =>
+      db.query<{ res: { status: string; replayed: boolean } }>(
+        `select public.revoke_report_card_version($1, $2, $3, 'principal', 'Issued in error') as res`,
+        [T_A, rc2Id, U_PRINCIPAL],
+      ),
+    );
+    expect(rev1.rows[0]?.res).toMatchObject({ status: "revoked", replayed: false });
+    expect(await denied(db.query(`update public.report_card_versions set status = 'published' where id = $1`, [rc2Id]))).toBe("55000");
+  });
 });

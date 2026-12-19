@@ -141,6 +141,7 @@ export const moderationProposalSchema = z.object({
   proposed_delta: z.number().min(-100).max(100).optional(),
   proposed_value: z.string().trim().max(500).optional(),
   reason: z.string().trim().min(3).max(500),
+  expected_optimistic_version: z.number().int().min(1).optional(),
 }).strict();
 
 export const moderationDecisionSchema = z.object({
@@ -152,6 +153,11 @@ export const updateRemarksSchema = z.object({
   student_id: z.string().uuid(),
   teacher_remarks: z.string().trim().max(600).nullable().optional(),
   principal_remarks: z.string().trim().max(600).nullable().optional(),
+  expected_optimistic_version: z.number().int().min(1).optional(),
+}).strict();
+
+export const revokeReportCardSchema = z.object({
+  reason: z.string().trim().min(5).max(500),
 }).strict();
 
 export const rejectBatchSchema = z.object({

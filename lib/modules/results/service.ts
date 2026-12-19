@@ -24,6 +24,7 @@ import {
   moderationDecisionSchema,
   moderationProposalSchema,
   rejectBatchSchema,
+  revokeReportCardSchema,
   updateRemarksSchema,
 } from "./schemas";
 
@@ -628,55 +629,25 @@ export function createResultsService(
         });
       }
 
-      const { error: upsertErr } = await db
-        .from("result_student_records")
-        .upsert(computedRows, { onConflict: "tenant_id,batch_id,student_id" });
-      if (upsertErr) throw new ApiError(500, "calculation_write_failed");
-
-      if (handoffIds.length > 0) {
-        await db
-          .from("result_handoff_ingestions")
-          .update({ status: "processed", updated_at: nowIso })
-          .eq("tenant_id", actor.tenantId)
-          .in("id", handoffIds)
-          .eq("status", "validated");
-      }
-
       const appliedModIds = [...appliedModIdSet];
-      const nextOptimisticHint = Number(batch.optimistic_version) + 1;
-      if (appliedModIds.length > 0) {
-        await db.rpc("mark_result_moderations_applied", {
-          p_tenant_id: actor.tenantId,
-          p_batch_id: batchId,
-          p_proposal_ids: appliedModIds,
-          p_actor_user_id: actor.userId,
-          p_optimistic_version: nextOptimisticHint,
-        });
-      }
-
-      const { data: txData, error: txErr } = await db.rpc("transition_result_batch_status", {
+      const { data: txData, error: txErr } = await db.rpc("recalculate_result_batch", {
         p_tenant_id: actor.tenantId,
         p_batch_id: batchId,
-        p_to_status: "in_review",
         p_actor_user_id: actor.userId,
         p_actor_role: actor.role,
-        p_expected_version: Number(batch.optimistic_version),
-        p_reason: `Calculated ${computedRows.length} student result(s)` + (appliedModIds.length ? ` with ${appliedModIds.length} moderation(s)` : ""),
-        p_event_payload: { student_count: computedRows.length, applied_moderation_count: appliedModIds.length },
+        p_expected_version: opts.expectedOptimisticVersion ?? Number(batch.optimistic_version),
+        p_records: computedRows,
+        p_handoff_ids: handoffIds,
+        p_applied_mod_ids: appliedModIds,
       });
       if (txErr) {
         const code = (txErr as { code?: string }).code;
+        if (code === "P0404") throw new ApiError(404, "not_found", txErr.message);
         if (code === "P0409") throw new ApiError(409, "conflict", txErr.message);
-        throw new ApiError(500, "calculation_transition_failed");
+        throw new ApiError(500, "calculation_failed");
       }
 
-      return {
-        batch_id: batchId,
-        status: "in_review",
-        student_count: computedRows.length,
-        applied_moderation_count: appliedModIds.length,
-        optimistic_version: Number((txData as { optimistic_version?: number } | null)?.optimistic_version ?? nextOptimisticHint),
-      };
+      return txData;
     },
 
     // -----------------------------------------------------------------------
@@ -714,54 +685,25 @@ export function createResultsService(
 
     async proposeModeration(actor: ResultsActor, batchId: string, input: unknown) {
       const parsed = moderationProposalSchema.parse(input);
-      const batch = await getBatchOrThrow(actor.tenantId, batchId);
-      if (["published", "superseded", "cancelled"].includes(String(batch.status))) {
-        throw new ApiError(409, "conflict", "Published/closed batches cannot accept moderation proposals; create an amendment batch.");
+      const { data, error } = await db.rpc("create_result_moderation_proposal", {
+        p_tenant_id: actor.tenantId,
+        p_batch_id: batchId,
+        p_actor_user_id: actor.userId,
+        p_expected_version: parsed.expected_optimistic_version ?? null,
+        p_student_id: parsed.student_id ?? null,
+        p_subject_id: parsed.subject_id ?? null,
+        p_scope: parsed.scope,
+        p_proposal_type: parsed.proposal_type,
+        p_proposed_delta: parsed.proposed_delta ?? null,
+        p_proposed_value: parsed.proposed_value ?? null,
+        p_reason: parsed.reason,
+      });
+      if (error) {
+        const code = (error as { code?: string }).code;
+        if (code === "P0404") throw new ApiError(404, "not_found");
+        if (code === "P0409") throw new ApiError(409, "conflict", error.message);
+        throw new ApiError(500, "server_error");
       }
-
-      // Bind proposal to current batch optimistic_version and student calculation SHA-256 so stale proposals cannot be approved.
-      let baseCalcSha: string | null = null;
-      let originalValueJson: Record<string, unknown> | null = null;
-      if (parsed.student_id) {
-        const { data: rec } = await db
-          .from("result_student_records")
-          .select("calculation_sha256, total_obtained, total_max, overall_pct, result_status, overall_grade")
-          .eq("tenant_id", actor.tenantId)
-          .eq("batch_id", batchId)
-          .eq("student_id", parsed.student_id)
-          .maybeSingle();
-        if (rec) {
-          baseCalcSha = String(rec.calculation_sha256);
-          originalValueJson = {
-            total_obtained: rec.total_obtained,
-            total_max: rec.total_max,
-            overall_pct: rec.overall_pct,
-            overall_grade: rec.overall_grade,
-            result_status: rec.result_status,
-          };
-        }
-      }
-
-      const { data, error } = await db
-        .from("result_moderation_proposals")
-        .insert({
-          tenant_id: actor.tenantId,
-          batch_id: batchId,
-          student_id: parsed.student_id ?? null,
-          subject_id: parsed.subject_id ?? null,
-          scope: parsed.scope,
-          proposal_type: parsed.proposal_type,
-          proposed_delta: parsed.proposed_delta ?? null,
-          proposed_value: parsed.proposed_value ?? null,
-          reason: parsed.reason,
-          proposed_by: actor.userId,
-          base_optimistic_version: Number(batch.optimistic_version),
-          base_calculation_sha256: baseCalcSha,
-          original_value_json: originalValueJson,
-        })
-        .select("*")
-        .single();
-      if (error || !data) throw new ApiError(500, "server_error");
       return data;
     },
 
@@ -814,25 +756,28 @@ export function createResultsService(
 
     async updateRemarks(actor: ResultsActor, batchId: string, input: unknown) {
       const parsed = updateRemarksSchema.parse(input);
-      const batch = await getBatchOrThrow(actor.tenantId, batchId);
-      if (["published", "superseded", "cancelled"].includes(String(batch.status))) {
-        throw new ApiError(409, "conflict", "Cannot edit remarks on a published batch; create an amendment batch.");
-      }
       if (parsed.principal_remarks !== undefined && !APPROVER_ROLES.has(actor.role)) {
         throw new ApiError(403, "forbidden", "Only principal or super_admin may set principal remarks.");
       }
-      const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
-      if (parsed.teacher_remarks !== undefined) patch.teacher_remarks = parsed.teacher_remarks;
-      if (parsed.principal_remarks !== undefined) patch.principal_remarks = parsed.principal_remarks;
-      const { data, error } = await db
-        .from("result_student_records")
-        .update(patch)
-        .eq("tenant_id", actor.tenantId)
-        .eq("batch_id", batchId)
-        .eq("student_id", parsed.student_id)
-        .select("*")
-        .single();
-      if (error || !data) throw new ApiError(404, "not_found");
+      const { data, error } = await db.rpc("update_result_remarks", {
+        p_tenant_id: actor.tenantId,
+        p_batch_id: batchId,
+        p_student_id: parsed.student_id,
+        p_actor_user_id: actor.userId,
+        p_actor_role: actor.role,
+        p_expected_version: parsed.expected_optimistic_version ?? null,
+        p_set_teacher: parsed.teacher_remarks !== undefined,
+        p_teacher_remarks: parsed.teacher_remarks ?? null,
+        p_set_principal: parsed.principal_remarks !== undefined,
+        p_principal_remarks: parsed.principal_remarks ?? null,
+      });
+      if (error) {
+        const code = (error as { code?: string }).code;
+        if (code === "P0404") throw new ApiError(404, "not_found");
+        if (code === "P0403") throw new ApiError(403, "forbidden", error.message);
+        if (code === "P0409") throw new ApiError(409, "conflict", error.message);
+        throw new ApiError(500, "server_error");
+      }
       return data;
     },
 
@@ -1004,61 +949,24 @@ export function createResultsService(
     async createAmendmentBatch(actor: ResultsActor, publishedBatchId: string, input: unknown) {
       if (!ADMIN_ROLES.has(actor.role)) throw new ApiError(403, "forbidden");
       const parsed = createAmendmentBatchSchema.parse(input);
-      const orig = await getBatchOrThrow(actor.tenantId, publishedBatchId);
-      if (orig.status !== "published") {
-        throw new ApiError(409, "conflict", "Only a published result batch can be amended.");
-      }
-
-      const { data: dup } = await db
-        .from("result_batches")
-        .select("*")
-        .eq("tenant_id", actor.tenantId)
-        .eq("idempotency_key", parsed.idempotency_key)
-        .maybeSingle();
-      if (dup) return { batch: dup, replayed: true };
-
-      const { data: latest } = await db
-        .from("result_batches")
-        .select("batch_version")
-        .eq("tenant_id", actor.tenantId)
-        .eq("exam_term_id", String(orig.exam_term_id))
-        .eq("section_id", String(orig.section_id))
-        .order("batch_version", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      const { data: created, error } = await db
-        .from("result_batches")
-        .insert({
-          tenant_id: actor.tenantId,
-          idempotency_key: parsed.idempotency_key,
-          academic_session_id: String(orig.academic_session_id),
-          exam_term_id: String(orig.exam_term_id),
-          class_id: String(orig.class_id),
-          section_id: String(orig.section_id),
-          campus_code: String(orig.campus_code ?? ""),
-          policy_version_id: parsed.policy_version_id ?? String(orig.policy_version_id),
-          source_handoff_ids: parsed.source_handoff_ids ?? (orig.source_handoff_ids as string[]),
-          status: "draft",
-          batch_version: Number(latest?.batch_version ?? 0) + 1,
-          amendment_of_batch_id: publishedBatchId,
-          amendment_reason: parsed.amendment_reason,
-          prepared_by: actor.userId,
-          correlation_id: parsed.correlation_id ?? null,
-        })
-        .select("*")
-        .single();
-      if (error || !created) throw new ApiError(500, "server_error");
-
-      await recordBatchHistory({
-        tenantId: actor.tenantId,
-        batchId: String(created.id),
-        fromStatus: null,
-        toStatus: "draft",
-        actor,
-        reason: `Amendment of batch ${publishedBatchId}: ${parsed.amendment_reason}`,
+      const { data, error } = await db.rpc("create_result_amendment_batch", {
+        p_tenant_id: actor.tenantId,
+        p_published_batch_id: publishedBatchId,
+        p_actor_user_id: actor.userId,
+        p_actor_role: actor.role,
+        p_idempotency_key: parsed.idempotency_key,
+        p_amendment_reason: parsed.amendment_reason,
+        p_policy_version_id: parsed.policy_version_id ?? null,
+        p_source_handoff_ids: parsed.source_handoff_ids ?? null,
+        p_correlation_id: parsed.correlation_id ?? null,
       });
-      return { batch: created, replayed: false };
+      if (error) {
+        const code = (error as { code?: string }).code;
+        if (code === "P0404") throw new ApiError(404, "not_found");
+        if (code === "P0409") throw new ApiError(409, "conflict", error.message);
+        throw new ApiError(500, "server_error");
+      }
+      return data as { batch: Record<string, unknown>; replayed: boolean };
     },
 
     // -----------------------------------------------------------------------
@@ -1147,6 +1055,27 @@ export function createResultsService(
         .eq("tenant_id", actor.tenantId)
         .eq("id", versionId);
       return outcome;
+    },
+
+    async revokeReportCardVersion(actor: ResultsActor, versionId: string, input: unknown) {
+      if (!APPROVER_ROLES.has(actor.role)) {
+        throw new ApiError(403, "forbidden", "Principal or super_admin authority is required to revoke a report card version.");
+      }
+      const parsed = revokeReportCardSchema.parse(input);
+      const { data, error } = await db.rpc("revoke_report_card_version", {
+        p_tenant_id: actor.tenantId,
+        p_version_id: versionId,
+        p_actor_user_id: actor.userId,
+        p_actor_role: actor.role,
+        p_reason: parsed.reason,
+      });
+      if (error) {
+        const code = (error as { code?: string }).code;
+        if (code === "P0404") throw new ApiError(404, "not_found");
+        if (code === "P0409") throw new ApiError(409, "conflict", error.message);
+        throw new ApiError(500, "server_error");
+      }
+      return data;
     },
   };
 }
