@@ -24,6 +24,7 @@ export const PERMISSIONS = [
   "exams:marks_verify", "exams:marks_exception", "exams:moderate", "exams:lock", "exams:reopen", "exams:results_handoff", "exams:paper_approve",
   "exams:question_bank_read", "exams:question_bank_manage", "exams:invigilate", "exams:invigilation_manage",
   "exams:registration_manage", "exams:eligibility_configure", "exams:eligibility_verify", "exams:eligibility_request_exception", "exams:eligibility_approve_exception", "exams:admit_card_manage", "exams:admit_card_release",
+  "exams:question_review", "exams:question_approve", "exams:answer_key_read", "exams:blueprint_manage", "exams:paper_generate",
   "report_cards:read",
   "promotion:read", "promotion:execute",
   "payments:gateway_manage", "payments:pay_own_children", "payments:refund_request", "payments:refund_approve",
@@ -55,9 +56,9 @@ const ALL_MANAGEMENT: readonly Permission[] = [
 /** Decisions that cannot be undone (issuing a certificate, publishing report cards, promoting a section) are principal-only. */
 const PRINCIPAL_ONLY: readonly Permission[] = ["ai:governance", "billing:read", "billing:manage", "certificates:approve", "exams:publish", "promotion:execute", "payments:refund_approve", "finance:period_close", "finance:journal_reverse", "finance:budget_approve", "procurement:po_approve", "procurement:payment_release", "campus_ops:approve", "hr:approve", "campus_life:approve"];
 /** Module 9. Locking, reopening, moderation, paper approval, marks exceptions and the results handoff are principal-only; verification is held by staff who are not the original entrant (the database enforces that). */
-const EXAM_PRINCIPAL: readonly Permission[] = ["exams:moderate", "exams:lock", "exams:reopen", "exams:results_handoff", "exams:paper_approve", "exams:marks_exception", "exams:eligibility_verify", "exams:eligibility_approve_exception"];
-const EXAM_MANAGEMENT: readonly Permission[] = ["exams:marks_verify", "exams:question_bank_read", "exams:question_bank_manage", "exams:invigilation_manage", "exams:registration_manage", "exams:eligibility_configure", "exams:eligibility_request_exception", "exams:admit_card_manage", "exams:admit_card_release"];
-const EXAM_TEACHER: readonly Permission[] = ["exams:marks_verify", "exams:question_bank_read", "exams:question_bank_manage", "exams:invigilate", "exams:eligibility_request_exception"];
+const EXAM_PRINCIPAL: readonly Permission[] = ["exams:moderate", "exams:lock", "exams:reopen", "exams:results_handoff", "exams:paper_approve", "exams:marks_exception", "exams:eligibility_verify", "exams:eligibility_approve_exception", "exams:question_approve", "exams:answer_key_read"];
+const EXAM_MANAGEMENT: readonly Permission[] = ["exams:marks_verify", "exams:question_bank_read", "exams:question_bank_manage", "exams:invigilation_manage", "exams:registration_manage", "exams:eligibility_configure", "exams:eligibility_request_exception", "exams:admit_card_manage", "exams:admit_card_release", "exams:question_review", "exams:blueprint_manage", "exams:paper_generate"];
+const EXAM_TEACHER: readonly Permission[] = ["exams:marks_verify", "exams:question_bank_read", "exams:question_bank_manage", "exams:invigilate", "exams:eligibility_request_exception", "exams:question_review"];
 /** Finance is for the principal and the accountant only; admin_staff, teachers, parents and students get none of it. */
 const FINANCE_DAILY: readonly Permission[] = ["finance:coa_manage", "finance:journal_post", "finance:statements_read", "finance:reconcile", "finance:revenue_read",
   "finance:budget_manage", "procurement:invoice_match", "finance:forecast_read", "finance:anomaly_review", "procurement:indent_create", "procurement:grn_record", "payroll:manage"];
