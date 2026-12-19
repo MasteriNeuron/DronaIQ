@@ -41,6 +41,11 @@ export function buildSiteEventHandlers(cache: PublicCache, tenantSlug: (tenantId
     "website.page.published": run, "website.page.unpublished": run, "website.page.expired": run,
     "website.circular.published": run, "website.circular.withdrawn": run,
     "website.disclosure.published": run, "website.disclosure.withdrawn": run,
+    // A domain going live or out of service changes the canonical host: refresh the home page, sitemap and robots.
+    "website.domain.status_changed": async (ev) => {
+      const slug = await tenantSlug(ev.tenant_id);
+      if (slug) await cache.invalidate({ tenantId: ev.tenant_id, slug, pageSlug: "", extraPaths: ["robots.txt"] });
+    },
   };
 }
 
