@@ -7,6 +7,8 @@ export interface TenantRecord {
   id: string;
   slug: string;
   customDomain: string | null;
+  /** True only after ownership of the custom domain was verified. An unverified domain is never used in a public URL. */
+  customDomainVerified?: boolean;
   institutionType: "k12_school" | "college";
   board: "CBSE" | "ICSE" | "STATE" | "IB";
   name: string;

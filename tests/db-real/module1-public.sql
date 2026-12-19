@@ -118,4 +118,20 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000001b1
 select pg_temp.ok('another school''s principal sees none of our publication rows', (select count(*) = 0 from public.site_disclosure_publications where tenant_id = '30000000-0000-0000-0000-00000000000a') and (select count(*) = 0 from public.site_circular_publications where tenant_id = '30000000-0000-0000-0000-00000000000a'));
 select pg_temp.fails('authenticated cannot call the approval function directly', format('select public.site_disclosure_approve(%L,%L,%L)', :PB, :A, '50000000-0000-0000-0000-000000000001'), '42501');
 reset role;
-\echo ALL SLICE 2A DB TESTS PASSED
+-- Slice 2A.1 (migration 065): the public projection carries self_attested; the old is_public flag never publishes by itself;
+-- certificate issuer binding is platform-only, validated and unique.
+insert into public.cbse_disclosures (id, tenant_id, section, item_key, label, value, is_public, self_attested)
+  values ('50000000-0000-0000-0000-000000000009', :A, (select e from unnest(enum_range(null::public.cbse_section)) e limit 1), 'flag_only', 'Flag only', 'x', true, true);
+select pg_temp.ok('a new is_public item is invisible until approved', (select count(*) = 0 from public.site_public_disclosures(:A) where item_key = 'flag_only') and (select is_public from public.cbse_disclosures where item_key = 'flag_only'));
+select public.site_disclosure_approve(:PR, :A, '50000000-0000-0000-0000-000000000009');
+select pg_temp.ok('after approval it is visible with self_attested', (select self_attested from public.site_public_disclosures(:A) where item_key = 'flag_only'));
+select pg_temp.fails('issuer reference must be well formed', format('select public.site_bind_certificate_issuer(%L, ''short'')', :A), '23514');
+select public.site_bind_certificate_issuer(:A, 'iss_ABCDEFGH12345678');
+select pg_temp.ok('issuer bound for the school', (select certificate_issuer_ref = 'iss_ABCDEFGH12345678' from public.site_publication_settings where tenant_id = :A));
+select pg_temp.fails('two schools cannot share an issuer reference', format('select public.site_bind_certificate_issuer(%L, ''iss_ABCDEFGH12345678'')', :B), '23505');
+select pg_temp.fails('unknown school cannot be bound', 'select public.site_bind_certificate_issuer(''99999999-0000-0000-0000-000000000001'', ''iss_ZZZZZZZZ12345678'')', 'P0404');
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000001a1', false);
+select pg_temp.fails('even a principal cannot bind an issuer from the browser role', format('select public.site_bind_certificate_issuer(%L, ''iss_PRINCIPAL1234567'')', :A), '42501');
+reset role;
+\echo ALL SLICE 2A.1 DB TESTS PASSED

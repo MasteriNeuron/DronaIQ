@@ -172,7 +172,10 @@ describe("per-tenant SEO", () => {
   it("canonical origin is the verified custom domain, else the platform subdomain", () => {
     // MilesWeb has no wildcard subdomains: schools live at dronaiq.in/s/<slug> unless SCHOOL_SUBDOMAINS=1
     expect(canonicalOrigin(t("alpha"))).toBe("https://dronaiq.in/s/alpha");
-    expect(canonicalOrigin(t("alpha", "alpha.edu.in"))).toBe("https://alpha.edu.in");
+    // Changed contract (slice 2A.1): a custom domain is trusted only when the record says it was verified. Before, the helper
+    // assumed every custom domain was verified, so an unverified domain could appear in canonical URLs and sitemaps.
+    expect(canonicalOrigin({ ...t("alpha", "alpha.edu.in"), customDomainVerified: true })).toBe("https://alpha.edu.in");
+    expect(canonicalOrigin(t("alpha", "alpha.edu.in"))).toBe("https://dronaiq.in/s/alpha");
     expect(canonicalOrigin(t("alpha", "alpha.edu.in"), "dronaiq.in", false)).toBe("https://dronaiq.in/s/alpha");
     process.env.SCHOOL_SUBDOMAINS = "1";
     try { expect(canonicalOrigin(t("alpha"))).toBe("https://alpha.dronaiq.in"); } finally { delete process.env.SCHOOL_SUBDOMAINS; }

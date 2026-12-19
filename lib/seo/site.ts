@@ -9,7 +9,8 @@ export const SCHOOL_MOUNT = "/s";
 export const schoolSubdomains = () => process.env.SCHOOL_SUBDOMAINS === "1";
 export const schoolMountPath = (slug: string) => `${SCHOOL_MOUNT}/${slug}`;
 
-export function canonicalOrigin(t: Pick<TenantRecord, "slug" | "customDomain">, platformRoot = "dronaiq.in", customDomainVerified = true): string {
+/** The one public origin of a school. A custom domain counts only when its record says it was verified; otherwise the platform address is used. */
+export function canonicalOrigin(t: Pick<TenantRecord, "slug" | "customDomain" | "customDomainVerified">, platformRoot = "dronaiq.in", customDomainVerified: boolean = t.customDomainVerified === true): string {
   if (t.customDomain && customDomainVerified) return `https://${t.customDomain}`;
   return schoolSubdomains() ? `https://${t.slug}.${platformRoot}` : `https://${platformRoot}${schoolMountPath(t.slug)}`;
 }

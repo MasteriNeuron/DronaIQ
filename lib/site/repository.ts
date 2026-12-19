@@ -51,13 +51,16 @@ export const supabaseSiteRepository: SiteRepository = {
     if (error) throw new Error(error.message);
     return (data as BlockDbRow[]).map(mapBlock);
   },
+  /**
+   * Only disclosures a principal has approved, whose content still matches the approval, that are public and unexpired (database
+   * function site_public_disclosures). The old is_public flag alone never publishes anything. If the projection cannot be read the
+   * list is empty: the page shows nothing rather than unapproved information.
+   */
   async getPublicDisclosures(tenantId) {
-    const { data, error } = await createAdminClient().from("cbse_disclosures")
-      .select("id, section, item_key, label, value, document_url, self_attested, issued_on, expiry_date, display_order")
-      .eq("tenant_id", tenantId).eq("is_public", true).order("display_order");
-    if (error) throw new Error(error.message);
-    return (data ?? []).map((r) => ({
-      id: r.id, section: r.section, itemKey: r.item_key, label: r.label, value: r.value, documentUrl: r.document_url,
+    const { data, error } = await createAdminClient().rpc("site_public_disclosures", { p_tenant: tenantId });
+    if (error || !Array.isArray(data)) return [];
+    return (data as Array<{ section: string; item_key: string; label: string; value: string | null; document_url: string | null; self_attested: boolean; issued_on: string | null; expiry_date: string | null; display_order: number }>).map((r) => ({
+      id: r.item_key, section: r.section, itemKey: r.item_key, label: r.label, value: r.value, documentUrl: r.document_url,
       selfAttested: r.self_attested, issuedOn: r.issued_on, expiryDate: r.expiry_date, displayOrder: r.display_order,
     }));
   },
