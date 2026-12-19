@@ -42,6 +42,7 @@ describe("migration source guard", () => {
       "webhook_events", "whatsapp_accounts", "whatsapp_templates",
       "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist",
       "campus_credentials", "credential_scans", "alumni_profiles", "feedback_tickets", "feedback_ticket_events", "lost_found_items", "lost_found_claims", "classroom_links", "push_subscriptions",
+      "fee_heads", "fee_plan_installments", "fee_assignments", "fee_concession_policies", "fee_waiver_requests", "fee_adjustments", "fee_receipts", "fee_ledger_entries", "fee_reconciliation_runs", "fee_reconciliation_items",
     ];
     expect(tables.map((t) => t.name).sort()).toEqual([...expected].sort());
   });
@@ -53,7 +54,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(190);
+    expect(scoped.length).toBe(200);
     for (const t of scoped) {
       expect(t.body, t.name).toMatch(/tenant_id\s+uuid\s+not\s+null\s+references\s+public\.tenants\s*\(id\)/i);
       const leadingIndex = new RegExp(`create\\s+(?:unique\\s+)?index\\s+\\w+\\s+on\\s+public\\.${t.name}\\s*\\(\\s*tenant_id\\b`, "i");

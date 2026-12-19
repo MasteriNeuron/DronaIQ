@@ -1,0 +1,13 @@
+import { tenantRoute } from "@/lib/api/v1";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { json } from "@/lib/api/errors";
+import { createFeesService } from "@/lib/modules/fees/service";
+
+export const GET = tenantRoute<{ studentId: string }>(["fees:read", "fees:read_own"], "core.fees", async ({ url, ctx, params }) => {
+  const noDues = await createFeesService(createAdminClient()).getNoDuesStatus(
+    { tenantId: ctx.tenantId, userId: ctx.userId, role: ctx.role },
+    params.studentId,
+    url.searchParams.get("as_of") ?? undefined,
+  );
+  return json(noDues);
+});
