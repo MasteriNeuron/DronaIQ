@@ -10,6 +10,8 @@ export function createS3StoragePort(p: ReturnType<typeof getMediaProvider>): Sto
     copyToPublic: ({ tenantId, privateKey, publicKey, mime }) => p.copyToPublic({ tenantId, privateKey, publicKey, contentType: mime }),
     remove: ({ tenantId, key }) => p.deleteObject({ tenantId, key }),
     moveToPrivate: ({ tenantId, publicKey }) => p.moveToPrivate({ tenantId, publicKey }),
+    restoreToPublic: ({ tenantId, publicKey }) => p.restoreToPublic({ tenantId, publicKey }),
+    publicObjectExists: ({ tenantId, publicKey }) => p.publicObjectExists({ tenantId, publicKey }),
     presignRead: ({ tenantId, key, seconds }) => p.presignRead({ tenantId, key, expiresIn: seconds }),
   };
 }

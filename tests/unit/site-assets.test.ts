@@ -62,7 +62,7 @@ function fakes(over: { head?: () => Promise<{ size: number }>; read?: Uint8Array
   const row = { id: ID, category: "gallery", storage_key: KEY, mime_type: "image/png", declared_size: 40, contains_students: false, processing_status: "uploading", ...over.row };
   const db = { rpc: async (fn: string, args: Record<string, unknown>) => { calls.push([fn, args]); if (fn === "site_asset_get") return { data: row, error: null }; if (fn === "site_asset_complete") return { data: { status: args.p_ok ? "verified" : "failed", duplicate_of: null }, error: null }; if (fn === "site_asset_register") return { data: ID, error: null }; return { data: null, error: null }; } };
   const storage: StoragePort = {
-    moveToPrivate: vi.fn(async () => undefined),
+    moveToPrivate: vi.fn(async () => undefined), restoreToPublic: vi.fn(async () => undefined), publicObjectExists: vi.fn(async () => false),
     presignPrivateUpload: vi.fn(async (i) => ({ key: KEY, url: "https://s3.example/put", method: "PUT" as const, headers: { "Content-Type": i.mime } })),
     head: over.head ?? (async () => ({ size: 40 })), read: async () => over.read ?? png(800, 600),
     copyToPublic: vi.fn(async () => undefined), remove: vi.fn(async () => undefined), presignRead: async () => "https://s3.example/get",
@@ -173,7 +173,7 @@ describe("event consumers (fake storage and cache)", () => {
     await h["website.asset.withdrawn"]!(ev("website.asset.withdrawn", { asset_id: ID, public_key: PUB, slugs: ["campus", ""] }));
     expect(storage.remove).toHaveBeenCalledWith({ tenantId: T, key: PUB });
     expect(purged).toEqual([PUB]);
-    expect(pages).toEqual(["campus", ""]);
+    expect(pages).toEqual(["", "campus"]);
   });
   it("a CDN failure on withdrawal throws, so the take-down is retried", async () => {
     const { h } = setup({ purge: async () => { throw new Error("cdn purge failed (500)"); } });

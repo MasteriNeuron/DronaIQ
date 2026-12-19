@@ -37,7 +37,8 @@ export function buildAssetEventHandlers(d: AssetEventDeps): Record<string, Event
     "website.asset.withdrawn": async (ev) => {
       const pub = str(ev.payload.public_key);
       if (pub) { await d.storage().remove({ tenantId: ev.tenant_id, key: pub }); await d.purgeAsset?.(pub); }
-      await refreshPages(ev.tenant_id, slugs(ev.payload.slugs));
+      // notices (and their attachment links) are on the home page, so it is always refreshed in addition to the pages that used the asset
+      await refreshPages(ev.tenant_id, ["", ...slugs(ev.payload.slugs).filter((x) => x !== "")]);
     },
     /** A gallery row went down because its asset stopped being publishable: refresh the pages that list the gallery. */
     "website.gallery.changed": async (ev) => { await refreshPages(ev.tenant_id, ["", "gallery"]); },
@@ -49,6 +50,31 @@ export function buildAssetEventHandlers(d: AssetEventDeps): Record<string, Event
         await d.purgeAsset?.(k);
       }
       await refreshPages(ev.tenant_id, ["", "gallery"]);
+    },
+    /**
+     * One school's legacy cutover: move every planned object out of public storage, then check that none is still reachable. Anything that is
+     * still reachable is reported to the database (the run stays "executing") and the event fails, so it is retried and then dead-lettered.
+     */
+    "website.legacy.cutover_requested": async (ev) => {
+      const run = str(ev.payload.run_id);
+      const keys = Array.isArray(ev.payload.public_keys) ? ev.payload.public_keys.filter((k): k is string => typeof k === "string") : [];
+      if (!run) throw new Error("cutover event is incomplete");
+      const failed: string[] = [];
+      for (const k of keys) {
+        try {
+          await d.storage().moveToPrivate({ tenantId: ev.tenant_id, publicKey: k });
+          await d.purgeAsset?.(k);
+          if (await d.storage().publicObjectExists({ tenantId: ev.tenant_id, publicKey: k })) failed.push(k);
+        } catch { failed.push(k); }
+      }
+      await call(d.db, "site_legacy_cutover_complete", { p_tenant: ev.tenant_id, p_run: run, p_failed: failed });
+      await refreshPages(ev.tenant_id, ["", "gallery"]);
+      if (failed.length > 0) throw new Error(`${failed.length} object(s) are still public`);
+    },
+    /** Rollback: restore the bytes only. The database keeps everything unserved and unverified. */
+    "website.legacy.rollback_requested": async (ev) => {
+      const keys = Array.isArray(ev.payload.public_keys) ? ev.payload.public_keys.filter((k): k is string => typeof k === "string") : [];
+      for (const k of keys) { await d.storage().restoreToPublic({ tenantId: ev.tenant_id, publicKey: k }); await d.purgeAsset?.(k); }
     },
     "website.asset.purge_requested": async (ev) => {
       for (const k of [str(ev.payload.storage_key), str(ev.payload.public_key)]) if (k) await d.storage().remove({ tenantId: ev.tenant_id, key: k });

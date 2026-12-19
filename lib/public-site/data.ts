@@ -25,10 +25,35 @@ export interface CalendarRow { id: string; title: string; event_type: string; st
 interface PublicNoticeOptions {
   tenantId?: string;
   publicStorageBaseUrl?: string | null;
+  /** Keys the asset registry confirmed as approved and published for this school. Without it no attachment link is produced. */
+  allowedAttachmentKeys?: ReadonlySet<string>;
 }
 
-function publicAttachmentLinks(raw: unknown, tenantId?: string, publicStorageBaseUrl?: string | null) {
-  if (!tenantId || !publicStorageBaseUrl || !Array.isArray(raw)) return [];
+/** An attachment key that is even worth asking the registry about: this school's public folder, one plain file name, no tricks. */
+export function isPlausiblePublicKey(key: unknown, tenantId: string): key is string {
+  return typeof key === "string" && key.length <= 300 && key.startsWith(`tenants/${tenantId}/public/`) && !key.includes("..") && !key.includes("//") && !key.includes("\\");
+}
+
+/** Every attachment key the given announcements list (shape-checked only). Whether any of them may be served is decided by the registry, not here. */
+export function collectAttachmentKeys(rows: readonly AnnouncementRow[], tenantId: string): string[] {
+  const keys = new Set<string>();
+  for (const r of rows) {
+    if (!Array.isArray(r.attachments_json)) continue;
+    for (const item of r.attachments_json) {
+      const k = item && typeof item === "object" ? (item as { storage_key?: unknown }).storage_key : undefined;
+      if (isPlausiblePublicKey(k, tenantId)) keys.add(k);
+      if (keys.size >= 50) return [...keys];
+    }
+  }
+  return [...keys];
+}
+
+/**
+ * Links are produced only for keys the registry confirmed (approved, published, same school). With no confirmed set there are no links:
+ * a key typed into an announcement, or a file that merely sits in the public folder, is never served.
+ */
+function publicAttachmentLinks(raw: unknown, tenantId?: string, publicStorageBaseUrl?: string | null, allowedKeys?: ReadonlySet<string>) {
+  if (!tenantId || !publicStorageBaseUrl || !allowedKeys || allowedKeys.size === 0 || !Array.isArray(raw)) return [];
   let base: URL;
   try {
     base = new URL(publicStorageBaseUrl);
@@ -36,13 +61,12 @@ function publicAttachmentLinks(raw: unknown, tenantId?: string, publicStorageBas
     return [];
   }
   if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash) return [];
-  const prefix = `tenants/${tenantId}/public/`;
   return raw.flatMap((item) => {
     if (!item || typeof item !== "object") return [];
     const attachment = item as { name?: unknown; storage_key?: unknown };
-    if (typeof attachment.name !== "string" || !attachment.name.trim() || typeof attachment.storage_key !== "string") return [];
+    if (typeof attachment.name !== "string" || !attachment.name.trim() || !isPlausiblePublicKey(attachment.storage_key, tenantId)) return [];
     const key = attachment.storage_key;
-    if (!key.startsWith(prefix) || key.includes("..") || key.includes("//") || key.includes("\\")) return [];
+    if (!allowedKeys.has(key)) return [];
     return [{
       name: attachment.name.trim().slice(0, 200),
       href: `${base.toString().replace(/\/+$/, "")}/${key.split("/").map(encodeURIComponent).join("/")}`,
@@ -65,7 +89,7 @@ export function selectPublicNotices(rows: readonly AnnouncementRow[], now: Date,
       body: r.body,
       priority: r.priority === "urgent" || r.priority === "important" ? r.priority : "normal",
       isPinned: r.is_pinned === true,
-      attachments: publicAttachmentLinks(r.attachments_json, options.tenantId, options.publicStorageBaseUrl),
+      attachments: publicAttachmentLinks(r.attachments_json, options.tenantId, options.publicStorageBaseUrl, options.allowedAttachmentKeys),
     }));
 }
 

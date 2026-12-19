@@ -156,6 +156,30 @@ export function createMediaProvider(config: MediaConfig, client?: S3Client) {
       await s3.send(new DeleteObjectCommand({ Bucket: config.bucket, Key: input.publicKey }));
     },
 
+    /**
+     * Rollback of moveToPrivate: copies the private object back to the SAME file name in public/ and keeps the private copy. Only the stored
+     * bytes come back; whether anything is shown is decided by the database, which this never touches. Repeatable.
+     */
+    async restoreToPublic(input: { tenantId: string; publicKey: string }) {
+      assertTenantKey(input.tenantId, input.publicKey, "public");
+      const privateKey = input.publicKey.replace("/public/", "/private/");
+      assertTenantKey(input.tenantId, privateKey, "private");
+      await s3.send(new CopyObjectCommand({ Bucket: config.bucket, Key: input.publicKey, CopySource: `${config.bucket}/${privateKey.split("/").map(encodeURIComponent).join("/")}` }));
+    },
+
+    /** True when an object is still reachable under the tenant's public/ prefix (used to verify a cutover really removed it). */
+    async publicObjectExists(input: { tenantId: string; publicKey: string }): Promise<boolean> {
+      assertTenantKey(input.tenantId, input.publicKey, "public");
+      try {
+        await s3.send(new HeadObjectCommand({ Bucket: config.bucket, Key: input.publicKey }));
+        return true;
+      } catch (e) {
+        const missing = (e as { name?: string }).name === "NotFound" || (e as { name?: string }).name === "NoSuchKey" || (e as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404;
+        if (missing) return false;
+        throw e;
+      }
+    },
+
     /** Deleting a missing object is not an error (the call is repeatable). */
     async deleteObject(input: { tenantId: string; key: string }) {
       assertTenantKey(input.tenantId, input.key);

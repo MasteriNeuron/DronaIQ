@@ -8,6 +8,10 @@ export interface StoragePort {
   remove(i: { tenantId: string; key: string }): Promise<void>;
   /** Moves a legacy public object into the tenant's private folder (same file name) and deletes the public copy. Repeatable. */
   moveToPrivate(i: { tenantId: string; publicKey: string }): Promise<void>;
+  /** Rollback of moveToPrivate: puts the stored bytes back at the old public location. It never changes what the application serves. */
+  restoreToPublic(i: { tenantId: string; publicKey: string }): Promise<void>;
+  /** Is the object still reachable in the tenant's public folder? Used to verify a cutover. */
+  publicObjectExists(i: { tenantId: string; publicKey: string }): Promise<boolean>;
   presignRead(i: { tenantId: string; key: string; seconds: number }): Promise<string>;
 }
 
