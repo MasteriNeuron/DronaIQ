@@ -328,7 +328,7 @@ describe("withdrawal and subject changes", () => {
     expect(out.eligibility_status).toBe("ineligible");   // science is a mandatory subject: the engine says so
     expect(await one(`select status from public.exam_candidate_registrations where id=$1`, [id])).toMatchObject({ status: "registered" });
     expect((await one<{ status: string }>(`select status from public.exam_session_candidates where student_id=$1 and session_id=$2`, [A.stu[2], A.ses[1]])).status).toBe("removed");
-    expect((await one<{ status: string }>(`select status from public.exam_session_candidates where student_id=$1 and session_id=$2`, [A.stu[2], A.ses[0]])).status).toBe("active");   // the kept subject's sitting is untouched
+    expect((await one<{ status: string }>(`select status from public.exam_session_candidates where student_id=$1 and session_id=$2`, [A.stu[2], A.ses[0]])).status).toBe("removed");  // Slice 6 closes the Slice 4 gap: a candidate demoted to ineligible leaves every sitting (see exams-m9-operations.test.ts for the marks-held exception)
   });
 });
 

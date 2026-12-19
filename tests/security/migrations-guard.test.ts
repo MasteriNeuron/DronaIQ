@@ -45,6 +45,8 @@ describe("migration source guard", () => {
       "exam_components", "exam_sessions", "exam_session_versions", "exam_session_candidates",
       "exam_venues", "exam_session_rooms", "exam_seating_needs", "exam_seating_plans", "exam_seat_allocations", "exam_seat_overrides", "exam_invigilation_duties",
       "exam_questions", "exam_question_versions", "exam_question_answer_keys", "exam_question_outcomes", "exam_blueprints", "exam_blueprint_versions", "exam_papers", "exam_paper_revisions", "exam_paper_sets", "exam_paper_items",
+      "exam_attendance_sheets", "exam_attendance", "exam_attendance_events", "exam_incidents", "exam_incident_events", "exam_malpractice_cases", "exam_malpractice_evidence", "exam_malpractice_events", "exam_rubrics", "exam_rubric_versions", "exam_rubric_evaluations", "exam_rubric_evaluation_revisions", "exam_reevaluation_policies", "exam_reevaluation_requests", "exam_reevaluation_events",
+      "exam_supplementary_policies", "exam_supplementary_candidates", "exam_omr_templates", "exam_omr_batches", "exam_omr_sheets", "exam_omr_scores", "exam_board_export_profiles", "exam_board_exports", "exam_board_export_rows", "exam_external_adapters", "exam_adapter_requests", "exam_event_inbox", "exam_reeval_queue",
       "exam_eligibility_rules", "exam_candidate_registrations", "exam_registration_subjects", "exam_registration_events", "exam_eligibility_evaluations", "exam_eligibility_exceptions", "exam_admit_cards", "exam_admit_card_versions",
       "campus_credentials", "credential_scans", "alumni_profiles", "feedback_tickets", "feedback_ticket_events", "lost_found_items", "lost_found_claims", "classroom_links", "push_subscriptions",
     ];
@@ -58,7 +60,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(224);
+    expect(scoped.length).toBe(252);
     for (const t of scoped) {
       expect(t.body, t.name).toMatch(/tenant_id\s+uuid\s+not\s+null\s+references\s+public\.tenants\s*\(id\)/i);
       const leadingIndex = new RegExp(`create\\s+(?:unique\\s+)?index\\s+\\w+\\s+on\\s+public\\.${t.name}\\s*\\(\\s*tenant_id\\b`, "i");
