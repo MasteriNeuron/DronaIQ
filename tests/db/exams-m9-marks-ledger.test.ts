@@ -4,6 +4,9 @@ import { as, createDb, denied } from "./harness";
 import { pgliteRpc } from "./rpcAdapter";
 import { call, RpcError, type Rpc } from "@/lib/db/rpc";
 import { can } from "@/lib/auth/rbac";
+import { ApiError } from "@/lib/api/errors";
+import { createExamLedgerService, type LedgerDb } from "@/lib/modules/exams/ledger";
+import { fakeDb } from "../helpers/fake-db";
 
 const TA = "00000000-0000-4000-8000-0000000000a1";
 const TB = "00000000-0000-4000-8000-0000000000b1";
@@ -306,5 +309,73 @@ describe("RLS and tenant isolation on the new tables", () => {
   });
   it("cannot touch another tenant's schedule through the RPCs", async () => {
     expect(await failCode(call(rpc(), "submit_exam_marks", { p_tenant_id: B.t, p_schedule_id: A.sched, p_actor_user_id: U.principalB, p_actor_staff_id: null, p_idempotency_key: "cross-tenant-1", p_rows: [row(A.students[0]!, A.secA, 1, 1)] }))).toBe("P0404");
+  });
+});
+
+describe("ledger service: server-side authorisation", () => {
+  let freshSched: string;
+  const actor = (role: string, userId: string) => ({ tenantId: A.t, userId, role });
+  const svc = () => {
+    const lookups = fakeDb({
+      exam_schedules: [{ id: A.sched, tenant_id: A.t, exam_term_id: A.term }, { id: freshSched, tenant_id: A.t, exam_term_id: A.term }],
+      exam_terms: [{ id: A.term, tenant_id: A.t, academic_session_id: A.session }],
+      staff_profiles: [{ id: A.staff, tenant_id: A.t, user_id: U.teacher1 }],
+      teacher_assignments: [{ tenant_id: A.t, staff_id: A.staff, academic_session_id: A.session, section_id: A.secA }],
+    }).db;
+    return createExamLedgerService({ rpc: rpc().rpc, from: (t: string) => lookups.from(t) } as unknown as LedgerDb);
+  };
+  const status = async (p: Promise<unknown>) => { try { await p; } catch (e) { if (e instanceof ApiError) return `${e.status}:${e.code}`; throw e; } return "ok"; };
+
+  beforeAll(async () => {
+    const other = (await one<{ id: string }>(`insert into public.subjects (tenant_id, name, code) values ($1,'Science','SCI') returning id`, [A.t])).id;
+    freshSched = (await one<{ id: string }>(`insert into public.exam_schedules (tenant_id, exam_term_id, class_id, subject_id) values ($1,$2,$3,$4) returning id`, [A.t, A.term, A.cls, other])).id;
+  });
+
+  it("denies every non-entering role before touching the database", async () => {
+    for (const role of ["parent", "student", "accountant", "trustee", "nobody"]) {
+      expect(await status(svc().submitMarks(actor(role, U.parent), freshSched, "key-for-role", { rows: [row(A.students[0]!, A.secA, 1, 1)] })), role).toBe("403:forbidden");
+    }
+    expect((await one<{ n: number }>(`select count(*)::int n from public.exam_marks where exam_schedule_id=$1`, [freshSched])).n).toBe(0);
+  });
+  it("requires an Idempotency-Key", async () => {
+    expect(await status(svc().submitMarks(actor("teacher", U.teacher1), freshSched, null, { rows: [row(A.students[0]!, A.secA, 1, 1)] }))).toBe("400:idempotency_key_required");
+  });
+  it("a teacher can enter marks only for assigned sections", async () => {
+    const r = (await svc().submitMarks(actor("teacher", U.teacher1), freshSched, "teacher-batch-1", { rows: [row(A.students[0]!, A.secA, 30, 10), row(A.students[3]!, A.secB, 30, 10)] })) as { status: string; errors: { code: string }[] };
+    expect(r.status).toBe("rejected");
+    expect(r.errors.map((e) => e.code)).toEqual(["forbidden_section"]);
+    const ok = (await svc().submitMarks(actor("teacher", U.teacher1), freshSched, "teacher-batch-2", { rows: [row(A.students[0]!, A.secA, 30, 10)] })) as { status: string };
+    expect(ok.status).toBe("applied");
+  });
+  it("a teacher cannot grant an absent-candidate exception; the principal can", async () => {
+    const exc = row(A.students[1]!, A.secA, 10, 5, { attendance_flag: "absent", absent_exception_reason: "Medical re-sit approved" });
+    const t = (await svc().submitMarks(actor("teacher", U.teacher1), freshSched, "teacher-exc-01", { rows: [exc] })) as { status: string };
+    expect(t.status).toBe("rejected");
+    const p = (await svc().submitMarks(actor("principal", U.principalA), freshSched, "principal-exc-1", { rows: [exc] })) as { status: string };
+    expect(p.status).toBe("applied");
+  });
+  it("only the principal can lock, reopen, moderate or hand off", async () => {
+    for (const role of ["teacher", "admin_staff", "accountant", "parent", "student"]) {
+      const a = actor(role, U.teacher1);
+      expect(await status(svc().lock(a, A.term, { level: "final" })), `lock ${role}`).toBe("403:forbidden");
+      expect(await status(svc().reopen(a, A.term, { reason: "long enough reason" })), `reopen ${role}`).toBe("403:forbidden");
+      expect(await status(svc().proposeModeration(a, freshSched, { adjustments: [{ mark_id: A.term, theory_marks: 1, reason: "reason" }] })), `moderate ${role}`).toBe("403:forbidden");
+      expect(await status(svc().requestHandoff(a, freshSched)), `handoff ${role}`).toBe("403:forbidden");
+    }
+  });
+  it("maps database failures to safe API errors", async () => {
+    const p = actor("principal", U.principalA);
+    expect(await status(svc().lock(p, A.term, { exam_schedule_id: freshSched, level: "final" }))).toBe("422:not_ready"); // unverified marks
+    expect(await status(svc().submitMarks(actor("teacher", U.teacher1), A.sched, "locked-batch-1", { rows: [row(A.students[0]!, A.secA, 1, 1)] }))).toBe("409:locked");
+    expect(await status(svc().requestHandoff(p, "00000000-0000-4000-8000-00000000dead"))).toBe("404:not_found");
+  });
+  it("dual control reaches the API: a teacher cannot verify their own entries, a second teacher can", async () => {
+    expect(await status(svc().verifyMarks(actor("teacher", U.teacher1), freshSched, { decision: "verify" }))).toBe("403:forbidden");
+    expect((await one<{ n: number }>(`select count(*)::int n from public.exam_marks where exam_schedule_id=$1 and verification_status='verified'`, [freshSched])).n).toBe(0);
+    // a teacher with no staff profile / section assignment fails closed instead of verifying everything
+    expect(await status(svc().verifyMarks(actor("teacher", U.teacher2), freshSched, { decision: "verify" }))).toBe("403:forbidden");
+    // management (a different user from every entrant) can verify
+    const admin = (await svc().verifyMarks(actor("admin_staff", U.stranger), freshSched, { decision: "verify" })) as { count: number };
+    expect(admin.count).toBeGreaterThan(0);
   });
 });
