@@ -1,6 +1,6 @@
-import { call, type Rpc } from "@/lib/db/rpc";
+import { call, rows, type Rpc } from "@/lib/db/rpc";
 import { formatPaise } from "@/lib/pricing/engine";
-import type { NotifyRequest, DispatchOutcome } from "@/core/notifications/types";
+import type { Audience, NotifyRequest, DispatchOutcome } from "@/core/notifications/types";
 import type { EventHandler } from "./processor";
 
 type Notify = (r: NotifyRequest) => Promise<DispatchOutcome[]>;
@@ -12,7 +12,7 @@ const str = (v: unknown, fallback = "") => (typeof v === "string" ? v : fallback
  */
 export function buildHandlers(deps: { db: Rpc; notify: Notify; captureLead: (tenantId: string, eventId: string) => Promise<unknown> }): Record<string, EventHandler> {
   const { db, notify } = deps;
-  return {
+  const handlers: Record<string, EventHandler> = {
     "admission.lead.created": async (ev) => { await deps.captureLead(ev.tenant_id, ev.id); },
 
     "fee.overdue": async (ev) => {
@@ -71,4 +71,58 @@ export function buildHandlers(deps: { db: Rpc; notify: Notify; captureLead: (ten
       }
     },
   };
+
+  const activityEvents = [
+    "activities.event.created",
+    "activities.event.updated",
+    "activities.event.approved",
+    "activities.event.rejected",
+    "activities.event.registration_open",
+    "activities.event.completed",
+    "activities.event.cancelled",
+    "activities.event.participation_registered",
+    "activities.event.participation_cancelled",
+    "activities.event.participation_event_cancelled",
+    "activities.event.attendance_recorded",
+    "activities.event.award_recorded",
+    "activities.event.fee_paid",
+    "activities.event.waitlist_promoted",
+    "activities.event.guardian_consent",
+    "activities.event.guardian_consent.granted",
+    "activities.event.guardian_consent.revoked",
+    "activities.event.guardian_consent_revoked",
+    "activities.event.certificate_requested",
+    "activities.event.certificate_failed",
+  ];
+
+  for (const eventType of activityEvents) {
+    handlers[eventType] = async (ev) => {
+      const recipients = rows<{
+        audience: Audience;
+        recipient_phone: string | null;
+        student_id: string | null;
+        target_key: string;
+        variables: string[];
+      }>(await call(db, "activities_event_notification_v1", {
+        p_tenant_id: ev.tenant_id,
+        p_event_id: str(ev.payload.event_id),
+        p_participation_id: str(ev.payload.participation_id) || null,
+        p_event_type: ev.event_type,
+      }));
+
+      for (const recipient of recipients) {
+        await notify({
+          tenantId: ev.tenant_id,
+          eventType: ev.event_type,
+          audience: recipient.audience,
+          recipientPhone: recipient.recipient_phone ?? undefined,
+          studentId: recipient.student_id ?? undefined,
+          variables: recipient.variables,
+          idempotencyKey: `event:${ev.id}:${recipient.audience}:${recipient.target_key}`,
+        });
+      }
+    };
+  }
+
+  return handlers;
 }
