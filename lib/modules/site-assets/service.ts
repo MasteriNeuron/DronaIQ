@@ -27,7 +27,7 @@ export function createSiteAssetService(deps: { db: Rpc; storage: StoragePort; sc
       let v; try { v = validateUploadRequest({ category: i.category, mime: i.mime, size: i.size, filename: i.filename }); } catch (e) { return badRequest(e); }
       const signed = await storage.presignPrivateUpload({ tenantId: c.tenantId, mime: v.mime, size: i.size });
       const id = await call<string>(db, "site_asset_register", { ...a(c), p_category: i.category, p_original_filename: i.filename.slice(0, 200), p_mime: v.mime, p_size: i.size, p_storage_key: signed.key, p_contains_students: i.contains_students ?? false, p_alt_text: i.alt_text ?? null });
-      return { asset_id: id, upload: { url: signed.url, method: signed.method, headers: signed.headers } };
+      return { asset_id: id, key: signed.key, upload: { url: signed.url, method: signed.method, headers: signed.headers } };
     },
 
     /** Step 2: after the browser has uploaded, the server reads the stored object itself and checks size, real type, dimensions and hash. */

@@ -67,15 +67,20 @@ describe("Founder HQ website content editor", () => {
     const route = src("app/api/v1/hq/media/upload-url/route.ts");
     expect(route).toContain("requirePlatformAdminApi");
     expect(route).toContain("isSameOriginWrite");
-    expect(route).toContain('visibility: "public"');
+    // Slice 2B.1: the team can no longer mint public upload links; the route answers 410 and never touches storage.
+    expect(route).toContain("status: 410");
+    expect(route).not.toContain("presignUpload");
+    expect(route).not.toContain('visibility: "public"');
     for (const f of ["components/hq/SiteContentEditor.tsx", "components/hq/PhotoLibrary.tsx", "app/hq/schools/[id]/website/page.tsx"]) expect(src(f)).not.toContain("style={{");
   });
 });
 
 describe("photo keys", () => {
-  it("refuses a key that climbs out of the school's public folder, in the action and in the database", () => {
+  it("refuses a key that climbs out of the school's folder, in the action's key lookup and in the database", () => {
+    // Slice 2B.1: the action no longer trusts the key; it must resolve to a registered asset of THIS school (resolveAssetByKey refuses traversal).
     const act = readFileSync("app/hq/schools/[id]/website/actions.ts", "utf8");
-    expect(act).toContain("/(^|\\/)\\.\\.(\\/|$)|\\/\\//.test(p.data.key)");
+    expect(act).toContain("resolveAssetByKey(p.data.tenantId, p.data.key)");
+    expect(readFileSync("lib/modules/site-assets/legacy-upload.ts", "utf8")).toContain("(^|\\/)\\.\\.(\\/|$)|\\/\\/");
     expect(readFileSync("supabase/migrations/20261211000053_hq_site_content.sql", "utf8")).toContain("p_key ~ '(^|/)\\.\\.(/|$)'");
   });
 });

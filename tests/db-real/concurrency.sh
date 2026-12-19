@@ -36,3 +36,16 @@ $P -c "select public.site_asset_mark_public_ready('$AT','$AS')" >/dev/null
 for i in 1 2 3 4 5 6; do ( $P -c "select public.site_asset_withdraw('$AP','$AT','$AS','race test')" >/dev/null 2>&1 ) & done; wait
 echo "withdraw events (expect 1): $($P -c "select count(*) from public.domain_events where event_type='website.asset.withdrawn' and payload->>'asset_id'='$AS'")"
 echo "final state (expect private, no public key): $($P -c "select visibility||' / '||coalesce(public_key,'none') from public.site_assets where id='$AS'")"
+# Slice 2B.1: publishing a gallery row while its asset is being withdrawn must never leave a public row on a withdrawn asset.
+for round in 1 2 3 4 5; do
+  K2="tenants/$AT/private/$(cat /proc/sys/kernel/random/uuid).jpg"
+  A2=$($P -c "select public.site_asset_register('$AE','$AT','gallery','g.jpg','image/jpeg',1234,'$K2',false,'Gallery race')")
+  $P -c "select public.site_asset_complete('$AE','$AT','$A2',true,1234,encode(sha256(convert_to('$A2','UTF8')),'hex'),100,100)" >/dev/null
+  $P -c "select public.site_asset_submit('$AE','$AT','$A2')" >/dev/null; $P -c "select public.site_asset_approve('$AP','$AT','$A2')" >/dev/null; $P -c "select public.site_asset_mark_public_ready('$AT','$A2')" >/dev/null
+  M2=$($P -c "select public.school_add_media('$AE','$AT','$A2','Race','r','r',false)")
+  ( $P -c "select public.school_update_media('$AE','$AT','$M2','Race','r','r',true,0)" >/dev/null 2>&1 ) & ( $P -c "select public.site_asset_withdraw('$AP','$AT','$A2','race')" >/dev/null 2>&1 ) & wait
+  BAD=$($P -c "select count(*) from public.campus_media m join public.site_assets a on a.id=m.asset_id where m.id='$M2' and m.is_public and a.visibility <> 'approved_public'")
+  SERVED=$($P -c "select count(*) from public.site_public_gallery('$AT') where id='$M2'")
+  VIS2=$($P -c "select visibility from public.site_assets where id='$A2'")
+  echo "round $round: withdrawal not aborted by deadlock (expect private): $VIS2; public rows on a withdrawn asset (expect 0): $BAD; served (expect 0): $SERVED"
+done

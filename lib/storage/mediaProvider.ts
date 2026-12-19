@@ -136,6 +136,26 @@ export function createMediaProvider(config: MediaConfig, client?: S3Client) {
       }));
     },
 
+    /**
+     * Takes a legacy PUBLIC object out of public storage: server-side copy to the SAME file name in the tenant's private/ folder, then delete the
+     * public copy. Repeatable: if the public object is already gone and the private copy exists, nothing happens.
+     */
+    async moveToPrivate(input: { tenantId: string; publicKey: string }) {
+      assertTenantKey(input.tenantId, input.publicKey, "public");
+      const privateKey = input.publicKey.replace("/public/", "/private/");
+      assertTenantKey(input.tenantId, privateKey, "private");
+      try {
+        await s3.send(new CopyObjectCommand({
+          Bucket: config.bucket, Key: privateKey, CopySource: `${config.bucket}/${input.publicKey.split("/").map(encodeURIComponent).join("/")}`,
+        }));
+      } catch (e) {
+        const missing = (e as { name?: string }).name === "NoSuchKey" || (e as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404;
+        if (!missing) throw e;
+        await s3.send(new HeadObjectCommand({ Bucket: config.bucket, Key: privateKey }));   // throws if neither copy exists, so the event is retried / dead-lettered
+      }
+      await s3.send(new DeleteObjectCommand({ Bucket: config.bucket, Key: input.publicKey }));
+    },
+
     /** Deleting a missing object is not an error (the call is repeatable). */
     async deleteObject(input: { tenantId: string; key: string }) {
       assertTenantKey(input.tenantId, input.key);

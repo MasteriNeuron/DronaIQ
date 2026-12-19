@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { BLOCK_TYPES, blockSchemas, type BlockType } from "@/lib/site/blocks";
 import { forgetSite } from "@/lib/site/memo";
 import type { FormState } from "@/components/admin/ActionForm";
+import { resolveAssetByKey } from "@/lib/modules/site-assets/legacy-upload";
 
 const Id = z.string().uuid();
 const fail = (message: string): FormState => ({ ok: false, message });
@@ -40,30 +41,33 @@ export async function saveSectionAction(_: FormState, f: FormData): Promise<Form
   return { ok: true, message: "Saved. The website shows it within a minute." };
 }
 
+/**
+ * The team arranges a school's gallery from that school's REGISTERED assets (migration 067). The team cannot upload public files any more
+ * (the old upload route is retired) and cannot assert consent or "no students": the asset's own record decides, and only a principal's approval
+ * makes it public.
+ */
 const MediaFields = z.object({
   album: z.string().trim().max(40).default(""), caption: z.string().trim().max(120).default(""), alt: z.string().trim().max(200).default(""),
-  containsStudents: z.enum(["true", "false"]), consent: z.enum(["true", "false"]), isPublic: z.enum(["true", "false"]),
+  isPublic: z.enum(["true", "false"]),
 });
-const mediaArgs = (f: FormData) => ({
-  album: f.get("album") ?? "", caption: f.get("caption") ?? "", alt: f.get("alt") ?? "",
-  containsStudents: f.get("containsStudents") ? "true" : "false", consent: f.get("consent") ? "true" : "false", isPublic: f.get("isPublic") ? "true" : "false",
-});
+const mediaArgs = (f: FormData) => ({ album: f.get("album") ?? "", caption: f.get("caption") ?? "", alt: f.get("alt") ?? "", isPublic: f.get("isPublic") ? "true" : "false" });
+const mediaClean = (e: { message: string; code?: string } | null) =>
+  e && (e.code === "55000" || /approved|consent|publish|withdraw|not allowed/i.test(e.message)) ? "A photo can be public only after the school's principal approves it, and photos showing students also need verified consent." : clean(e);
 
-/** Records a photo the team has just uploaded (the browser uploads it straight to storage with a short-lived link). */
+/** Adds a photo that the school has already registered (its storage key as the school's upload returned it). */
 export async function addMediaAction(_: FormState, f: FormData): Promise<FormState> {
   const admin = await requirePlatformAdmin();
   const p = z.object({ tenantId: Id, key: z.string().max(300) }).and(MediaFields).safeParse({ tenantId: f.get("tenantId"), key: f.get("key"), ...mediaArgs(f) });
   if (!p.success) return fail("Check the photo details.");
-  if (!p.data.key.startsWith(`tenants/${p.data.tenantId}/public/`) || /(^|\/)\.\.(\/|$)|\/\//.test(p.data.key)) return fail("Upload the photo again.");
-  if (p.data.isPublic === "true" && p.data.containsStudents === "true" && p.data.consent !== "true") return fail("A photo showing students needs parental consent before it can be public.");
+  const asset = await resolveAssetByKey(p.data.tenantId, p.data.key);
+  if (!asset) return fail("That photo is not registered for this school. The school's staff upload photos from their own console.");
   const { error } = await createAdminClient().rpc("hq_add_media", {
-    p_actor: admin.id, p_tenant_id: p.data.tenantId, p_key: p.data.key, p_album: p.data.album, p_caption: p.data.caption, p_alt: p.data.alt,
-    p_contains_students: p.data.containsStudents === "true", p_consent: p.data.consent === "true", p_public: p.data.isPublic === "true",
+    p_actor: admin.id, p_tenant_id: p.data.tenantId, p_asset_id: asset.id, p_album: p.data.album, p_caption: p.data.caption, p_alt: p.data.alt, p_public: p.data.isPublic === "true",
   });
-  if (clean(error)) return fail(clean(error)!);
+  if (mediaClean(error)) return fail(mediaClean(error)!);
   forgetSite(p.data.tenantId);
   revalidatePath(`/hq/schools/${p.data.tenantId}/website`);
-  return { ok: true, message: "Photo added." };
+  return { ok: true, message: "Photo added. It shows publicly once the school's principal approves it." };
 }
 
 export async function updateMediaAction(_: FormState, f: FormData): Promise<FormState> {
@@ -71,12 +75,10 @@ export async function updateMediaAction(_: FormState, f: FormData): Promise<Form
   const p = z.object({ tenantId: Id, id: Id, sort: z.coerce.number().int().min(0).max(100000) }).and(MediaFields)
     .safeParse({ tenantId: f.get("tenantId"), id: f.get("id"), sort: f.get("sort") ?? 0, ...mediaArgs(f) });
   if (!p.success) return fail("Check the photo details.");
-  if (p.data.isPublic === "true" && p.data.containsStudents === "true" && p.data.consent !== "true") return fail("A photo showing students needs parental consent before it can be public.");
   const { error } = await createAdminClient().rpc("hq_update_media", {
-    p_actor: admin.id, p_tenant_id: p.data.tenantId, p_id: p.data.id, p_album: p.data.album, p_caption: p.data.caption, p_alt: p.data.alt,
-    p_contains_students: p.data.containsStudents === "true", p_consent: p.data.consent === "true", p_public: p.data.isPublic === "true", p_sort: p.data.sort,
+    p_actor: admin.id, p_tenant_id: p.data.tenantId, p_id: p.data.id, p_album: p.data.album, p_caption: p.data.caption, p_alt: p.data.alt, p_public: p.data.isPublic === "true", p_sort: p.data.sort,
   });
-  if (clean(error)) return fail(clean(error)!);
+  if (mediaClean(error)) return fail(mediaClean(error)!);
   forgetSite(p.data.tenantId);
   revalidatePath(`/hq/schools/${p.data.tenantId}/website`);
   return { ok: true, message: "Saved." };

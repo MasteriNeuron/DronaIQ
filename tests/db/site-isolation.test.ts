@@ -98,24 +98,31 @@ describe("DPDP consent is enforced by the database", () => {
     expect(r).toEqual({ is_public: false, c: false, s: true });
   });
 
-  it("rejects public student media without verified consent", async () => {
-    expect(await denied(ins("is_public, contains_students, parental_consent_verified", "true, true, false"))).toBe("23514");
-    expect(await denied(ins("is_public", "true"))).toBe("23514"); // defaults assume students
+  // Since migration 067 a row typed in directly can never claim to be public or consented: the trigger forces it back to a legacy, unreviewed row.
+  const one = async (alt: string) => (await db.query<{ is_public: boolean; c: boolean; st: string }>(
+    `select is_public, parental_consent_verified c, legacy_state st from public.campus_media where alt_text = '${alt}' and tenant_id = '${tA}'`)).rows[0]!;
+
+  it("a directly inserted row claiming public student media is forced back to private with no consent", async () => {
+    await ins("alt_text, is_public, contains_students, parental_consent_verified", "'forced1', true, true, false");
+    await ins("alt_text, is_public", "'forced2', true"); // defaults assume students
+    expect(await one("forced1")).toEqual({ is_public: false, c: false, st: "legacy_unreviewed" });
+    expect(await one("forced2")).toEqual({ is_public: false, c: false, st: "legacy_unreviewed" });
   });
 
-  it("rejects 'consent verified' with no audit timestamp", async () => {
-    expect(await denied(ins("parental_consent_verified", "true"))).toBe("23514");
+  it("a typed-in 'consent verified' claim is discarded", async () => {
+    await ins("alt_text, parental_consent_verified, consent_verified_at", "'claim', true, now()");
+    expect((await one("claim")).c).toBe(false);
   });
 
-  it("allows public media with consent, or with no students", async () => {
-    await ins("is_public, contains_students, parental_consent_verified, consent_verified_at", "true, true, true, now()");
-    await ins("is_public, contains_students", "true, false");
+  it("direct inserts cannot be public even without students", async () => {
+    await ins("alt_text, is_public, contains_students", "'nostud', true, false");
+    expect((await one("nostud")).is_public).toBe(false);
   });
 
-  it("withdrawing consent while public is refused, and consent withdrawal must unpublish first", async () => {
-    const id = (await db.query<{ id: string }>(`select id from public.campus_media where tenant_id = '${tA}' and album = 'Events' and is_public limit 1`)).rows[0]!.id;
-    expect(await denied(db.exec(`update public.campus_media set parental_consent_verified = false where id = '${id}'`))).toBe("23514");
-    await db.exec(`update public.campus_media set is_public = false, parental_consent_verified = false where id = '${id}'`);
+  it("an existing row cannot be made public or consented by a direct update", async () => {
+    const id = (await db.query<{ id: string }>(`select id from public.campus_media where tenant_id = '${tA}' and alt_text = 'claim'`)).rows[0]!.id;
+    expect(await denied(db.exec(`update public.campus_media set parental_consent_verified = true, consent_verified_at = now() where id = '${id}'`))).toBe("42501");
+    expect(await denied(db.exec(`update public.campus_media set is_public = true where id = '${id}'`))).toBe("55000");
   });
 
   it("keeps objects inside the tenant's own storage prefix", async () => {
@@ -124,11 +131,11 @@ describe("DPDP consent is enforced by the database", () => {
     expect(await denied(db.exec(`insert into public.campus_media (tenant_id, storage_key, contains_students) values ('${tA}', 'other/x.webp', false)`))).toBe("23514");
   });
 
-  it("demo seed has an unconsented student photo that is correctly not public", async () => {
-    const r = await db.query(`select 1 from public.campus_media where tenant_id = '${tA}' and contains_students and not parental_consent_verified and is_public`);
+  it("demo seed photos are legacy, unreviewed and not public (nothing is grandfathered)", async () => {
+    const r = await db.query(`select 1 from public.campus_media where tenant_id = '${tA}' and is_public`);
     expect(r.rows).toHaveLength(0);
-    const draft = await db.query(`select 1 from public.campus_media where tenant_id = '${tA}' and contains_students and not parental_consent_verified and not is_public`);
-    expect(draft.rows.length).toBeGreaterThan(0);
+    const legacy = await db.query(`select 1 from public.campus_media where tenant_id = '${tA}' and legacy_state = 'legacy_unreviewed'`);
+    expect(legacy.rows.length).toBeGreaterThan(0);
   });
 });
 

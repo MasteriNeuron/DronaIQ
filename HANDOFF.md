@@ -15,6 +15,8 @@ _Last updated: 17 Dec 2026 (evening)._
 
 Publishing workflow with revisions and approval, redirects, durable enquiry receipts, website cache consumers, scheduled publishing. Details in `docs/handoff/websites.md`. Verified on a real PostgreSQL 16: 59 migrations replay, 67 SQL checks, parallel publish and scheduler runs; full vitest 1,868 passed; typecheck and lint clean; production build not run. Slice 2B adds migration 066 (website asset lifecycle). Slice 2A.1 adds 065. Slice 2A adds migration 064 (public sitemap rows, authorised circulars, approved disclosures, certificate adapter and policy flag). Waits for the owner's yes before push, PR or applying 063. Adds optional env vars `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_API_TOKEN` and a cron call to `/api/cron/site-schedule`.
 
+Slice 2B.1 (migration 067, local, NOT applied): the legacy media publication bypass is closed (legacy upload routes, `campus_media` consent flag, logo key, gallery reader). Read `docs/handoff/MODULE_1_SLICE_2B1_HANDOVER.md` first: it lists what the owner must do after a deploy (run the legacy media report and secure per school), what could not be verified locally (real storage and CDN) and what remains open (Module 4 consent, Module 30 scanner, announcement attachments). Next planned: Slice 2C (versioned enquiry forms), not started.
+
 ## In `main` (merged)
 
 | PR | What |

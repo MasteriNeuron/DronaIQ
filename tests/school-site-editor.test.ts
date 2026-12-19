@@ -30,10 +30,11 @@ describe("only the signed-in school", () => {
     expect(actions.match(/p_tenant_id: ctx\.tenantId/g)?.length).toBe(6); // sections, 3 photo calls, fonts, logo
     expect(actions).toContain('runAdminAction("website.manage"');
   });
-  it("uploads go into the school's own public folder", () => {
+  it("uploads are registered as PRIVATE assets of the school, and keys must resolve to one of its registered assets", () => {
     expect(upload).toContain("tenantId: ctx.tenantId");
     expect(upload).not.toMatch(/body\.data\.tenantId/);
-    expect(actions).toContain("tenants/${ctx.tenantId}/public/");
+    expect(actions).toContain("resolveAssetByKey(ctx.tenantId");
+    expect(actions).not.toContain("/public/`)");
   });
 });
 

@@ -6,6 +6,8 @@ export interface StoragePort {
   read(i: { tenantId: string; key: string; maxBytes: number }): Promise<Uint8Array>;
   copyToPublic(i: { tenantId: string; privateKey: string; publicKey: string; mime: string }): Promise<void>;
   remove(i: { tenantId: string; key: string }): Promise<void>;
+  /** Moves a legacy public object into the tenant's private folder (same file name) and deletes the public copy. Repeatable. */
+  moveToPrivate(i: { tenantId: string; publicKey: string }): Promise<void>;
   presignRead(i: { tenantId: string; key: string; seconds: number }): Promise<string>;
 }
 

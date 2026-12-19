@@ -39,6 +39,17 @@ export function buildAssetEventHandlers(d: AssetEventDeps): Record<string, Event
       if (pub) { await d.storage().remove({ tenantId: ev.tenant_id, key: pub }); await d.purgeAsset?.(pub); }
       await refreshPages(ev.tenant_id, slugs(ev.payload.slugs));
     },
+    /** A gallery row went down because its asset stopped being publishable: refresh the pages that list the gallery. */
+    "website.gallery.changed": async (ev) => { await refreshPages(ev.tenant_id, ["", "gallery"]); },
+    /** A principal asked for legacy public photos to be taken out of public storage (never automatic). */
+    "website.media.legacy_secure_requested": async (ev) => {
+      const keys = Array.isArray(ev.payload.public_keys) ? ev.payload.public_keys.filter((k): k is string => typeof k === "string") : [];
+      for (const k of keys) {
+        await d.storage().moveToPrivate({ tenantId: ev.tenant_id, publicKey: k });
+        await d.purgeAsset?.(k);
+      }
+      await refreshPages(ev.tenant_id, ["", "gallery"]);
+    },
     "website.asset.purge_requested": async (ev) => {
       for (const k of [str(ev.payload.storage_key), str(ev.payload.public_key)]) if (k) await d.storage().remove({ tenantId: ev.tenant_id, key: k });
       if (str(ev.payload.public_key)) await d.purgeAsset?.(str(ev.payload.public_key));
