@@ -44,7 +44,7 @@ describe("migration source guard", () => {
       "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist",
       "campus_credentials", "credential_scans", "alumni_profiles", "feedback_tickets", "feedback_ticket_events", "lost_found_items", "lost_found_claims", "classroom_links", "push_subscriptions",
       "site_assets", "site_asset_references", "site_asset_history", "site_circular_publications", "site_disclosure_publications", "site_publication_settings", "site_page_revisions", "site_publication_history", "site_redirects", "site_form_submissions",
-      "site_forms", "site_form_versions", "site_campaigns", "site_form_submission_data", "site_form_consents", "site_legacy_cutovers", "site_domains", "site_domain_events",
+      "site_forms", "site_form_versions", "site_campaigns", "site_form_submission_data", "site_form_consents", "site_legacy_cutovers", "site_domains", "site_domain_events", "site_analytics_settings", "site_analytics_daily", "site_analytics_daily_totals", "site_analytics_visitors",
       "membership_scopes", "student_intake_links", "student_intake_submissions", "school_support_tickets", "school_support_messages",
     ];
     expect(tables.map((t) => t.name).sort()).toEqual([...expected].sort());
@@ -57,7 +57,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(219);
+    expect(scoped.length).toBe(223);
     for (const t of scoped) {
       // the tenant reference is in the table, or added by a later migration (school_support_messages, migration 060)
       const laterFk = new RegExp(`alter\\s+table\\s+public\\.${t.name}\\s+add\\s+constraint\\s+\\w+\\s+foreign\\s+key\\s*\\(\\s*tenant_id\\s*\\)\\s+references\\s+public\\.tenants\\s*\\(\\s*id\\s*\\)`, "i");

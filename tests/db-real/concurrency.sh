@@ -49,3 +49,17 @@ for round in 1 2 3 4 5; do
   VIS2=$($P -c "select visibility from public.site_assets where id='$A2'")
   echo "round $round: withdrawal not aborted by deadlock (expect private): $VIS2; public rows on a withdrawn asset (expect 0): $BAD; served (expect 0): $SERVED"
 done
+# Slice 2E: two schools racing to prove the same name leave exactly one holder; parallel checks of one domain change its state once.
+DA=64000000-0000-0000-0000-00000000000a; DB2=64000000-0000-0000-0000-00000000000b
+DPA=00000000-0000-0000-0000-0000000006a1; DPB=00000000-0000-0000-0000-0000000006b1
+HN="race-$(cat /proc/sys/kernel/random/uuid | cut -c1-8).example.in"
+DX=$($P -c "select (public.site_domain_register('$DPA','$DA','$HN')->>'id')")
+DY=$($P -c "select (public.site_domain_register('$DPB','$DB2','$HN')->>'id')")
+for i in 1 2 3 4; do ( $P -c "select public.site_domain_apply_check('$DX',true,null,null,null,null)" >/dev/null 2>&1 ) & ( $P -c "select public.site_domain_apply_check('$DY',true,null,null,null,null)" >/dev/null 2>&1 ) & done; wait
+echo "schools holding the contested name (expect 1): $($P -c "select count(*) from public.site_domains where hostname='$HN' and status in ('verified','tls_pending','active','tls_failed','suspended')")"
+echo "verified transitions recorded for the winner (expect 1): $($P -c "select count(*) from public.site_domain_events e join public.site_domains d on d.id=e.domain_id where d.hostname='$HN' and e.to_status='verified'")"
+# Slice 2D: parallel hits are all counted, none lost.
+$P -c "select public.site_analytics_settings_set('$DPA','$DA','aggregate_only',395)" >/dev/null
+B0=$($P -c "select coalesce(sum(hits),0) from public.site_analytics_daily where tenant_id='$DA' and page_slug='race' and event_type='cta_click'")
+for i in $(seq 1 20); do ( $P -c "select public.site_analytics_record('$DA','cta_click','race','','','','','desktop',null,true)" >/dev/null 2>&1 ) & done; wait
+echo "parallel analytics hits counted (expect 20): $(( $($P -c "select coalesce(sum(hits),0) from public.site_analytics_daily where tenant_id='$DA' and page_slug='race' and event_type='cta_click'") - B0 ))"
