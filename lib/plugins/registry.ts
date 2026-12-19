@@ -48,6 +48,7 @@ export const CORE_PLUGINS: readonly DronaPluginManifest[] = [
       "examination.schedule.published", "examination.schedule.changed", "examination.marks.submitted", "examination.marks.verified",
       "examination.marks.moderated", "examination.marks.locked", "examination.reopened",
       "examination.results.handoff_requested", "examination.results.handoff_completed",
+      "examination.seating.published", "examination.seating.changed", "examination.invigilation.assigned",
     ] },
   { key: "core.promotion", name: "Session promotion", tier: "core", dependencies: ["core.academics", "core.sis"],
     permissions: ["promotion:read", "promotion:execute"], emitsEvents: ["promotion.executed"] },
