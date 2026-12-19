@@ -113,8 +113,19 @@ export const upsertCertificateTypeSchema = z.object({
   retention_days: z.number().int().min(30).max(36500).default(3650),
   required_fields: z.array(z.string().trim().min(1).max(64)).min(1).default(["full_name"]),
   policy_pack_version: z.string().trim().min(1).max(32).default("v1"),
+  public_disclosure_mode: z.enum(["minimal", "named_with_basis"]).default("minimal"),
+  public_disclosure_fields: z.array(z.enum(["recipient_name", "class_label"])).default([]),
+  public_disclosure_basis: z.string().trim().min(5).max(300).optional(),
   is_active: z.boolean().default(true),
-}).strict();
+}).strict().superRefine((val, ctx) => {
+  if (val.public_disclosure_mode === "named_with_basis" && (!val.public_disclosure_basis || val.public_disclosure_basis.trim().length < 5)) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["public_disclosure_basis"],
+      message: "public_disclosure_basis is required when public_disclosure_mode is named_with_basis",
+    });
+  }
+});
 
 export const createTemplateVersionSchema = z.object({
   template_id: z.string().uuid().optional(),

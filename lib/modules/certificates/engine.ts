@@ -254,6 +254,14 @@ export function hashVerificationToken(rawToken: string): string {
   return createHash("sha256").update(rawToken.trim(), "utf8").digest("hex");
 }
 
+/** Constant-time comparison for 64-char SHA-256 hex digests using node:crypto timingSafeEqual. */
+export function compareHexDigestConstantTime(aHex: string | null | undefined, bHex: string | null | undefined): boolean {
+  if (!aHex || !bHex || !/^[0-9a-f]{64}$/i.test(aHex) || !/^[0-9a-f]{64}$/i.test(bHex)) return false;
+  const a = Buffer.from(aHex.toLowerCase(), "hex");
+  const b = Buffer.from(bHex.toLowerCase(), "hex");
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 const ONES = [
   "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
   "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen",
@@ -296,6 +304,9 @@ export function formatDateInWords(isoDate: string): string {
 
 export type PublicVerificationStatusV2 = "valid" | "cancelled" | "superseded" | "expired" | "revoked" | "tampered";
 
+export type PublicDisclosureMode = "minimal" | "named_with_basis";
+export type PublicDisclosureField = "recipient_name" | "class_label";
+
 export interface PublicVerificationV2Source {
   school_name: string;
   type_code: string;
@@ -309,10 +320,14 @@ export interface PublicVerificationV2Source {
   expires_at: string | null;
   superseded_by_serial: string | null;
   canonical_snapshot: Record<string, unknown>;
+  /** Defaults strictly to `minimal` (no student name or class exposed publicly). */
+  public_disclosure_mode?: PublicDisclosureMode;
+  public_disclosure_fields?: readonly PublicDisclosureField[];
 }
 
 export interface PublicVerificationV2Response {
   contract_version: "2.0";
+  disclosure_mode: PublicDisclosureMode;
   valid: boolean;
   tamper_free: boolean;
   verification_status: PublicVerificationStatusV2;
@@ -321,8 +336,10 @@ export interface PublicVerificationV2Response {
   category: string;
   serial_no: string;
   academic_year: string;
-  recipient_name: string;
-  class_label: string | null;
+  /** Included ONLY when school configures `public_disclosure_mode = 'named_with_basis'` and allow-lists `recipient_name`. */
+  recipient_name?: string;
+  /** Included ONLY when school configures `public_disclosure_mode = 'named_with_basis'` and allow-lists `class_label`. */
+  class_label?: string | null;
   is_duplicate_copy: boolean;
   issued_at: string | null;
   revoked_at: string | null;
@@ -332,8 +349,11 @@ export interface PublicVerificationV2Response {
 }
 
 /**
- * Strictly non-PII public verification v2 projection (consumed by Module 1 — Website).
- * Excludes DOB, guardian names, contact details, address, admission number, internal UUIDs,
+ * Strictly minimum-disclosure public verification v2 projection (consumed by Module 1 — Website).
+ * By default (`disclosure_mode = 'minimal'`), NO identifiable student data (including name or class)
+ * is disclosed publicly. Schools must explicitly opt in via `named_with_basis` plus an approved basis
+ * and field allow-list (`recipient_name`, `class_label`).
+ * Always excludes DOB, guardian names, contact details, address, admission number, internal UUIDs,
  * revocation reasons, and private storage paths.
  */
 export function toPublicVerificationV2Response(
@@ -355,8 +375,12 @@ export function toPublicVerificationV2Response(
     verificationStatus = "valid";
   }
 
-  return {
+  const mode: PublicDisclosureMode = source.public_disclosure_mode === "named_with_basis" ? "named_with_basis" : "minimal";
+  const fields = mode === "named_with_basis" ? new Set<PublicDisclosureField>(source.public_disclosure_fields ?? []) : new Set<PublicDisclosureField>();
+
+  const out: PublicVerificationV2Response = {
     contract_version: "2.0",
+    disclosure_mode: mode,
     valid: verificationStatus === "valid" && tamperFree,
     tamper_free: tamperFree,
     verification_status: verificationStatus,
@@ -365,8 +389,6 @@ export function toPublicVerificationV2Response(
     category: source.category,
     serial_no: source.serial_no,
     academic_year: source.academic_year_label,
-    recipient_name: String(source.canonical_snapshot.full_name ?? ""),
-    class_label: source.canonical_snapshot.class_label ? String(source.canonical_snapshot.class_label) : null,
     is_duplicate_copy: source.is_duplicate_copy,
     issued_at: source.issued_at,
     revoked_at: source.revoked_at,
@@ -374,6 +396,15 @@ export function toPublicVerificationV2Response(
     superseded_by_serial: source.superseded_by_serial,
     verified_at: new Date().toISOString(),
   };
+
+  if (tamperFree && fields.has("recipient_name") && source.canonical_snapshot.full_name) {
+    out.recipient_name = String(source.canonical_snapshot.full_name);
+  }
+  if (tamperFree && fields.has("class_label")) {
+    out.class_label = source.canonical_snapshot.class_label ? String(source.canonical_snapshot.class_label) : null;
+  }
+
+  return out;
 }
 
 const KNOWN_V2_PLACEHOLDERS = new Set([

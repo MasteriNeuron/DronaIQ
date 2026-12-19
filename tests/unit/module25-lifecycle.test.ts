@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  compareHexDigestConstantTime,
   formatDateInWords,
   generateSecureVerificationToken,
   hashVerificationToken,
@@ -18,8 +19,15 @@ import {
 } from "@/lib/modules/certificates/lifecycle-machine";
 import {
   allClearancesSettled,
+  createFeesClearanceAdapter,
+  createLibraryClearanceAdapter,
   createPendingHostelClearanceAdapter,
+  createTransportClearanceAdapter,
 } from "@/lib/modules/certificates/clearance-adapters";
+import {
+  createCertificateVerifyRateLimiter,
+  certificateVerifyRateLimitHeaders,
+} from "@/lib/modules/certificates/rate-limit";
 import {
   createLocalMockSignatureProvider,
   createUnconfiguredSignatureProvider,
@@ -174,14 +182,27 @@ describe("Module 25 public verification v2 contract & formatting", () => {
         class_label: "Class 10-A",
       },
     };
-    const valid = toPublicVerificationV2Response(base, true);
-    expect(valid.contract_version).toBe("2.0");
-    expect(valid.valid).toBe(true);
-    expect(valid.verification_status).toBe("valid");
-    expect(Object.keys(valid)).not.toContain("father_name");
-    expect(Object.keys(valid)).not.toContain("date_of_birth");
-    expect(Object.keys(valid)).not.toContain("admission_no");
-    expect(Object.keys(valid)).not.toContain("revoked_reason");
+    // Default minimum disclosure: NO student name or class exposed publicly
+    const minimal = toPublicVerificationV2Response(base, true);
+    expect(minimal.contract_version).toBe("2.0");
+    expect(minimal.disclosure_mode).toBe("minimal");
+    expect(minimal.valid).toBe(true);
+    expect(minimal.verification_status).toBe("valid");
+    expect(Object.keys(minimal)).not.toContain("recipient_name");
+    expect(Object.keys(minimal)).not.toContain("class_label");
+    expect(Object.keys(minimal)).not.toContain("father_name");
+    expect(Object.keys(minimal)).not.toContain("date_of_birth");
+    expect(Object.keys(minimal)).not.toContain("admission_no");
+    expect(Object.keys(minimal)).not.toContain("revoked_reason");
+
+    // Explicit opt-in exposes only allow-listed fields
+    const named = toPublicVerificationV2Response(
+      { ...base, public_disclosure_mode: "named_with_basis", public_disclosure_fields: ["recipient_name"] },
+      true,
+    );
+    expect(named.disclosure_mode).toBe("named_with_basis");
+    expect(named.recipient_name).toBe("Aarav Alpha");
+    expect(Object.keys(named)).not.toContain("class_label");
 
     const cancelled = toPublicVerificationV2Response({ ...base, verification_status: "cancelled" }, true);
     expect(cancelled.valid).toBe(false);
@@ -191,9 +212,17 @@ describe("Module 25 public verification v2 contract & formatting", () => {
     expect(superseded.valid).toBe(false);
     expect(superseded.superseded_by_serial).toBe("TC/2026-27/0002");
 
-    const tampered = toPublicVerificationV2Response(base, false);
+    const tampered = toPublicVerificationV2Response(
+      { ...base, public_disclosure_mode: "named_with_basis", public_disclosure_fields: ["recipient_name", "class_label"] },
+      false,
+    );
     expect(tampered.valid).toBe(false);
     expect(tampered.verification_status).toBe("tampered");
+    expect(Object.keys(tampered)).not.toContain("recipient_name");
+
+    expect(compareHexDigestConstantTime(t1.tokenDigest, t1.tokenDigest)).toBe(true);
+    expect(compareHexDigestConstantTime(t1.tokenDigest, t2.tokenDigest)).toBe(false);
+    expect(compareHexDigestConstantTime(t1.tokenDigest, "bad")).toBe(false);
 
     const hashInput = {
       tenant_id: "t-1",
@@ -205,6 +234,82 @@ describe("Module 25 public verification v2 contract & formatting", () => {
     const sha = computeCertificateHash(hashInput);
     expect(verifyCertificateHash({ ...hashInput, payload_sha256: sha })).toBe(true);
     expect(verifyCertificateHash({ ...hashInput, payload_sha256: "0".repeat(64) })).toBe(false);
+  });
+
+  it("handles truthful Transport, Fees, and Library clearance checks without fabricating dues", async () => {
+    const makeDb = (rows: Record<string, unknown>[]) => ({
+      from() {
+        const chain = {
+          select: () => chain,
+          eq: () => chain,
+          neq: () => chain,
+          gt: () => chain,
+          then: (resolve: (v: { data: Record<string, unknown>[]; error: null }) => unknown) => resolve({ data: rows, error: null }),
+        };
+        return chain;
+      },
+    });
+
+    // Transport active assignment => pending_integration (NOT falsely verified dues)
+    const activeTransport = await createTransportClearanceAdapter(makeDb([{ id: "ta-1", route_id: "r-1", status: "active" }]) as never)
+      .check({ tenantId: "t-1", studentId: "s-1", staffId: null });
+    expect(activeTransport.status).toBe("pending");
+    expect(activeTransport.externalStatus).toBe("pending_integration");
+    expect(activeTransport.metadata.transport_dues_source).toBe("unavailable");
+
+    const noTransport = await createTransportClearanceAdapter(makeDb([]) as never)
+      .check({ tenantId: "t-1", studentId: "s-1", staffId: null });
+    expect(noTransport.status).toBe("not_applicable");
+    expect(noTransport.externalStatus).toBe("verified");
+
+    // Library returned loan with zero pending fine does NOT block clearance
+    const libClear = await createLibraryClearanceAdapter(makeDb([{ id: "l-1", accession_no: "BK-1", status: "returned", fine_paise: 0, fine_status: "pending" }]) as never)
+      .check({ tenantId: "t-1", studentId: "s-1", staffId: null });
+    expect(libClear.status).toBe("cleared");
+
+    // Library unpaid fine > 0 blocks clearance
+    const libDue = await createLibraryClearanceAdapter(makeDb([{ id: "l-2", accession_no: "BK-2", status: "returned", fine_paise: 5000, fine_status: "pending" }]) as never)
+      .check({ tenantId: "t-1", studentId: "s-1", staffId: null });
+    expect(libDue.status).toBe("disputed");
+    expect(libDue.metadata.pending_fine_paise).toBe(5000);
+
+    // Fees uses authoritative balance_paise > 0 non-void invoices
+    const feesDue = await createFeesClearanceAdapter(makeDb([{ id: "i-1", invoice_no: "INV-1", balance_paise: 25000, status: "open" }]) as never)
+      .check({ tenantId: "t-1", studentId: "s-1", staffId: null });
+    expect(feesDue.status).toBe("disputed");
+    expect(feesDue.metadata.total_due_paise).toBe(25000);
+  });
+
+  it("reports rate-limit scope truthfully and falls back safely when distributed store fails", async () => {
+    const local = createCertificateVerifyRateLimiter({ limit: 2, windowMs: 60_000 });
+    const r1 = await local.check("127.0.0.1");
+    expect(r1.allowed).toBe(true);
+    expect(r1.scope).toBe("process_local");
+    expect(certificateVerifyRateLimitHeaders(r1)["X-RateLimit-Scope"]).toBe("process_local");
+
+    const shared = createCertificateVerifyRateLimiter({
+      limit: 2,
+      windowMs: 60_000,
+      distributedStore: {
+        scope: "distributed",
+        async hit() {
+          return { count: 1, resetAt: Date.now() + 60_000 };
+        },
+      },
+    });
+    expect((await shared.check("127.0.0.1")).scope).toBe("distributed");
+
+    const failingShared = createCertificateVerifyRateLimiter({
+      limit: 2,
+      windowMs: 60_000,
+      distributedStore: {
+        scope: "distributed",
+        async hit() {
+          throw new Error("redis down");
+        },
+      },
+    });
+    expect((await failingShared.check("127.0.0.1")).scope).toBe("process_local");
   });
 
   it("wires Module 25 domain event handlers through core/notifications without duplicating", async () => {

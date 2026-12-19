@@ -265,4 +265,107 @@ describe("Module 25 — migration 047 schema, RLS, immutability, serial ledger &
     expect(await denied(as(db, { role: "anon" }, () => db.query(`select * from public.verify_certificate_token_v2($1)`, [tokenDigest])))).toBe("42501");
     expect(await denied(as(db, { role: "anon" }, () => db.query(`select * from public.allocate_certificate_serial_v2($1,'tc','2026-27','TC')`, [TA])))).toBe("42501");
   });
+
+  it("enforces migration 048 minimum-disclosure defaults and named_with_basis CHECK constraint", async () => {
+    const cfg = await one<{ public_disclosure_mode: string; public_disclosure_fields: string[] }>(
+      `select public_disclosure_mode, public_disclosure_fields from public.certificate_type_configs where tenant_id = $1 and code = 'tc'`,
+      [TA],
+    );
+    expect(cfg.public_disclosure_mode).toBe("minimal");
+    expect(cfg.public_disclosure_fields).toEqual([]);
+
+    // named_with_basis without a basis string is rejected
+    expect(await denied(
+      db.query(
+        `update public.certificate_type_configs set public_disclosure_mode = 'named_with_basis', public_disclosure_basis = null where tenant_id = $1 and code = 'tc'`,
+        [TA],
+      ),
+    )).toBe("23514");
+
+    // disallowed field names are rejected
+    expect(await denied(
+      db.query(
+        `update public.certificate_type_configs set public_disclosure_fields = array['date_of_birth']::text[] where tenant_id = $1 and code = 'tc'`,
+        [TA],
+      ),
+    )).toBe("23514");
+
+    // Valid opt-in works cleanly and surfaces from verify_certificate_token_v2
+    await db.query(
+      `update public.certificate_type_configs
+          set public_disclosure_mode = 'named_with_basis',
+              public_disclosure_fields = array['recipient_name']::text[],
+              public_disclosure_basis = 'Explicit parent consent recorded for employer verification'
+        where tenant_id = $1 and code = 'tc'`,
+      [TA],
+    );
+    const cert2 = await one<{ id: string }>(
+      `insert into public.issued_certificates (tenant_id, certificate_type, academic_year_label, serial_no, verification_code, student_ref_id, recipient_snapshot_json, rendered_body, payload_sha256, status, issued_at)
+       values ($1, 'tc', '2026-27', 'TC/2026-27/8888', 'DQ-DISC-TEST-8888', $2, '{"full_name":"Aarav Alpha","admission_no":"A-101","class_label":"10-A","academic_year":"2026-27"}'::jsonb, '<p>TC</p>', $3, 'issued', now()) returning id`,
+      [TA, studentA1, "c".repeat(64)],
+    );
+    const tok = generateSecureVerificationToken();
+    await db.query(
+      `insert into public.certificate_verification_tokens (tenant_id, certificate_id, token_digest, token_prefix, verification_status)
+       values ($1, $2, $3, $4, 'valid')`,
+      [TA, cert2.id, tok.tokenDigest, tok.tokenPrefix],
+    );
+    const row = (await call<Array<Record<string, unknown>>>(rpc, "verify_certificate_token_v2", { p_token_digest: tok.tokenDigest }))[0]!;
+    expect(row.public_disclosure_mode).toBe("named_with_basis");
+    expect(row.public_disclosure_fields).toEqual(["recipient_name"]);
+    expect(row.token_digest).toBe(tok.tokenDigest);
+  });
+
+  it("maintains legacy 023 compatibility across revocation and reissue snapshots", async () => {
+    // 1. Legacy pre-047 certificate (no snapshot, no v2 token)
+    const legacy = await one<{ id: string }>(
+      `insert into public.issued_certificates (tenant_id, certificate_type, academic_year_label, serial_no, verification_code, student_ref_id, recipient_snapshot_json, rendered_body, payload_sha256, status, issued_at)
+       values ($1, 'bonafide', '2026-27', 'BON/2026-27/7771', 'DQ-LEGC-0001-AAAA', $2, '{"full_name":"Aarav Alpha","admission_no":"A-101","class_label":"10-A","academic_year":"2026-27"}'::jsonb, '<p>Legacy</p>', $3, 'issued', now()) returning id`,
+      [TA, studentA1, "d".repeat(64)],
+    );
+    const legacyRow = (await call<Array<Record<string, unknown>>>(rpc, "verify_certificate_by_code", { p_code: "DQ-LEGC-0001-AAAA" }))[0]!;
+    expect(legacyRow.status).toBe("issued");
+    expect(legacyRow.serial_no).toBe("BON/2026-27/7771");
+
+    // 2. Reissue replacement linked to original token marks original superseded without altering snapshot
+    const repl = await one<{ id: string }>(
+      `insert into public.issued_certificates (tenant_id, certificate_type, academic_year_label, serial_no, verification_code, student_ref_id, replaces_certificate_id, recipient_snapshot_json, rendered_body, payload_sha256, status, issued_at)
+       values ($1, 'bonafide', '2026-27', 'BON/2026-27/7772', 'DQ-LEGC-0002-BBBB', $2, $3, '{"full_name":"Aarav Alpha","admission_no":"A-101","class_label":"10-A","academic_year":"2026-27"}'::jsonb, '<p>Replacement</p>', $4, 'issued', now()) returning id`,
+      [TA, studentA1, legacy.id, "e".repeat(64)],
+    );
+    const origTok = generateSecureVerificationToken();
+    await db.query(
+      `insert into public.certificate_verification_tokens (tenant_id, certificate_id, token_digest, token_prefix, verification_status, superseded_by_certificate_id)
+       values ($1, $2, $3, $4, 'superseded', $5)`,
+      [TA, legacy.id, origTok.tokenDigest, origTok.tokenPrefix, repl.id],
+    );
+    const sup = (await call<Array<Record<string, unknown>>>(rpc, "verify_certificate_token_v2", { p_token_digest: origTok.tokenDigest }))[0]!;
+    expect(sup.verification_status).toBe("superseded");
+    expect(sup.superseded_by_serial).toBe("BON/2026-27/7772");
+
+    // 3. Legacy revocation propagates to v2 token check even if token row remained 'valid'
+    const revTok = generateSecureVerificationToken();
+    await db.query(
+      `insert into public.certificate_verification_tokens (tenant_id, certificate_id, token_digest, token_prefix, verification_status)
+       values ($1, $2, $3, $4, 'valid')`,
+      [TA, repl.id, revTok.tokenDigest, revTok.tokenPrefix],
+    );
+    await db.query(`update public.issued_certificates set status = 'revoked', revoked_at = now(), revoked_reason = 'correction' where id = $1`, [repl.id]);
+    const revCheck = (await call<Array<Record<string, unknown>>>(rpc, "verify_certificate_token_v2", { p_token_digest: revTok.tokenDigest }))[0]!;
+    expect(revCheck.verification_status).toBe("revoked");
+  });
+
+  it("assigns distinct sequential serials under Promise.all burst (serialized PGlite only — NOT multi-connection proof)", async () => {
+    const burst = await Promise.all(
+      Array.from({ length: 8 }, () =>
+        call<Array<{ serial_no: string; sequence_number: number }>>(rpc, "allocate_certificate_serial_v2", {
+          p_tenant_id: TA, p_type_code: "bonafide", p_year: "2026-27", p_prefix: "BON", p_campus_code: "burst",
+        }),
+      ),
+    );
+    const serials = burst.map((r) => r[0]!.serial_no);
+    const seqs = burst.map((r) => r[0]!.sequence_number).sort((a, b) => a - b);
+    expect(new Set(serials).size).toBe(8);
+    expect(seqs).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  });
 });

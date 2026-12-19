@@ -75,7 +75,7 @@ describe("every /api/v1 route is behind the canonical wrapper", () => {
 
   it("keeps the public routes safe: rate limited, hashed token, no tenant input", () => {
     const verify = routes.find((r) => r.rel === "verify/certificate/[code]/route.ts")!.src;
-    expect(verify).toMatch(/createRateLimiter/);
+    expect(verify).toMatch(/create(?:CertificateVerify)?RateLimiter/);
     expect(verify).not.toMatch(/dronaiq-public-verify-fallback/);
     const ics = routes.find((r) => r.rel === "calendar/export.ics/route.ts")!.src;
     expect(ics).toMatch(/createRateLimiter/);

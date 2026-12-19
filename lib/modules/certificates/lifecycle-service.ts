@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { writeAuditLog } from "@/lib/modules/audit";
 import {
+  compareHexDigestConstantTime,
   computeCertificateHash,
   DEFAULT_CERTIFICATE_TEMPLATES,
   formatDateInWords,
@@ -12,6 +13,8 @@ import {
   toPublicVerificationV2Response,
   validateCertificateTemplateV2,
   verifyCertificateHash,
+  type PublicDisclosureField,
+  type PublicDisclosureMode,
 } from "./engine";
 import {
   allClearancesSettled,
@@ -1454,7 +1457,14 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
         const digest = hashVerificationToken(token);
         const { data, error } = await db.rpc("verify_certificate_token_v2", { p_token_digest: digest });
         if (error) throw new ApiError(500, "server_error");
-        row = (Array.isArray(data) ? data[0] : data) ?? null;
+        const candidate = (Array.isArray(data) ? data[0] : data) ?? null;
+        // Defense-in-depth constant-time digest confirmation in Node.
+        // Note: the PostgreSQL B-tree index lookup itself is NOT claimed to be constant-time;
+        // token confidentiality relies on 256-bit random entropy + SHA-256 preimage hashing.
+        if (candidate && candidate.token_digest && !compareHexDigestConstantTime(digest, String(candidate.token_digest))) {
+          throw new ApiError(404, "not_found");
+        }
+        row = candidate;
       } else {
         const { data, error } = await db.rpc("verify_certificate_by_code", { p_code: token });
         if (error) throw new ApiError(500, "server_error");
@@ -1476,6 +1486,8 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
             superseded_by_serial: null,
             payload_sha256: legacy.payload_sha256,
             canonical_snapshot: legacy.recipient_snapshot_json,
+            public_disclosure_mode: "minimal",
+            public_disclosure_fields: [],
           };
         }
       }
@@ -1514,6 +1526,8 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
           expires_at: (row.expires_at as string | null) ?? null,
           superseded_by_serial: (row.superseded_by_serial as string | null) ?? null,
           canonical_snapshot: snap as Record<string, unknown>,
+          public_disclosure_mode: (row.public_disclosure_mode as PublicDisclosureMode | undefined) ?? "minimal",
+          public_disclosure_fields: (row.public_disclosure_fields as PublicDisclosureField[] | undefined) ?? [],
         },
         tamperFree,
       );
