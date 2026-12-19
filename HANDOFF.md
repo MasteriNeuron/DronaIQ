@@ -4,7 +4,7 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 17 Dec 2026 (evening)._
+_Last updated: 20 Dec 2026._
 
 ## Branch `fix/otp-length`: emailed code is 6 to 8 digits (18 Dec 2026, local only, NOT pushed)
 - Owner correction: the 6-digit code stays (code and link, as before). The real bug: the project's email-code length is 8, so emails carried 8 digits while the forms (`maxLength 6`, `\d{6}`) and actions rejected them. Fix: `lib/auth/otp.ts` and `otp-format.ts` accept 6 to 8 digits in sign-in, sign-up and reset (main site and school sites); copy says "code", not "6-digit".
@@ -18,6 +18,10 @@ Publishing workflow with revisions and approval, redirects, durable enquiry rece
 Slice 2B.1 (migration 067, local, NOT applied): the legacy media publication bypass is closed (legacy upload routes, `campus_media` consent flag, logo key, gallery reader). Read `docs/handoff/MODULE_1_SLICE_2B1_HANDOVER.md` first: it lists what the owner must do after a deploy (run the legacy media report and secure per school), what could not be verified locally (real storage and CDN) and what remains open (Module 4 consent, Module 30 scanner, announcement attachments). Next planned: Slice 2C (versioned enquiry forms), not started.
 
 **Module 1 final run (migrations 068 to 071, local, NOT applied; branch pushed only after acceptance, no PR, no merge, no deploy).** Registry-only attachments and per-school legacy cutover (068), versioned forms, consent records, attribution and abuse control with recoverable CRM hand-off (069), custom domain lifecycle with ownership proof, certificate monitoring and canonical address (070), privacy-safe analytics (071). Verified on real PostgreSQL 16 (67 migrations replay, all SQL suites and concurrency checks pass), full vitest 2,046 passed, typecheck and lint clean; production build not run. Read `docs/MODULE_1_FINAL_COMPLETION_REPORT.md` first: verdict, routes, permissions, external dependencies (Modules 4, 30, 37, certificate provider, CDN), cutover steps and the one open follow-up (redirect of secondary domains in `proxy.ts`). New crons: `/api/cron/site-forms`, `/api/cron/site-domains`, `/api/cron/site-analytics`. New optional env names: `DOMAIN_CNAME_TARGET`, `DOMAIN_A_RECORDS`.
+
+## Branch `feat/m02-admissions-crm-claude`: Module 2 admissions and enquiry CRM backend (20 Dec 2026, local commit then push of this branch only; migrations 072 to 075 NOT applied; no PR, merge or deploy)
+
+Leads, versioned application forms, applications, documents, assessments, merit lists, seats and waitlist, offers, application fee, student hand-off queue, comms outbox, dashboard, privacy erase; maker-checker approvals; family access by hashed link token. 29 tables, 59 functions, 48 staff endpoints, one family route, one cron route. Full detail and test evidence in `docs/MODULE_2_ADMISSIONS_CRM_FINAL_REPORT.md`. Verdict: BACKEND PARTIALLY COMPLETE, because the ports to Modules 3, 11, 18 and 25 are fail-closed with no implementation yet. `npm run build` unverified in the sandbox (fonts 403). One unrelated pre-existing failing test: `financial-intelligence-3b` (also fails on `dfc9a2f`).
 
 ## In `main` (merged)
 
