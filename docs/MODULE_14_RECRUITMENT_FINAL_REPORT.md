@@ -203,4 +203,4 @@ What the tests prove, specifically:
 
 The implementation commit and the commit containing this report are named in the hand-over message and on the branch tip; this file cannot contain the SHA of the commit that includes it. `git log -1 feat/m14-recruitment-agent02` is the frozen tip.
 
-Implementation commit: `<<IMPL_SHA>>`
+Implementation commit: `b9caca7`
