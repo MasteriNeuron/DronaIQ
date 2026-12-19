@@ -2,112 +2,58 @@
 
 **Owner:** `DRONAIQ-AGENT-03`  
 **Branch:** `feat/m25-documents-certificates`  
-**Migrations:**  
+**Migrations (collision-free with Module 9):**  
 - `supabase/migrations/20261219000047_documents_certificates_lifecycle.sql`
-- `supabase/migrations/20261219000048_m25_review_corrections.sql`  
+- `supabase/migrations/20261219025002_m25_review_corrections.sql` *(renumbered from `20261219000048` which collided with Module 9's `20261219000048_exams_marks_ledger_locks_moderation.sql`; integration owner holds final authority on canonical ordering)*  
 **Frontend:** Not modified (backend-first phase).
 
-## 1. Architecture & Compatibility
+## 1. Complete Cross-Branch Migration Sequence
 
-Module 25 extends the existing `023` foundation (`certificate_sequences`, `certificate_templates`, `issued_certificates`, `certificate_verification_logs`) **additively**. Existing routes, RPCs, tests, and `app/portal/print/[type]/[id]/page.tsx` remain backwards-compatible.
+| Version | File | Branch / Owner |
+|---|---|---|
+| `20261128000001` – `20261209000046` | 44 base migrations (`000029`/`000030` unused) | Base (`9756769`) |
+| `20261219000047` | `20261219000047_documents_certificates_lifecycle.sql` | Module 25 (`feat/m25-documents-certificates`) |
+| `20261219000048` | `20261219000048_exams_marks_ledger_locks_moderation.sql` | Module 9 (`feat/m09-examinations-agent02`) |
+| `20261219000049` | `20261219000049_exams_configuration_and_scheduling.sql` | Module 9 (`feat/m09-examinations-agent02`) |
+| `20261219025002` | `20261219025002_m25_review_corrections.sql` | Module 25 (`feat/m25-documents-certificates`) |
 
-## 2. Certificate Lifecycle State Machine
+- `scripts/apply-migrations.mjs` requires unique 14-digit versions matching `/^(\d{14})_([a-z0-9_]+)\.sql$/`. All 4 above versions are unique and valid UTC timestamps.
+- Note: `origin/main` ends at `20261201000045`; `feat/cards-gate-alumni-desk-push-v2` ends at `20261209000046`. Module 1 has no separate local migration branch in this repository.
 
-```text
-draft -> submitted -> under_review -> awaiting_clearance -> approved -> generated -> signed -> issued -> cancelled
-```
-
-Additional supported states: `changes_requested`, `on_hold`, `rejected`, `expired`.
-Invalid transitions are rejected server-side (`409 invalid_transition`). Optimistic concurrency uses `version` (`expected_version`). Repeated submissions are idempotent per `(tenant_id, idempotency_key)`.
-
-## 3. Module 1 Public QR Verification Contract (v2.0)
+## 2. Public QR Verification Contract (v2.0) & Disclosure Policy
 
 - **Endpoint:** `GET /api/v1/verify/certificate/:token`
 - **Auth:** Public (no login, no tenant header required).
-- **Rate limit:** 20 requests / 60s per client IP (`429 rate_limited`, `RateLimit-Limit`, `RateLimit-Remaining`, `Retry-After`).
-  - **Scope transparency (`X-RateLimit-Scope`):** `distributed` when `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` are configured and reachable; `process_local` when unconfigured or falling back to `MemoryRateLimitStore`.
-- **Cache header:** `Cache-Control: no-store, max-age=0`.
-- **Accepted tokens:**
-  - v2 unpredictable 256-bit token: `DQT_<base64url>` (stored **only as SHA-256 hex digest** in `certificate_verification_tokens`).
-  - Legacy code: `DQ-XXXX-XXXX-XXXX` (backwards-compatible lookup via `verify_certificate_by_code`).
+- **Rate limit:** `20 / 60s` per client IP.
+  - **Redis configured (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`) & reachable:** `scope: "distributed"`.
+  - **Redis configured & unavailable in production:** **`onDistributedError: "fail_closed"`** → returns **`503 rate_limiter_unavailable`** with `X-RateLimit-Scope: distributed_unavailable` and `Retry-After: 5`. **Never silently treats process-local memory as equivalent to distributed limiting.**
+  - **Redis unconfigured:** explicitly returns `X-RateLimit-Scope: process_local` (single-instance deployments only; multi-instance production deployments must configure Redis).
 - **Minimum-disclosure default (`disclosure_mode: "minimal"`):**
-  - **Neither `recipient_name` nor `class_label` is exposed publicly by default.**
-  - Optional disclosure requires explicit per-type configuration (`public_disclosure_mode = 'named_with_basis'`, non-blank `public_disclosure_basis`, and field allow-list `public_disclosure_fields ⊆ ['recipient_name', 'class_label']`), enforced by SQL `CHECK` constraints and Zod validation.
-  - Even with opt-in, `tampered` responses omit identifiable fields.
-- **Response (`200 OK`, default `minimal`):**
-
-```json
-{
-  "contract_version": "2.0",
-  "disclosure_mode": "minimal",
-  "valid": true,
-  "tamper_free": true,
-  "verification_status": "valid",
-  "school_name": "Example School",
-  "certificate_type": "tc",
-  "category": "student",
-  "serial_no": "TC/MAIN/2026-27/0001",
-  "academic_year": "2026-27",
-  "is_duplicate_copy": false,
-  "issued_at": "2026-12-19T06:00:00.000Z",
-  "revoked_at": null,
-  "expires_at": null,
-  "superseded_by_serial": null,
-  "verified_at": "2026-12-19T06:05:00.000Z"
-}
-```
-
+  - Neither `recipient_name` nor `class_label` is exposed publicly by default.
+  - Switching a certificate type to `named_with_basis` is restricted to **`principal` / `super_admin`**, writes a dedicated DPDP audit entry (`certificate.public_disclosure_policy.updated`), stamps `public_disclosure_approved_by` / `public_disclosure_approved_at` server-side, and **rejects arbitrary free-text basis alone**. Both Zod and SQL `CHECK` constraints require:
+    1. `public_disclosure_basis_code` ∈ `{statute_mandate, court_or_authority_order, explicit_guardian_consent, explicit_adult_student_consent, institutional_public_honour}`
+    2. `public_disclosure_policy_ref` (documented policy/consent ref, ≥ 5 chars)
+    3. `public_disclosure_basis` (summary, ≥ 5 chars)
+    4. `public_disclosure_fields` (non-empty subset of `['recipient_name', 'class_label']`)
 - **Token verification timing honesty:**
-  - Payload integrity (`verifyCertificateHash`) and the defense-in-depth Node digest confirmation (`compareHexDigestConstantTime`) **do** use `node:crypto.timingSafeEqual` on equal-length 32-byte decoded SHA-256 buffers.
-  - The PostgreSQL B-tree lookup (`WHERE vt.token_digest = p_token_digest`) is **not** claimed to be constant-time; token confidentiality relies on 256-bit random entropy + SHA-256 preimage hashing.
-- **Always excluded:** DOB, guardian names, contact details, address, admission number, internal UUIDs, revocation reasons, and private storage paths.
+  - `verifyCertificateHash` and Node's defense-in-depth `compareHexDigestConstantTime` use `node:crypto.timingSafeEqual` on equal-length 32-byte decoded SHA-256 buffers.
+  - PostgreSQL's B-tree index lookup (`WHERE vt.token_digest = p_token_digest`) is **not** claimed to be constant-time; confidentiality relies on 256-bit random token entropy + SHA-256 preimage hashing.
 
-## 4. Authenticated API Inventory (`/api/v1/certificates/*`)
+## 3. Shared-File Merge Matrix (Module 9 + Module 25)
 
-| Method & Path | Permission | Purpose |
-|---|---|---|
-| `GET /types` | `certificates:manage \| certificates:request` | List configurable certificate types |
-| `POST /types` (`?seed=true`) | `certificates:approve` | Seed default catalogue or upsert type config (incl. disclosure policy) |
-| `GET/POST /template-versions` | `certificates:manage` | List or create versioned templates |
-| `POST /template-versions/:id/approve` | `certificates:approve` | Approve template version |
-| `GET/POST /serial-policies` (`?view=ledger`) | `certificates:manage` / `certificates:approve` | Manage serial policies & view immutable serial ledger |
-| `GET/POST /requests` | `certificates:manage \| certificates:request \| certificates:clear_fees` | List/create idempotent certificate requests (role-scoped) |
-| `GET /requests/:id` | `certificates:manage \| certificates:request \| certificates:clear_fees` | Request detail, history, clearances & approvals |
-| `POST /requests/:id/transition` | `certificates:manage \| certificates:approve \| certificates:request` | Validated state transition with optimistic concurrency |
-| `POST /requests/:id/clearances` | `certificates:manage \| certificates:clear_fees \| certificates:approve` | Trigger parallel No-Dues checks or record/waive decision |
-| `POST /requests/:id/approve` | `certificates:approve` | Maker-checker approval (+ documented override) |
-| `POST /requests/:id/issue` | `certificates:approve` | Generate, optionally sign, allocate serial, lock template, write immutable snapshot & token |
-| `POST /:id/cancellations` | `certificates:manage \| certificates:approve` | Request / review / approve cancellation & replacement link |
-| `GET /:id/download` | `certificates:manage \| certificates:request` | Short-lived signed private URL (300–900s) + download audit log |
+| File | Module 25 (`feat/m25-documents-certificates`) | Module 9 (`feat/m09-examinations-agent02`) | Combined Merge Resolution |
+|---|---|---|---|
+| `lib/auth/rbac.ts` | Adds `certificates:request`, `certificates:clear_fees` to `PERMISSIONS`, `ALL_MANAGEMENT`, `PRINCIPAL_ONLY`, `accountant`, `teacher`, `parent`, `student` | Adds 11 `exams:*` permissions + `EXAM_PRINCIPAL`, `EXAM_MANAGEMENT`, `EXAM_TEACHER` | **Keep both additive hunks** (no overlapping permission names) |
+| `lib/plugins/registry.ts` | Adds 2 perms + 12 `certificate.*` events on **`core.certificates`** | Adds 11 perms + 9 `examination.*` events on **`core.exams`** | **Keep both** (different plugin entries) |
+| `core/events/handlers.ts` | Adds 5 `certificate.*` handlers | Untouched | Take M25 hunk cleanly |
+| `tests/security/migrations-guard.test.ts` | Adds 14 M25 tables; `scoped.length` `190 → 204` | Adds 9 M09 tables; `scoped.length` `190 → 199` | Include all 23 new tables; set **`scoped.length` to `213`** |
+| `tests/security/api-v1-guard.test.ts` | 1-line regex update (`create(?:CertificateVerify)?RateLimiter`) | Untouched | Take M25 line cleanly |
+| `docs/DEPLOY_MILESWEB.md` | Added optional `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Untouched | Take M25 line cleanly |
 
-## 5. Cross-Module Integration Status
+## 4. Cross-Module Integration & Blocked Verification Items
 
-| Module | Ownership / Contract | Status |
-|---|---|---|
-| 3 — SIS | Read-only `students` via `sis-data-adapter.ts` | Integrated (verified locally) |
-| 4 — Guardians | Read-only `guardians` / `student_guardians` | Integrated (verified locally) |
-| 5 — Academics | Read-only `academic_sessions` | Integrated (verified locally) |
-| 8 — Attendance | Read-only `student_attendance_records` summary | Integrated (verified locally) |
-| 11 — Fees | Read-only `student_invoices` (`status != 'void'` and `balance_paise > 0`) | Integrated (verified locally) |
-| 16 — Library | Read-only `library_loans` (unreturned/lost/damaged or `fine_status='pending'` with `fine_paise > 0`) | Integrated (verified locally) |
-| 15 — Transport | Read-only `student_transport_assignments` — no transport dues ledger exists | **Pending dues source** (`not_applicable` if no active assignment; `pending_integration` if active — never infers unpaid dues from active status) |
-| 18 — Communication | Outbox events via `core/events/handlers.ts` → `core/notifications` | Wired (no live emails/SMS sent) |
-| 1 — Website | Consumes `GET /api/v1/verify/certificate/:token` (v2.0) | Contract published & tested |
-| 31 — Hostel | `createPendingHostelClearanceAdapter()` | **Pending** (module not implemented) |
-| 30 — Integrations (DSC/eSign) | `SignatureProvider` (`createUnconfiguredSignatureProvider` / `localMock`) | **Pending live credentials** |
-| Private Vault (S3/Supabase Storage) | `CertificateVaultAdapter` (`mediaProvider.ts` / `localMock`) | Local mock tested; live bucket env pending |
-
-## 6. Shared-File Changes (Zero Module 9 Overlap)
-
-- `lib/auth/rbac.ts`: Additive only — added `certificates:request` and `certificates:clear_fees` to `PERMISSIONS` and relevant role arrays. `certificates:approve` remains principal/`super_admin` only. No exam/report-card permissions touched.
-- `lib/plugins/registry.ts`: Additive only — added `certificates:request`, `certificates:clear_fees`, and 12 `certificate.*` event names to `core.certificates`.
-- `core/events/handlers.ts`: Additive only — added 5 handlers (`certificate.requested`, `certificate.clearance_requested`, `certificate.issued`, `certificate.cancelled`, `certificate.reissued`).
-- `tests/security/migrations-guard.test.ts`: Added 14 Module 25 tables to `expected` and bumped `scoped.length` from `190` to `204`.
-- `tests/security/api-v1-guard.test.ts`: Updated 1 regex line for `verify/certificate/[code]/route.ts` to accept `createCertificateVerifyRateLimiter`.
-- **Module 9 (Examinations & Assessments):** Zero files touched.
-
-## 7. Local Verification, Concurrency & Teardown
-
-- Embedded unit/DB tests use **`@electric-sql/pglite`** (vanilla single-connection WASM PostgreSQL). PGlite `Promise.all` tests do **not** prove true multi-connection concurrency.
-- Multi-connection concurrency harness: `tests/db/module25-concurrency.pg.mjs` (refuses non-local hosts; requires a disposable local PostgreSQL instance via `DATABASE_URL`). Not executed in this environment because Docker, Supabase CLI, and `psql` are absent.
-- No hosted/production Supabase database or live server was accessed.
+- **Transport (Module 15):** No transport-specific dues ledger exists (`not_applicable` if no active assignment; `pending_integration` if active — never infers unpaid dues from active status).
+- **Hostel (Module 31):** Not implemented (`pending_integration`).
+- **Live DSC/eSign (Module 30) & live S3/Supabase Storage:** Adapters implemented; live credentials pending.
+- **Multi-connection PostgreSQL concurrency (`tests/db/module25-concurrency.pg.mjs`):** **Blocked / NOT executed locally** (Docker, podman, `psql`, `pg_ctl`, `initdb` are absent, and `wsl` returned `E_ACCESSDENIED`). Must be run on a disposable local/CI PostgreSQL instance before final integration approval.
+- **Real Redis / Upstash sandbox test:** **Blocked / NOT executed against a live Redis binary** (`redis-server` and `memurai-cli` are absent locally). The REST `/pipeline` request/response contract and fail-closed behaviour were tested via injected `fetchImpl`.

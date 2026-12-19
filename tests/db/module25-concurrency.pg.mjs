@@ -2,7 +2,7 @@
  * Real multi-connection PostgreSQL concurrency test for Module 25 serial allocation
  * and duplicate-idempotency certificate requests.
  *
- * Requires a DISPOSABLE LOCAL PostgreSQL instance with all migrations (001..048) applied.
+ * Requires a DISPOSABLE LOCAL PostgreSQL instance with all migrations (001..20261219025002) applied.
  * Refuses non-local DATABASE_URL hosts so it can never touch hosted/production databases.
  *
  * Usage:

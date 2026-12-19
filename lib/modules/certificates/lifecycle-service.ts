@@ -191,7 +191,26 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
     },
 
     async upsertType(actor: LifecycleActor, input: unknown) {
+      if (!["super_admin", "principal"].includes(actor.role)) {
+        throw new ApiError(403, "forbidden", "Only principal or super_admin may configure certificate types or public disclosure policy.");
+      }
       const parsed = upsertCertificateTypeSchema.parse(input);
+      const { data: prev } = await db
+        .from("certificate_type_configs")
+        .select("public_disclosure_mode, public_disclosure_fields, public_disclosure_basis_code, public_disclosure_policy_ref")
+        .eq("tenant_id", actor.tenantId)
+        .eq("code", parsed.code)
+        .eq("campus_code", parsed.campus_code)
+        .maybeSingle();
+
+      const nowIso = new Date().toISOString();
+      const disclosureChanged =
+        !prev ||
+        prev.public_disclosure_mode !== parsed.public_disclosure_mode ||
+        JSON.stringify(prev.public_disclosure_fields ?? []) !== JSON.stringify(parsed.public_disclosure_fields) ||
+        (prev.public_disclosure_basis_code ?? null) !== (parsed.public_disclosure_basis_code ?? null) ||
+        (prev.public_disclosure_policy_ref ?? null) !== (parsed.public_disclosure_policy_ref ?? null);
+
       const { data, error } = await db
         .from("certificate_type_configs")
         .upsert(
@@ -200,8 +219,14 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
             ...parsed,
             board_code: parsed.board_code ?? null,
             default_expiry_days: parsed.default_expiry_days ?? null,
+            public_disclosure_basis_code: parsed.public_disclosure_mode === "named_with_basis" ? parsed.public_disclosure_basis_code ?? null : null,
+            public_disclosure_policy_ref: parsed.public_disclosure_mode === "named_with_basis" ? parsed.public_disclosure_policy_ref ?? null : null,
+            public_disclosure_basis: parsed.public_disclosure_mode === "named_with_basis" ? parsed.public_disclosure_basis ?? null : null,
+            ...(disclosureChanged && parsed.public_disclosure_mode === "named_with_basis"
+              ? { public_disclosure_approved_by: actor.userId, public_disclosure_approved_at: nowIso }
+              : {}),
             created_by: actor.userId,
-            updated_at: new Date().toISOString(),
+            updated_at: nowIso,
           },
           { onConflict: "tenant_id,code,campus_code" },
         )
@@ -217,6 +242,24 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
         resourceId: String(data.id),
         metadata: { code: parsed.code, campus_code: parsed.campus_code, category: parsed.category },
       });
+      if (disclosureChanged) {
+        await writeAuditLog(db, {
+          tenantId: actor.tenantId,
+          actorUserId: actor.userId,
+          actorRole: actor.role,
+          action: "certificate.public_disclosure_policy.updated",
+          resourceType: "certificate_type_configs",
+          resourceId: String(data.id),
+          metadata: {
+            code: parsed.code,
+            previous_mode: prev?.public_disclosure_mode ?? null,
+            new_mode: parsed.public_disclosure_mode,
+            new_fields: parsed.public_disclosure_fields,
+            basis_code: parsed.public_disclosure_basis_code ?? null,
+            policy_ref: parsed.public_disclosure_policy_ref ?? null,
+          },
+        });
+      }
       return data;
     },
 

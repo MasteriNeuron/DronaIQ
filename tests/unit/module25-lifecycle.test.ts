@@ -27,7 +27,9 @@ import {
 import {
   createCertificateVerifyRateLimiter,
   certificateVerifyRateLimitHeaders,
+  createUpstashRestRateLimitStore,
 } from "@/lib/modules/certificates/rate-limit";
+import { upsertCertificateTypeSchema } from "@/lib/modules/certificates/schemas";
 import {
   createLocalMockSignatureProvider,
   createUnconfiguredSignatureProvider,
@@ -280,26 +282,43 @@ describe("Module 25 public verification v2 contract & formatting", () => {
     expect(feesDue.metadata.total_due_paise).toBe(25000);
   });
 
-  it("reports rate-limit scope truthfully and falls back safely when distributed store fails", async () => {
+  it("enforces fail-closed Redis behaviour, tests Upstash /pipeline contract, and rejects free-text-only disclosure basis", async () => {
     const local = createCertificateVerifyRateLimiter({ limit: 2, windowMs: 60_000 });
     const r1 = await local.check("127.0.0.1");
     expect(r1.allowed).toBe(true);
     expect(r1.scope).toBe("process_local");
     expect(certificateVerifyRateLimitHeaders(r1)["X-RateLimit-Scope"]).toBe("process_local");
 
+    // Simulated Upstash REST /pipeline endpoint via injected fetchImpl (no real Redis binary locally)
+    let hits = 0;
+    const fakeUpstash = createUpstashRestRateLimitStore({
+      restUrl: "https://redis.local.test",
+      restToken: "mock-token",
+      fetchImpl: async (url, init) => {
+        expect(String(url)).toBe("https://redis.local.test/pipeline");
+        expect((init?.headers as Record<string, string>).Authorization).toBe("Bearer mock-token");
+        const cmds = JSON.parse(String(init?.body)) as string[][];
+        expect(cmds[0]![0]).toBe("INCR");
+        expect(cmds[1]![0]).toBe("EXPIRE");
+        hits += 1;
+        return new Response(JSON.stringify([{ result: hits }, { result: 1 }]), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      },
+    });
     const shared = createCertificateVerifyRateLimiter({
       limit: 2,
       windowMs: 60_000,
-      distributedStore: {
-        scope: "distributed",
-        async hit() {
-          return { count: 1, resetAt: Date.now() + 60_000 };
-        },
-      },
+      distributedStore: fakeUpstash,
+      onDistributedError: "fail_closed",
     });
-    expect((await shared.check("127.0.0.1")).scope).toBe("distributed");
+    expect(await shared.check("127.0.0.1")).toMatchObject({ allowed: true, remaining: 1, scope: "distributed" });
+    expect(await shared.check("127.0.0.1")).toMatchObject({ allowed: true, remaining: 0, scope: "distributed" });
+    expect(await shared.check("127.0.0.1")).toMatchObject({ allowed: false, remaining: 0, scope: "distributed" });
 
-    const failingShared = createCertificateVerifyRateLimiter({
+    // Strict production fail-closed when configured Redis fails
+    const failClosed = createCertificateVerifyRateLimiter({
       limit: 2,
       windowMs: 60_000,
       distributedStore: {
@@ -308,8 +327,50 @@ describe("Module 25 public verification v2 contract & formatting", () => {
           throw new Error("redis down");
         },
       },
+      onDistributedError: "fail_closed",
     });
-    expect((await failingShared.check("127.0.0.1")).scope).toBe("process_local");
+    const downRes = await failClosed.check("127.0.0.1");
+    expect(downRes.allowed).toBe(false);
+    expect(downRes.scope).toBe("distributed_unavailable");
+    expect(downRes.storeUnavailable).toBe(true);
+    expect(certificateVerifyRateLimitHeaders(downRes)["X-RateLimit-Scope"]).toBe("distributed_unavailable");
+
+    // Non-production explicit opt-in fallback
+    const devFallback = createCertificateVerifyRateLimiter({
+      limit: 2,
+      windowMs: 60_000,
+      distributedStore: {
+        scope: "distributed",
+        async hit() {
+          throw new Error("redis down");
+        },
+      },
+      onDistributedError: "fallback_local",
+    });
+    expect((await devFallback.check("127.0.0.1")).scope).toBe("process_local");
+
+    // Schema rejects free-text-only disclosure basis without basis_code + policy_ref + fields
+    expect(upsertCertificateTypeSchema.safeParse({
+      code: "tc",
+      label: "Transfer Certificate",
+      category: "student",
+      prefix: "TC",
+      public_disclosure_mode: "named_with_basis",
+      public_disclosure_basis: "arbitrary free text only",
+      public_disclosure_fields: ["recipient_name"],
+    }).success).toBe(false);
+
+    expect(upsertCertificateTypeSchema.safeParse({
+      code: "tc",
+      label: "Transfer Certificate",
+      category: "student",
+      prefix: "TC",
+      public_disclosure_mode: "named_with_basis",
+      public_disclosure_basis_code: "explicit_guardian_consent",
+      public_disclosure_policy_ref: "POL-DPDP-2026-04",
+      public_disclosure_basis: "Parent consent verified under school policy",
+      public_disclosure_fields: ["recipient_name"],
+    }).success).toBe(true);
   });
 
   it("wires Module 25 domain event handlers through core/notifications without duplicating", async () => {

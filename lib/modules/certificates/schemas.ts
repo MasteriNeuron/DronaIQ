@@ -95,6 +95,14 @@ export const createTemplateSchema = z.object({
 
 export const TYPE_CODE_RE = /^[a-z][a-z0-9_]{1,48}$/;
 
+export const PUBLIC_DISCLOSURE_BASIS_CODES = [
+  "statute_mandate",
+  "court_or_authority_order",
+  "explicit_guardian_consent",
+  "explicit_adult_student_consent",
+  "institutional_public_honour",
+] as const;
+
 export const upsertCertificateTypeSchema = z.object({
   code: z.string().trim().regex(TYPE_CODE_RE),
   label: z.string().trim().min(2).max(120),
@@ -115,15 +123,40 @@ export const upsertCertificateTypeSchema = z.object({
   policy_pack_version: z.string().trim().min(1).max(32).default("v1"),
   public_disclosure_mode: z.enum(["minimal", "named_with_basis"]).default("minimal"),
   public_disclosure_fields: z.array(z.enum(["recipient_name", "class_label"])).default([]),
+  public_disclosure_basis_code: z.enum(PUBLIC_DISCLOSURE_BASIS_CODES).optional(),
+  public_disclosure_policy_ref: z.string().trim().min(5).max(120).optional(),
   public_disclosure_basis: z.string().trim().min(5).max(300).optional(),
   is_active: z.boolean().default(true),
 }).strict().superRefine((val, ctx) => {
-  if (val.public_disclosure_mode === "named_with_basis" && (!val.public_disclosure_basis || val.public_disclosure_basis.trim().length < 5)) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["public_disclosure_basis"],
-      message: "public_disclosure_basis is required when public_disclosure_mode is named_with_basis",
-    });
+  if (val.public_disclosure_mode === "named_with_basis") {
+    if (!val.public_disclosure_basis_code) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["public_disclosure_basis_code"],
+        message: "An enumerated public_disclosure_basis_code is required when public_disclosure_mode is named_with_basis",
+      });
+    }
+    if (!val.public_disclosure_policy_ref || val.public_disclosure_policy_ref.trim().length < 5) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["public_disclosure_policy_ref"],
+        message: "public_disclosure_policy_ref is required when public_disclosure_mode is named_with_basis",
+      });
+    }
+    if (!val.public_disclosure_basis || val.public_disclosure_basis.trim().length < 5) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["public_disclosure_basis"],
+        message: "public_disclosure_basis summary is required when public_disclosure_mode is named_with_basis",
+      });
+    }
+    if (val.public_disclosure_fields.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["public_disclosure_fields"],
+        message: "Select at least one allow-listed field when enabling named_with_basis",
+      });
+    }
   }
 });
 

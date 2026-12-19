@@ -1,20 +1,44 @@
--- DronaIQ Module 25 / 048 — Review Corrections (additive, zero destructive changes)
--- 1. Configurable minimum-disclosure policy on certificate_type_configs (no PII exposed publicly by default).
--- 2. Return token_digest and disclosure policy columns from verify_certificate_token_v2 for defense-in-depth digest check
---    and policy-driven public verification projections.
+-- DronaIQ Module 25 / 025002 (renumbered from 20261219000048 to avoid collision with Module 9)
+-- Additive review corrections: zero destructive changes.
+-- 1. Configurable minimum-disclosure policy on certificate_type_configs:
+--    * Defaults strictly to 'minimal' (no student-identifying data exposed publicly).
+--    * Enabling 'named_with_basis' requires an enumerated legal/policy basis code,
+--      a policy document reference, a summary basis, non-empty allow-listed fields,
+--      and server-stamped approver metadata (no arbitrary free-text basis alone).
+-- 2. Returns token_digest and disclosure policy columns from verify_certificate_token_v2
+--    for defense-in-depth digest check and policy-driven public verification projections.
 
 alter table public.certificate_type_configs
   add column if not exists public_disclosure_mode text not null default 'minimal'
     check (public_disclosure_mode in ('minimal', 'named_with_basis')),
   add column if not exists public_disclosure_fields text[] not null default array[]::text[],
-  add column if not exists public_disclosure_basis text;
+  add column if not exists public_disclosure_basis_code text
+    check (
+      public_disclosure_basis_code is null
+      or public_disclosure_basis_code in (
+        'statute_mandate',
+        'court_or_authority_order',
+        'explicit_guardian_consent',
+        'explicit_adult_student_consent',
+        'institutional_public_honour'
+      )
+    ),
+  add column if not exists public_disclosure_policy_ref text,
+  add column if not exists public_disclosure_basis text,
+  add column if not exists public_disclosure_approved_by uuid,
+  add column if not exists public_disclosure_approved_at timestamptz;
 
 alter table public.certificate_type_configs
   drop constraint if exists certificate_type_configs_disclosure_basis_check;
 alter table public.certificate_type_configs
   add constraint certificate_type_configs_disclosure_basis_check check (
     public_disclosure_mode = 'minimal'
-    or (public_disclosure_basis is not null and length(btrim(public_disclosure_basis)) >= 5)
+    or (
+      public_disclosure_basis_code is not null
+      and public_disclosure_policy_ref is not null and length(btrim(public_disclosure_policy_ref)) >= 5
+      and public_disclosure_basis is not null and length(btrim(public_disclosure_basis)) >= 5
+      and cardinality(public_disclosure_fields) >= 1
+    )
   );
 
 alter table public.certificate_type_configs

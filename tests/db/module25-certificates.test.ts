@@ -266,7 +266,7 @@ describe("Module 25 — migration 047 schema, RLS, immutability, serial ledger &
     expect(await denied(as(db, { role: "anon" }, () => db.query(`select * from public.allocate_certificate_serial_v2($1,'tc','2026-27','TC')`, [TA])))).toBe("42501");
   });
 
-  it("enforces migration 048 minimum-disclosure defaults and named_with_basis CHECK constraint", async () => {
+  it("enforces migration 025002 minimum-disclosure defaults and enumerated basis/policy CHECK constraints", async () => {
     const cfg = await one<{ public_disclosure_mode: string; public_disclosure_fields: string[] }>(
       `select public_disclosure_mode, public_disclosure_fields from public.certificate_type_configs where tenant_id = $1 and code = 'tc'`,
       [TA],
@@ -274,10 +274,18 @@ describe("Module 25 — migration 047 schema, RLS, immutability, serial ledger &
     expect(cfg.public_disclosure_mode).toBe("minimal");
     expect(cfg.public_disclosure_fields).toEqual([]);
 
-    // named_with_basis without a basis string is rejected
+    // named_with_basis with arbitrary free-text basis ONLY (missing basis_code/policy_ref) is rejected
     expect(await denied(
       db.query(
-        `update public.certificate_type_configs set public_disclosure_mode = 'named_with_basis', public_disclosure_basis = null where tenant_id = $1 and code = 'tc'`,
+        `update public.certificate_type_configs set public_disclosure_mode = 'named_with_basis', public_disclosure_basis = 'Some free text note' where tenant_id = $1 and code = 'tc'`,
+        [TA],
+      ),
+    )).toBe("23514");
+
+    // unknown basis code is rejected
+    expect(await denied(
+      db.query(
+        `update public.certificate_type_configs set public_disclosure_basis_code = 'arbitrary_reason' where tenant_id = $1 and code = 'tc'`,
         [TA],
       ),
     )).toBe("23514");
@@ -290,14 +298,18 @@ describe("Module 25 — migration 047 schema, RLS, immutability, serial ledger &
       ),
     )).toBe("23514");
 
-    // Valid opt-in works cleanly and surfaces from verify_certificate_token_v2
+    // Valid opt-in with enumerated basis code, policy ref, basis summary & allow-listed field works
     await db.query(
       `update public.certificate_type_configs
           set public_disclosure_mode = 'named_with_basis',
               public_disclosure_fields = array['recipient_name']::text[],
-              public_disclosure_basis = 'Explicit parent consent recorded for employer verification'
+              public_disclosure_basis_code = 'explicit_guardian_consent',
+              public_disclosure_policy_ref = 'POL-DPDP-2026-04',
+              public_disclosure_basis = 'Explicit parent consent recorded for employer verification',
+              public_disclosure_approved_by = $2,
+              public_disclosure_approved_at = now()
         where tenant_id = $1 and code = 'tc'`,
-      [TA],
+      [TA, U.principalA],
     );
     const cert2 = await one<{ id: string }>(
       `insert into public.issued_certificates (tenant_id, certificate_type, academic_year_label, serial_no, verification_code, student_ref_id, recipient_snapshot_json, rendered_body, payload_sha256, status, issued_at)
