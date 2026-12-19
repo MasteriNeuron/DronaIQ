@@ -1,0 +1,107 @@
+# Module 4 — Parent & Guardian Management: final report
+
+Branch `feat/m04-parent-guardian-agent02`, built from the approved baseline `9756769`. Backend and database only. Synthetic data only. No production or hosted Supabase access, no real notifications, no deployment, no PR, no merge.
+
+**Verdict: BACKEND COMPLETE** for everything Module 4 owns. Capabilities that depend on other modules (3, 18, 25, 27, 34, 37) are built as documented, versioned, fail-closed adapters and are not simulated. See "Outstanding dependencies".
+
+Final commit SHA: recorded in the hand-over message (a commit cannot contain its own SHA).
+
+## 1. What was built
+
+| Area (the 18 in the brief) | Where |
+|---|---|
+| Guardian, household and family profiles; many guardians per child, many children per family | `guardians`, `student_guardians` (extended), `fam_households`, `fam_household_members`, `fam_student_relations` |
+| Verified relationships, evidence and approval | `request_guardian_link`, `add_relationship_evidence`, `review_relationship_evidence`, `decide_guardian_link`, `revoke_guardian_link`, `fam_link_events` (append-only history) |
+| Custody, court restrictions, access limits | `fam_custody_orders`, `fam_custody_restrictions`; kinds `no_contact`, `no_pickup`, `supervised_pickup`, `no_info_access`, `no_portal`, `category_block` |
+| Primary / secondary designation | `set_guardian_designation` (one primary per child, explicit replace) |
+| Emergency contacts, authorised pickup | `save_fam_emergency_contact`, `request/decide/revoke_fam_pickup_person`, `check_fam_pickup` |
+| Per-category access (attendance, results, report cards, fees, health, timetable, homework, communications, transport, emergency, pickup) | `fam_access_grants`, `set_guardian_access`, `private.fam_access_reason`, `authorize_guardian_access` |
+| Granular consent, history, expiry, renewal, revocation, digital requests | `fam_consent_notices`, `fam_consent_requests`, `fam_consents` (hash-chained ledger), `fam_consent_state`; `request/respond/record_offline/revoke/check_fam_consent`, `verify_fam_consent_chain` |
+| Communication and language preferences | `fam_comm_prefs`, `set_fam_comm_prefs` |
+| Notifications and acknowledgement (Module 18 contract) | `fam_dispatches`, `send_fam_notice`, `claim_fam_dispatches`, `complete_fam_dispatch`, `acknowledge_fam_dispatch` |
+| Portal authorisation and access history | `authorize_guardian_access`, `list_guardian_children`, `list_my_family_items`, `fam_access_log` |
+| Duplicate resolution | `scan_fam_duplicates`, `dismiss_fam_duplicate`, `request_fam_merge`, `decide_fam_merge` |
+| Safeguarding, restrictions, disputes | `fam_cases`, `fam_case_events`, `open/escalate/resolve_fam_case`, protective hold, `claim_fam_safeguarding_handoffs` (Module 34 contract) |
+| Audit, privacy, reports | `private.audit` rows (ids only), `fam_family_report` (aggregate), forced RLS |
+| Intelligence | `fam_intel_feed`, `publish_fam_insights`, `lib/modules/family-guardian/insights.ts` |
+
+Totals: 4 migrations (2,673 lines), 23 new tenant-scoped `fam_*` tables, 68 public service-role-only functions, 68 route files (70 handlers) under `app/api/v1/family/guardians/`, a permission-checked service (`lib/modules/family-guardian/service.ts`), and 26 new `fam:*` permissions.
+
+## 2. Migrations
+
+| File | Content |
+|---|---|
+| `20261221000070_guardian_relationships_custody_access.sql` | helpers, 15 tables, `student_guardians` extension, category-aware RLS on existing parent policies |
+| `20261221000071_guardian_workflow_rpcs.sql` | link, evidence, custody, emergency, pickup, household, case and portal RPCs |
+| `20261221000072_guardian_consent_communication_resolution.sql` | consent, communication, duplicates, merges, contracts, report |
+| `20261221000073_guardian_intelligence_feed.sql` | intelligence feed, portal reads, least-privilege hardening of every `fam_*` table |
+
+Existing objects changed (all additive or tightening): `student_guardians` gained verification, designation, access-state and version columns and a widened `relationship` check; existing rows are backfilled as `verified` / `legacy`, so enrolment and old tests behave as before. `private.is_guardian_of` is now category-neutral and requires a verified, undisputed, unsuspended link. These parent policies were re-created per category: attendance, exam marks (results), report cards, fee payment orders, homework submissions, student health profiles, infirmary visits. `student_guardians_select_parent` now exposes only the parent's own link row.
+
+## 3. Security design
+
+- Every write is a `SECURITY DEFINER` function with `search_path = ''`, executable by `service_role` only. Each re-checks the actor's role against `tenant_memberships` in the database, so a bug in the service layer cannot grant authority.
+- `service_role` itself has SELECT only on `fam_*` tables (migration 073). Direct insert, update, delete and truncate are revoked, so the consent ledger, link history, case history and access log cannot be changed even with a stolen server key. This was found by a test and fixed (the default Supabase grants gave `service_role` full rights).
+- Forced RLS, `tenant_id` with composite tenant foreign keys on every table. Custody orders, restrictions and cases are readable by principals only. A parent sees only their own link row.
+- A guardian never gets blanket access: `authorize_guardian_access` and the RLS helper require a verified, undisputed, unsuspended link, no applicable custody restriction, no protective hold (for pickup and consent), and a grant for the requested category. Denials are returned with a reason and logged.
+- Maker-checker everywhere it matters: link verification, evidence review, custody activation and ending, notice publishing, pickup approval, merges, case resolution, lifting a suspension. The requester can never be the decider, and a guardian's own account can never verify, widen or approve anything about their own link.
+- Consent: append-only ledger with a per-student hash chain (`verify_fam_consent_chain`), immediate revocation by any verified guardian, grants only from a verified guardian with `can_consent` and an eligible relationship, no public token path (authenticated guardian only), idempotent requests and answers.
+- Text is screened for markup and control characters; document references must be private storage keys, never URLs; audit metadata holds ids, never contact details (tested).
+
+## 4. Contracts (versioned)
+
+| Contract | Function | Consumers |
+|---|---|---|
+| `guardian-relationship.v1` | `get_student_relationships` | Modules 1, 14 |
+| `guardian-access.v1` | `authorize_guardian_access` | Modules 9, 19 |
+| `guardian-consent.v1` | `check_fam_consent` | Module 2 |
+| `guardian-pickup.v1` | `check_fam_pickup` | gate, Module 19 |
+| `guardian-contact-plan.v1` | `guardian_contact_plan` | Modules 2, 9, 18 |
+| `family-dispatch.v1` | `claim_fam_dispatches` | Module 18 |
+| `family-safeguarding-handoff.v1` | `claim_fam_safeguarding_handoffs` | Module 34 |
+| `guardian-report.v1` | `fam_family_report` | reports |
+| `family-intel-feed.v1`, `family-insights.v1` | `fam_intel_feed`, `publish_fam_insights` | Intelligence Platform |
+| `family-event.v1` | domain events | any subscriber |
+
+`fam_contract_info()` lists them with their consumers. Events (ids only): `family.link.*`, `family.consent.granted|denied|revoked`, `family.custody.activated|ended`, `family.case.opened|resolved`, `family.insights.generated`.
+
+## 5. API and permissions
+
+Routes live under `/api/v1/family/guardians/…` (plugin `core.sis`) and are thin wrappers over the service; the groups are settings and adapters, guardians and links, evidence, custody, emergency and pickup, households and siblings, cases and hand-offs, portal (`access/authorize`, `me/*`), consent notices, requests, offline records and revocation, notices and dispatches, duplicates and merges, report and insights. Permissions are `fam:*` in `lib/auth/rbac.ts`: staff (admin_staff and above) manage links, access, pickup, consent and communication; principals alone manage custody, cases, link revocation, settings, adapters, merge approval and notice publishing; parents have `fam:own`, link requests, emergency and pickup requests, consent revocation and communication preferences; teachers can request consent.
+
+## 6. Intelligence
+
+Deterministic, no machine learning and no AI provider, so there is nothing to fall back from: the same data always gives the same output.
+
+- `fam_intel_feed` returns person-free aggregates plus coverage counts. `evaluateFamilyInsights` turns them into insights with evidence, severity, confidence, data window, `data_as_of` and `generated_at`.
+- Rules: verification backlog; children without a guardian or primary; consent coverage, expiry wave and revocation spike (per published notice); unacknowledged notices; portal-denial spike against the school's own baseline (median and MAD); guardian probing; refused pickups; custody orders past their end date or ending soon; stale cases; unacknowledged safeguarding hand-offs; duplicate backlog; stale data.
+- Insufficient data never produces a score: small cohorts, short baselines, thin samples and unpublished notices are reported as `skipped` with a reason. A missing consent is described as "not consented", never as a refusal.
+- Every insight carries `requires_human_approval: true` and names the approved workflow; nothing changes a family record. Publishing stores counts only and emits one `family.insights.generated` event per day.
+- Remaining dependency: the shared ops-intelligence engine has a fixed domain list. Registering a `family` domain there needs a change in that module, which I did not make; the feed and event are ready for it.
+
+## 7. Tests (final tree)
+
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | passed, no errors |
+| `npx eslint lib app tests` | passed, no findings |
+| Full suite (`npx vitest run`), real PostgreSQL enabled | 86 files, 1,578 tests: **1,576 passed, 2 failed, 0 skipped** |
+| Module 4 tests | 68 tests in 5 files, all passed: access (24), consent and workflow (16), service and feed (8), insights unit (12), real-PostgreSQL concurrency (8) |
+| Real PostgreSQL | PostgreSQL 17.12, local throwaway cluster on port 54329, 8 separate connections; started and stopped by me, data directory deleted; your own PostgreSQL service was not touched |
+
+The two failures are pre-existing and also fail on an untouched checkout of the baseline: `tests/db/financial-intelligence-3b.test.ts` ("flags a large refund as a review prompt…") and `tests/desk-modules-services.test.ts` ("overdue: lists open tickets past their SLA…"). I did not change either.
+
+Covered: relationship verification (self-verification, requester-as-verifier, evidence, idempotency, cross-tenant), designation, per-category access and revocation, suspension, custody (activation maker-checker, per-category blocks, expiry, ending), pickup and emergency contacts, RLS and privileges, forced RLS on all 23 tables, consent lifecycle (publish, request, respond, offline, expiry, revoke, immutability, chain), communication adapter fail-closed, acknowledgement, disputes and protective hold, households, duplicates and merges, contracts, report privacy, audit privacy, service permission gate and error mapping, intelligence accuracy, sufficiency, determinism and false alerts. Concurrency on real PostgreSQL: duplicate link requests, concurrent verification, concurrent primary designation, parallel consent answers and revocations with an unbroken hash chain, dispatch claiming without double delivery, concurrent merge approval, and ledger immutability against the service role.
+
+Skipped: none in the final run. The concurrency suite is skipped automatically when no local `FAM_PG_URL` is set.
+
+## 8. Outstanding dependencies and limitations
+
+- Module 3 (student master), 27 (identity), 18 (delivery), 25 (documents), 34 (specialist safeguarding), 37 (compliance): adapters default to `unavailable` and fail closed. Dispatches queue but are not delivered; contact details are withheld from the contact plan; safeguarding hand-offs are not claimed. Nothing is simulated. The Module 18 test used a test double only to prove the contract.
+- Supabase Auth, Storage and hosted-Supabase behaviour are unverified (tests use PGlite and a local PostgreSQL 17 cluster). Document bytes and virus scanning are not handled; only private storage keys and hashes are stored.
+- No scheduler: expiry, maintenance (`run_fam_maintenance`, `expire_fam_custody_orders`) and dispatch workers must be invoked by a job runner outside this module.
+- No public tokenised consent link; consent answers require the authenticated guardian.
+- Custody flags are denormalised onto `can_pickup` and `receives_alerts` and are not restored automatically when a restriction ends; a person re-enables them.
+- Protective holds block pickup and consent. Blocking a guardian's data access is done by suspending the link.
+- Pre-existing: the enrolment path and some legacy tests still insert `student_guardians` rows directly through the service role; those rows are `verified` by default.
+- `ops-intelligence` has no `family` domain yet (see section 6).
