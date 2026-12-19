@@ -6,7 +6,7 @@ Labels: OBSERVED = ran and saw it. UNVERIFIED = could not be run here.
 
 ## Verdict: BACKEND COMPLETE
 
-Every capability in the final brief is implemented and tested locally. Four items depend on other modules or on providers that do not exist yet; each fails closed and is listed under "External dependencies". One routing follow-up is listed under "Open follow-ups". No known publication bypass remains (OBSERVED: the legacy media bypass is closed by 067/068, and public attachments are registry-only).
+Every capability in the final brief is implemented and tested locally. Four items depend on other modules or on providers that do not exist yet; each fails closed and is listed under "External dependencies".  No known publication bypass remains (OBSERVED: the legacy media bypass is closed by 067/068, and public attachments are registry-only).
 
 ## What was added in this final run (migrations 068 to 071; 063 to 067 were reported earlier)
 
@@ -53,7 +53,7 @@ UNVERIFIED in this sandbox: real object storage and CDN behaviour, real DNS and 
 
 ## Open follow-ups (not publication bypasses)
 
-1. Redirecting a school's secondary active domain to its primary: the decision function (`decideHost`) and the database lookup (`site_domain_resolve`) exist and are tested, but `proxy.ts` and the tenant store still resolve only the primary domain (they read `tenants.custom_domain`, which the lifecycle keeps equal to the primary active domain). Secondary domains are therefore not served at all (no duplicate content), instead of redirecting. Wiring the redirect into `proxy.ts` is a small edge change that needs the owner's yes.
+1. (Closed by the follow-up commit.) A school's active secondary domain now redirects (308) to its primary address from `proxy.ts`. The destination comes from `site_domain_resolve` (database-owned); the primary must itself resolve to the same school, so there are no loops, cross-school hops, platform-host targets or open redirects. Suspended, unverified, expired, removed or unknown names are not served.
 2. Frontend consoles for domains, forms, analytics and cutover are out of scope for this backend module.
 
 ## Migration and cutover instructions (nothing has been applied)
