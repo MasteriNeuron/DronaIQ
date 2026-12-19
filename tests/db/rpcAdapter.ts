@@ -3,7 +3,7 @@ import type { Rpc } from "@/lib/db/rpc";
 import { as } from "./harness";
 
 const SET_SCALARS = new Set(["pulse_active_tenants", "tenants_with_plugin"]);
-const JSON_ARGS = new Set(["p_lines", "p_punches", "p_errors", "p_decisions", "p_attachments", "p_suggestions", "p_edits", "p_matches", "p_exceptions", "p_accounts", "p_rules", "p_journal", "p_anomalies", "p_items", "p_result", "p_upserts", "p_detections", "p_data", "p_stops", "p_hashes"]);
+const JSON_ARGS = new Set(["p_lines", "p_punches", "p_errors", "p_decisions", "p_attachments", "p_suggestions", "p_edits", "p_matches", "p_exceptions", "p_accounts", "p_rules", "p_journal", "p_anomalies", "p_items", "p_result", "p_upserts", "p_detections", "p_data", "p_stops", "p_hashes", "p_components", "p_panel", "p_fields", "p_criteria", "p_responsibilities", "p_qualifications"]);
 const pgArray = (a: unknown[]) => `{${a.map((x) => `"${String(x).replace(/(["\\])/g, "\\$1")}"`).join(",")}}`;
 const norm = (v: unknown): unknown =>
   typeof v === "bigint" ? Number(v) : Array.isArray(v) ? v.map(norm) : v && typeof v === "object" && !(v instanceof Date) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, norm(x)])) : v;

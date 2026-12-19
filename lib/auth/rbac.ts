@@ -32,11 +32,13 @@ export const PERMISSIONS = [
   "campus_ops:read", "campus_ops:write", "campus_ops:gate", "campus_ops:approve", "campus_ops:self_service", "hr:office", "hr:staff", "hr:approve", "payroll:manage",
   "campus_life:read", "campus_life:record", "campus_life:manage", "campus_life:approve", "chatbot:ask", "ai:orchestrate", "ai:mis_query", "ai:brief", "ai:proposals_review", "ai:knowledge_sync", "ai:governance", "billing:read", "billing:manage", "ops:read", "ops:scan", "ops:alerts_manage", "ops:rules_manage", "transport:read", "transport:manage", "transport:parent_read", "chatbot:admin",
   "desk:submit", "desk:manage", "lost_found:report", "lost_found:manage", "credentials:manage", "credentials:scan", "alumni:manage", "classroom:read", "classroom:manage", "push:subscribe",
+  "rec:read", "rec:plan_manage", "rec:requisition_manage", "rec:posting_manage", "rec:candidate_manage", "rec:candidate_pii", "rec:screen", "rec:interview_manage", "rec:interview_score", "rec:assessment_manage", "rec:offer_manage", "rec:verification_manage", "rec:joining_manage", "rec:talent_manage", "rec:reports_read", "rec:cost_manage", "rec:comms_manage", "rec:template_manage", "rec:plan_approve", "rec:requisition_approve", "rec:template_approve", "rec:offer_approve", "rec:handoff_approve", "rec:adapter_manage", "rec:retention_run",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
 /** Includes the purchasing desk (indents and goods received): admin staff raise and receive, but approve and pay nothing. */
 const ALL_MANAGEMENT: readonly Permission[] = [
+  "rec:read", "rec:plan_manage", "rec:requisition_manage", "rec:posting_manage", "rec:candidate_manage", "rec:candidate_pii", "rec:screen", "rec:interview_manage", "rec:interview_score", "rec:assessment_manage", "rec:offer_manage", "rec:verification_manage", "rec:joining_manage", "rec:talent_manage", "rec:reports_read", "rec:cost_manage", "rec:comms_manage", "rec:template_manage",
   "desk:submit", "desk:manage", "lost_found:report", "lost_found:manage", "credentials:manage", "credentials:scan", "alumni:manage", "classroom:read", "classroom:manage", "push:subscribe",
   "campus_ops:read", "campus_ops:write", "campus_ops:gate", "campus_ops:self_service", "hr:office", "hr:staff", "campus_life:read", "campus_life:record", "campus_life:manage", "chatbot:ask", "ai:orchestrate", "ai:mis_query", "ai:brief", "ai:proposals_review", "ai:knowledge_sync", "ops:read", "ops:scan", "ops:alerts_manage", "ops:rules_manage", "transport:read", "transport:manage", "chatbot:admin",
   "procurement:indent_create", "procurement:grn_record",
@@ -50,7 +52,7 @@ const ALL_MANAGEMENT: readonly Permission[] = [
 ];
 
 /** Decisions that cannot be undone (issuing a certificate, publishing report cards, promoting a section) are principal-only. */
-const PRINCIPAL_ONLY: readonly Permission[] = ["ai:governance", "billing:read", "billing:manage", "certificates:approve", "exams:publish", "promotion:execute", "payments:refund_approve", "finance:period_close", "finance:journal_reverse", "finance:budget_approve", "procurement:po_approve", "procurement:payment_release", "campus_ops:approve", "hr:approve", "campus_life:approve"];
+const PRINCIPAL_ONLY: readonly Permission[] = ["ai:governance", "billing:read", "billing:manage", "certificates:approve", "exams:publish", "promotion:execute", "payments:refund_approve", "finance:period_close", "finance:journal_reverse", "finance:budget_approve", "procurement:po_approve", "procurement:payment_release", "campus_ops:approve", "hr:approve", "campus_life:approve", "rec:plan_approve", "rec:requisition_approve", "rec:template_approve", "rec:offer_approve", "rec:handoff_approve", "rec:adapter_manage", "rec:retention_run"];
 /** Finance is for the principal and the accountant only; admin_staff, teachers, parents and students get none of it. */
 const FINANCE_DAILY: readonly Permission[] = ["finance:coa_manage", "finance:journal_post", "finance:statements_read", "finance:reconcile", "finance:revenue_read",
   "finance:budget_manage", "procurement:invoice_match", "finance:forecast_read", "finance:anomaly_review", "procurement:indent_create", "procurement:grn_record", "payroll:manage"];
@@ -71,7 +73,7 @@ export const RBAC_MATRIX: Readonly<Record<Role, readonly Permission[]>> = {
     "messaging:participate", "notifications:read", "portal:read",
     "academic_intel:evidence_write", "academic_intel:read", "academic_intel:interventions_manage", "academic_intel:grading_approve",
     "campus_ops:read", "campus_ops:self_service", "hr:staff", "campus_life:read", "campus_life:record", "chatbot:ask", "ai:orchestrate",
-    "desk:submit", "lost_found:report", "credentials:scan", "classroom:read", "classroom:manage", "push:subscribe",
+    "desk:submit", "lost_found:report", "credentials:scan", "classroom:read", "classroom:manage", "push:subscribe", "rec:interview_score",
   ],
   parent: ["sis:read_own_children", "attendance:read_own_children", "calendar:read", "announcements:read", "timetable:read", "homework:read", "exams:read", "report_cards:read", "payments:pay_own_children", "messaging:participate", "notifications:read", "portal:read", "academic_intel:read_own_children", "campus_ops:self_service", "campus_life:read", "transport:parent_read", "chatbot:ask", "ai:orchestrate", "desk:submit", "lost_found:report", "classroom:read", "push:subscribe"],
   student: ["sis:read_self", "attendance:read_self", "calendar:read", "announcements:read", "timetable:read", "homework:read", "homework:submit", "exams:read", "report_cards:read", "notifications:read", "portal:read", "academic_intel:read_self", "campus_ops:self_service", "campus_life:read", "chatbot:ask", "ai:orchestrate", "lost_found:report", "classroom:read", "push:subscribe"],
