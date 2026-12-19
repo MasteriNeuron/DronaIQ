@@ -7,9 +7,11 @@ import { createLibraryService } from "@/lib/modules/library/service";
 export const GET = tenantRoute("campus_life:read", "core.campus_life", async ({ req, ctx }) => {
   const url = new URL(req.url);
   const svc = createLibraryService(createAdminClient());
-  const items = await svc.searchBooks(ctx.tenantId, {
+  const items = await svc.searchBooks({ tenantId: ctx.tenantId, userId: ctx.userId }, {
     q: url.searchParams.get("q") ?? undefined,
     category: url.searchParams.get("category") ?? undefined,
+    limit: Number(url.searchParams.get("limit") ?? 50) || 50,
+    offset: Number(url.searchParams.get("offset") ?? 0) || 0,
   });
   return json({ items });
   

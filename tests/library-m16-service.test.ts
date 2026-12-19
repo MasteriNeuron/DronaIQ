@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createLibraryService } from "@/lib/modules/library/service";
 import { createLibraryWorkflows } from "@/lib/modules/library/workflows";
 import { mapLibraryRpcError } from "@/lib/modules/library/errors";
+import { formatOpacBook } from "@/lib/modules/library/engine";
 import { returnLoanSchema, issueLoanSchema } from "@/lib/modules/library/schemas";
 import type { CampusOpsActor } from "@/lib/modules/campus-ops/shared";
 
@@ -32,7 +33,7 @@ function mockDb(replies: Record<string, Reply> = {}, tables: Record<string, unkn
 describe("mapLibraryRpcError", () => {
   it.each([
     ["P0404", 404, "not_found"], ["P0409", 409, "conflict"], ["23505", 409, "conflict"], ["42501", 403, "forbidden"], ["P0503", 503, "dependency_unavailable"],
-    ["22023", 422, "invalid_value"], ["22P02", 422, "invalid_value"], ["23503", 422, "invalid_value"], ["23514", 422, "invalid_value"],
+    ["22023", 422, "invalid_value"], ["22P02", 422, "invalid_value"], ["23503", 422, "invalid_reference"], ["23514", 422, "invalid_value"],
     ["40P01", 409, "concurrent_update"], ["40001", 409, "concurrent_update"], ["XX000", 500, "server_error"], [undefined, 500, "server_error"],
   ])("%s -> %i %s", (code, status, name) => {
     expect(mapLibraryRpcError({ code, message: "x" })).toMatchObject({ status, code: name });
@@ -129,9 +130,9 @@ describe("library workflows service", () => {
     await w.openDispute(student, id(1), { reason: "Returned on time" });
     await w.resolveDispute(principal, id(2), { accept: true, note: "verified" });
     await w.requestCollection(admin, id(1), "key-1");
-    await w.completeCollection(admin, id(3), { fee_request_id: id(4) });
+    await w.completeCollection(admin, id(3), { fee_request_id: id(4), claim_token: id(13) });
     await w.noDues(admin, id(5));
-    await w.accessDigital(student, id(6));
+    await w.accessDigital(student, id(6)).catch(() => undefined);   // the mock returns no storage key, so access fails closed
     await w.requestAcquisition(admin, { indent_id: id(7), items: [{ book_id: id(8), indent_line_id: id(9), copies: 2 }] });
     await w.receiveAcquisition(admin, id(10), { goods_receipt_line_id: id(11), copies: 2 });
     await w.renewLoan(student, id(12), "renew-1");
@@ -145,7 +146,51 @@ describe("library workflows service", () => {
   it("surfaces an unavailable adapter as 503 and a denied actor as 403", async () => {
     const m = mockDb({ library_fine_collection_complete_v1: { error: { code: "P0503", message: "fee collection adapter is unavailable" } }, library_policy_update_v1: { error: { code: "42501", message: "x" } } });
     const w = createLibraryWorkflows(m.db);
-    await expect(async () => w.completeCollection(admin, id(3), { fee_request_id: id(4) })).rejects.toMatchObject({ status: 503, code: "dependency_unavailable" });
+    await expect(async () => w.completeCollection(admin, id(3), { fee_request_id: id(4), claim_token: id(13) })).rejects.toMatchObject({ status: 503, code: "dependency_unavailable" });
     await expect(async () => w.updatePolicy(admin, { max_renewals: 2 })).rejects.toMatchObject({ status: 403 });
+  });
+});
+
+describe("final remediation: digital access, error text and IP-hash audit", () => {
+  const KEY = "tenant-a/ebooks/synthetic.pdf";
+  it("returns a short-lived signed URL and never the storage key", async () => {
+    const m = mockDb({ library_digital_access_v1: { data: { book_id: id(6), license_id: id(7), storage_key: KEY, storage_adapter: "available" } } });
+    const sign = vi.fn(async (k: string, ttl: number) => `https://signed.example/${encodeURIComponent(k)}?ttl=${ttl}`);
+    const out = await createLibraryWorkflows(m.db, { signUrl: sign }).accessDigital(student, id(6));
+    expect(sign).toHaveBeenCalledWith(KEY, 120);
+    expect(out).toMatchObject({ book_id: id(6), license_id: id(7), expires_in: 120 });
+    expect(JSON.stringify(out)).not.toContain("storage_key"); expect(Object.keys(out)).toEqual(["book_id", "license_id", "url", "expires_in"]);
+  });
+  it("fails closed with 503 when signing is unavailable, throws, or no storage key exists", async () => {
+    const ok = { library_digital_access_v1: { data: { book_id: id(6), license_id: id(7), storage_key: KEY } } };
+    for (const signUrl of [async () => null, async () => { throw new Error("boom"); }]) {
+      await expect(createLibraryWorkflows(mockDb(ok).db, { signUrl }).accessDigital(student, id(6))).rejects.toMatchObject({ status: 503, code: "dependency_unavailable" });
+    }
+    await expect(createLibraryWorkflows(mockDb({ library_digital_access_v1: { data: { book_id: id(6), license_id: id(7), storage_key: null } } }).db, { signUrl: async () => "x" }).accessDigital(student, id(6))).rejects.toMatchObject({ status: 503 });
+    delete process.env.LIBRARY_STORAGE_BUCKET;
+    await expect(createLibraryWorkflows(mockDb(ok).db).accessDigital(student, id(6))).rejects.toMatchObject({ status: 503 });   // default signer without a bucket
+  });
+  it("the catalogue formatter drops the storage key and the counter, and reports only whether a digital resource exists", () => {
+    const row = { id: id(1), title: "T", author: "A", isbn: null, category: "digital", language: "en", shelf_location: null, total_copies: 0, available_copies: 0, is_reference_only: false, digital_storage_key: KEY, next_copy_seq: 9 };
+    const out = formatOpacBook(row) as Record<string, unknown>;
+    expect(out).not.toHaveProperty("digital_storage_key"); expect(out).not.toHaveProperty("next_copy_seq"); expect(out.has_digital_resource).toBe(true);
+    expect(JSON.stringify(out)).not.toContain(KEY);
+    expect(formatOpacBook({ ...row, digital_storage_key: null }).has_digital_resource).toBe(false);
+  });
+  it("does not pass PostgreSQL constraint or cast text to the caller, but keeps the library's own messages", () => {
+    const leak = 'duplicate key value violates unique constraint "library_books_isbn_key" Key (isbn)=(978) already exists';
+    for (const code of ["23505", "23503", "23514", "22P02", "22007", "22008"]) expect(JSON.stringify(mapLibraryRpcError({ code, message: leak }))).not.toContain("isbn");
+    expect(mapLibraryRpcError({ code: "P0409", message: "no copy is available" }).message).toBe("no copy is available");
+  });
+  it("writes a companion audit row with the IP hash after a write, none after a read, and none when the call fails", async () => {
+    const inserts: Record<string, unknown>[] = [];
+    const m = mockDb({ library_fine_waive_v1: { data: { ok: 1 } }, library_policy_update_v1: { error: { code: "42501", message: "x" } } });
+    (m.db as unknown as { from: unknown }).from = vi.fn(() => ({ insert: async (r: Record<string, unknown>) => { inserts.push(r); return { error: null }; } }));
+    const w = createLibraryWorkflows(m.db, { ipHash: "ab".repeat(32) });
+    await w.openDispute(student, id(1), { reason: "Returned on time" });
+    await w.noDues(admin, id(5)); await w.getPolicy(admin);
+    await expect(async () => w.updatePolicy(admin, { max_renewals: 2 })).rejects.toMatchObject({ status: 403 });
+    expect(inserts).toHaveLength(1);
+    expect(inserts[0]).toMatchObject({ ip_hash: "ab".repeat(32), tenant_id: T, actor_user_id: student.userId, action: "library.rpc.fine_dispute_open", metadata: { rpc: "library_fine_dispute_open_v1", companion: true } });
   });
 });

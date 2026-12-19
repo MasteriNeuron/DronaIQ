@@ -104,6 +104,7 @@ Required:
 | `NEXT_PUBLIC_SUPABASE_URL` | project URL (build time) |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon key (build time) |
 | `SUPABASE_SERVICE_ROLE_KEY` | service-role key. Server only. |
+| `LIBRARY_STORAGE_BUCKET` | name of the private Supabase Storage bucket for licensed library e-books. Without it digital access is refused (503). |
 | `PLATFORM_ROOT_DOMAIN` | `dronaiq.in` |
 | `NEXT_PUBLIC_PLATFORM_URL` | `https://dronaiq.in` (build time) |
 | `NEXT_PUBLIC_DEMO_URL` | `https://demo-cbse.dronaiq.in` (build time) |

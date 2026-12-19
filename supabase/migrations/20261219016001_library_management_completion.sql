@@ -1,8 +1,8 @@
 -- Module 16 completion (remediated). library_books and library_loans stay the canonical catalogue and circulation records.
--- Input: the audited, uncommitted Fusion migration (sha256 8e3b4f83...c68d). Every audit finding is addressed here or in 20261219000049.
--- Part 1 (this file): schema, RLS, helpers, circulation core. Part 2 (…049): fines, Module 11 collection, digital licences, acquisition, no-dues.
+-- Input: the audited, uncommitted Fusion migration (sha256 8e3b4f83...c68d). Every audit finding is addressed here or in 20261219016002.
+-- Part 1 (this file): schema, RLS, helpers, circulation core. Part 2 (…016002): fines, Module 11 collection, digital licences, acquisition, no-dues.
 --
--- Lock order used by EVERY function below and in …049 (this is what prevents deadlocks):
+-- Lock order used by EVERY function below and in …016002 (this is what prevents deadlocks):
 --   1. library_books row (always first)   2. borrower advisory lock   3. library_reservations row   4. library_copies row
 --   5. library_loans row                   6. fine disputes / fine collections / acquisition rows
 -- A function that starts from a loan or reservation id reads it WITHOUT a lock to learn the book, locks the book, then locks the row and re-checks it.
@@ -630,7 +630,7 @@ create trigger library_digital_access_logs_append_only before update or delete o
 create function private.library_reconcile_stock(p_tenant_id uuid, p_book_id uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare b public.library_books%rowtype; r record; v_before_total integer; v_before_avail integer; v_made integer := 0; v_conf integer := 0; v_missing integer := 0;
-  v_target integer; v_have integer; v_i integer; v_open integer; v_changed boolean := false; v_owner uuid;
+  v_target integer; v_have integer; v_have_avail integer; v_need_avail integer; v_i integer; v_open integer; v_changed boolean := false; v_owner uuid;
 begin
   select * into b from public.library_books where tenant_id = p_tenant_id and id = p_book_id for update;
   if not found then raise exception 'book not found' using errcode = 'P0404'; end if;
@@ -669,9 +669,12 @@ begin
   select count(*)::integer into v_have from public.library_copies where tenant_id = p_tenant_id and book_id = p_book_id and status <> 'retired';
   v_target := greatest(b.total_copies, 0);
   if v_have < v_target then
+    -- surplus copies are lendable only up to the availability the school had recorded; the rest are recorded as missing and reported
+    select count(*)::integer into v_have_avail from public.library_copies where tenant_id = p_tenant_id and book_id = p_book_id and status = 'available';
+    v_need_avail := least(v_target - v_have, greatest(b.available_copies - v_have_avail, 0));
     for v_i in 1..(v_target - v_have) loop
       insert into public.library_copies (tenant_id, book_id, accession_no, status, shelf_location)
-      values (p_tenant_id, p_book_id, 'LEGACY-' || left(p_book_id::text, 8) || '-' || lpad(private.library_next_accession_seq(p_tenant_id, p_book_id)::text, 5, '0'), 'available', b.shelf_location);
+      values (p_tenant_id, p_book_id, 'LEGACY-' || left(p_book_id::text, 8) || '-' || lpad(private.library_next_accession_seq(p_tenant_id, p_book_id)::text, 5, '0'), case when v_i <= v_need_avail then 'available' else 'missing' end, b.shelf_location);
       v_made := v_made + 1;
     end loop;
     insert into public.library_stock_discrepancies (tenant_id, book_id, kind, subject_key, details)

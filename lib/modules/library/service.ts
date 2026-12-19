@@ -44,38 +44,28 @@ export function createLibraryService(db: SupabaseClient) {
     return { studentIds: r.student_ids ?? [], staffId: r.staff_id ?? null };
   }
 
+  /** The library functions write their own audit rows but cannot see the request, so the IP hash goes in a companion row (dpdp_audit_logs is append-only). */
+  async function companion(actor: CampusOpsActor, ipHash: string | undefined, action: string, resourceType: string, resourceId?: string) {
+    if (!ipHash) return;
+    try { await writeCampusAuditLog(db, { tenantId: actor.tenantId, actorUserId: actor.userId, actorRole: actor.role, action, resourceType, resourceId, ipHash, metadata: { companion: true } }); }
+    catch { console.error("library companion audit row was not written", action); }
+  }
+
   return {
     // -----------------------------------------------------------------------
     // OPAC Catalogue
     // -----------------------------------------------------------------------
     async searchBooks(
-      tenantId: string,
-      filters: { q?: string; category?: string } = {},
+      actor: { tenantId: string; userId: string },
+      filters: { q?: string; category?: string; limit?: number; offset?: number } = {},
     ) {
-      let query = db
-        .from("library_books")
-        .select("*")
-        .eq("tenant_id", tenantId)
-        .order("title", { ascending: true })
-        .limit(200);
-
-      if (filters.category) query = query.eq("category", filters.category);
-
-      const { data, error } = await query;
-      if (error) throw new ApiError(500, "server_error");
-
-      let rows = (data ?? []) as OpacBookRow[];
-      if (filters.q) {
-        const needle = filters.q.trim().toLowerCase();
-        rows = rows.filter(
-          (b) =>
-            b.title.toLowerCase().includes(needle) ||
-            b.author.toLowerCase().includes(needle) ||
-            (b.isbn ?? "").toLowerCase().includes(needle),
-        );
-      }
-
-      return rows.map((b) => formatOpacBook(b));
+      // Search runs in the database (full text, ISBN, title, author) so it covers the whole catalogue, not a first page filtered in memory.
+      const { data, error } = await db.rpc("library_search_v1", {
+        p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_query: filters.q ?? null, p_category: filters.category ?? null,
+        p_limit: filters.limit ?? 50, p_offset: filters.offset ?? 0,
+      });
+      if (error) throw mapLibraryRpcError(error);
+      return ((data ?? []) as OpacBookRow[]).map((b) => formatOpacBook(b));
     },
 
     async createBook(actor: CampusOpsActor, input: unknown, ipHash?: string) {
@@ -117,14 +107,13 @@ export function createLibraryService(db: SupabaseClient) {
       return formatOpacBook(data as OpacBookRow);
     },
 
-    async updateBook(actor: CampusOpsActor, bookId: string, input: unknown, _ipHash?: string) {
-
+    async updateBook(actor: CampusOpsActor, bookId: string, input: unknown, ipHash?: string) {
       const parsed = patchBookSchema.parse(input);
       // Copy counts are derived from the physical copies: changing total_copies adds or retires copies, and available_copies cannot be edited.
-      void _ipHash;
       const patch = Object.fromEntries(Object.entries(parsed).filter(([, v]) => v !== undefined));
       const { data, error } = await db.rpc("library_book_update_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_book_id: bookId, p_patch: patch });
       if (error) throw mapLibraryRpcError(error);
+      await companion(actor, ipHash, "library.book.update", "library_books", bookId);
       return formatOpacBook(data as OpacBookRow);
     },
 
@@ -193,7 +182,7 @@ export function createLibraryService(db: SupabaseClient) {
       return exportOverdueLoansCsv(rows);
     },
 
-    async issueLoan(actor: CampusOpsActor, input: unknown) {
+    async issueLoan(actor: CampusOpsActor, input: unknown, ipHash?: string) {
       const parsed = issueLoanSchema.parse(input);
       // Eligibility (copy state, borrower limits from the school policy, reference-only, active student) is decided inside the transaction.
       const { data, error } = await db.rpc("library_issue_v1", {
@@ -215,10 +204,11 @@ export function createLibraryService(db: SupabaseClient) {
         if (e.status === 409 && error.code === "P0409") throw new ApiError(409, "loan_not_eligible", error.message ?? undefined);
         throw e;
       }
+      await companion(actor, ipHash, "library.loan.issue", "library_loans", (data as { id?: string } | null)?.id);
       return data;
     },
 
-    async returnLoan(actor: CampusOpsActor, loanId: string, input: unknown) {
+    async returnLoan(actor: CampusOpsActor, loanId: string, input: unknown, ipHash?: string) {
       const parsed = returnLoanSchema.parse(input ?? {});
       const { data, error } = await db.rpc("library_return_v1", {
         p_tenant_id: actor.tenantId,
@@ -238,17 +228,18 @@ export function createLibraryService(db: SupabaseClient) {
         if (error.code === "P0409") throw new ApiError(409, "invalid_transition", error.message ?? undefined);
         throw e;
       }
+      await companion(actor, ipHash, "library.loan.return", "library_loans", loanId);
       return data;
     },
 
-    async waiveFine(actor: CampusOpsActor, loanId: string, input: unknown, _ipHash?: string) {
-      void _ipHash;
+    async waiveFine(actor: CampusOpsActor, loanId: string, input: unknown, ipHash?: string) {
       const parsed = waiveFineSchema.parse(input);
       const { data, error } = await db.rpc("library_fine_waive_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_loan_id: loanId, p_reason: parsed.fine_waiver_reason });
       if (error) {
         if (error.code === "P0409") throw new ApiError(409, "invalid_transition", error.message ?? undefined);
         throw mapLibraryRpcError(error);
       }
+      await companion(actor, ipHash, "library.fine.waive", "library_loans", loanId);
       return data;
     },
 
@@ -285,8 +276,7 @@ export function createLibraryService(db: SupabaseClient) {
       return data ?? [];
     },
 
-    async createReservation(actor: CampusOpsActor, input: unknown, _ipHash?: string) {
-      void _ipHash;
+    async createReservation(actor: CampusOpsActor, input: unknown, ipHash?: string) {
       const parsed = createReservationSchema.parse(input);
       const { data, error } = await db.rpc("library_reservation_create_v1", {
         p_tenant_id: actor.tenantId,
@@ -303,17 +293,18 @@ export function createLibraryService(db: SupabaseClient) {
         if (error.code === "23503") throw new ApiError(422, "invalid_reference");
         throw mapLibraryRpcError(error);
       }
+      await companion(actor, ipHash, "library.reservation.create", "library_reservations", (data as { id?: string } | null)?.id);
       return data;
     },
 
-    async cancelReservation(actor: CampusOpsActor, reservationId: string, _ipHash?: string) {
-      void _ipHash;
+    async cancelReservation(actor: CampusOpsActor, reservationId: string, ipHash?: string) {
       const { data, error } = await db.rpc("library_reservation_cancel_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_reservation_id: reservationId });
       if (error) {
         // a reservation that is not yours looks exactly like one that does not exist
         if (error.code === "42501" || error.code === "P0409") throw new ApiError(404, "not_found");
         throw mapLibraryRpcError(error);
       }
+      await companion(actor, ipHash, "library.reservation.cancel", "library_reservations", reservationId);
       return data;
     },
   };

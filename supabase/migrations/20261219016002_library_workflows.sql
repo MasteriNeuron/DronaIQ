@@ -1,5 +1,5 @@
 -- Module 16 workflows: fine waiver and disputes, Module 11 fee collection hand-off, digital licences, Module 17 acquisition receipts, Module 25 no-dues.
--- Lock order is the one documented in 20261219000048: book -> borrower -> reservation -> copy -> loan -> dispute/collection/acquisition rows.
+-- Lock order is the one documented in 20261219016001: book -> borrower -> reservation -> copy -> loan -> dispute/collection/acquisition rows.
 
 -- ---------------------------------------------------------------------------
 -- Fine waiver (writes the fine history; replaces the service's direct table update)

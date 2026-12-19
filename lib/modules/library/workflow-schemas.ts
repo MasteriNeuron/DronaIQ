@@ -24,7 +24,8 @@ export const purgeLoanSchema = z.object({ reason: text(5, 300) }).strict();
 export const waiveFineSchema2 = z.object({ fine_waiver_reason: text(3, 400) });
 export const disputeOpenSchema = z.object({ reason: text(3, 1000) }).strict();
 export const disputeResolveSchema = z.object({ accept: z.boolean(), note: text(1, 500) }).strict();
-export const collectionCompleteSchema = z.object({ fee_request_id: z.string().uuid() }).strict();
+export const collectionCompleteSchema = z.object({ fee_request_id: z.string().uuid(), claim_token: z.string().uuid() }).strict();
+export const collectionSettleSchema = z.object({ fee_request_id: z.string().uuid() }).strict();
 
 export const digitalLicenseSaveSchema = z.object({
   license_reference: text(1, 120), starts_on: dateYmd, ends_on: dateYmd.nullable().optional(),

@@ -2,10 +2,10 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
-import type { CampusOpsActor } from "@/lib/modules/campus-ops/shared";
+import { writeCampusAuditLog, type CampusOpsActor } from "@/lib/modules/campus-ops/shared";
 import { mapLibraryRpcError } from "./errors";
 import {
-  acquisitionReceiveSchema, acquisitionRequestSchema, adapterSetSchema, collectionCompleteSchema, copyAddSchema, copyStatusSchema, digitalLicenseSaveSchema,
+  acquisitionReceiveSchema, acquisitionRequestSchema, adapterSetSchema, collectionCompleteSchema, collectionSettleSchema, copyAddSchema, copyStatusSchema, digitalLicenseSaveSchema,
   disputeOpenSchema, disputeResolveSchema, policyPatchSchema, purgeLoanSchema, stocktakeSchema, waiveFineSchema2,
 } from "./workflow-schemas";
 
@@ -13,12 +13,41 @@ import {
  * Library workflows beyond basic circulation. Every method validates its input, then calls one database function; the function
  * re-checks the caller's role, tenant and borrower scope and applies the change in a single transaction.
  */
-export function createLibraryWorkflows(db: SupabaseClient) {
+/** Functions that only read; every other function writes and gets a companion audit row that carries the caller's IP hash. */
+const READ_ONLY_RPCS = new Set(["library_policy_get_v1", "library_no_dues_v1", "library_my_borrowers_v1", "library_search_v1"]);
+
+/** Seconds a signed digital-resource link stays valid. */
+export const DIGITAL_LINK_TTL_SECONDS = 120;
+
+export interface LibraryWorkflowOptions {
+  /** SHA-256 of the caller's IP. The library functions cannot see the request, and dpdp_audit_logs is append-only, so the IP hash is recorded in a companion audit row. */
+  ipHash?: string;
+  /** Creates a short-lived signed URL for a private storage object. Defaults to Supabase Storage using LIBRARY_STORAGE_BUCKET; returns null when no storage is configured. */
+  signUrl?: (storageKey: string, ttlSeconds: number) => Promise<string | null>;
+}
+
+export function createLibraryWorkflows(db: SupabaseClient, opts: LibraryWorkflowOptions = {}) {
   async function rpc<T = Record<string, unknown>>(fn: string, args: Record<string, unknown>): Promise<T> {
     const { data, error } = await db.rpc(fn, args);
     if (error) throw mapLibraryRpcError(error);
+    if (opts.ipHash && !READ_ONLY_RPCS.has(fn) && typeof args.p_tenant_id === "string") await companionAudit(fn, args);
     return data as T;
   }
+  /** The change is already committed, so a failure to write the companion row is logged and not reported as a failed change. */
+  async function companionAudit(fn: string, args: Record<string, unknown>) {
+    try {
+      await writeCampusAuditLog(db, {
+        tenantId: args.p_tenant_id as string, actorUserId: (args.p_actor_id as string | undefined) ?? "00000000-0000-0000-0000-000000000000", actorRole: "library",
+        action: `library.rpc.${fn.replace(/^library_/, "").replace(/_v1$/, "")}`, resourceType: "library", ipHash: opts.ipHash, metadata: { rpc: fn, companion: true },
+      });
+    } catch { console.error("library companion audit row was not written", fn); }
+  }
+  const defaultSign = async (key: string, ttl: number): Promise<string | null> => {
+    const bucket = process.env.LIBRARY_STORAGE_BUCKET;
+    if (!bucket) return null;
+    const { data, error } = await db.storage.from(bucket).createSignedUrl(key, ttl);
+    return error || !data?.signedUrl ? null : data.signedUrl;
+  };
   const A = (a: CampusOpsActor, extra: Record<string, unknown> = {}) => ({ p_tenant_id: a.tenantId, p_actor_id: a.userId, ...extra });
   const rows = async <T,>(q: PromiseLike<{ data: T[] | null; error: { code?: string; message?: string } | null }>): Promise<T[]> => {
     const { data, error } = await q; if (error) throw new ApiError(500, "server_error"); return data ?? [];
@@ -70,8 +99,11 @@ export function createLibraryWorkflows(db: SupabaseClient) {
     },
     requestCollection: (a: CampusOpsActor, loanId: string, idempotencyKey?: string) => rpc("library_fine_collection_request_v1", A(a, { p_loan_id: loanId, p_idempotency_key: idempotencyKey ?? `loan-fine-${loanId}` })),
     claimCollection: (a: CampusOpsActor) => rpc("library_fine_collection_claim_v1", A(a)),
-    completeCollection: (a: CampusOpsActor, collectionId: string, input: unknown) => rpc("library_fine_collection_complete_v1", A(a, { p_collection_id: collectionId, p_fee_request_id: collectionCompleteSchema.parse(input).fee_request_id })),
-    settleCollection: (a: CampusOpsActor, input: unknown) => rpc("library_fine_collection_settle_v1", A(a, { p_fee_request_id: collectionCompleteSchema.parse(input).fee_request_id })),
+    completeCollection: (a: CampusOpsActor, collectionId: string, input: unknown) => {
+      const p = collectionCompleteSchema.parse(input);
+      return rpc("library_fine_collection_complete_v1", A(a, { p_collection_id: collectionId, p_claim_token: p.claim_token, p_fee_request_id: p.fee_request_id }));
+    },
+    settleCollection: (a: CampusOpsActor, input: unknown) => rpc("library_fine_collection_settle_v1", A(a, { p_fee_request_id: collectionSettleSchema.parse(input).fee_request_id })),
 
     // digital resources -----------------------------------------------------
     saveLicense: (a: CampusOpsActor, bookId: string, input: unknown) => {
@@ -80,7 +112,18 @@ export function createLibraryWorkflows(db: SupabaseClient) {
     },
     setLicenseActive: (a: CampusOpsActor, licenseId: string, active: boolean) => rpc("library_digital_license_set_active_v1", A(a, { p_license_id: licenseId, p_active: active })),
     listLicenses: (a: CampusOpsActor, bookId: string) => rows(db.from("library_digital_licenses").select("*").eq("tenant_id", a.tenantId).eq("book_id", bookId).order("created_at")),
-    accessDigital: (a: CampusOpsActor, bookId: string) => rpc("library_digital_access_v1", A(a, { p_book_id: bookId })),
+    /**
+     * Checks the licence, borrower and daily limit in the database, then returns a short-lived signed URL. The raw storage key is never returned.
+     * When private storage or signing is not configured the call fails closed (503) and, because the database also checks the storage adapter first, no access is counted.
+     */
+    accessDigital: async (a: CampusOpsActor, bookId: string) => {
+      const r = await rpc<{ book_id: string; license_id: string; storage_key: string | null }>("library_digital_access_v1", A(a, { p_book_id: bookId }));
+      if (!r.storage_key) throw new ApiError(503, "dependency_unavailable", "The digital resource is not available");
+      let url: string | null = null;
+      try { url = await (opts.signUrl ?? defaultSign)(r.storage_key, DIGITAL_LINK_TTL_SECONDS); } catch { url = null; }
+      if (!url) throw new ApiError(503, "dependency_unavailable", "Digital resource storage is not available");
+      return { book_id: r.book_id, license_id: r.license_id, url, expires_in: DIGITAL_LINK_TTL_SECONDS };
+    },
 
     // acquisition (Module 17) ----------------------------------------------
     requestAcquisition: (a: CampusOpsActor, input: unknown) => {

@@ -111,6 +111,7 @@ describe.skipIf(!pgEnabled)("Module 16 concurrency (real PostgreSQL, separate co
     const b = await admin.book({ copies: 0, category: "digital" });
     await admin.one(`update public.library_books set digital_storage_key = 'tenant-a/e.pdf' where id = $1`, [b]);
     await admin.call("library_digital_license_save_v1", admin.A(U.admin, { p_book_id: b, p_license_reference: "LIC-RACE", p_starts_on: dayIn(-1), p_ends_on: null, p_max_accesses: 3, p_borrower_types: "{student}" }));
+    await admin.setAdapter("storage", "available");
     const rs = await settle(fs.map((x) => x.call("library_digital_access_v1", x.A(U.student1, { p_book_id: b }))));
     expect(ok(rs), JSON.stringify(rsInfo(rs))).toBe(3); expect(codes(rs).every((c) => c === "P0409")).toBe(true);
     expect((await admin.one(`select count(*)::int n from public.library_digital_access_logs where book_id = $1`, [b])).n).toBe(3);
@@ -121,7 +122,7 @@ describe.skipIf(!pgEnabled)("Module 16 concurrency (real PostgreSQL, separate co
     const ven = (await admin.one(`insert into public.vendors (tenant_id, vendor_code, name) values ($1, 'VR', 'Synthetic Vendor') returning id`, [TA])).id;
     const ind = (await admin.one(`insert into public.purchase_indents (tenant_id, financial_year_id, indent_no, department_name, purpose, estimated_total_paise, status, requested_by, approved_by) values ($1,$2,'IND-R','Library','Books',1000,'approved',$3,$4) returning id`, [TA, fy, U.admin, U.principal])).id;
     const il = (await admin.one(`insert into public.purchase_indent_lines (tenant_id, indent_id, line_no, item_name, item_code, quantity, estimated_unit_price_paise, line_total_paise) values ($1,$2,1,'Book','BK-R',10,100,1000) returning id`, [TA, ind])).id;
-    const po = (await admin.one(`insert into public.purchase_orders (tenant_id, financial_year_id, po_no, indent_id, vendor_id, subtotal_paise, total_paise, created_by) values ($1,$2,'PO-R',$3,$4,1000,1000,$5) returning id`, [TA, fy, ind, ven, U.admin])).id;
+    const po = (await admin.one(`insert into public.purchase_orders (tenant_id, financial_year_id, po_no, indent_id, vendor_id, subtotal_paise, total_paise, created_by, status, approved_by, approved_at) values ($1,$2,'PO-R',$3,$4,1000,1000,$5,'approved',$6,now()) returning id`, [TA, fy, ind, ven, U.admin, U.principal])).id;
     const pol = (await admin.one(`insert into public.purchase_order_lines (tenant_id, po_id, line_no, item_name, item_code, ordered_qty, unit_price_paise, line_total_paise) values ($1,$2,1,'Book','BK-R',10,100,1000) returning id`, [TA, po])).id;
     const grn = (await admin.one(`insert into public.goods_receipt_notes (tenant_id, grn_no, po_id, received_on, received_by) values ($1,'GRN-R',$2,current_date,$3) returning id`, [TA, po, U.admin])).id;
     const b = await admin.book({ copies: 0 });
@@ -166,7 +167,7 @@ describe.skipIf(!pgEnabled)("Module 16 concurrency (real PostgreSQL, separate co
     await admin.one(`update public.library_loans set issued_on = current_date - 20, due_on = current_date - 10 where id = $1`, [l2.id]); await admin.ret(l2.id);
     const c = await settle(fs.map((x) => x.call("library_fine_collection_request_v1", x.A(U.accountant, { p_loan_id: l2.id, p_idempotency_key: admin.key("col") }))));
     expect(ok(c), JSON.stringify(rsInfo(c))).toBe(N);
-    expect((await admin.one(`select count(*)::int n from public.library_fine_collections where loan_id = $1 and status in ('queued','requested')`, [l2.id])).n).toBe(1);
+    expect((await admin.one(`select count(*)::int n from public.library_fine_collections where loan_id = $1 and status in ('queued','claimed','requested')`, [l2.id])).n).toBe(1);
   });
 
   it("the per-borrower loan limit holds when one student is issued books from different connections", async () => {
@@ -177,5 +178,51 @@ describe.skipIf(!pgEnabled)("Module 16 concurrency (real PostgreSQL, separate co
       expect(ok(rs), JSON.stringify(rsInfo(rs))).toBe(2);
       expect((await admin.one(`select count(*)::int n from public.library_loans where student_id = $1 and status = 'issued'`, [kid(8)])).n).toBe(2);
     } finally { await admin.call("library_policy_update_v1", admin.A(U.principal, { p_patch: { student_max_active_loans: 20 } })); }
+  });
+
+  /** a fine, a queued collection and the adapter switched on */
+  async function queuedCollection(student: string) {
+    const b = await admin.book({ copies: 1 }); const l = await admin.issue(b, { student });
+    await admin.one(`update public.library_loans set issued_on = current_date - 20, due_on = current_date - 10 where id = $1`, [l.id]); await admin.ret(l.id);
+    const c = await admin.call("library_fine_collection_request_v1", admin.A(U.accountant, { p_loan_id: l.id, p_idempotency_key: admin.key("col") }));
+    return { loanId: l.id as string, c };
+  }
+  const fee = async (student: string, ref: string, amount = 5000) => (await admin.one(`insert into public.fee_collect_requests (tenant_id, student_id, reference, amount_paise, payable_paise, status, expires_at) values ($1,$2,$3,$4,$4,'open', now() + interval '1 day') returning id`, [TA, student, ref, amount])).id as string;
+
+  it("fee handoff: ten simultaneous claims over four queued collections hand out each exactly once", async () => {
+    await admin.setAdapter("fee_collection", "available");
+    await admin.one(`update public.library_fine_collections set status = 'cancelled' where status in ('queued','claimed')`);
+    const made = []; for (let i = 0; i < 4; i++) made.push(await queuedCollection(kid(i)));
+    const rs = await settle(fs.map((x) => x.call("library_fine_collection_claim_v1", x.A(U.accountant))));
+    expect(ok(rs), JSON.stringify(rsInfo(rs))).toBe(N);
+    const items = rs.flatMap((r) => (r.status === "fulfilled" && (r.value as { item: { collection_id: string } | null }).item ? [(r.value as { item: { collection_id: string } }).item.collection_id] : []));
+    expect(items.length).toBe(4); expect(new Set(items).size).toBe(4);
+    expect(new Set(items)).toEqual(new Set(made.map((m) => m.c.id)));
+    expect((await admin.one(`select count(*)::int n from public.library_fine_collections where id = any($1) and status = 'claimed' and claim_token is not null`, [made.map((m) => m.c.id)])).n).toBe(4);
+  });
+
+  it("fee handoff: simultaneous completions of one claim with the right request produce one link; unrelated requests are refused", async () => {
+    const { c } = await queuedCollection(kid(5));
+    const item = (await admin.call("library_fine_collection_claim_v1", admin.A(U.accountant))).item;
+    expect(item.collection_id).toBe(c.id);
+    const good = await fee(kid(5), c.correlation_ref); const other = await fee(kid(5), "LIBX-OTHER-" + Date.now());
+    const rs = await settle(fs.map((x, i) => x.call("library_fine_collection_complete_v1", x.A(U.accountant, { p_collection_id: c.id, p_claim_token: item.claim_token, p_fee_request_id: i % 3 === 0 ? other : good }))));
+    const wins = rs.filter((r) => r.status === "fulfilled" && (r.value as { fee_request_id: string }).fee_request_id === good).length;
+    expect(wins, JSON.stringify(rsInfo(rs))).toBe(rs.filter((_, i) => i % 3 !== 0).length);     // every attempt with the exact request succeeds (replays included)
+    expect(codes(rs).every((c2) => c2 === "P0409")).toBe(true);                                    // every attempt with the unrelated request is refused
+    expect((await admin.one(`select status, fee_request_id from public.library_fine_collections where id = $1`, [c.id]))).toMatchObject({ status: "requested", fee_request_id: good });
+  });
+
+  it("fee handoff: a dispute racing a claim - a disputed fine is never left claimed or requested", async () => {
+    for (let round = 0; round < 6; round++) {
+      await admin.one(`update public.library_fine_collections set status = 'cancelled' where status in ('queued','claimed')`);
+      const { loanId, c } = await queuedCollection(kid(6));
+      const rs = await settle([fs[0]!.call("library_fine_collection_claim_v1", fs[0]!.A(U.accountant)), fs[1]!.call("library_fine_dispute_open_v1", fs[1]!.A(U.admin, { p_loan_id: loanId, p_reason: "disputed " + round }))]);
+      expect(codes(rs).filter((x) => x !== "P0409"), JSON.stringify(rsInfo(rs))).toEqual([]);
+      const row = await admin.one(`select status from public.library_fine_collections where id = $1`, [c.id]);
+      expect(row.status, "a fine with a pending dispute must not stay claimable or claimed").toBe("cancelled");
+      await admin.one(`update public.library_fine_disputes set status = 'superseded', resolved_by = $2, resolved_at = now() where loan_id = $1 and status = 'pending'`, [loanId, U.principal]);
+      await admin.one(`update public.library_loans set fine_status = 'waived', fine_waived_by = $2, fine_waived_at = now(), fine_waiver_reason = 'test cleanup' where id = $1`, [loanId, U.principal]).catch(() => undefined);
+    }
   });
 });

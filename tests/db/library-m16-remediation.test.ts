@@ -3,7 +3,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { applyMigration, as, createDb, migrationFiles } from "./harness";
 import { GUARDIAN_DOUBLE, S, STAFF_T, TA, TB, U, dayIn, lib, seedLib, type Exec, type Row } from "./lib-fixture";
 
-const M48 = "20261219000048_library_management_completion.sql";
+const M48 = "20261219016001_library_management_completion.sql";
 const exec = (db: PGlite): Exec => ({ q: async <T,>(sql: string, p: unknown[] = []) => (await db.query(sql, p)).rows as T[] });
 const code = async (p: Promise<unknown>) => { try { await p; } catch (e) { return (e as { code?: string }).code ?? String(e); } throw new Error("expected an error"); };
 
@@ -15,7 +15,7 @@ describe("Module 16 remediation (PGlite)", () => {
     it("applies after the composite-key fix and adds the four parent keys", async () => {
       const rows = await db.query(`select conname from pg_constraint where conname in ('purchase_indent_lines_tenant_id_id','goods_receipt_lines_tenant_id_id','library_acquisition_requests_tenant_id_id','library_acquisition_items_tenant_id_id') order by 1`);
       expect(rows.rows).toHaveLength(4);
-      expect(migrationFiles().filter((n) => n.startsWith("2026121900004"))).toEqual([M48, "20261219000049_library_workflows.sql"]);
+      expect(migrationFiles().filter((n) => n.startsWith("20261219016"))).toEqual([M48, "20261219016002_library_workflows.sql", "20261219016003_library_final_remediation.sql"]);
     });
     it("has forced RLS on every new table and no direct write grants for app roles", async () => {
       const t = await db.query(`select relname, relrowsecurity, relforcerowsecurity from pg_class where relnamespace = 'public'::regnamespace and relname like 'library\\_%' and relkind = 'r'`);
@@ -31,6 +31,7 @@ describe("Module 16 remediation (PGlite)", () => {
         from pg_proc p join pg_namespace n on n.oid = p.pronamespace where (n.nspname = 'public' and (p.proname like 'library\\_%' or p.proname in ('issue_library_book','return_library_book'))) or (n.nspname = 'private' and p.proname like 'library\\_%')`);
       expect(r.rows.length).toBeGreaterThanOrEqual(40);
       for (const p of r.rows as Row[]) {
+        if (p.proname === "library_guardian_rls") { expect([p.a, p.u, p.pu]).toEqual([false, true, false]); expect(p.prosecdef).toBe(true); continue; }   // the one RLS predicate that authenticated must be able to call
         expect([p.proname, p.a, p.u, p.pu]).toEqual([p.proname, false, false, false]);
         if (p.prosecdef) expect(JSON.stringify(p.proconfig)).toContain("search_path=");
       }
@@ -363,29 +364,77 @@ describe("Module 16 remediation (PGlite)", () => {
       expect((await f.call("library_fine_waive_v1", f.A(U.principal, { p_loan_id: loanId, p_reason: "Hardship case" }))).replayed).toBe(true);
       expect((await f.one(`select count(*)::int n from public.library_fine_history where loan_id = $1 and action = 'fine.waived'`, [loanId])).n).toBe(1);
     });
-    it("collection: queue -> claim (fails closed without the adapter) -> complete against a matching fee request -> settle", async () => {
+    it("collection: queue -> claim (fails closed without the adapter) -> complete against the exact fee request -> settle", async () => {
       const { loanId } = await fined(S.s4);
       const k = f.key("col");
       const c = await f.call("library_fine_collection_request_v1", f.A(U.accountant, { p_loan_id: loanId, p_idempotency_key: k }));
       expect(c).toMatchObject({ status: "queued", amount_paise: 5000, replayed: false });
+      expect(c.correlation_ref).toMatch(/^LB[0-9A-F]{14}$/); expect(c.claim_token).toBeUndefined();
       expect((await f.call("library_fine_collection_request_v1", f.A(U.accountant, { p_loan_id: loanId, p_idempotency_key: f.key("col") }))).id).toBe(c.id);
       expect(await f.call("library_fine_collection_claim_v1", f.A(U.accountant))).toEqual({ adapter: "unavailable", item: null });
-      expect(await code(f.call("library_fine_collection_complete_v1", f.A(U.accountant, { p_collection_id: c.id, p_fee_request_id: "00000000-0000-4000-8000-0000000000ff" })))).toBe("P0503");
+      const zero = "00000000-0000-4000-8000-0000000000ff";
+      expect(await code(f.call("library_fine_collection_complete_v1", f.A(U.accountant, { p_collection_id: c.id, p_claim_token: zero, p_fee_request_id: zero })))).toBe("P0503");
       await f.setAdapter("fee_collection", "available");
-      expect((await f.call("library_fine_collection_claim_v1", f.A(U.accountant))).item).toMatchObject({ collection_id: c.id, amount_paise: 5000 });
-      // fee request that does not match (wrong amount / wrong student) is refused
+      const claim = (await f.call("library_fine_collection_claim_v1", f.A(U.accountant))).item;
+      expect(claim).toMatchObject({ collection_id: c.id, amount_paise: 5000, correlation_ref: c.correlation_ref }); const tok = claim.claim_token as string; expect(tok).toBeTruthy();
+      // the item is leased: a second claim does not hand it out again
+      expect((await f.call("library_fine_collection_claim_v1", f.A(U.accountant))).item).toBeNull();
       const mkFee = async (student: string, amount: number, ref: string) => (await f.one(`insert into public.fee_collect_requests (tenant_id, student_id, reference, amount_paise, payable_paise, status, expires_at) values ($1,$2,$3,$4,$4,'open', now() + interval '7 days') returning id`, [TA, student, ref, amount])).id as string;
-      const wrongAmt = await mkFee(S.s4, 100, "LIBX-1"); const wrongKid = await mkFee(S.s5, 5000, "LIBX-2"); const good = await mkFee(S.s4, 5000, "LIBX-3");
-      expect(await code(f.call("library_fine_collection_complete_v1", f.A(U.accountant, { p_collection_id: c.id, p_fee_request_id: wrongAmt })))).toBe("P0409");
-      expect(await code(f.call("library_fine_collection_complete_v1", f.A(U.accountant, { p_collection_id: c.id, p_fee_request_id: wrongKid })))).toBe("P0409");
-      expect(await f.call("library_fine_collection_complete_v1", f.A(U.accountant, { p_collection_id: c.id, p_fee_request_id: good }))).toMatchObject({ status: "requested" });
-      expect((await f.call("library_fine_collection_complete_v1", f.A(U.accountant, { p_collection_id: c.id, p_fee_request_id: good }))).replayed).toBe(true);
-      // a fine with an open fee request cannot be waived, and settle needs the fee request to be paid
+      const complete = (fee: string, token = tok) => f.call("library_fine_collection_complete_v1", f.A(U.accountant, { p_collection_id: c.id, p_claim_token: token, p_fee_request_id: fee }));
+      const unrelated = await mkFee(S.s4, 5000, "LIBX-UNRELATED");                       // same student and amount, but not the correlation reference
+      expect(await code(complete(unrelated))).toBe("P0409");
+      const fee = await mkFee(S.s4, 100, c.correlation_ref);
+      expect(await code(complete(fee))).toBe("P0409");                                    // wrong amount
+      await db.query(`update public.fee_collect_requests set amount_paise = 5000, payable_paise = 5000, student_id = $2 where id = $1`, [fee, S.s5]);
+      expect(await code(complete(fee))).toBe("P0409");                                    // wrong student
+      await db.query(`update public.fee_collect_requests set student_id = $2, status = 'paid' where id = $1`, [fee, S.s4]);
+      expect(await code(complete(fee))).toBe("P0409");                                    // already paid
+      await db.query(`update public.fee_collect_requests set status = 'cancelled' where id = $1`, [fee]);
+      expect(await code(complete(fee))).toBe("P0409");                                    // cancelled
+      await db.query(`update public.fee_collect_requests set status = 'open' where id = $1`, [fee]);
+      expect(await code(complete(fee, "00000000-0000-4000-8000-00000000aaaa"))).toBe("P0409");   // wrong claim token
+      expect(await complete(fee)).toMatchObject({ status: "requested", fee_request_id: fee });
+      expect((await complete(fee)).replayed).toBe(true);
+      expect(await code(complete(unrelated))).toBe("P0409");                              // already linked to a different request
+      // a fine with an open fee request cannot be waived, and settle needs the fee request to be in a final state
       expect(await code(f.call("library_fine_waive_v1", f.A(U.principal, { p_loan_id: loanId, p_reason: "late change" })))).toBe("P0409");
-      expect(await code(f.call("library_fine_collection_settle_v1", f.A(U.accountant, { p_fee_request_id: good })))).toBe("P0409");
-      await db.query(`update public.fee_collect_requests set status = 'paid' where id = $1`, [good]);
-      expect(await f.call("library_fine_collection_settle_v1", f.A(U.accountant, { p_fee_request_id: good }))).toMatchObject({ status: "paid" });
+      expect(await code(f.call("library_fine_collection_settle_v1", f.A(U.accountant, { p_fee_request_id: fee })))).toBe("P0409");
+      await db.query(`update public.fee_collect_requests set status = 'paid' where id = $1`, [fee]);
+      expect(await f.call("library_fine_collection_settle_v1", f.A(U.accountant, { p_fee_request_id: fee }))).toMatchObject({ status: "paid" });
       expect((await f.one(`select fine_status from public.library_loans where id = $1`, [loanId])).fine_status).toBe("paid");
+      await f.setAdapter("fee_collection", "unavailable");
+    });
+    it("a disputed fine is held, never claimed, and a cancelled or expired fee request releases the collection for a new request", async () => {
+      await f.setAdapter("fee_collection", "available");
+      const { loanId } = await fined(S.s4);
+      const c = await f.call("library_fine_collection_request_v1", f.A(U.accountant, { p_loan_id: loanId, p_idempotency_key: "loan-fine-fixed" }));
+      await f.call("library_fine_dispute_open_v1", f.A(U.admin, { p_loan_id: loanId, p_reason: "office query" }));
+      expect((await f.one(`select status from public.library_fine_collections where id = $1`, [c.id])).status).toBe("cancelled");   // held for the dispute
+      expect(await code(f.call("library_fine_collection_request_v1", f.A(U.accountant, { p_loan_id: loanId, p_idempotency_key: "loan-fine-fixed" })))).toBe("P0409");
+      expect((await f.call("library_fine_collection_claim_v1", f.A(U.accountant))).item).toBeNull();
+      const d = (await f.one(`select id from public.library_fine_disputes where loan_id = $1 and status = 'pending'`, [loanId])).id;
+      await f.call("library_fine_dispute_resolve_v1", f.A(U.principal, { p_dispute_id: d, p_accept: false, p_note: "fine stands" }));
+      const again = await f.call("library_fine_collection_request_v1", f.A(U.accountant, { p_loan_id: loanId, p_idempotency_key: "loan-fine-fixed" }));   // same key is usable again after a cancel
+      expect(again.id).not.toBe(c.id);
+      const item = (await f.call("library_fine_collection_claim_v1", f.A(U.accountant))).item;
+      const fee = (await f.one(`insert into public.fee_collect_requests (tenant_id, student_id, reference, amount_paise, payable_paise, status, expires_at) values ($1,$2,$3,5000,5000,'open', now() + interval '1 day') returning id`, [TA, S.s4, item.correlation_ref])).id;
+      await f.call("library_fine_collection_complete_v1", f.A(U.accountant, { p_collection_id: again.id, p_claim_token: item.claim_token, p_fee_request_id: fee }));
+      await db.query(`update public.fee_collect_requests set status = 'expired' where id = $1`, [fee]);
+      expect(await f.call("library_fine_collection_settle_v1", f.A(U.accountant, { p_fee_request_id: fee }))).toMatchObject({ status: "cancelled" });
+      expect((await f.one(`select fine_status from public.library_loans where id = $1`, [loanId])).fine_status).toBe("pending");
+      await f.setAdapter("fee_collection", "unavailable");
+    });
+    it("an expired lease can be taken over and the previous claim token stops working", async () => {
+      await f.setAdapter("fee_collection", "available");
+      const { loanId } = await fined(S.s3);
+      const c = await f.call("library_fine_collection_request_v1", f.A(U.accountant, { p_loan_id: loanId, p_idempotency_key: f.key("lease") }));
+      const first = (await f.call("library_fine_collection_claim_v1", f.A(U.accountant))).item;
+      await db.query(`update public.library_fine_collections set lease_expires_at = now() - interval '1 minute' where id = $1`, [c.id]);
+      const second = (await f.call("library_fine_collection_claim_v1", f.A(U.principal))).item;
+      expect(second.collection_id).toBe(c.id); expect(second.claim_token).not.toBe(first.claim_token);
+      const fee = (await f.one(`insert into public.fee_collect_requests (tenant_id, student_id, reference, amount_paise, payable_paise, status, expires_at) values ($1,$2,$3,5000,5000,'open', now() + interval '1 day') returning id`, [TA, S.s3, c.correlation_ref])).id;
+      expect(await code(f.call("library_fine_collection_complete_v1", f.A(U.accountant, { p_collection_id: c.id, p_claim_token: first.claim_token, p_fee_request_id: fee })))).toBe("P0409");
+      expect(await f.call("library_fine_collection_complete_v1", f.A(U.principal, { p_collection_id: c.id, p_claim_token: second.claim_token, p_fee_request_id: fee }))).toMatchObject({ status: "requested" });
       await f.setAdapter("fee_collection", "unavailable");
     });
     it("staff fines cannot be sent to student fee collection and fines under dispute are not collectable", async () => {
@@ -408,7 +457,10 @@ describe("Module 16 remediation (PGlite)", () => {
       expect(await code(save({ p_borrower_types: "{parent}" }))).toBe("22023");
       expect(await code(f.call("library_digital_license_save_v1", f.A(U.teacher, { p_book_id: b, p_license_reference: "x", p_starts_on: dayIn(0), p_ends_on: null, p_max_accesses: 1, p_borrower_types: "{student}" })))).toBe("42501");
       const open = (u: string) => f.call("library_digital_access_v1", f.A(u, { p_book_id: b }));
-      expect(await open(U.student1)).toMatchObject({ license_id: lic.id, storage_key: "tenant-a/ebooks/synthetic.pdf", storage_adapter: "unavailable" });
+      expect(await code(open(U.student1))).toBe("P0503");                // private storage not available: refused before anything is counted or logged
+      expect((await f.one(`select count(*)::int n from public.library_digital_access_logs where license_id = $1`, [lic.id])).n).toBe(0);
+      await f.setAdapter("storage", "available");
+      expect(await open(U.student1)).toMatchObject({ license_id: lic.id, storage_key: "tenant-a/ebooks/synthetic.pdf", storage_adapter: "available" });
       await open(U.student1);
       expect(await code(open(U.student1))).toBe("P0409");            // daily limit
       await open(U.student2);                                        // another user is independent
@@ -417,6 +469,7 @@ describe("Module 16 remediation (PGlite)", () => {
       expect((await f.one(`select count(*)::int n from public.library_digital_access_logs where license_id = $1`, [lic.id])).n).toBe(3);
       await f.call("library_digital_license_set_active_v1", f.A(U.admin, { p_license_id: lic.id, p_active: false }));
       expect(await code(open(U.student2))).toBe("P0409");
+      await f.setAdapter("storage", "unavailable");
     });
     it("licences are only for digital books and access logs are append-only", async () => {
       const phys = await f.book({ copies: 1 });
@@ -431,7 +484,7 @@ describe("Module 16 remediation (PGlite)", () => {
       const ven = (await f.one(`insert into public.vendors (tenant_id, vendor_code, name) values ($1, $2, 'Synthetic Vendor') returning id`, [TA, f.key("V")])).id;
       const ind = (await f.one(`insert into public.purchase_indents (tenant_id, financial_year_id, indent_no, department_name, purpose, estimated_total_paise, status, requested_by, approved_by) values ($1,$2,$3,'Library','Books',100000,$4,$5,$6) returning id`, [TA, fy, f.key("IND"), status, U.admin, status === "approved" ? U.principal : null])).id;
       const line = (await f.one(`insert into public.purchase_indent_lines (tenant_id, indent_id, line_no, item_name, item_code, quantity, estimated_unit_price_paise, line_total_paise) values ($1,$2,1,'Book','BK-1',$3,100,$4) returning id`, [TA, ind, qty, qty * 100])).id;
-      const po = (await f.one(`insert into public.purchase_orders (tenant_id, financial_year_id, po_no, indent_id, vendor_id, subtotal_paise, total_paise, created_by) values ($1,$2,$3,$4,$5,1000,1000,$6) returning id`, [TA, fy, f.key("PO"), ind, ven, U.admin])).id;
+      const po = (await f.one(`insert into public.purchase_orders (tenant_id, financial_year_id, po_no, indent_id, vendor_id, subtotal_paise, total_paise, created_by, status, approved_by, approved_at) values ($1,$2,$3,$4,$5,1000,1000,$6,'approved',$7,now()) returning id`, [TA, fy, f.key("PO"), ind, ven, U.admin, U.principal])).id;
       const pol = (await f.one(`insert into public.purchase_order_lines (tenant_id, po_id, line_no, item_name, item_code, ordered_qty, unit_price_paise, line_total_paise) values ($1,$2,1,'Book','BK-1',$3,100,1000) returning id`, [TA, po, qty])).id;
       const grn = (await f.one(`insert into public.goods_receipt_notes (tenant_id, grn_no, po_id, received_on, received_by) values ($1,$2,$3,current_date,$4) returning id`, [TA, f.key("GRN"), po, U.admin])).id;
       const gl = async (accepted: number, rejected = 0, poLine = pol) => (await f.one(`insert into public.goods_receipt_lines (tenant_id, grn_id, po_line_id, received_qty, accepted_qty, rejected_qty, rejection_reason) values ($1,$2,$3,$4,$5,$6,$7) returning id`, [TA, grn, poLine, accepted + rejected, accepted, rejected, rejected ? "damaged" : null])).id as string;
@@ -468,6 +521,12 @@ describe("Module 16 remediation (PGlite)", () => {
       const foreign = await p2.gl(2);
       expect(await code(f.call("library_acquisition_receive_v1", f.A(U.admin, { p_item_id: item.id, p_grn_line_id: foreign, p_copies: 1 })))).toBe("P0409");
       expect(await code(f.call("library_acquisition_receive_v1", f.A(U.admin, { p_item_id: item.id, p_grn_line_id: "00000000-0000-4000-8000-0000000000fe", p_copies: 1 })))).toBe("P0404");
+      // F14: a rejected goods-receipt note, or a purchase order that is not approved, adds no stock
+      await db.query(`update public.goods_receipt_notes set inspection_status = 'rejected' where id = (select grn_id from public.goods_receipt_lines where id = $1)`, [foreign]);
+      const own = await p1.gl(2);
+      await db.query(`update public.purchase_orders set status = 'pending_approval', approved_by = null, approved_at = null where id = $1`, [p1.po]);
+      expect(await code(f.call("library_acquisition_receive_v1", f.A(U.admin, { p_item_id: item.id, p_grn_line_id: own, p_copies: 1 })))).toBe("P0409");
+      await db.query(`update public.purchase_orders set status = 'approved', approved_by = $2, approved_at = now() where id = $1`, [p1.po, U.principal]);
       // another tenant cannot touch it
       expect(await code(f.call("library_acquisition_receive_v1", { p_tenant_id: TB, p_actor_id: U.adminB, p_item_id: item.id, p_grn_line_id: foreign, p_copies: 1 }))).toBe("P0404");
     });
@@ -512,14 +571,15 @@ describe("M1 safe, idempotent backfill with discrepancy reporting", () => {
     const loan = async (book: string, acc: string, status: string, student = S.s1) => (await one(`insert into public.library_loans (tenant_id, book_id, borrower_type, student_id, accession_no, issued_on, due_on, status, issued_by) values ($1,$2,'student',$3,$4,current_date-3,current_date+4,$5,$6) returning id`, [TA, book, student, acc, status, U.admin])).id as string;
     await loan(bookA, "ACC-1", "issued", S.s1); await loan(bookA, "ACC-2", "returned", S.s2);
     await loan(bookC, "ACC-1", "returned", S.s3);    // the same accession number appears under a different book: conflict
-    await applyMigration(db, M48); await applyMigration(db, "20261219000049_library_workflows.sql");
+    await applyMigration(db, M48); await applyMigration(db, "20261219016002_library_workflows.sql");
     const copiesA = (await db.query(`select accession_no, status from public.library_copies where book_id = $1 order by accession_no`, [bookA])).rows as Row[];
     expect(copiesA.map((c) => c.accession_no)).toEqual(expect.arrayContaining(["ACC-1", "ACC-2"])); expect(copiesA.find((c) => c.accession_no === "ACC-1")!.status).toBe("issued");
     expect(copiesA.filter((c) => c.status !== "retired")).toHaveLength(3);               // recorded total (3) is preserved, nothing dropped
-    expect((await one(`select total_copies t, available_copies a from public.library_books where id = $1`, [bookA]))).toMatchObject({ t: 3, a: 2 });  // 3 copies - 1 issued: available recomputed from real copies
+    expect((await one(`select total_copies t, available_copies a from public.library_books where id = $1`, [bookA]))).toMatchObject({ t: 3, a: 1 });  // the surplus copy is recorded as missing, because the school had recorded only one available copy (no inflation)
     expect((await one(`select copy_id from public.library_loans where book_id = $1 and accession_no = 'ACC-1'`, [bookA])).copy_id).not.toBeNull();
     const kinds = (await db.query(`select kind from public.library_stock_discrepancies order by kind`)).rows.map((r) => (r as Row).kind);
-    expect(kinds).toEqual(expect.arrayContaining(["accession_conflict", "count_changed"]));
+    expect(kinds).toEqual(expect.arrayContaining(["accession_conflict", "legacy_copies_created"]));
+    expect((await db.query(`select kind from public.library_stock_discrepancies where book_id = $1`, [bookA])).rows.map((r) => (r as Row).kind)).not.toContain("count_changed"); // recorded counts were kept, nothing inflated
     expect((await db.query(`select kind from public.library_stock_discrepancies where book_id = $1`, [bookC])).rows.map((r) => (r as Row).kind)).toContain("accession_conflict");
     expect((await db.query(`select count(*)::int n from public.library_copies where book_id = $1`, [bookC])).rows[0]).toMatchObject({ n: 2 }); // conflicting accession was not forced in
     expect((await db.query(`select total_copies from public.library_books where id = $1`, [bookB])).rows[0]).toMatchObject({ total_copies: 1 });
