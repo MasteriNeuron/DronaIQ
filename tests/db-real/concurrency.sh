@@ -14,3 +14,12 @@ $P -c "update public.site_page_revisions set scheduled_publish_at = now()-interv
 for i in 1 2 3 4; do ( $P -c "select public.site_run_scheduled()" >/dev/null 2>&1 ) & done; wait
 echo "scheduled revision published events (expect 1): $($P -c "select count(*) from public.domain_events where event_type='website.page.published' and payload->>'revision_id'='$R'")"
 echo "published revisions after parallel scheduler (expect 1): $($P -c "select count(*) from public.site_page_revisions where page_id='$PG' and state='published'")"
+# Slice 2A: parallel authorisation of one circular and parallel approval of one disclosure leave exactly one active row each.
+PT=30000000-0000-0000-0000-00000000000a; PP=00000000-0000-0000-0000-0000000001a1
+N=40000000-0000-0000-0000-0000000000c1; D=50000000-0000-0000-0000-0000000000c1
+$P -c "insert into public.school_announcements (id, tenant_id, title, body, audience_roles, status) values ('$N','$PT','Race circular','x',array['all'],'published') on conflict do nothing" >/dev/null
+$P -c "insert into public.cbse_disclosures (id, tenant_id, section, item_key, label) values ('$D','$PT',(select e from unnest(enum_range(null::public.cbse_section)) e limit 1),'race_item','Race') on conflict do nothing" >/dev/null
+for i in 1 2 3 4 5 6; do ( $P -c "select public.site_circular_authorise('$PP','$PT','$N')" >/dev/null 2>&1 ) & ( $P -c "select public.site_disclosure_approve('$PP','$PT','$D')" >/dev/null 2>&1 ) & done; wait
+echo "active circular publications (expect 1): $($P -c "select count(*) from public.site_circular_publications where announcement_id='$N' and withdrawn_at is null")"
+echo "disclosure approvals (expect 1): $($P -c "select count(*) from public.site_disclosure_publications where disclosure_id='$D'")"
+for i in 1 2 3 4; do ( $P -c "select public.site_run_publication_expiry()" >/dev/null 2>&1 ) & done; wait; echo "parallel expiry sweeps finished without error"

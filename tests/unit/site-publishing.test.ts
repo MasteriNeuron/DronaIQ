@@ -30,8 +30,8 @@ describe("publication cache invalidation", () => {
     const cache = createPublicCache({ revalidatePath: (p) => paths.push(p), publicHosts: async () => ["school.example"], cloudflare: { zoneId: "z", token: "tok", fetch: fetchMock as never } });
     const h = buildSiteEventHandlers(cache, async () => "demo");
     await h["website.page.published"]!(ev({ slug: "about" }));
-    expect(paths).toEqual(["/sites/demo/about", "/s/demo/about"]);
-    expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body).files).toEqual(["https://school.example/about"]);
+    expect(paths).toEqual(["/sites/demo/about", "/s/demo/about", "/sites/demo/sitemap.xml", "/s/demo/sitemap.xml"]);
+    expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body).files).toEqual(["https://school.example/about", "https://school.example/sitemap.xml"]);
   });
   it("throws when the CDN refuses, so the event is retried and not lost", async () => {
     const cache = createPublicCache({ revalidatePath: () => undefined, publicHosts: async () => ["school.example"], cloudflare: { zoneId: "z", token: "tok", fetch: (async () => new Response("no", { status: 500 })) as never } });

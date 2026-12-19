@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   if (!cronAuthorized(request.headers.get("authorization"))) return new Response("Unauthorized", { status: 401 });
   try {
-    return Response.json(await createSitePublishingService(createAdminClient() as unknown as Rpc).runScheduled(50), { headers: { "Cache-Control": "no-store" } });
+    const svc = createSitePublishingService(createAdminClient() as unknown as Rpc);
+    return Response.json({ ...(await svc.runScheduled(50)), ...(await svc.runPublicationExpiry(100)) }, { headers: { "Cache-Control": "no-store" } });
   } catch { return Response.json({ error: "failed" }, { status: 500 }); }
 }

@@ -23,7 +23,7 @@ export function withSubmissionReceipt(db: Rpc, inner: EventHandler): EventHandle
 
 export interface PublicCache {
   /** Refresh the school's cached pages. Must throw on failure so the outbox retries; must be safe to repeat. */
-  invalidate(target: { tenantId: string; slug: string; pageSlug: string }): Promise<void>;
+  invalidate(target: { tenantId: string; slug: string; pageSlug: string; extraPaths?: string[] }): Promise<void>;
 }
 
 /**
@@ -34,9 +34,14 @@ export function buildSiteEventHandlers(cache: PublicCache, tenantSlug: (tenantId
   const run: EventHandler = async (ev) => {
     const slug = await tenantSlug(ev.tenant_id);
     if (!slug) return; // school removed since the event was written: nothing to refresh
-    await cache.invalidate({ tenantId: ev.tenant_id, slug, pageSlug: str(ev.payload.slug) });
+    const circular = str(ev.payload.circular);
+    await cache.invalidate({ tenantId: ev.tenant_id, slug, pageSlug: str(ev.payload.slug), extraPaths: circular ? [`circulars/${circular}`] : [] });
   };
-  return { "website.page.published": run, "website.page.unpublished": run, "website.page.expired": run };
+  return {
+    "website.page.published": run, "website.page.unpublished": run, "website.page.expired": run,
+    "website.circular.published": run, "website.circular.withdrawn": run,
+    "website.disclosure.published": run, "website.disclosure.withdrawn": run,
+  };
 }
 
 /** Next.js path revalidation, plus an optional Cloudflare purge of the exact URLs when the zone credentials are configured. */
@@ -46,15 +51,15 @@ export function createPublicCache(deps: {
   cloudflare?: { zoneId: string; token: string; fetch?: typeof fetch };
 }): PublicCache {
   return {
-    async invalidate({ tenantId, slug, pageSlug }) {
-      const path = pageSlug ? `/${pageSlug}` : "/";
-      deps.revalidatePath(`/sites/${slug}${pageSlug ? path : ""}`);
-      deps.revalidatePath(`/s/${slug}${pageSlug ? path : ""}`);
+    async invalidate({ tenantId, slug, pageSlug, extraPaths = [] }) {
+      const pages = [pageSlug, ...extraPaths].map((p) => (p ? `/${p}` : "/"));
+      const unique = [...new Set([...pages, "/sitemap.xml"])];                       // the sitemap always follows a publication change
+      for (const p of unique) { deps.revalidatePath(`/sites/${slug}${p === "/" ? "" : p}`); deps.revalidatePath(`/s/${slug}${p === "/" ? "" : p}`); }
       const cf = deps.cloudflare;
       if (!cf) return;
       const hosts = await deps.publicHosts(tenantId, slug);
       if (hosts.length === 0) return;
-      const files = hosts.flatMap((h) => [`https://${h}${path}`, ...(pageSlug ? [] : [`https://${h}/`])]).slice(0, 30);
+      const files = hosts.flatMap((h) => unique.map((p) => `https://${h}${p}`)).slice(0, 30);
       const res = await (cf.fetch ?? fetch)(`https://api.cloudflare.com/client/v4/zones/${cf.zoneId}/purge_cache`, {
         method: "POST", headers: { Authorization: `Bearer ${cf.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ files }),
       });

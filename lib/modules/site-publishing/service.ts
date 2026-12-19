@@ -29,6 +29,16 @@ export function createSitePublishingService(db: Rpc) {
     setWorkflow: (c: Actor, enforced: boolean) => call<void>(db, "site_set_workflow", { ...a(c), p_enforced: enforced }),
     requeueFailedEnquiries: (c: Actor, limit = 50) => call<number>(db, "site_enquiry_requeue_failed", { ...a(c), p_limit: limit }),
     runScheduled: (limit = 50) => call<{ published: number; expired: number }>(db, "site_run_scheduled", { p_limit: limit }),
+    authoriseCircular: (c: Actor, announcement: string, publicUntil?: string | null) => call<string>(db, "site_circular_authorise", { ...a(c), p_announcement: announcement, p_public_until: publicUntil ?? null }),
+    withdrawCircular: (c: Actor, announcement: string, reason: string) => call<void>(db, "site_circular_withdraw", { ...a(c), p_announcement: announcement, p_reason: reason }),
+    approveDisclosure: (c: Actor, disclosure: string, documentPublic = false) => call<void>(db, "site_disclosure_approve", { ...a(c), p_disclosure: disclosure, p_document_public: documentPublic }),
+    withdrawDisclosure: (c: Actor, disclosure: string, reason: string) => call<void>(db, "site_disclosure_withdraw", { ...a(c), p_disclosure: disclosure, p_reason: reason }),
+    disclosureStatus: (c: Actor) => call<Record<string, unknown>>(db, "site_disclosure_status", a(c)),
+    runPublicationExpiry: (limit = 100) => call<{ disclosures: number; circulars: number }>(db, "site_run_publication_expiry", { p_limit: limit }),
+    publicCirculars: (tenantId: string, limit = 20, offset = 0) => call<unknown[]>(db, "site_public_circulars", { p_tenant: tenantId, p_limit: limit, p_offset: offset }),
+    publicDisclosures: (tenantId: string) => call<unknown[]>(db, "site_public_disclosures", { p_tenant: tenantId }),
+    sitemapRows: (tenantId: string) => call<Array<{ kind: string; path: string; lastmod: string | null }>>(db, "site_public_sitemap_entries", { p_tenant: tenantId, p_limit: 5000 }),
+    publicDomain: async (tenantId: string) => { const r = await call<Array<{ slug: string; custom_domain: string | null; verified: boolean }>>(db, "site_public_domain", { p_tenant: tenantId }); return r[0] ?? null; },
     publicPage: (tenantId: string, slug: string, locale = "en") => call<unknown>(db, "site_public_page", { p_tenant: tenantId, p_slug: slug, p_locale: locale }),
   };
 }
