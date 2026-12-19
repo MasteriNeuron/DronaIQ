@@ -17,7 +17,7 @@ export const PERMISSIONS = [
   "staff_attendance:manage", "biometric:manage",
   "calendar:read", "calendar:manage",
   "announcements:read", "announcements:manage",
-  "certificates:manage", "certificates:approve",
+  "certificates:manage", "certificates:approve", "certificates:request", "certificates:clear_fees",
   "timetable:read", "timetable:manage",
   "homework:read", "homework:manage", "homework:submit",
   "exams:read", "exams:manage", "exams:marks_read", "exams:marks_enter", "exams:publish",
@@ -42,7 +42,7 @@ const ALL_MANAGEMENT: readonly Permission[] = [
   "procurement:indent_create", "procurement:grn_record",
   "academics:read", "academics:manage", "sis:read", "sis:write", "staff:read", "staff:manage", "invites:manage", "bulk_import:run",
   "admissions:manage", "admissions:enroll", "attendance:mark", "attendance:read", "attendance:override", "staff_attendance:manage", "biometric:manage",
-  "calendar:read", "calendar:manage", "announcements:read", "announcements:manage", "certificates:manage",
+  "calendar:read", "calendar:manage", "announcements:read", "announcements:manage", "certificates:manage", "certificates:request",
   "timetable:read", "timetable:manage", "homework:read", "homework:manage", "exams:read", "exams:manage", "exams:marks_read", "exams:marks_enter",
   "report_cards:read", "promotion:read",
   "payments:gateway_manage", "payments:refund_request", "messaging:moderate", "notifications:read", "mis:read", "portal:read",
@@ -50,7 +50,7 @@ const ALL_MANAGEMENT: readonly Permission[] = [
 ];
 
 /** Decisions that cannot be undone (issuing a certificate, publishing report cards, promoting a section) are principal-only. */
-const PRINCIPAL_ONLY: readonly Permission[] = ["ai:governance", "billing:read", "billing:manage", "certificates:approve", "exams:publish", "promotion:execute", "payments:refund_approve", "finance:period_close", "finance:journal_reverse", "finance:budget_approve", "procurement:po_approve", "procurement:payment_release", "campus_ops:approve", "hr:approve", "campus_life:approve"];
+const PRINCIPAL_ONLY: readonly Permission[] = ["ai:governance", "billing:read", "billing:manage", "certificates:approve", "certificates:clear_fees", "exams:publish", "promotion:execute", "payments:refund_approve", "finance:period_close", "finance:journal_reverse", "finance:budget_approve", "procurement:po_approve", "procurement:payment_release", "campus_ops:approve", "hr:approve", "campus_life:approve"];
 /** Finance is for the principal and the accountant only; admin_staff, teachers, parents and students get none of it. */
 const FINANCE_DAILY: readonly Permission[] = ["finance:coa_manage", "finance:journal_post", "finance:statements_read", "finance:reconcile", "finance:revenue_read",
   "finance:budget_manage", "procurement:invoice_match", "finance:forecast_read", "finance:anomaly_review", "procurement:indent_create", "procurement:grn_record", "payroll:manage"];
@@ -62,7 +62,7 @@ export const RBAC_MATRIX: Readonly<Record<Role, readonly Permission[]>> = {
   principal: ALL_MANAGEMENT_P,
   admin_staff: ALL_MANAGEMENT,
   trustee: ["academics:read", "sis:read", "staff:read", "attendance:read", "calendar:read", "announcements:read", "timetable:read", "exams:read", "promotion:read", "notifications:read", "mis:read", "campus_ops:self_service", "chatbot:ask", "ai:orchestrate", "ops:read"],
-  accountant: ["academics:read", "sis:read", "calendar:read", "announcements:read", "payments:gateway_manage", "payments:refund_request", "notifications:read", "mis:read", ...FINANCE_DAILY,
+  accountant: ["academics:read", "sis:read", "calendar:read", "announcements:read", "payments:gateway_manage", "payments:refund_request", "notifications:read", "mis:read", "certificates:clear_fees", "certificates:request", ...FINANCE_DAILY,
     "campus_ops:read", "campus_ops:write", "campus_ops:self_service", "hr:staff", "campus_life:read", "campus_life:record", "chatbot:ask", "ai:orchestrate", "ai:mis_query",
     "desk:submit", "lost_found:report", "classroom:read", "push:subscribe"],
   teacher: [
@@ -71,10 +71,10 @@ export const RBAC_MATRIX: Readonly<Record<Role, readonly Permission[]>> = {
     "messaging:participate", "notifications:read", "portal:read",
     "academic_intel:evidence_write", "academic_intel:read", "academic_intel:interventions_manage", "academic_intel:grading_approve",
     "campus_ops:read", "campus_ops:self_service", "hr:staff", "campus_life:read", "campus_life:record", "chatbot:ask", "ai:orchestrate",
-    "desk:submit", "lost_found:report", "credentials:scan", "classroom:read", "classroom:manage", "push:subscribe",
+    "desk:submit", "lost_found:report", "credentials:scan", "classroom:read", "classroom:manage", "push:subscribe", "certificates:request",
   ],
-  parent: ["sis:read_own_children", "attendance:read_own_children", "calendar:read", "announcements:read", "timetable:read", "homework:read", "exams:read", "report_cards:read", "payments:pay_own_children", "messaging:participate", "notifications:read", "portal:read", "academic_intel:read_own_children", "campus_ops:self_service", "campus_life:read", "transport:parent_read", "chatbot:ask", "ai:orchestrate", "desk:submit", "lost_found:report", "classroom:read", "push:subscribe"],
-  student: ["sis:read_self", "attendance:read_self", "calendar:read", "announcements:read", "timetable:read", "homework:read", "homework:submit", "exams:read", "report_cards:read", "notifications:read", "portal:read", "academic_intel:read_self", "campus_ops:self_service", "campus_life:read", "chatbot:ask", "ai:orchestrate", "lost_found:report", "classroom:read", "push:subscribe"],
+  parent: ["sis:read_own_children", "attendance:read_own_children", "calendar:read", "announcements:read", "timetable:read", "homework:read", "exams:read", "report_cards:read", "payments:pay_own_children", "messaging:participate", "notifications:read", "portal:read", "academic_intel:read_own_children", "campus_ops:self_service", "campus_life:read", "transport:parent_read", "chatbot:ask", "ai:orchestrate", "desk:submit", "lost_found:report", "classroom:read", "push:subscribe", "certificates:request"],
+  student: ["sis:read_self", "attendance:read_self", "calendar:read", "announcements:read", "timetable:read", "homework:read", "homework:submit", "exams:read", "report_cards:read", "notifications:read", "portal:read", "academic_intel:read_self", "campus_ops:self_service", "campus_life:read", "chatbot:ask", "ai:orchestrate", "lost_found:report", "classroom:read", "push:subscribe", "certificates:request"],
 };
 
 export const isRole = (v: string): v is Role => (ROLES as readonly string[]).includes(v);

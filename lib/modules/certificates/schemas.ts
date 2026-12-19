@@ -88,3 +88,136 @@ export const createTemplateSchema = z.object({
   requires_principal_approval: z.boolean().default(true),
   is_default: z.boolean().default(false),
 }).strict();
+
+// ---------------------------------------------------------------------------
+// Module 25 v2 lifecycle schemas
+// ---------------------------------------------------------------------------
+
+export const TYPE_CODE_RE = /^[a-z][a-z0-9_]{1,48}$/;
+
+export const upsertCertificateTypeSchema = z.object({
+  code: z.string().trim().regex(TYPE_CODE_RE),
+  label: z.string().trim().min(2).max(120),
+  category: z.enum(["student", "financial", "achievement", "staff", "institutional"]),
+  campus_code: z.string().trim().max(32).default(""),
+  board_code: z.string().trim().max(32).optional(),
+  prefix: z.string().trim().regex(/^[A-Z0-9]{2,12}$/),
+  requires_no_dues: z.boolean().default(false),
+  required_clearances: z.array(z.enum(["fees", "library", "transport", "hostel", "other"])).default([]),
+  requires_principal_approval: z.boolean().default(true),
+  requires_maker_checker: z.boolean().default(true),
+  allow_self_request: z.boolean().default(false),
+  allow_duplicate: z.boolean().default(true),
+  serial_policy_mode: z.enum(["sequential_gapless", "sequential_standard"]).default("sequential_standard"),
+  default_expiry_days: z.number().int().min(1).max(36500).nullable().optional(),
+  retention_days: z.number().int().min(30).max(36500).default(3650),
+  required_fields: z.array(z.string().trim().min(1).max(64)).min(1).default(["full_name"]),
+  policy_pack_version: z.string().trim().min(1).max(32).default("v1"),
+  is_active: z.boolean().default(true),
+}).strict();
+
+export const createTemplateVersionSchema = z.object({
+  template_id: z.string().uuid().optional(),
+  type_code: z.string().trim().regex(TYPE_CODE_RE),
+  campus_code: z.string().trim().max(32).default(""),
+  board_code: z.string().trim().max(32).optional(),
+  academic_session_id: z.string().uuid().optional(),
+  name: z.string().trim().min(2).max(120),
+  locale: z.enum(["en", "hi", "bilingual"]).default("en"),
+  body_template: z.string().trim().min(10).max(30_000),
+  field_schema: z.array(z.object({
+    key: z.string().trim().min(1).max(64),
+    label: z.string().trim().min(1).max(120),
+    source: z.enum(["sis", "guardian", "academics", "attendance", "fees", "library", "transport", "certificates", "manual"]),
+    required: z.boolean().default(false),
+    format: z.enum(["text", "date", "date_words", "number", "number_words", "currency_inr"]).default("text"),
+  })).default([]),
+  date_format: z.string().trim().min(4).max(32).default("DD-MM-YYYY"),
+  number_format: z.string().trim().min(2).max(16).default("en-IN"),
+  effective_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  effective_to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+}).strict();
+
+export const upsertSerialPolicySchema = z.object({
+  scope_type: z.enum(["tenant", "campus", "certificate_type", "session"]).default("certificate_type"),
+  campus_code: z.string().trim().max(32).default(""),
+  type_code: z.string().trim().regex(TYPE_CODE_RE),
+  academic_year_label: z.string().trim().min(4).max(20),
+  prefix: z.string().trim().regex(/^[A-Z0-9]{2,12}$/),
+  suffix: z.string().trim().max(12).default(""),
+  separator: z.enum(["/", "-", "_"]).default("/"),
+  pad_width: z.number().int().min(2).max(10).default(4),
+  reset_policy: z.enum(["yearly", "session", "continuous"]).default("session"),
+  policy_mode: z.enum(["sequential_gapless", "sequential_standard"]).default("sequential_standard"),
+  is_active: z.boolean().default(true),
+}).strict();
+
+export const createCertificateRequestSchema = z.object({
+  idempotency_key: z.string().trim().min(4).max(128),
+  type_code: z.string().trim().regex(TYPE_CODE_RE),
+  campus_code: z.string().trim().max(32).default(""),
+  academic_session_id: z.string().uuid().optional(),
+  academic_year_label: z.string().trim().min(4).max(20),
+  subject_type: z.enum(["student", "staff", "institutional"]).default("student"),
+  student_id: z.string().uuid().optional(),
+  staff_id: z.string().uuid().optional(),
+  template_version_id: z.string().uuid().optional(),
+  reason: z.string().trim().max(1000).optional(),
+  submit_immediately: z.boolean().default(false),
+  is_duplicate_request: z.boolean().default(false),
+  is_reissue_request: z.boolean().default(false),
+  original_certificate_id: z.string().uuid().optional(),
+  manual_fields: z.record(z.string().max(64), z.string().max(500)).default({}),
+  supporting_documents: z.array(z.object({
+    artifact_id: z.string().uuid(),
+    label: z.string().trim().min(1).max(120),
+  })).max(20).default([]),
+  correlation_id: z.string().trim().max(128).optional(),
+}).strict();
+
+export const transitionRequestSchema = z.object({
+  to_status: z.enum([
+    "submitted", "under_review", "awaiting_clearance", "changes_requested",
+    "on_hold", "approved", "generated", "signed", "issued", "rejected", "cancelled", "expired",
+  ]),
+  reason: z.string().trim().max(500).optional(),
+  expected_version: z.number().int().min(1).optional(),
+  override_reason: z.string().trim().min(3).max(500).optional(),
+}).strict();
+
+export const clearanceDecisionSchema = z.object({
+  department: z.enum(["fees", "library", "transport", "hostel", "other"]),
+  department_label: z.string().trim().min(1).max(100).optional(),
+  status: z.enum(["pending", "cleared", "disputed", "waived", "not_applicable"]),
+  reason: z.string().trim().max(500).optional(),
+  supporting_reference: z.string().trim().max(120).optional(),
+  waiver_reason: z.string().trim().min(3).max(500).optional(),
+}).strict();
+
+export const cancellationActionSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("request"),
+    reason: z.string().trim().min(3).max(500),
+    supporting_evidence: z.array(z.object({
+      artifact_id: z.string().uuid().optional(),
+      note: z.string().trim().max(300),
+    })).max(10).default([]),
+  }).strict(),
+  z.object({
+    action: z.literal("review"),
+    cancellation_id: z.string().uuid(),
+    decision: z.enum(["under_review", "rejected"]),
+    reason: z.string().trim().max(500).optional(),
+  }).strict(),
+  z.object({
+    action: z.literal("approve"),
+    cancellation_id: z.string().uuid(),
+    replacement_certificate_id: z.string().uuid().optional(),
+    reason: z.string().trim().max(500).optional(),
+  }).strict(),
+]);
+
+export const verificationTokenV2Schema = z
+  .string()
+  .trim()
+  .regex(/^(DQT_[A-Za-z0-9_-]{32,64}|DQ-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})$/, "Invalid verification token format");

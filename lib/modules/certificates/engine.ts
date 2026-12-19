@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { CertificateClearances, CertificateType, RecipientSnapshot } from "./schemas";
 
 const HTML_ESCAPE_MAP: Record<string, string> = {
@@ -112,11 +112,11 @@ export function computeCertificateHash(input: CertificateHashInput): string {
   return createHash("sha256").update(canonical, "utf8").digest("hex");
 }
 
-/** Verifies that the stored payload_sha256 matches the recomputed canonical hash. */
+/** Verifies that the stored payload_sha256 matches the recomputed canonical hash using constant-time comparison. */
 export function verifyCertificateHash(
   input: CertificateHashInput & { payload_sha256: string | null | undefined },
 ): boolean {
-  if (!input.payload_sha256 || input.payload_sha256.length !== 64) return false;
+  if (!input.payload_sha256 || !/^[0-9a-f]{64}$/i.test(input.payload_sha256)) return false;
   const expected = computeCertificateHash({
     tenant_id: input.tenant_id,
     serial_no: input.serial_no,
@@ -124,7 +124,9 @@ export function verifyCertificateHash(
     academic_year_label: input.academic_year_label,
     recipient_snapshot_json: input.recipient_snapshot_json,
   });
-  return expected === input.payload_sha256;
+  const a = Buffer.from(expected.toLowerCase(), "hex");
+  const b = Buffer.from(input.payload_sha256.toLowerCase(), "hex");
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 const CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -232,4 +234,174 @@ export function validateCertificateTemplate(body: string): string[] {
     if (!KNOWN_PLACEHOLDERS.has(m[1]!)) problems.push(`unknown placeholder {{${m[1]}}}`);
   }
   return [...new Set(problems)];
+}
+
+// ---------------------------------------------------------------------------
+// Module 25 v2 helpers: secure token digests, words formatting, v2 verification
+// ---------------------------------------------------------------------------
+
+/** Generates an unpredictable 256-bit base64url QR token and returns its SHA-256 digest (only the digest is stored). */
+export function generateSecureVerificationToken(): { rawToken: string; tokenDigest: string; tokenPrefix: string } {
+  const rawToken = `DQT_${randomBytes(32).toString("base64url")}`;
+  return {
+    rawToken,
+    tokenDigest: hashVerificationToken(rawToken),
+    tokenPrefix: rawToken.slice(0, 10),
+  };
+}
+
+export function hashVerificationToken(rawToken: string): string {
+  return createHash("sha256").update(rawToken.trim(), "utf8").digest("hex");
+}
+
+const ONES = [
+  "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
+  "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen",
+];
+const TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+function underHundred(n: number): string {
+  if (n < 20) return ONES[n] ?? "";
+  return `${TENS[Math.floor(n / 10)] ?? ""}${n % 10 ? ` ${ONES[n % 10]}` : ""}`.trim();
+}
+
+export function numberToWords(value: number): string {
+  if (!Number.isInteger(value) || value < 0 || value > 99_99_999) return String(value);
+  if (value === 0) return "Zero";
+  const parts: string[] = [];
+  const lakhs = Math.floor(value / 100_000);
+  const thousands = Math.floor((value % 100_000) / 1_000);
+  const hundreds = Math.floor((value % 1_000) / 100);
+  const rest = value % 100;
+  if (lakhs) parts.push(`${underHundred(lakhs)} Lakh`);
+  if (thousands) parts.push(`${underHundred(thousands)} Thousand`);
+  if (hundreds) parts.push(`${ONES[hundreds]} Hundred`);
+  if (rest) parts.push(underHundred(rest));
+  return parts.join(" ");
+}
+
+/** Converts an ISO YYYY-MM-DD date string into words, e.g. "Fifteenth August Two Thousand Twenty Six". */
+export function formatDateInWords(isoDate: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate);
+  if (!m) return isoDate;
+  const year = Number(m[1]), month = Number(m[2]), day = Number(m[3]);
+  const monthName = MONTH_NAMES[month - 1];
+  if (!monthName || day < 1 || day > 31) return isoDate;
+  return `${numberToWords(day)} ${monthName} ${numberToWords(year)}`;
+}
+
+export type PublicVerificationStatusV2 = "valid" | "cancelled" | "superseded" | "expired" | "revoked" | "tampered";
+
+export interface PublicVerificationV2Source {
+  school_name: string;
+  type_code: string;
+  category: string;
+  serial_no: string;
+  academic_year_label: string;
+  is_duplicate_copy: boolean;
+  verification_status: string;
+  issued_at: string | null;
+  revoked_at: string | null;
+  expires_at: string | null;
+  superseded_by_serial: string | null;
+  canonical_snapshot: Record<string, unknown>;
+}
+
+export interface PublicVerificationV2Response {
+  contract_version: "2.0";
+  valid: boolean;
+  tamper_free: boolean;
+  verification_status: PublicVerificationStatusV2;
+  school_name: string;
+  certificate_type: string;
+  category: string;
+  serial_no: string;
+  academic_year: string;
+  recipient_name: string;
+  class_label: string | null;
+  is_duplicate_copy: boolean;
+  issued_at: string | null;
+  revoked_at: string | null;
+  expires_at: string | null;
+  superseded_by_serial: string | null;
+  verified_at: string;
+}
+
+/**
+ * Strictly non-PII public verification v2 projection (consumed by Module 1 — Website).
+ * Excludes DOB, guardian names, contact details, address, admission number, internal UUIDs,
+ * revocation reasons, and private storage paths.
+ */
+export function toPublicVerificationV2Response(
+  source: PublicVerificationV2Source,
+  tamperFree: boolean,
+): PublicVerificationV2Response {
+  let verificationStatus: PublicVerificationStatusV2;
+  if (!tamperFree) {
+    verificationStatus = "tampered";
+  } else if (source.verification_status === "cancelled") {
+    verificationStatus = "cancelled";
+  } else if (source.verification_status === "superseded") {
+    verificationStatus = "superseded";
+  } else if (source.verification_status === "expired") {
+    verificationStatus = "expired";
+  } else if (source.verification_status === "revoked") {
+    verificationStatus = "revoked";
+  } else {
+    verificationStatus = "valid";
+  }
+
+  return {
+    contract_version: "2.0",
+    valid: verificationStatus === "valid" && tamperFree,
+    tamper_free: tamperFree,
+    verification_status: verificationStatus,
+    school_name: source.school_name,
+    certificate_type: source.type_code,
+    category: source.category,
+    serial_no: source.serial_no,
+    academic_year: source.academic_year_label,
+    recipient_name: String(source.canonical_snapshot.full_name ?? ""),
+    class_label: source.canonical_snapshot.class_label ? String(source.canonical_snapshot.class_label) : null,
+    is_duplicate_copy: source.is_duplicate_copy,
+    issued_at: source.issued_at,
+    revoked_at: source.revoked_at,
+    expires_at: source.expires_at,
+    superseded_by_serial: source.superseded_by_serial,
+    verified_at: new Date().toISOString(),
+  };
+}
+
+const KNOWN_V2_PLACEHOLDERS = new Set([
+  ...KNOWN_PLACEHOLDERS,
+  "dob",
+  "dob_words",
+  "issue_date_words",
+  "employee_code",
+  "school_name",
+  "duplicate_banner",
+  "attendance_pct",
+]);
+
+/** Validates a v2 versioned template allowing extended non-executable placeholders and rejecting unsafe HTML/attributes. */
+export function validateCertificateTemplateV2(body: string): string[] {
+  const problems: string[] = [];
+  for (const m of body.matchAll(/<\/?\s*([a-zA-Z][a-zA-Z0-9-]*)([^>]*)>/g)) {
+    const tag = m[1]!.toLowerCase();
+    if (!ALLOWED_TAGS.has(tag)) problems.push(`tag <${tag}> is not allowed`);
+    else if (m[2]!.trim().replace(/\/$/, "").trim() !== "") problems.push(`attributes are not allowed on <${tag}>`);
+  }
+  if (/<\s*[^a-zA-Z/\s]/.test(body) || /<\s*!/.test(body)) problems.push("comments and malformed tags are not allowed");
+  for (const m of body.matchAll(/\{\{\s*([^}]*?)\s*\}\}/g)) {
+    if (!KNOWN_V2_PLACEHOLDERS.has(m[1]!)) problems.push(`unknown placeholder {{${m[1]}}}`);
+  }
+  return [...new Set(problems)];
+}
+
+export function renderCertificateTemplateV2(template: string, vars: Record<string, string | undefined>): string {
+  return template.replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/g, (_, key: string) => escapeHtml(vars[key] ?? ""));
 }
