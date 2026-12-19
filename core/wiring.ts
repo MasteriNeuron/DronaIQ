@@ -11,6 +11,7 @@ import { createVaultService } from "@/modules/dpdp-vault/service";
 import { createCrmService } from "@/modules/admission-crm/service";
 import { buildHandlers } from "@/core/events/handlers";
 import { createPaymentCapturedAccountingHandler } from "@/lib/modules/finance/payment-captured-event";
+import { buildCommsEventHandlers } from "@/lib/modules/comms/platform/events";
 
 /** Composition root for the Phase 4 server modules. Everything is built lazily so importing it never needs secrets. */
 export const adminDb = () => createAdminClient() as unknown as Rpc;
@@ -36,6 +37,7 @@ export function getEventHandlers() {
   const { notify } = getDispatcher();
   return {
     ...buildHandlers({ db, notify, captureLead: (t, e) => crm.captureFromEvent(t, e) }),
+    ...buildCommsEventHandlers(db),
     "payment.captured": createPaymentCapturedAccountingHandler(db, async (tenantId, orderId) => {
       const { data, error } = await client.from("payment_gateway_orders")
         .select("id, student_id, amount_paise, status, fee_payment_id, captured_at")
