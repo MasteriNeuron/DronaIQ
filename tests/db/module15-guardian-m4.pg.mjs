@@ -17,7 +17,7 @@ await runSuite({ name: "module15-guardian-m4", expectedTests: 8, async body({ db
   const c = await db.connect();
   const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
   for (const f of files) await c.query(readFileSync(path.join(dir, f), "utf8"));
-  for (const f of ["20261219015002_m15_transport_remediation.sql", "20261219015003_m15_acceptance_guardian_rls.sql"]) await c.query(readFileSync(path.resolve("supabase/migrations", f), "utf8"));
+  for (const f of ["20261219015002_m15_transport_remediation.sql", "20261219015003_m15_acceptance_guardian_rls.sql", "20261219015004_m15_notices_guardian_rls.sql"]) await c.query(readFileSync(path.resolve("supabase/migrations", f), "utf8"));
   console.log(`\n[setup] ${db.migrations} repo migrations + ${files.length} Module 4 files applied; M15 follow-up migrations re-applied after Module 4`);
 
   const s = await makeSchool(c);

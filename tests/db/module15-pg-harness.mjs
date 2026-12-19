@@ -52,7 +52,7 @@ export async function createDatabase() {
       catch (e) { throw new Error(`migration ${f} failed: ${e.message}`); }
     }
     // Idempotency of the follow-up migrations: applying each a second time must succeed.
-    for (const f of ["20261219015002_m15_transport_remediation.sql", "20261219015003_m15_acceptance_guardian_rls.sql"]) {
+    for (const f of ["20261219015002_m15_transport_remediation.sql", "20261219015003_m15_acceptance_guardian_rls.sql", "20261219015004_m15_notices_guardian_rls.sql"]) {
       try { await setup.query(readFileSync(path.join(dir, f), "utf8")); }
       catch (e) { throw new Error(`re-applying ${f} failed: ${e.message}`); }
     }

@@ -4,8 +4,8 @@
  */
 import { apply, allocate, strongKey } from "./module15-pg-harness.mjs";
 
-/** The five legacy tables whose guardian policies this fix covers, plus the Module 15 tables that must stay closed. */
-export const LEGACY_TABLES = ["student_transport_assignments", "transport_trips", "transport_boarding_events", "transport_routes", "transport_stops"];
+/** The six legacy tables whose guardian policies follow Module 4 (five from 015003, transport_notices from 015004), plus the Module 15 tables that must stay closed. */
+export const LEGACY_TABLES = ["student_transport_assignments", "transport_trips", "transport_boarding_events", "transport_routes", "transport_stops", "transport_notices"];
 export const M15_TABLES = ["transport_gps_events", "transport_applications", "transport_incidents", "transport_fee_clearance_snapshots", "transport_fee_clearance_history"];
 
 export async function seedGuardianCase(c, s) {
