@@ -10,6 +10,27 @@ export function canonicalizeJson(value: unknown): string {
   return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalizeJson(obj[k])}`).join(",")}}`;
 }
 
+/**
+ * Mirrors PostgreSQL `jsonb::text` formatting so Module 10 can verify digests emitted by
+ * Module 9's `encode(sha256(convert_to(v_payload::text, 'utf8')), 'hex')`:
+ * - Object keys sorted by (UTF-8 byte length, then lexicographical UTF-8 order).
+ * - Separators are `": "` and `", "`.
+ */
+export function postgresJsonbText(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((v) => postgresJsonbText(v)).join(", ")}]`;
+  const obj = value as Record<string, unknown>;
+  const keys = Object.keys(obj)
+    .filter((k) => obj[k] !== undefined)
+    .sort((a, b) => {
+      const ba = Buffer.from(a, "utf8");
+      const bb = Buffer.from(b, "utf8");
+      if (ba.length !== bb.length) return ba.length - bb.length;
+      return ba.compare(bb);
+    });
+  return `{${keys.map((k) => `${JSON.stringify(k)}: ${postgresJsonbText(obj[k])}`).join(", ")}}`;
+}
+
 export function sha256Hex(value: unknown): string {
   const payload = typeof value === "string" ? value : canonicalizeJson(value);
   return createHash("sha256").update(payload, "utf8").digest("hex");
@@ -432,6 +453,94 @@ export function computeCanonicalResult(params: {
     compartment_subjects: failedSubjects,
     calculation_sha256: calculationSha256,
   };
+}
+
+export interface ApprovedModerationInput {
+  id: string;
+  student_id: string | null;
+  subject_id: string | null;
+  scope: "class" | "subject" | "student";
+  proposal_type: "grace_marks" | "scaling" | "remark_override" | "status_override" | "withhold";
+  proposed_delta: number | null;
+  proposed_value: string | null;
+}
+
+/**
+ * Applies approved moderation proposals deterministically onto a copy of subject inputs
+ * without ever mutating canonical Module 9 marks or handoff payloads.
+ * - `grace_marks`: adds delta to `theory_marks` (or `internal_marks` if theory max is 0), clamped to [0, max].
+ * - `scaling`: scales `theory_marks` (if present) by delta percentage points clamped to [0, max].
+ * - `withhold`: sets `attendance_flag = 'withheld'` so the engine emits status `'withheld'`.
+ * - `remark_override` / `status_override`: returned as overrides to record alongside the result snapshot.
+ */
+export function applyApprovedModerations(
+  studentId: string,
+  inputs: SubjectMarkInput[],
+  moderations: ApprovedModerationInput[],
+): {
+  adjustedInputs: SubjectMarkInput[];
+  appliedIds: string[];
+  remarkOverride: string | null;
+  statusOverride: ResultStatus | null;
+} {
+  const adjustedInputs = inputs.map((i) => ({ ...i }));
+  const appliedIds: string[] = [];
+  let remarkOverride: string | null = null;
+  let statusOverride: ResultStatus | null = null;
+
+  for (const mod of moderations) {
+    const matchesStudent =
+      mod.scope === "class" ||
+      mod.scope === "subject" ||
+      mod.student_id === null ||
+      mod.student_id === studentId;
+    if (!matchesStudent) continue;
+
+    if (mod.proposal_type === "remark_override" && mod.proposed_value) {
+      remarkOverride = mod.proposed_value;
+      appliedIds.push(mod.id);
+      continue;
+    }
+    if (
+      mod.proposal_type === "status_override" &&
+      mod.proposed_value &&
+      ["pass", "fail", "compartment", "incomplete", "withheld", "exempt", "needs_improvement"].includes(mod.proposed_value)
+    ) {
+      statusOverride = mod.proposed_value as ResultStatus;
+      appliedIds.push(mod.id);
+      continue;
+    }
+
+    let touched = false;
+    for (const inp of adjustedInputs) {
+      if (mod.subject_id && inp.subject_id !== mod.subject_id) continue;
+      if (mod.proposal_type === "withhold") {
+        inp.attendance_flag = "withheld";
+        touched = true;
+      } else if (mod.proposal_type === "grace_marks" && mod.proposed_delta !== null && inp.attendance_flag === "present") {
+        if (inp.max_theory_marks > 0 && inp.theory_marks !== null) {
+          inp.theory_marks = Math.min(inp.max_theory_marks, Math.max(0, inp.theory_marks + mod.proposed_delta));
+          touched = true;
+        } else if (inp.max_internal_marks > 0 && inp.internal_marks !== null) {
+          inp.internal_marks = Math.min(inp.max_internal_marks, Math.max(0, inp.internal_marks + mod.proposed_delta));
+          touched = true;
+        }
+      } else if (mod.proposal_type === "scaling" && mod.proposed_delta !== null && inp.attendance_flag === "present") {
+        const factor = 1 + mod.proposed_delta / 100;
+        if (inp.max_theory_marks > 0 && inp.theory_marks !== null) {
+          inp.theory_marks = Math.min(inp.max_theory_marks, Math.max(0, inp.theory_marks * factor));
+          touched = true;
+        }
+        if (inp.max_internal_marks > 0 && inp.internal_marks !== null) {
+          inp.internal_marks = Math.min(inp.max_internal_marks, Math.max(0, inp.internal_marks * factor));
+          touched = true;
+        }
+      }
+    }
+    if (touched) appliedIds.push(mod.id);
+  }
+
+  return { adjustedInputs, appliedIds, remarkOverride, statusOverride };
 }
 
 const CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
-import { sha256Hex, verifyDigestConstantTime } from "./engine";
+import { postgresJsonbText, sha256Hex, verifyDigestConstantTime } from "./engine";
 import { examResultsHandoffV1PayloadSchema } from "./schemas";
 
 export interface HandoffAckResult {
@@ -84,13 +84,17 @@ export function validateHandoffPayload(input: {
     );
   }
 
-  // Note: Postgres jsonb::text formatting can differ from canonical JS JSON spacing/key order.
-  // Verify constant-time against canonical SHA-256 or standard JSON.stringify SHA-256.
+  // Module 9 computes SHA-256 over Postgres `v_payload::text` (jsonb::text ordering & spacing).
+  // Verify constant-time against canonical JSON, standard JSON.stringify, and Postgres jsonb::text.
   const canonicalSha = sha256Hex(p);
   const rawSha = sha256Hex(JSON.stringify(input.rawPayload));
+  const pgJsonbSha = sha256Hex(postgresJsonbText(input.rawPayload));
+  const pgParsedSha = sha256Hex(postgresJsonbText(p));
   const integrityOk =
     verifyDigestConstantTime(canonicalSha, input.claimedSha256) ||
-    verifyDigestConstantTime(rawSha, input.claimedSha256);
+    verifyDigestConstantTime(rawSha, input.claimedSha256) ||
+    verifyDigestConstantTime(pgJsonbSha, input.claimedSha256) ||
+    verifyDigestConstantTime(pgParsedSha, input.claimedSha256);
 
   if (!integrityOk) {
     throw new ApiError(422, "handoff_integrity_mismatch", "Handoff payload SHA-256 does not match payload content.");

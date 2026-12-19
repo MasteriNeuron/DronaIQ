@@ -3,16 +3,17 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { writeAuditLog } from "@/lib/modules/audit";
 import {
+  applyApprovedModerations,
   computeCanonicalResult,
   generateReportCardVersionCode,
   sha256Hex,
   validateComponentWeights,
   validatePolicyGradingBands,
+  type ApprovedModerationInput,
   type AttendanceSummaryInput,
   type ResultPolicyConfig,
   type SubjectMarkInput,
 } from "./engine";
-import { emitResultEvent } from "./events";
 import { requestReportCardDocumentViaM25 } from "./m25-document-adapter";
 import { createModule9AckAdapter, validateHandoffPayload, type UpstreamHandoffValidator } from "./m9-handoff-adapter";
 import {
@@ -458,10 +459,16 @@ export function createResultsService(
       return { batch, replayed: false };
     },
 
-    async calculateBatch(actor: ResultsActor, batchId: string) {
+    async calculateBatch(actor: ResultsActor, batchId: string, opts: { expectedOptimisticVersion?: number } = {}) {
       const batch = await getBatchOrThrow(actor.tenantId, batchId);
-      if (!["draft", "processing", "rejected"].includes(String(batch.status))) {
+      if (!["draft", "processing", "in_review", "rejected"].includes(String(batch.status))) {
         throw new ApiError(409, "invalid_transition", `Cannot recalculate batch in status ${batch.status}.`);
+      }
+      if (
+        opts.expectedOptimisticVersion !== undefined &&
+        Number(batch.optimistic_version) !== opts.expectedOptimisticVersion
+      ) {
+        throw new ApiError(409, "stale_version", "Result batch was modified concurrently; reload and retry.");
       }
 
       const policy = await loadPolicy(actor.tenantId, String(batch.policy_version_id));
@@ -562,12 +569,34 @@ export function createResultsService(
         }
       }
 
+      // Load approved moderation proposals to apply deterministically onto copies of inputs
+      const { data: approvedModRows } = await db
+        .from("result_moderation_proposals")
+        .select("id, student_id, subject_id, scope, proposal_type, proposed_delta, proposed_value")
+        .eq("tenant_id", actor.tenantId)
+        .eq("batch_id", batchId)
+        .eq("status", "approved")
+        .order("decided_at", { ascending: true });
+      const approvedMods: ApprovedModerationInput[] = (approvedModRows ?? []).map((m) => ({
+        id: String(m.id),
+        student_id: m.student_id ? String(m.student_id) : null,
+        subject_id: m.subject_id ? String(m.subject_id) : null,
+        scope: m.scope as ApprovedModerationInput["scope"],
+        proposal_type: m.proposal_type as ApprovedModerationInput["proposal_type"],
+        proposed_delta: m.proposed_delta !== null ? Number(m.proposed_delta) : null,
+        proposed_value: m.proposed_value ? String(m.proposed_value) : null,
+      }));
+      const appliedModIdSet = new Set<string>();
+
       const nowIso = new Date().toISOString();
       const computedRows = [];
       for (const sid of studentIds) {
         const attendance = await loadAttendanceSummary(actor.tenantId, sid);
-        const inputs = inputsByStudent.get(sid) ?? [];
-        const res = computeCanonicalResult({ studentId: sid, inputs, policy, attendance });
+        const rawInputs = inputsByStudent.get(sid) ?? [];
+        const modOut = applyApprovedModerations(sid, rawInputs, approvedMods);
+        for (const mid of modOut.appliedIds) appliedModIdSet.add(mid);
+        const res = computeCanonicalResult({ studentId: sid, inputs: modOut.adjustedInputs, policy, attendance });
+        const finalStatus = modOut.statusOverride ?? res.result_status;
         computedRows.push({
           tenant_id: actor.tenantId,
           batch_id: batchId,
@@ -577,7 +606,11 @@ export function createResultsService(
           section_id: String(batch.section_id),
           student_id: sid,
           subject_results_json: res.subjects,
-          input_snapshot_json: { inputs },
+          input_snapshot_json: {
+            inputs: rawInputs,
+            applied_moderation_ids: modOut.appliedIds,
+            ...(modOut.statusOverride ? { status_override: modOut.statusOverride } : {}),
+          },
           policy_snapshot_json: policy,
           attendance_summary_json: attendance,
           total_obtained: res.total_obtained,
@@ -585,10 +618,11 @@ export function createResultsService(
           overall_pct: res.overall_pct,
           overall_grade: res.overall_grade,
           gpa: res.gpa,
-          result_status: res.result_status,
+          result_status: finalStatus,
           eligibility_status: res.eligibility_status,
           missing_subjects: res.missing_subjects,
           compartment_subjects: res.compartment_subjects,
+          ...(modOut.remarkOverride ? { principal_remarks: modOut.remarkOverride } : {}),
           calculation_sha256: res.calculation_sha256,
           updated_at: nowIso,
         });
@@ -608,81 +642,74 @@ export function createResultsService(
           .eq("status", "validated");
       }
 
-      await db
-        .from("result_batches")
-        .update({ status: "in_review", optimistic_version: Number(batch.optimistic_version) + 1, updated_at: nowIso })
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", batchId);
+      const appliedModIds = [...appliedModIdSet];
+      const nextOptimisticHint = Number(batch.optimistic_version) + 1;
+      if (appliedModIds.length > 0) {
+        await db.rpc("mark_result_moderations_applied", {
+          p_tenant_id: actor.tenantId,
+          p_batch_id: batchId,
+          p_proposal_ids: appliedModIds,
+          p_actor_user_id: actor.userId,
+          p_optimistic_version: nextOptimisticHint,
+        });
+      }
 
-      await recordBatchHistory({
-        tenantId: actor.tenantId,
-        batchId,
-        fromStatus: String(batch.status),
-        toStatus: "in_review",
-        actor,
-        reason: `Calculated ${computedRows.length} student result(s)`,
+      const { data: txData, error: txErr } = await db.rpc("transition_result_batch_status", {
+        p_tenant_id: actor.tenantId,
+        p_batch_id: batchId,
+        p_to_status: "in_review",
+        p_actor_user_id: actor.userId,
+        p_actor_role: actor.role,
+        p_expected_version: Number(batch.optimistic_version),
+        p_reason: `Calculated ${computedRows.length} student result(s)` + (appliedModIds.length ? ` with ${appliedModIds.length} moderation(s)` : ""),
+        p_event_payload: { student_count: computedRows.length, applied_moderation_count: appliedModIds.length },
       });
+      if (txErr) {
+        const code = (txErr as { code?: string }).code;
+        if (code === "P0409") throw new ApiError(409, "conflict", txErr.message);
+        throw new ApiError(500, "calculation_transition_failed");
+      }
 
-      await emitResultEvent(db, {
-        tenantId: actor.tenantId,
-        eventType: "result.calculated",
-        idempotencyKey: `result.calculated:${batchId}:v${Number(batch.optimistic_version) + 1}`,
-        correlationId: batch.correlation_id as string | null,
-        payload: { batch_id: batchId, student_count: computedRows.length },
-      });
-
-      return { batch_id: batchId, status: "in_review", student_count: computedRows.length };
+      return {
+        batch_id: batchId,
+        status: "in_review",
+        student_count: computedRows.length,
+        applied_moderation_count: appliedModIds.length,
+        optimistic_version: Number((txData as { optimistic_version?: number } | null)?.optimistic_version ?? nextOptimisticHint),
+      };
     },
 
     // -----------------------------------------------------------------------
     // 4. Moderation, maker-checker approval, rejection & remarks
     // -----------------------------------------------------------------------
-    async submitForModeration(actor: ResultsActor, batchId: string, reason?: string) {
+    async submitForModeration(
+      actor: ResultsActor,
+      batchId: string,
+      reason?: string,
+      expectedOptimisticVersion?: number,
+    ) {
       const batch = await getBatchOrThrow(actor.tenantId, batchId);
-      if (!["in_review", "rejected"].includes(String(batch.status))) {
-        throw new ApiError(409, "invalid_transition", `Cannot submit batch from status ${batch.status}.`);
+      const { data: txData, error } = await db.rpc("transition_result_batch_status", {
+        p_tenant_id: actor.tenantId,
+        p_batch_id: batchId,
+        p_to_status: "moderation_requested",
+        p_actor_user_id: actor.userId,
+        p_actor_role: actor.role,
+        p_expected_version: expectedOptimisticVersion ?? Number(batch.optimistic_version),
+        p_reason: reason ?? "Submitted for moderation and approval",
+        p_event_payload: {},
+      });
+      if (error) {
+        const code = (error as { code?: string }).code;
+        if (code === "P0404") throw new ApiError(404, "not_found");
+        if (code === "P0409") throw new ApiError(409, "invalid_transition", error.message);
+        throw new ApiError(500, "server_error");
       }
-      const nowIso = new Date().toISOString();
-      const { data: updated, error } = await db
-        .from("result_batches")
-        .update({
-          status: "moderation_requested",
-          submitted_by: actor.userId,
-          submitted_at: nowIso,
-          optimistic_version: Number(batch.optimistic_version) + 1,
-          updated_at: nowIso,
-        })
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", batchId)
-        .select("*")
-        .single();
-      if (error || !updated) throw new ApiError(500, "server_error");
-
-      await recordBatchHistory({
-        tenantId: actor.tenantId,
-        batchId,
-        fromStatus: String(batch.status),
-        toStatus: "moderation_requested",
-        actor,
-        reason: reason ?? "Submitted for moderation and approval",
-      });
-      await db.from("result_approvals").insert({
-        tenant_id: actor.tenantId,
-        batch_id: batchId,
-        stage: "submission",
-        decision: "submitted",
-        approver_user_id: actor.userId,
-        approver_role: actor.role,
-        reason: reason ?? null,
-      });
-      await emitResultEvent(db, {
-        tenantId: actor.tenantId,
-        eventType: "result.submitted_for_moderation",
-        idempotencyKey: `result.moderation:${batchId}:v${updated.optimistic_version}`,
-        correlationId: batch.correlation_id as string | null,
-        payload: { batch_id: batchId },
-      });
-      return updated;
+      return {
+        ...batch,
+        status: "moderation_requested",
+        optimistic_version: Number((txData as { optimistic_version?: number } | null)?.optimistic_version ?? Number(batch.optimistic_version) + 1),
+      };
     },
 
     async proposeModeration(actor: ResultsActor, batchId: string, input: unknown) {
@@ -691,6 +718,30 @@ export function createResultsService(
       if (["published", "superseded", "cancelled"].includes(String(batch.status))) {
         throw new ApiError(409, "conflict", "Published/closed batches cannot accept moderation proposals; create an amendment batch.");
       }
+
+      // Bind proposal to current batch optimistic_version and student calculation SHA-256 so stale proposals cannot be approved.
+      let baseCalcSha: string | null = null;
+      let originalValueJson: Record<string, unknown> | null = null;
+      if (parsed.student_id) {
+        const { data: rec } = await db
+          .from("result_student_records")
+          .select("calculation_sha256, total_obtained, total_max, overall_pct, result_status, overall_grade")
+          .eq("tenant_id", actor.tenantId)
+          .eq("batch_id", batchId)
+          .eq("student_id", parsed.student_id)
+          .maybeSingle();
+        if (rec) {
+          baseCalcSha = String(rec.calculation_sha256);
+          originalValueJson = {
+            total_obtained: rec.total_obtained,
+            total_max: rec.total_max,
+            overall_pct: rec.overall_pct,
+            overall_grade: rec.overall_grade,
+            result_status: rec.result_status,
+          };
+        }
+      }
+
       const { data, error } = await db
         .from("result_moderation_proposals")
         .insert({
@@ -704,6 +755,9 @@ export function createResultsService(
           proposed_value: parsed.proposed_value ?? null,
           reason: parsed.reason,
           proposed_by: actor.userId,
+          base_optimistic_version: Number(batch.optimistic_version),
+          base_calculation_sha256: baseCalcSha,
+          original_value_json: originalValueJson,
         })
         .select("*")
         .single();
@@ -718,41 +772,43 @@ export function createResultsService(
       const parsed = moderationDecisionSchema.parse(input);
       const { data: prop } = await db
         .from("result_moderation_proposals")
-        .select("*")
+        .select("id, batch_id, student_id")
         .eq("tenant_id", actor.tenantId)
         .eq("id", proposalId)
         .maybeSingle();
       if (!prop) throw new ApiError(404, "not_found");
-      if (prop.status !== "pending") throw new ApiError(409, "conflict", `Proposal is already ${prop.status}.`);
-      // Maker-checker enforcement
-      if (prop.proposed_by === actor.userId) {
-        throw new ApiError(403, "self_approval_forbidden", "Maker-checker prohibits approving your own moderation proposal.");
+
+      let currentCalcSha: string | null = null;
+      if (prop.student_id) {
+        const { data: rec } = await db
+          .from("result_student_records")
+          .select("calculation_sha256")
+          .eq("tenant_id", actor.tenantId)
+          .eq("batch_id", String(prop.batch_id))
+          .eq("student_id", String(prop.student_id))
+          .maybeSingle();
+        if (rec) currentCalcSha = String(rec.calculation_sha256);
       }
 
-      const nowIso = new Date().toISOString();
-      const { data, error } = await db
-        .from("result_moderation_proposals")
-        .update({
-          status: parsed.decision,
-          decided_by: actor.userId,
-          decision_reason: parsed.decision_reason,
-          decided_at: nowIso,
-        })
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", proposalId)
-        .select("*")
-        .single();
-      if (error || !data) throw new ApiError(500, "server_error");
-      await db.from("result_approvals").insert({
-        tenant_id: actor.tenantId,
-        batch_id: String(prop.batch_id),
-        stage: "moderation",
-        decision: parsed.decision,
-        approver_user_id: actor.userId,
-        approver_role: actor.role,
-        reason: parsed.decision_reason,
-        metadata: { proposal_id: proposalId },
+      const { data, error } = await db.rpc("decide_result_moderation_proposal", {
+        p_tenant_id: actor.tenantId,
+        p_proposal_id: proposalId,
+        p_actor_user_id: actor.userId,
+        p_actor_role: actor.role,
+        p_decision: parsed.decision,
+        p_decision_reason: parsed.decision_reason,
+        p_current_calc_sha256: currentCalcSha,
       });
+      if (error) {
+        const code = (error as { code?: string }).code;
+        if (code === "P0404") throw new ApiError(404, "not_found");
+        if (code === "P0403") throw new ApiError(403, "self_approval_forbidden", error.message);
+        if (code === "P0409") throw new ApiError(409, "conflict", error.message);
+        throw new ApiError(500, "server_error");
+      }
+      if ((data as { stale?: boolean } | null)?.stale) {
+        throw new ApiError(409, "stale_moderation_proposal", "Source result version or hash changed; proposal marked stale.");
+      }
       return data;
     },
 
@@ -780,77 +836,39 @@ export function createResultsService(
       return data;
     },
 
-    async approveBatch(actor: ResultsActor, batchId: string, reason?: string) {
+    async approveBatch(
+      actor: ResultsActor,
+      batchId: string,
+      reason?: string,
+      expectedOptimisticVersion?: number,
+    ) {
       if (!APPROVER_ROLES.has(actor.role)) {
         throw new ApiError(403, "forbidden", "Principal or super_admin approval is required to approve results.");
       }
       const batch = await getBatchOrThrow(actor.tenantId, batchId);
-      if (!["in_review", "moderation_requested"].includes(String(batch.status))) {
-        throw new ApiError(409, "invalid_transition", `Cannot approve batch in status ${batch.status}.`);
-      }
-
-      const { data: policyRow } = await db
-        .from("result_policy_versions")
-        .select("requires_maker_checker")
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", String(batch.policy_version_id))
-        .maybeSingle();
-      if (policyRow?.requires_maker_checker !== false && batch.submitted_by && batch.submitted_by === actor.userId) {
-        throw new ApiError(403, "self_approval_forbidden", "Maker-checker prohibits approving a batch you submitted.");
-      }
-
-      // Ensure no pending moderation proposals remain unresolved
-      const { data: pendingProps } = await db
-        .from("result_moderation_proposals")
-        .select("id")
-        .eq("tenant_id", actor.tenantId)
-        .eq("batch_id", batchId)
-        .eq("status", "pending");
-      if ((pendingProps ?? []).length > 0) {
-        throw new ApiError(422, "pending_moderation", "Resolve all pending moderation proposals before approving the batch.");
-      }
-
-      const nowIso = new Date().toISOString();
-      const { data: updated, error } = await db
-        .from("result_batches")
-        .update({
-          status: "approved",
-          approved_by: actor.userId,
-          approved_at: nowIso,
-          optimistic_version: Number(batch.optimistic_version) + 1,
-          updated_at: nowIso,
-        })
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", batchId)
-        .select("*")
-        .single();
-      if (error || !updated) throw new ApiError(500, "server_error");
-
-      await recordBatchHistory({
-        tenantId: actor.tenantId,
-        batchId,
-        fromStatus: String(batch.status),
-        toStatus: "approved",
-        actor,
-        reason: reason ?? "Approved for publication",
+      const { data: txData, error } = await db.rpc("transition_result_batch_status", {
+        p_tenant_id: actor.tenantId,
+        p_batch_id: batchId,
+        p_to_status: "approved",
+        p_actor_user_id: actor.userId,
+        p_actor_role: actor.role,
+        p_expected_version: expectedOptimisticVersion ?? Number(batch.optimistic_version),
+        p_reason: reason ?? "Approved for publication",
+        p_event_payload: { exam_term_id: batch.exam_term_id, section_id: batch.section_id },
       });
-      await db.from("result_approvals").insert({
-        tenant_id: actor.tenantId,
-        batch_id: batchId,
-        stage: "approval",
-        decision: "approved",
-        approver_user_id: actor.userId,
-        approver_role: actor.role,
-        reason: reason ?? null,
-      });
-      await emitResultEvent(db, {
-        tenantId: actor.tenantId,
-        eventType: "result.approved",
-        idempotencyKey: `result.approved:${batchId}`,
-        correlationId: batch.correlation_id as string | null,
-        payload: { batch_id: batchId, exam_term_id: batch.exam_term_id, section_id: batch.section_id },
-      });
-      return updated;
+      if (error) {
+        const code = (error as { code?: string }).code;
+        if (code === "P0404") throw new ApiError(404, "not_found");
+        if (code === "P0403") throw new ApiError(403, "self_approval_forbidden", error.message);
+        if (code === "P0422") throw new ApiError(422, "pending_moderation", error.message);
+        if (code === "P0409") throw new ApiError(409, "invalid_transition", error.message);
+        throw new ApiError(500, "server_error");
+      }
+      return {
+        ...batch,
+        status: "approved",
+        optimistic_version: Number((txData as { optimistic_version?: number } | null)?.optimistic_version ?? Number(batch.optimistic_version) + 1),
+      };
     },
 
     async rejectBatch(actor: ResultsActor, batchId: string, input: unknown) {
@@ -859,48 +877,34 @@ export function createResultsService(
       }
       const parsed = rejectBatchSchema.parse(input);
       const batch = await getBatchOrThrow(actor.tenantId, batchId);
-      if (!["in_review", "moderation_requested", "approved"].includes(String(batch.status))) {
-        throw new ApiError(409, "invalid_transition", `Cannot reject batch in status ${batch.status}.`);
+      const { data: txData, error } = await db.rpc("transition_result_batch_status", {
+        p_tenant_id: actor.tenantId,
+        p_batch_id: batchId,
+        p_to_status: "rejected",
+        p_actor_user_id: actor.userId,
+        p_actor_role: actor.role,
+        p_expected_version: parsed.expected_optimistic_version ?? Number(batch.optimistic_version),
+        p_reason: parsed.reason,
+        p_event_payload: {},
+      });
+      if (error) {
+        const code = (error as { code?: string }).code;
+        if (code === "P0404") throw new ApiError(404, "not_found");
+        if (code === "P0409") throw new ApiError(409, "invalid_transition", error.message);
+        throw new ApiError(500, "server_error");
       }
-      const nowIso = new Date().toISOString();
-      const { data: updated, error } = await db
-        .from("result_batches")
-        .update({
-          status: "rejected",
-          rejection_reason: parsed.reason,
-          optimistic_version: Number(batch.optimistic_version) + 1,
-          updated_at: nowIso,
-        })
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", batchId)
-        .select("*")
-        .single();
-      if (error || !updated) throw new ApiError(500, "server_error");
-
-      await recordBatchHistory({
-        tenantId: actor.tenantId,
-        batchId,
-        fromStatus: String(batch.status),
-        toStatus: "rejected",
-        actor,
-        reason: parsed.reason,
-      });
-      await db.from("result_approvals").insert({
-        tenant_id: actor.tenantId,
-        batch_id: batchId,
-        stage: "approval",
-        decision: "rejected",
-        approver_user_id: actor.userId,
-        approver_role: actor.role,
-        reason: parsed.reason,
-      });
-      return updated;
+      return {
+        ...batch,
+        status: "rejected",
+        rejection_reason: parsed.reason,
+        optimistic_version: Number((txData as { optimistic_version?: number } | null)?.optimistic_version ?? Number(batch.optimistic_version) + 1),
+      };
     },
 
     // -----------------------------------------------------------------------
     // 5. Atomic publication & amendment lineage
     // -----------------------------------------------------------------------
-    async publishBatch(actor: ResultsActor, batchId: string) {
+    async publishBatch(actor: ResultsActor, batchId: string, opts: { expectedOptimisticVersion?: number } = {}) {
       if (!APPROVER_ROLES.has(actor.role)) {
         throw new ApiError(403, "forbidden", "Principal or super_admin authority is required to publish official results.");
       }
@@ -985,9 +989,13 @@ export function createResultsService(
         p_school_snap: schoolSnap,
         p_academic_snap: academicSnap,
         p_cards: cards,
+        p_expected_version: opts.expectedOptimisticVersion ?? Number(batch.optimistic_version),
       });
       if (error) {
-        if ((error as { code?: string }).code === "P0409") throw new ApiError(409, "conflict", error.message);
+        const code = (error as { code?: string }).code;
+        if (code === "P0409") throw new ApiError(409, "conflict", error.message);
+        if (code === "P0422") throw new ApiError(422, "pending_moderation", error.message);
+        if (code === "P0404") throw new ApiError(404, "not_found", error.message);
         throw new ApiError(500, "publish_failed");
       }
       return data;

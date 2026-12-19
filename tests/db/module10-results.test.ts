@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
+import { postgresJsonbText, sha256Hex } from "@/lib/modules/results/engine";
 import { as, createDb, denied } from "./harness";
 
 const T_A = "00000000-0000-4000-8000-00000000000a";
@@ -344,5 +345,206 @@ describe("Module 10 DB — handoffs, cross-tenant FKs, atomic publish, amendment
     // Unrelated parent and Tenant B principal see 0
     expect(await countAs(U_OTHER_PARENT, `select count(*)::int n from public.report_card_versions`)).toBe(0);
     expect(await countAs(U_B_ADMIN, `select count(*)::int n from public.report_card_versions`)).toBe(0);
+  });
+
+  it("matches PostgreSQL jsonb::text SHA-256 digest used by Module 9 producer", async () => {
+    const sample = {
+      contract: "exam-results-handoff.v1",
+      tenant_id: T_A,
+      term_code: "T1",
+      max_theory_marks: 80,
+      lock: { lock_id: LOCK_1, level: "final" },
+      candidates: [{ student_id: STU_1, theory_marks: 70, verification_status: "moderated" }],
+    };
+    const res = await db.query<{ sha: string }>(
+      `select encode(sha256(convert_to($1::jsonb::text, 'utf8')), 'hex') as sha`,
+      [JSON.stringify(sample)],
+    );
+    expect(sha256Hex(postgresJsonbText(sample))).toBe(res.rows[0]!.sha);
+  });
+
+  it("enforces moderation maker-checker, stale proposal detection, applied transition, optimistic locks & transactional outbox", async () => {
+    const BATCH_3 = "31000000-0000-4000-8000-000000000003";
+    const PROP_1 = "32000000-0000-4000-8000-000000000001";
+    const PROP_STALE = "32000000-0000-4000-8000-000000000002";
+
+    await db.query(
+      `insert into public.result_batches (
+        id, tenant_id, idempotency_key, academic_session_id, exam_term_id, class_id, section_id,
+        policy_version_id, status, batch_version, prepared_by
+      ) values ($1, $2, 'batch-slice11', $3, $4, $5, $6, $7, 'draft', 3, $8)`,
+      [BATCH_3, T_A, SESS_A, TERM_A, CLASS_A, SEC_A1, POLICY_A, U_TEACHER_IN],
+    );
+
+    // Anon cannot call new Slice 1.1 RPCs
+    expect(
+      await denied(
+        as(db, { role: "anon" }, () =>
+          db.query(`select public.transition_result_batch_status($1, $2, 'in_review', $3, 'teacher', 1, 'x', '{}'::jsonb)`, [
+            T_A, BATCH_3, U_TEACHER_IN,
+          ]),
+        ),
+      ),
+    ).toBe("42501");
+
+    // Stale expected_version rejected atomically (P0409)
+    expect(
+      await denied(
+        as(db, { role: "service_role" }, () =>
+          db.query(`select public.transition_result_batch_status($1, $2, 'in_review', $3, 'teacher', 99, 'stale', '{}'::jsonb)`, [
+            T_A, BATCH_3, U_TEACHER_IN,
+          ]),
+        ),
+      ),
+    ).toBe("P0409");
+
+    // Valid draft -> in_review bumps optimistic_version 1 -> 2 and emits result.calculated atomically
+    const t1 = await as(db, { role: "service_role" }, () =>
+      db.query<{ res: { status: string; optimistic_version: number } }>(
+        `select public.transition_result_batch_status($1, $2, 'in_review', $3, 'teacher', 1, 'calc done', '{"student_count":2}'::jsonb) as res`,
+        [T_A, BATCH_3, U_TEACHER_IN],
+      ),
+    );
+    expect(t1.rows[0]?.res).toMatchObject({ status: "in_review", optimistic_version: 2 });
+
+    // DB CHECK forbids self-decision directly
+    expect(
+      await denied(
+        db.query(
+          `insert into public.result_moderation_proposals (
+            tenant_id, batch_id, scope, proposal_type, reason, status, proposed_by, decided_by
+          ) values ($1, $2, 'class', 'grace_marks', 'self check', 'approved', $3, $3)`,
+          [T_A, BATCH_3, U_TEACHER_IN],
+        ),
+      ),
+    ).toBe("23514");
+
+    // Proposal bound to optimistic_version = 2
+    await db.query(
+      `insert into public.result_moderation_proposals (
+        id, tenant_id, batch_id, student_id, scope, proposal_type, proposed_delta, reason, proposed_by, base_optimistic_version
+      ) values ($1, $2, $3, $4, 'student', 'grace_marks', 2, 'borderline pass', $5, 2)`,
+      [PROP_1, T_A, BATCH_3, STU_1, U_TEACHER_IN],
+    );
+
+    // Self-approval blocked via RPC (P0403)
+    expect(
+      await denied(
+        as(db, { role: "service_role" }, () =>
+          db.query(
+            `select public.decide_result_moderation_proposal($1, $2, $3, 'principal', 'approved', 'self')`,
+            [T_A, PROP_1, U_TEACHER_IN],
+          ),
+        ),
+      ),
+    ).toBe("P0403");
+
+    // Approval blocked while moderation proposal is pending (P0422)
+    expect(
+      await denied(
+        as(db, { role: "service_role" }, () =>
+          db.query(`select public.transition_result_batch_status($1, $2, 'approved', $3, 'principal', 2, 'premature', '{}'::jsonb)`, [
+            T_A, BATCH_3, U_PRINCIPAL,
+          ]),
+        ),
+      ),
+    ).toBe("P0422");
+
+    // Independent principal approves PROP_1
+    const dec = await as(db, { role: "service_role" }, () =>
+      db.query<{ res: { status: string; stale: boolean } }>(
+        `select public.decide_result_moderation_proposal($1, $2, $3, 'principal', 'approved', 'Valid moderation') as res`,
+        [T_A, PROP_1, U_PRINCIPAL],
+      ),
+    );
+    expect(dec.rows[0]?.res).toMatchObject({ status: "approved", stale: false });
+
+    // Approval still blocked while approved moderation is NOT YET APPLIED via recalculation (P0422)
+    expect(
+      await denied(
+        as(db, { role: "service_role" }, () =>
+          db.query(`select public.transition_result_batch_status($1, $2, 'approved', $3, 'principal', 2, 'unapplied mod', '{}'::jsonb)`, [
+            T_A, BATCH_3, U_PRINCIPAL,
+          ]),
+        ),
+      ),
+    ).toBe("P0422");
+
+    // Cannot mutate decided proposal content (55000)
+    expect(
+      await denied(db.query(`update public.result_moderation_proposals set proposed_delta = 50 where id = $1`, [PROP_1])),
+    ).toBe("55000");
+
+    // Mark applied atomically -> then approval succeeds!
+    await as(db, { role: "service_role" }, () =>
+      db.query(`select public.mark_result_moderations_applied($1, $2, array[$3]::uuid[], $4, 3)`, [
+        T_A, BATCH_3, PROP_1, U_TEACHER_IN,
+      ]),
+    );
+
+    // Also test stale proposal detection (bound to old version 1 when batch is at version 2)
+    await db.query(
+      `insert into public.result_moderation_proposals (
+        id, tenant_id, batch_id, student_id, scope, proposal_type, proposed_delta, reason, proposed_by, base_optimistic_version
+      ) values ($1, $2, $3, $4, 'student', 'grace_marks', 1, 'stale test', $5, 1)`,
+      [PROP_STALE, T_A, BATCH_3, STU_1, U_TEACHER_IN],
+    );
+    const staleDec = await as(db, { role: "service_role" }, () =>
+      db.query<{ res: { status: string; stale: boolean } }>(
+        `select public.decide_result_moderation_proposal($1, $2, $3, 'principal', 'approved', 'try stale') as res`,
+        [T_A, PROP_STALE, U_PRINCIPAL],
+      ),
+    );
+    expect(staleDec.rows[0]?.res).toMatchObject({ status: "stale", stale: true });
+
+    // Submit by teacher -> approve by principal -> verify events emitted atomically
+    await as(db, { role: "service_role" }, () =>
+      db.query(`select public.transition_result_batch_status($1, $2, 'moderation_requested', $3, 'teacher', 2, 'ready', '{}'::jsonb)`, [
+        T_A, BATCH_3, U_TEACHER_IN,
+      ]),
+    );
+    // Teacher cannot approve own submission (P0403)
+    expect(
+      await denied(
+        as(db, { role: "service_role" }, () =>
+          db.query(`select public.transition_result_batch_status($1, $2, 'approved', $3, 'principal', 3, 'self', '{}'::jsonb)`, [
+            T_A, BATCH_3, U_TEACHER_IN,
+          ]),
+        ),
+      ),
+    ).toBe("P0403");
+
+    const appRes = await as(db, { role: "service_role" }, () =>
+      db.query<{ res: { status: string; optimistic_version: number } }>(
+        `select public.transition_result_batch_status($1, $2, 'approved', $3, 'principal', 3, 'looks good', '{}'::jsonb) as res`,
+        [T_A, BATCH_3, U_PRINCIPAL],
+      ),
+    );
+    expect(appRes.rows[0]?.res).toMatchObject({ status: "approved", optimistic_version: 4 });
+
+    // Stale expected version on publish_result_batch rejected (P0409)
+    expect(
+      await denied(
+        as(db, { role: "service_role" }, () =>
+          db.query(
+            `select public.publish_result_batch($1, $2, $3, 'principal', '{}'::jsonb, '{}'::jsonb, '[]'::jsonb, 2)`,
+            [T_A, BATCH_3, U_PRINCIPAL],
+          ),
+        ),
+      ),
+    ).toBe("P0409");
+
+    // Verify transactional outbox events for BATCH_3 exist in domain_events
+    const outbox = await db.query<{ event_type: string; n: number }>(
+      `select event_type, count(*)::int n from public.domain_events
+       where tenant_id = $1 and (payload->>'batch_id') = $2
+       group by event_type order by event_type`,
+      [T_A, BATCH_3],
+    );
+    expect(outbox.rows).toEqual([
+      { event_type: "result.approved", n: 1 },
+      { event_type: "result.calculated", n: 1 },
+      { event_type: "result.submitted_for_moderation", n: 1 },
+    ]);
   });
 });

@@ -77,7 +77,7 @@ export const examResultsHandoffCandidateSchema = z.object({
   total_marks: z.number().min(0).nullable(),
   attendance_flag: z.enum(["present", "absent", "medical_exempt", "withheld"]).default("present"),
   mark_version: z.number().int().min(1),
-  verification_status: z.enum(["entered", "verified", "rejected", "approved", "exempt"]),
+  verification_status: z.enum(["entered", "verified", "moderated", "rejected", "approved", "exempt"]),
   moderation_ids: z.array(z.string().uuid()).default([]),
 });
 
@@ -156,4 +156,10 @@ export const updateRemarksSchema = z.object({
 
 export const rejectBatchSchema = z.object({
   reason: z.string().trim().min(3).max(500),
+  expected_optimistic_version: z.number().int().min(1).optional(),
+}).strict();
+
+export const batchTransitionSchema = z.object({
+  reason: z.string().trim().max(500).optional(),
+  expected_optimistic_version: z.number().int().min(1).optional(),
 }).strict();

@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  applyApprovedModerations,
   applyRounding,
   computeCanonicalResult,
   generateReportCardVersionCode,
+  postgresJsonbText,
   resolvePolicyGrade,
   sha256Hex,
   validateComponentWeights,
@@ -328,6 +330,48 @@ describe("Module 10 — Module 9 handoff consumer validation", () => {
       claimedSha256: sha256Hex(p),
     });
     expect(out.candidates).toHaveLength(1);
+  });
+
+  it("accepts real Module 9 moderated status and Postgres jsonb::text SHA-256", () => {
+    const p = validPayload();
+    p.candidates[0]!.verification_status = "moderated" as "verified";
+    const pgDigest = sha256Hex(postgresJsonbText(p));
+    const out = validateHandoffPayload({
+      sessionTenantId: TENANT_A,
+      rawPayload: p,
+      claimedSha256: pgDigest,
+    });
+    expect(out.candidates[0]!.verification_status).toBe("moderated");
+  });
+
+  it("applies approved moderations without mutating raw inputs", () => {
+    const raw: SubjectMarkInput[] = [
+      {
+        subject_id: SUBJ_MATH,
+        exam_schedule_id: SCHED_1,
+        max_theory_marks: 80,
+        max_internal_marks: 20,
+        schedule_pass_marks: 35,
+        is_graded_only: false,
+        theory_marks: 78,
+        internal_marks: 18,
+        attendance_flag: "present",
+      },
+    ];
+    const modRes = applyApprovedModerations(STU_1, raw, [
+      {
+        id: LOCK_1,
+        student_id: STU_1,
+        subject_id: SUBJ_MATH,
+        scope: "student",
+        proposal_type: "grace_marks",
+        proposed_delta: 5,
+        proposed_value: null,
+      },
+    ]);
+    expect(raw[0]!.theory_marks).toBe(78); // raw untouched
+    expect(modRes.adjustedInputs[0]!.theory_marks).toBe(80); // clamped to max_theory_marks
+    expect(modRes.appliedIds).toEqual([LOCK_1]);
   });
 
   it("rejects wrong contract version", () => {
