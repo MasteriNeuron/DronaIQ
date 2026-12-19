@@ -40,7 +40,7 @@ const STATUS: Record<string, [number, string]> = {
   P0404: [404, "not_found"], P0409: [409, "conflict"], P0414: [409, "locked"], P0422: [422, "not_ready"],
   "42501": [403, "forbidden"], "22023": [422, "invalid_value"], "22003": [422, "invalid_marks"],
 };
-async function run<T>(fn: () => Promise<T>): Promise<T> {
+export async function run<T>(fn: () => Promise<T>): Promise<T> {
   try { return await fn(); } catch (e) {
     if (e instanceof RpcError) {
       const [status, code] = STATUS[e.code ?? ""] ?? [500, "server_error"];
@@ -50,7 +50,7 @@ async function run<T>(fn: () => Promise<T>): Promise<T> {
     throw e;
   }
 }
-function need(actor: LedgerActor, p: Permission) { if (!can(actor.role, p)) throw new ApiError(403, "forbidden"); }
+export function need(actor: LedgerActor, p: Permission) { if (!can(actor.role, p)) throw new ApiError(403, "forbidden"); }
 
 export function createExamLedgerService(db: LedgerDb) {
   /** null = unrestricted (management); otherwise the sections a teacher is assigned to in the term's session. */
