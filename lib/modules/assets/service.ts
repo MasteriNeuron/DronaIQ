@@ -1,6 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
+import { createCampusGate, type Viewer } from "@/lib/modules/inventory-procurement/campus";
+import type { Rpc } from "@/lib/db/rpc";
 import { writeCampusAuditLog, type CampusOpsActor } from "@/lib/modules/campus-ops/shared";
 import {
   buildAssetAlerts,
@@ -21,17 +23,21 @@ import {
 } from "./schemas";
 
 export function createAssetsService(db: SupabaseClient) {
+  const gate = createCampusGate(db as unknown as Rpc);
   return {
     async listAssets(
-      tenantId: string,
+      v: Viewer,
       filters: { status?: string; category?: string } = {},
     ) {
+      const acc = await gate.access(v);
+      if (acc.mode !== "school_wide" && !(acc.mode === "scoped" && acc.campus_ids.length > 0)) return [];
       let query = db
         .from("fixed_assets")
         .select("*")
-        .eq("tenant_id", tenantId)
+        .eq("tenant_id", v.tenantId)
         .order("created_at", { ascending: false })
         .limit(200);
+      if (acc.mode === "scoped") query = query.in("campus_id", acc.campus_ids);
 
       if (filters.status) query = query.eq("status", filters.status);
       if (filters.category) query = query.eq("category", filters.category);
@@ -41,7 +47,9 @@ export function createAssetsService(db: SupabaseClient) {
       return data ?? [];
     },
 
-    async getAssetById(tenantId: string, assetId: string) {
+    async getAssetById(v: Viewer, assetId: string) {
+      const tenantId = v.tenantId;
+      await gate.assertRead(v, "asset", assetId);
       const { data: asset, error } = await db
         .from("fixed_assets")
         .select("*")
@@ -70,6 +78,9 @@ export function createAssetsService(db: SupabaseClient) {
       if (custodyRes.error || maintRes.error) {
         throw new ApiError(500, "server_error");
       }
+      // History keeps the campus it was made at: a record of work done at another campus is not shown, even on an asset that has since moved here.
+      const custodyRows = await gate.filter(v, "custody", (custodyRes.data ?? []) as Record<string, unknown>[]);
+      const maintRows = await gate.filter(v, "maintenance", (maintRes.data ?? []) as Record<string, unknown>[]);
 
       const slm = computeAssetBookValue({
         purchaseCostPaise: Number(asset.purchase_cost_paise),
@@ -87,13 +98,17 @@ export function createAssetsService(db: SupabaseClient) {
       return {
         asset,
         depreciation: { slm, wdv },
-        custody_logs: custodyRes.data ?? [],
-        maintenance_logs: maintRes.data ?? [],
+        custody_logs: custodyRows,
+        maintenance_logs: maintRows,
       };
     },
 
     async createAsset(actor: CampusOpsActor, input: unknown, ipHash?: string) {
       const parsed = createAssetSchema.parse(input);
+      // An asset bought on an order belongs to the order's campus (the database takes it from there and refuses a different one). Any other asset
+      // is created at the campus the person chooses, or at their only campus.
+      if (parsed.purchase_order_id) await gate.assert(actor, "purchase_order", parsed.purchase_order_id, true);
+      const campusId = parsed.purchase_order_id && !parsed.campus_id ? null : await gate.chooseCampus(actor, parsed.campus_id ?? null);
 
       const { data, error } = await db
         .from("fixed_assets")
@@ -118,6 +133,7 @@ export function createAssetsService(db: SupabaseClient) {
           purchase_order_id: parsed.purchase_order_id ?? null,
           goods_receipt_line_id: parsed.goods_receipt_line_id ?? null,
           vendor_invoice_id: parsed.vendor_invoice_id ?? null,
+          campus_id: campusId,
         })
         .select("*")
         .single();
@@ -146,6 +162,7 @@ export function createAssetsService(db: SupabaseClient) {
     /** Creates the missing fixed assets for an accepted goods-receipt line, once per unit however often it is called. */
     async capitalizeGrnLine(actor: CampusOpsActor, input: unknown) {
       const parsed = capitalizeGrnLineSchema.parse(input);
+      await gate.assert(actor, "grn_line", parsed.goods_receipt_line_id, true);
       const { data, error } = await db.rpc("fin_asset_capitalize_grn_line_v1", { p_tenant_id: actor.tenantId, p_actor: actor.userId, p_data: parsed });
       if (error) {
         if (error.code === "P0404") throw new ApiError(404, "not_found", error.message);
@@ -159,6 +176,7 @@ export function createAssetsService(db: SupabaseClient) {
 
     async updateAsset(actor: CampusOpsActor, assetId: string, input: unknown, ipHash?: string) {
       const parsed = patchAssetSchema.parse(input);
+      await gate.assert(actor, "asset", assetId, true);
 
       const { data: current, error: fetchErr } = await db
         .from("fixed_assets")
@@ -197,6 +215,7 @@ export function createAssetsService(db: SupabaseClient) {
     },
 
     async transferAsset(actor: CampusOpsActor, assetId: string, input: unknown, ipHash?: string) {
+      await gate.assert(actor, "asset", assetId, true);
       const parsed = transferAssetSchema.parse(input);
 
       const { data: asset, error: fetchErr } = await db
@@ -272,6 +291,7 @@ export function createAssetsService(db: SupabaseClient) {
     },
 
     async requestDisposal(actor: CampusOpsActor, assetId: string, input: unknown, ipHash?: string) {
+      await gate.assert(actor, "asset", assetId, true);
       const parsed = requestDisposalSchema.parse(input);
 
       const { data: asset, error: fetchErr } = await db
@@ -318,6 +338,7 @@ export function createAssetsService(db: SupabaseClient) {
     },
 
     async approveDisposal(actor: CampusOpsActor, assetId: string, input: unknown, ipHash?: string) {
+      await gate.assert(actor, "asset", assetId, true);   // the approver is checked separately from the requester: both must be allowed at the asset's campus
       const parsed = approveDisposalSchema.parse(input ?? {});
 
       const { data: asset, error: fetchErr } = await db
@@ -406,7 +427,9 @@ export function createAssetsService(db: SupabaseClient) {
       return data;
     },
 
-    async listMaintenance(tenantId: string, assetId: string) {
+    async listMaintenance(v: Viewer, assetId: string) {
+      const tenantId = v.tenantId;
+      await gate.assertRead(v, "asset", assetId);
       const { data, error } = await db
         .from("asset_maintenance_logs")
         .select("*")
@@ -415,11 +438,12 @@ export function createAssetsService(db: SupabaseClient) {
         .order("created_at", { ascending: false });
 
       if (error) throw new ApiError(500, "server_error");
-      return data ?? [];
+      return gate.filter(v, "maintenance", (data ?? []) as Record<string, unknown>[]);
     },
 
     async createMaintenance(actor: CampusOpsActor, assetId: string, input: unknown, ipHash?: string) {
       const parsed = createMaintenanceSchema.parse(input);
+      await gate.assert(actor, "asset", assetId, true);
 
       const { data: asset, error: assetErr } = await db
         .from("fixed_assets")
@@ -477,18 +501,14 @@ export function createAssetsService(db: SupabaseClient) {
       return data;
     },
 
-    async getAlerts(tenantId: string, windowDays = 30) {
-      const [assetsRes, maintRes] = await Promise.all([
-        db
-          .from("fixed_assets")
-          .select("id, asset_tag, name, status, warranty_expires_on, amc_expires_on")
-          .eq("tenant_id", tenantId),
-        db
-          .from("asset_maintenance_logs")
-          .select("id, asset_id, maintenance_type, status, reported_on")
-          .eq("tenant_id", tenantId)
-          .in("status", ["open", "in_progress"]),
-      ]);
+    async getAlerts(v: Viewer, windowDays = 30) {
+      const tenantId = v.tenantId;
+      const acc = await gate.access(v);
+      if (acc.mode !== "school_wide" && !(acc.mode === "scoped" && acc.campus_ids.length > 0)) return buildAssetAlerts({ assets: [], maintenanceLogs: [], asOf: new Date(), windowDays });
+      let assetsQ = db.from("fixed_assets").select("id, asset_tag, name, status, warranty_expires_on, amc_expires_on").eq("tenant_id", tenantId);
+      let maintQ = db.from("asset_maintenance_logs").select("id, asset_id, maintenance_type, status, reported_on").eq("tenant_id", tenantId).in("status", ["open", "in_progress"]);
+      if (acc.mode === "scoped") { assetsQ = assetsQ.in("campus_id", acc.campus_ids); maintQ = maintQ.in("campus_id", acc.campus_ids); }
+      const [assetsRes, maintRes] = await Promise.all([assetsQ, maintQ]);
 
       if (assetsRes.error || maintRes.error) {
         throw new ApiError(500, "server_error");

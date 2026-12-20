@@ -8,6 +8,7 @@ import { formatInrFromPaise } from "@/lib/portal/format";
 import { parseRupeesToPaise } from "@/lib/admin/format";
 import { fmtQty, isOwnRequest, labelFor, num, outstandingQty } from "@/lib/modules/inventory-procurement/ui-logic";
 import { api } from "../api";
+import { CampusField, useCampusChoice } from "../CampusField";
 import { Banner, Btn, DataTable, EmptyNote, Modal, Pager, SearchBox, SelectField, Status, TextAreaField, TextField, useAction, useNotice, useResource, useTable, day } from "../kit";
 import { useVendors, vendorOptions } from "../lookups";
 import type { Caps, PurchaseOrder } from "../types";
@@ -79,6 +80,7 @@ interface Line { name: string; code: string; qty: string; unit: string; price: s
 const emptyLine = (): Line => ({ name: "", code: "", qty: "", unit: "pcs", price: "", taxPct: "0" });
 
 function OrderForm({ indentId, onClose, onDone }: { indentId: string; onClose: () => void; onDone: (m: string) => void }) {
+  const campus = useCampusChoice();
   const vendors = useVendors();
   const indents = useResource((signal) => api.procurement.indents({ status: "approved", limit: 200 }, { signal }), []);
   const [indent, setIndent] = useState(indentId); const [vendorId, setVendorId] = useState(""); const [expected, setExpected] = useState("");
@@ -96,6 +98,7 @@ function OrderForm({ indentId, onClose, onDone }: { indentId: string; onClose: (
   async function submit() {
     const e: string[] = [];
     if (!vendorId) e.push("Choose the vendor.");
+    if (!indent && campus.missing) e.push("Choose the campus this order is for.");
     const out = lines.map((l, i) => {
       const paise = parseRupeesToPaise(l.price) ?? (l.price.trim() === "0" ? 0 : null);
       if (!l.name.trim()) e.push(`Line ${i + 1}: enter the item name.`);
@@ -105,7 +108,7 @@ function OrderForm({ indentId, onClose, onDone }: { indentId: string; onClose: (
       return { item_name: l.name.trim(), ...(l.code.trim() ? { item_code: l.code.trim() } : {}), ordered_qty: Number(l.qty), unit: l.unit.trim() || "pcs", unit_price_paise: paise ?? 0, tax_rate_bps: Math.round((Number.isFinite(tax) ? tax : 0) * 100) };
     });
     setErrors([...new Set(e)]); if (e.length) return;
-    const res = await a.run(() => api.procurement.createOrder({ vendor_id: vendorId, ...(indent ? { indent_id: indent } : {}), ...(expected ? { expected_delivery_on: expected } : {}), lines: out }));
+    const res = await a.run(() => api.procurement.createOrder({ ...(indent ? {} : campus.payload), vendor_id: vendorId, ...(indent ? { indent_id: indent } : {}), ...(expected ? { expected_delivery_on: expected } : {}), lines: out }));
     if (res) onDone("Purchase order created and sent for approval.");
   }
   return (
@@ -117,6 +120,7 @@ function OrderForm({ indentId, onClose, onDone }: { indentId: string; onClose: (
           <SelectField label="From indent (optional)" value={indent} onChange={fromIndent} options={(indents.data?.items ?? []).map((i) => ({ value: i.id, label: `${i.indent_no} · ${i.department_name}` }))} placeholder="Not from an indent" hint="Copies its lines; edit as needed." />
           <SelectField label="Vendor" value={vendorId} onChange={setVendorId} options={vendorOptions(vendors.data?.items, true)} placeholder="Choose an approved vendor" required />
           <TextField label="Expected delivery" type="date" value={expected} onChange={setExpected} />
+          {indent ? <p className="self-end text-xs text-[#64748B]">The order is for the same campus as its indent.</p> : <CampusField choice={campus} />}
         </div>
         <div className="space-y-3">
           {lines.map((l, i) => (

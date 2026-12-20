@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { PortalErrorState } from "@/components/portal/PortalErrorState";
 import { fmtQty } from "@/lib/modules/inventory-procurement/ui-logic";
 import { api } from "../api";
+import { CampusField, useCampusChoice } from "../CampusField";
 import { Banner, Btn, DataTable, EmptyNote, Modal, Pager, Panel, ScreenHeader, SearchBox, SelectField, Status, TextField, useAction, useNotice, useResource, useTable } from "../kit";
 import { itemOptions, useItems, useLocations } from "../lookups";
 import type { Caps, Location, StockLevel } from "../types";
@@ -46,6 +47,7 @@ export function StockScreen({ caps }: { caps: Caps }) {
 }
 
 function LocationForm({ loc, onClose, onSaved }: { loc: Location | null; onClose: () => void; onSaved: (m: string) => void }) {
+  const campus = useCampusChoice();
   const [code, setCode] = useState(loc?.code ?? ""); const [name, setName] = useState(loc?.name ?? "");
   const [isDefault, setDefault] = useState(loc?.is_default ?? false); const [active, setActive] = useState(loc?.is_active ?? true);
   const [err, setErr] = useState<Record<string, string>>({});
@@ -54,8 +56,9 @@ function LocationForm({ loc, onClose, onSaved }: { loc: Location | null; onClose
     const x: Record<string, string> = {};
     if (!loc && !/^[A-Za-z0-9._-]{1,30}$/.test(code.trim())) x.code = "Use letters, digits . _ - (up to 30).";
     if (!name.trim()) x.name = "Enter a name.";
+    if (!loc && campus.missing) x.campus = "Choose the campus this location belongs to.";
     setErr(x); if (Object.keys(x).length) return;
-    const ok = await a.run(() => api.inventory.saveLocation(loc ? { id: loc.id, name: name.trim(), is_default: isDefault, is_active: active } : { code: code.trim(), name: name.trim(), is_default: isDefault }));
+    const ok = await a.run(() => api.inventory.saveLocation(loc ? { id: loc.id, name: name.trim(), is_default: isDefault, is_active: active } : { ...campus.payload, code: code.trim(), name: name.trim(), is_default: isDefault }));
     if (ok) onSaved(`${name.trim()} saved.`);
   }
   return (
@@ -64,6 +67,7 @@ function LocationForm({ loc, onClose, onSaved }: { loc: Location | null; onClose
         {a.error ? <Banner tone="error">{a.error}</Banner> : null}
         <TextField label="Code" value={code} onChange={setCode} error={err.code} required disabled={!!loc} maxLength={30} hint="Short and unique, e.g. STORE-1." />
         <TextField label="Name" value={name} onChange={setName} error={err.name} required maxLength={120} />
+        {loc ? null : <CampusField choice={campus} error={err.campus} />}
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={isDefault} onChange={(e) => setDefault(e.target.checked)} className="h-4 w-4 accent-[#167C80]" />Make this the default location</label>
         {loc ? <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="h-4 w-4 accent-[#167C80]" />In use (untick to retire it; it must hold no stock)</label> : null}
       </div>

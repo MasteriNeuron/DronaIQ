@@ -70,6 +70,8 @@ export const createAssetSchema = z.object({
   purchase_order_id: z.string().uuid().nullable().optional(),
   goods_receipt_line_id: z.string().uuid().nullable().optional(),
   vendor_invoice_id: z.string().uuid().nullable().optional(),
+  /** Campus the asset belongs to (Module 28). Taken from the purchase order when there is one; people who work at several campuses name it. */
+  campus_id: z.string().uuid().nullable().optional(),
 });
 
 export const capitalizeGrnLineSchema = z.object({

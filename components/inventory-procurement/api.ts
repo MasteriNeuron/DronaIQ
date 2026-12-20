@@ -1,6 +1,6 @@
 import { portalFetchJson } from "@/lib/portal/api";
 import type {
-  Adjustment, Asset, AuditEntry, BankAccount, CapitalizableLine, Comparison, DocLink, Exception, Grn, Indent, Invoice, Item, Location, LowStockItem, MatchResult, Movement,
+  Adjustment, Asset, CampusChoices, AuditEntry, BankAccount, CapitalizableLine, Comparison, DocLink, Exception, Grn, Indent, Invoice, Item, Location, LowStockItem, MatchResult, Movement,
   PurchaseOrder, Reconciliation, StockAudit, StockLevel, Summary, Transfer, Vendor,
 } from "./types";
 
@@ -22,6 +22,7 @@ const send = <T>(method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body
 /** Every call the screens make. `tests/inventory-procurement-ui.test.ts` checks each path against the route files, so a rename cannot leave a dead button. */
 export const api = {
   inventory: {
+    campuses: (o?: Opt) => get<CampusChoices>(`${INV}/campuses`, o),
     items: (f: { category?: string; is_active?: boolean } = {}, o?: Opt) => get<{ items: Item[] }>(`${INV}/items${qs(f)}`, o),
     createItem: (b: Body) => send<Item>("POST", `${INV}/items`, b),
     updateItem: (id: string, b: Body) => send<Item>("PATCH", `${INV}/items/${id}`, b),
@@ -71,7 +72,7 @@ export const api = {
     matchInvoice: (b: Body) => send<{ match: MatchResult } & Body>("POST", `${PRC}/invoice-match`, b),
     releasePayment: (id: string, b: Body) => send<Body>("POST", `${PRC}/invoices/${id}/release-payment`, b),
     banks: (o?: Opt) => get<{ items?: BankAccount[] } | BankAccount[]>("/api/v1/finance/bank-accounts", o),
-    docs: (entityType: string, entityId: string, o?: Opt) => get<{ items: DocLink[] }>(`${PRC}/documents${qs({ entity_type: entityType, entity_id: entityId })}`, o),
+    docs: (entityType: string, entityId: string, o?: Opt) => get<{ items: DocLink[]; campus_code: string }>(`${PRC}/documents${qs({ entity_type: entityType, entity_id: entityId })}`, o),
     linkDoc: (b: Body) => send<DocLink>("POST", `${PRC}/documents`, b),
     unlinkDoc: (id: string) => send<DocLink>("DELETE", `${PRC}/documents/${id}`),
   },
@@ -91,7 +92,7 @@ export const api = {
 
 /** The paths above, with an example id, for the contract test. */
 export const API_PATHS: ReadonlyArray<{ method: string; path: string }> = [
-  ["GET", `${INV}/items`], ["POST", `${INV}/items`], ["PATCH", `${INV}/items/ID`], ["GET", `${INV}/low-stock`], ["GET", `${INV}/locations`], ["POST", `${INV}/locations`],
+  ["GET", `${INV}/campuses`], ["GET", `${INV}/items`], ["POST", `${INV}/items`], ["PATCH", `${INV}/items/ID`], ["GET", `${INV}/low-stock`], ["GET", `${INV}/locations`], ["POST", `${INV}/locations`],
   ["GET", `${INV}/stock-levels`], ["GET", `${INV}/transactions`], ["POST", `${INV}/transactions`], ["GET", `${INV}/transfers`], ["POST", `${INV}/transfers`],
   ["GET", `${INV}/adjustments`], ["POST", `${INV}/adjustments`], ["POST", `${INV}/adjustments/ID/decide`], ["GET", `${INV}/audits`], ["POST", `${INV}/audits`], ["POST", `${INV}/audits/ID/approve`],
   ["GET", `${INV}/reconciliation`], ["GET", `${INV}/audit-trail`],

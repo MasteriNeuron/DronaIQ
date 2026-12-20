@@ -12,6 +12,7 @@ import { detectVendorPriceSpike, detectDuplicateInvoicePattern, detectLargeRefun
 import { evaluatePurchaseAffordability } from "./decision-engine";
 import type { FinResult } from "./service";
 import { notify, APPROVER_ROLES, NOTIFY_TEMPLATES as T } from "../inventory-procurement/notify";
+import { createCampusGate, type CampusKind } from "../inventory-procurement/campus";
 
 type Any = ReturnType<typeof JSON.parse>;
 type Ctx = Pick<TenantContext, "tenantId" | "userId" | "role">;
@@ -34,14 +35,14 @@ export const vendorInput = z.object({
 }).strict();
 export const vendorPatch = vendorInput.omit({ vendor_code: true, payment_terms_days: true }).partial().extend({ payment_terms_days: z.number().int().min(0).max(365).optional(), is_approved: z.boolean().optional(), status: z.enum(["active", "suspended", "blacklisted"]).optional() }).strict();
 const itemLine = z.object({ item_name: text(160), item_code: text(40).optional(), quantity: z.number().gt(0).max(99_999_999), unit: text(20).default("pcs"), estimated_unit_price_paise: paise, inventory_item_id: uuid.optional() }).strict();
-export const indentInput = z.object({ financial_year_id: fy, department_name: text(120), budget_line_id: uuid.optional(), purpose: text(500), lines: z.array(itemLine).min(1).max(100) }).strict();
+export const indentInput = z.object({ campus_id: uuid.nullable().optional(), financial_year_id: fy, department_name: text(120), budget_line_id: uuid.optional(), purpose: text(500), lines: z.array(itemLine).min(1).max(100) }).strict();
 export const indentDecision = z.object({ decision: z.enum(["approve", "reject"]).default("approve"), note: z.string().trim().max(500).optional() }).strict();
 export const quotationInput = z.object({
   vendor_id: uuid, quote_ref: text(80).optional(), quoted_total_paise: paise.refine((n) => n > 0), valid_until: isoDate.optional(), delivery_days: z.number().int().min(0).max(365).optional(),
   attachment_storage_key: key.optional(), line_quotes_json: z.array(z.record(z.string(), z.unknown())).max(100).default([]), is_selected: z.boolean().default(false),
 }).strict();
 export const poInput = z.object({
-  financial_year_id: fy, indent_id: uuid.optional(), vendor_id: uuid, budget_line_id: uuid.optional(), expected_delivery_on: isoDate.optional(),
+  campus_id: uuid.nullable().optional(), financial_year_id: fy, indent_id: uuid.optional(), vendor_id: uuid, budget_line_id: uuid.optional(), expected_delivery_on: isoDate.optional(),
   lines: z.array(z.object({ item_name: text(160), item_code: text(40).optional(), ordered_qty: z.number().gt(0).max(99_999_999), unit: text(20).default("pcs"), unit_price_paise: paise, tax_rate_bps: z.number().int().min(0).max(2_800).default(0), inventory_item_id: uuid.optional() }).strict()).min(1).max(100),
 }).strict();
 export const minQuotationsInput = z.object({ min_quotations: z.number().int().min(0).max(10) }).strict();
@@ -74,6 +75,14 @@ export function createFinanceIntelligenceService(db: Rpc, opts: { now?: () => Da
   const now = () => (opts.now ?? (() => new Date()))();
   const today = () => istDate(now());
   const b = (c: Ctx) => ({ p_tenant_id: c.tenantId, p_actor: c.userId });
+  // Module 28 campus scope for the procurement records (indents, quotations, orders, receipts, invoices, exceptions).
+  const gate = createCampusGate(db);
+  /** A list the database pages without knowing the person's campuses: school-wide people get the database's page, others the same list without other campuses' rows. */
+  const scopedList = async (c: Ctx, kind: CampusKind, fn: string, f: Record<string, string>, pg: { limit: number; offset: number }): Promise<Any> => {
+    if ((await gate.visible(c, kind)) === null) return call<Any>(db, fn, { p_tenant_id: c.tenantId, p_filters: f, p_limit: pg.limit, p_offset: pg.offset });
+    const r = await gate.page<Any>(c, kind, async (limit, offset) => (await call<Any>(db, fn, { p_tenant_id: c.tenantId, p_filters: f, p_limit: limit, p_offset: offset })).items ?? [], pg);
+    return { items: r.items, total: r.total, truncated: r.truncated };
+  };
   /** Best-effort request to Module 18 (Communication) after the business action has succeeded; it can never fail the action. */
   const ping = (c: Ctx, template: (typeof T)[keyof typeof T], dedupeKey: string, to: { roles?: readonly string[]; userIds?: readonly (string | null | undefined)[] }, variables: Record<string, string | number | null | undefined>) =>
     notify(db, { tenantId: c.tenantId, template, dedupeKey, excludeUserId: c.userId, variables, ...to });
@@ -136,64 +145,82 @@ export function createFinanceIntelligenceService(db: Rpc, opts: { now?: () => Da
     },
 
     indents: {
-      list: async (c: Ctx, f: Record<string, string> = {}, page = { limit: 50, offset: 0 }) => call<Any>(db, "fin_indents_list", { p_tenant_id: c.tenantId, p_filters: f, p_limit: page.limit, p_offset: page.offset }),
+      list: async (c: Ctx, f: Record<string, string> = {}, page = { limit: 50, offset: 0 }) => scopedList(c, "indent", "fin_indents_list", f, page),
       create: async (c: Ctx, raw: unknown) => {
-        const i = indentInput.parse(raw), out = await call<Any>(db, "fin_indent_create", { ...b(c), p_data: { ...i, financial_year_id: await currentFy(c, i.financial_year_id) } });
+        const { campus_id, ...rest } = indentInput.parse(raw), i = rest, campus = await gate.chooseCampus(c, campus_id ?? null);
+        const out = await call<Any>(db, "m17_indent_create_v1", { p_tenant_id: c.tenantId, p_actor: c.userId, p_data: { ...i, financial_year_id: await currentFy(c, i.financial_year_id) }, p_campus: campus });
         await ping(c, T.indentPending, `indent_pending:${out?.id}`, { roles: APPROVER_ROLES }, { indent_no: out?.indent_no, department: i.department_name, amount_paise: out?.estimated_total_paise });
         return out;
       },
       decide: async (c: Ctx, id: string, raw: unknown) => {
+        await gate.assert(c, "indent", id, true);   // the approver must be allowed at the indent's campus, independently of the person who raised it
         const i = indentDecision.parse(raw ?? {}), out = await call<Any>(db, "fin_indent_decide", { ...b(c), p_id: id, p_decision: i.decision, p_note: i.note ?? null });
         await ping(c, T.indentDecided, `indent_decided:${id}:${i.decision}`, { userIds: [out?.requested_by] }, { indent_no: out?.indent_no, decision: i.decision });
         return out;
       },
-      addQuotation: async (c: Ctx, indentId: string, raw: unknown) => call<Any>(db, "fin_quotation_add", { ...b(c), p_data: { ...quotationInput.parse(raw), indent_id: indentId } }),
+      addQuotation: async (c: Ctx, indentId: string, raw: unknown) => gate.assert(c, "indent", indentId, true).then(() => call<Any>(db, "fin_quotation_add", { ...b(c), p_data: { ...quotationInput.parse(raw), indent_id: indentId } })),
       /** Quotations ranked by price with evaluator scores, and whether the school's minimum number of quotations is met. */
-      compareQuotations: async (c: Ctx, indentId: string) => call<Any>(db, "fin_quotation_compare_v1", { p_tenant_id: c.tenantId, p_indent_id: indentId }),
-      evaluateQuotation: async (c: Ctx, quotationId: string, raw: unknown) => call<Any>(db, "fin_quotation_evaluate_v1", { ...b(c), p_data: { ...quotationEvaluateInput.parse(raw), quotation_id: quotationId } }),
-      selectQuotation: async (c: Ctx, quotationId: string, raw: unknown) => call<Any>(db, "fin_quotation_select_v1", { ...b(c), p_data: { ...quotationSelectInput.parse(raw ?? {}), quotation_id: quotationId } }),
+      compareQuotations: async (c: Ctx, indentId: string) => gate.assertRead(c, "indent", indentId).then(() => call<Any>(db, "fin_quotation_compare_v1", { p_tenant_id: c.tenantId, p_indent_id: indentId })),
+      evaluateQuotation: async (c: Ctx, quotationId: string, raw: unknown) => gate.assert(c, "quotation", quotationId, true).then(() => call<Any>(db, "fin_quotation_evaluate_v1", { ...b(c), p_data: { ...quotationEvaluateInput.parse(raw), quotation_id: quotationId } })),
+      selectQuotation: async (c: Ctx, quotationId: string, raw: unknown) => gate.assert(c, "quotation", quotationId, true).then(() => call<Any>(db, "fin_quotation_select_v1", { ...b(c), p_data: { ...quotationSelectInput.parse(raw ?? {}), quotation_id: quotationId } })),
     },
 
     procurementControls: {
       getSettings: async (c: Ctx) => call<Any>(db, "proc_settings_get_v1", { p_tenant_id: c.tenantId }),
-      setMinQuotations: async (c: Ctx, raw: unknown) => call<Any>(db, "proc_settings_set_v1", { ...b(c), p_data: minQuotationsInput.parse(raw) }),
+      /** A school-wide rule: refused to anyone limited to some campuses. */
+      setMinQuotations: async (c: Ctx, raw: unknown) => gate.assert(c, "school", null, true).then(() => call<Any>(db, "proc_settings_set_v1", { ...b(c), p_data: minQuotationsInput.parse(raw) })),
       requestException: async (c: Ctx, raw: unknown) => {
-        const out = await call<Any>(db, "fin_procurement_exception_request_v1", { ...b(c), p_data: exceptionRequestInput.parse(raw) });
+        const i = exceptionRequestInput.parse(raw);
+        if (i.indent_id) await gate.assert(c, "indent", i.indent_id, true);
+        const out = await call<Any>(db, "fin_procurement_exception_request_v1", { ...b(c), p_data: i });
         await ping(c, T.exceptionPending, `exception_pending:${out?.id}`, { roles: APPROVER_ROLES }, { reason: out?.reason });
         return out;
       },
-      decideException: async (c: Ctx, id: string, raw: unknown) => { const i = exceptionDecisionInput.parse(raw); return call<Any>(db, "fin_procurement_exception_decide_v1", { ...b(c), p_exception_id: id, p_decision: i.decision, p_note: i.note ?? null }); },
-      listExceptions: async (c: Ctx, status?: string) => call<Any>(db, "fin_procurement_exceptions_list_v1", { p_tenant_id: c.tenantId, p_status: status ?? null, p_limit: 100 }),
+      decideException: async (c: Ctx, id: string, raw: unknown) => { const i = exceptionDecisionInput.parse(raw); await gate.assert(c, "exception", id, true); return call<Any>(db, "fin_procurement_exception_decide_v1", { ...b(c), p_exception_id: id, p_decision: i.decision, p_note: i.note ?? null }); },
+      listExceptions: async (c: Ctx, status?: string) => {
+        const r = await call<Any>(db, "fin_procurement_exceptions_list_v1", { p_tenant_id: c.tenantId, p_status: status ?? null, p_limit: 100 });
+        const rows = Array.isArray(r) ? r : (r.items ?? []), kept = await gate.filter(c, "exception", rows);
+        return Array.isArray(r) ? kept : { ...r, items: kept };
+      },
     },
 
     purchaseOrders: {
-      list: async (c: Ctx, f: Record<string, string> = {}, page = { limit: 50, offset: 0 }) => call<Any>(db, "fin_pos_list", { p_tenant_id: c.tenantId, p_filters: f, p_limit: page.limit, p_offset: page.offset }),
+      list: async (c: Ctx, f: Record<string, string> = {}, page = { limit: 50, offset: 0 }) => scopedList(c, "purchase_order", "fin_pos_list", f, page),
       create: async (c: Ctx, raw: unknown) => {
-        const i = poInput.parse(raw), out = await call<Any>(db, "fin_po_create", { ...b(c), p_data: { ...i, financial_year_id: await currentFy(c, i.financial_year_id) } });
+        const { campus_id, ...i } = poInput.parse(raw);
+        // An order made from an indent is for the indent's campus (the database takes it from there and refuses a different one); a stand-alone order is for the chosen campus.
+        if (i.indent_id) await gate.assert(c, "indent", i.indent_id, true);
+        const campus = i.indent_id && !campus_id ? null : await gate.chooseCampus(c, campus_id ?? null);
+        const out = await call<Any>(db, "m17_po_create_v1", { p_tenant_id: c.tenantId, p_actor: c.userId, p_data: { ...i, financial_year_id: await currentFy(c, i.financial_year_id) }, p_campus: campus });
         await ping(c, T.poPending, `po_pending:${out?.id}`, { roles: APPROVER_ROLES }, { po_no: out?.po_no, vendor: out?.vendor_name, amount_paise: out?.total_paise });
         return out;
       },
       approve: async (c: Ctx, id: string, raw: unknown) => {
+        await gate.assert(c, "purchase_order", id, true);
         const out = await call<Any>(db, "approve_purchase_order", { p_tenant_id: c.tenantId, p_po_id: id, p_actor_user_id: c.userId, p_budget_override_reason: poApprove.parse(raw ?? {}).budget_override_reason ?? null });
         await ping(c, T.poApproved, `po_approved:${id}`, { userIds: [out?.created_by] }, { po_no: out?.po_no });
         return out;
       },
-      cancel: async (c: Ctx, id: string, reason: string) => call<Any>(db, "fin_po_cancel", { ...b(c), p_po_id: id, p_reason: reason }),
+      cancel: async (c: Ctx, id: string, reason: string) => gate.assert(c, "purchase_order", id, true).then(() => call<Any>(db, "fin_po_cancel", { ...b(c), p_po_id: id, p_reason: reason })),
     },
     recordGrn: async (c: Ctx, raw: unknown) => {
-      const i = grnInput.parse(raw), out = await call<Any>(db, "fin_grn_record", { ...b(c), p_data: i });
+      const i = grnInput.parse(raw);
+      // Stock is received into one location: the person must be allowed at the order's campus and at the location's, and the two must agree.
+      await call<Any>(db, "m17_receipt_campus_check_v1", { p_tenant_id: c.tenantId, p_actor: c.userId, p_po_id: i.po_id, p_location_id: i.location_id ?? null });
+      const out = await call<Any>(db, "fin_grn_record", { ...b(c), p_data: i });
       const rejected = i.lines.reduce((n, l) => n + l.rejected_qty, 0);
       if (rejected > 0 && !out?.replayed) await ping(c, T.grnRejection, `grn_rejection:${out?.id ?? out?.grn_id}`, { roles: APPROVER_ROLES }, { grn_no: out?.grn_no, rejected_qty: rejected });
       return out;
     },
 
     invoices: {
-      list: async (c: Ctx, f: Record<string, string> = {}, page = { limit: 50, offset: 0 }) => call<Any>(db, "fin_invoices_list", { p_tenant_id: c.tenantId, p_filters: f, p_limit: page.limit, p_offset: page.offset }),
-      create: async (c: Ctx, raw: unknown) => { const { lines, ...i } = invoiceInput.parse(raw); return call<Any>(db, "fin_invoice_create", { ...b(c), p_data: { ...i, lines_json: lines } }); },
+      list: async (c: Ctx, f: Record<string, string> = {}, page = { limit: 50, offset: 0 }) => scopedList(c, "invoice", "fin_invoices_list", f, page),
+      create: async (c: Ctx, raw: unknown) => { const { lines, ...i } = invoiceInput.parse(raw); await (i.po_id ? gate.assert(c, "purchase_order", i.po_id, true) : gate.assert(c, "school", null, true)); return call<Any>(db, "fin_invoice_create", { ...b(c), p_data: { ...i, lines_json: lines } }); },
 
       /** Runs the 3-way match. Only a clean match, or a principal's written override, posts the payable journal. */
       async match(c: Ctx, raw: unknown) {
         const i = matchInput.parse(raw);
+        await gate.assert(c, "invoice", i.invoice_id, true);
         const ctx = await call<Any>(db, "fin_invoice_match_context", { p_tenant_id: c.tenantId, p_invoice_id: i.invoice_id });
         const lines = (ctx.invoice.lines_json as Any[]).map((l) => ({ po_line_id: l.po_line_id, billed_qty: Number(l.billed_qty), unit_price_paise: Number(l.unit_price_paise) }));
         if (lines.length === 0) throw new ApiError(422, "invalid_value", "the invoice has no line items to match");
@@ -226,7 +253,9 @@ export function createFinanceIntelligenceService(db: Rpc, opts: { now?: () => Da
 
       /** Principal only. */
       async releasePayment(c: Ctx, id: string, raw: unknown) {
-        const i = releaseInput.parse(raw), ids = await chart(c);
+        const i = releaseInput.parse(raw);
+        await gate.assert(c, "invoice", id, true);   // paying an invoice is a write on the campus the invoice belongs to
+        const ids = await chart(c);
         const banks = await call<Any[]>(db, "fin_bank_accounts_list", { p_tenant_id: c.tenantId }), bank = banks.find((x) => x.id === i.bank_account_id);
         if (!bank) throw new ApiError(404, "not_found", "bank account not found");
         const inv = await call<Any>(db, "fin_invoices_list", { p_tenant_id: c.tenantId, p_filters: {}, p_limit: 200, p_offset: 0 }).then((r) => (r.items as Any[]).find((x) => x.id === id));

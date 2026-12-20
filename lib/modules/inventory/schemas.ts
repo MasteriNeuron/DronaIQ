@@ -85,6 +85,8 @@ export const saveLocationSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
   is_default: z.boolean().optional(),
   is_active: z.boolean().optional(),
+  /** Campus the new location belongs to (Module 28). Needed by people who work at several campuses; to move an existing one use the campus assignment. */
+  campus_id: z.string().uuid().nullable().optional(),
 }).strict().refine((v) => v.id || (v.code && v.name), { message: "a new location needs a code and a name", path: ["code"] });
 
 export const transferStockSchema = z.object({

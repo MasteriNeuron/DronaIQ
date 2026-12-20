@@ -16,6 +16,7 @@ const U = {
   teacher: "10000000-0000-4000-8000-0000000000d1", pB: "10000000-0000-4000-8000-0000000000b1",
 };
 type Any = ReturnType<typeof JSON.parse>;
+const DOC1 = "m25:doc:aaaaaaaa-0000-4000-8000-00000000d001", DOC2 = "m25:doc:aaaaaaaa-0000-4000-8000-00000000d002";
 let db: PGlite, rpc: Rpc;
 const q = async <T = Record<string, unknown>>(sql: string, p: unknown[] = []) => (await db.query<T>(sql, p)).rows;
 const one = async <T = Record<string, unknown>>(sql: string, p: unknown[] = []) => (await q<T>(sql, p))[0]!;
@@ -46,7 +47,9 @@ const events = (tenant = TA) => q<{ payload: Any; idempotency_key: string }>(`se
 beforeAll(async () => {
   db = await createDb(); rpc = pgliteRpc(db);
   fin = createFinanceService(rpc, { now: () => new Date("2026-12-01T05:00:00Z") }); intel = createFinanceIntelligenceService(rpc, { now: () => new Date("2026-12-20T05:00:00Z") });
-  views = createInventoryProcurementService(rpc);
+  // Module 25 is not in this schema: a stand-in answers for two synthetic documents and refuses anything else, as Module 25 does for a document the person may not see.
+  const known = new Set([DOC1, DOC2]);
+  views = createInventoryProcurementService(rpc, { documents: { resolve: async (_c, ref) => known.has(ref) ? { resolved: true, can_download: true, document: { id: ref.slice(8), title: "Synthetic", category: "procurement", status: "active", ref, expires_on: null, current: null } } : { resolved: false, reason: "not_found" } } });
   await db.exec(`
     insert into auth.users (id) values ${Object.values(U).map((u) => `('${u}')`).join(",")};
     insert into public.tenants (id, slug, board, name) values ('${TA}', 'school-a', 'CBSE', 'School A'), ('${TB}', 'school-b', 'CBSE', 'School B');
@@ -80,7 +83,7 @@ describe("goods receipt history", () => {
     expect(((await views.grns(pB, {})) as Any)).toMatchObject({ total: 0, items: [] });
   });
   it("refuses a limit outside 1..200", async () => {
-    expect(() => views.grns(p1, { limit: 500 })).toThrow();
+    await expect(views.grns(p1, { limit: 500 })).rejects.toThrow();
   });
 });
 
@@ -142,16 +145,24 @@ describe("capitalizable lines and the dashboard summary", () => {
   });
 });
 
-describe("document references (Module 25 has no contract here, so references are opaque)", () => {
+describe("document references (Module 25 references, resolved by Module 25)", () => {
+  it("refuses a reference that Module 25 will not resolve for this person, and a storage key", async () => {
+    const po = await approvedPo([{ item_code: "D-0", qty: 1 }]);
+    const base = { entity_type: "purchase_order", entity_id: po.poId, label: "x" };
+    await expect(views.documents.add(acct, { ...base, document_ref: "m25:doc:aaaaaaaa-0000-4000-8000-00000000d999" })).rejects.toMatchObject({ status: 422 });
+    await expect(views.documents.add(acct, { ...base, document_ref: "tenant-a/po/signed.pdf" })).rejects.toThrow();
+    expect(Number((await one<{ n: string }>(`select count(*) n from public.procurement_document_links where entity_id=$1`, [po.poId])).n)).toBe(0);
+  });
   it("links a reference to a record in this school, once, and unlinks it without losing the history", async () => {
     const po = await approvedPo([{ item_code: "D-1", qty: 2 }]);
-    const body = { entity_type: "purchase_order", entity_id: po.poId, doc_kind: "purchase_order", label: "Signed PO", document_ref: "tenant-a/po/signed.pdf" };
+    const body = { entity_type: "purchase_order", entity_id: po.poId, doc_kind: "purchase_order", label: "Signed PO", document_ref: DOC1 };
     const a = (await views.documents.add(acct, body)) as Any;
     const b = (await views.documents.add(acct, body)) as Any;
     expect(b).toMatchObject({ id: a.id, replayed: true });
     const list = (await views.documents.list(acct, { entity_type: "purchase_order", entity_id: po.poId })) as Any;
     expect(list.items).toHaveLength(1);
-    expect(list.items[0]).toMatchObject({ label: "Signed PO", doc_kind: "purchase_order" });
+    expect(list.items[0]).toMatchObject({ label: "Signed PO", doc_kind: "purchase_order", ref_kind: "m25", available: true });
+    expect(JSON.stringify(list.items[0])).not.toMatch(/storage|signed_url|https?:/);
     const rm = (await views.documents.remove(acct, a.id)) as Any;
     expect(rm.removed_at).toBeTruthy();
     expect(((await views.documents.list(acct, { entity_type: "purchase_order", entity_id: po.poId })) as Any).items).toHaveLength(0);
@@ -162,7 +173,7 @@ describe("document references (Module 25 has no contract here, so references are
   });
   it("can be linked again after it was removed", async () => {
     const po = await approvedPo([{ item_code: "D-2", qty: 2 }]);
-    const body = { entity_type: "purchase_order", entity_id: po.poId, label: "Quote", document_ref: "tenant-a/q.pdf" };
+    const body = { entity_type: "purchase_order", entity_id: po.poId, label: "Quote", document_ref: DOC2 };
     const a = (await views.documents.add(desk, body)) as Any;
     await views.documents.remove(desk, a.id);
     const again = (await views.documents.add(desk, body)) as Any;
@@ -182,7 +193,7 @@ describe("document references (Module 25 has no contract here, so references are
   });
   it("cannot remove another school's link", async () => {
     const po = await approvedPo([{ item_code: "D-4", qty: 2 }]);
-    const a = (await views.documents.add(acct, { entity_type: "purchase_order", entity_id: po.poId, label: "x", document_ref: "tenant-a/x.pdf" })) as Any;
+    const a = (await views.documents.add(acct, { entity_type: "purchase_order", entity_id: po.poId, label: "x", document_ref: DOC1 })) as Any;
     expect(await failCode(call(rpc, "proc_document_link_remove_v1", { p_tenant_id: TB, p_actor: U.pB, p_link_id: a.id }))).toBe("P0404");
   });
   it("the table is closed to the public and to a signed-in user outside the office roles", async () => {

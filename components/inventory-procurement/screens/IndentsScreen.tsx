@@ -8,6 +8,7 @@ import { formatInrFromPaise } from "@/lib/portal/format";
 import { parseRupeesToPaise } from "@/lib/admin/format";
 import { fmtQty, isOwnRequest, labelFor, num } from "@/lib/modules/inventory-procurement/ui-logic";
 import { api } from "../api";
+import { CampusField, useCampusChoice } from "../CampusField";
 import { Banner, Btn, DataTable, EmptyNote, Modal, Pager, SearchBox, SelectField, Status, TextAreaField, TextField, useAction, useNotice, useResource, useTable, day } from "../kit";
 import { useBudgetLines, useItems } from "../lookups";
 import { hrefFor } from "../nav";
@@ -80,6 +81,7 @@ interface Line { name: string; code: string; qty: string; unit: string; price: s
 const emptyLine = (): Line => ({ name: "", code: "", qty: "", unit: "pcs", price: "", itemId: "" });
 
 function IndentForm({ onClose, onDone }: { onClose: () => void; onDone: (m: string) => void }) {
+  const campus = useCampusChoice();
   const items = useItems(); const budgets = useBudgetLines();
   const [dept, setDept] = useState(""); const [purpose, setPurpose] = useState(""); const [budgetId, setBudgetId] = useState("");
   const [lines, setLines] = useState<Line[]>([emptyLine()]);
@@ -95,6 +97,7 @@ function IndentForm({ onClose, onDone }: { onClose: () => void; onDone: (m: stri
     const e: string[] = [];
     if (!dept.trim()) e.push("Enter the department.");
     if (purpose.trim().length < 3) e.push("Say what the purchase is for.");
+    if (campus.missing) e.push("Choose the campus this indent is for.");
     const out = lines.map((l, i) => {
       const paise = l.price.trim() === "" ? 0 : parseRupeesToPaise(l.price);
       if (!l.name.trim()) e.push(`Line ${i + 1}: enter the item name.`);
@@ -103,7 +106,7 @@ function IndentForm({ onClose, onDone }: { onClose: () => void; onDone: (m: stri
       return { item_name: l.name.trim(), ...(l.code.trim() ? { item_code: l.code.trim() } : {}), quantity: Number(l.qty), unit: l.unit.trim() || "pcs", estimated_unit_price_paise: paise ?? 0, ...(l.itemId ? { inventory_item_id: l.itemId } : {}) };
     });
     setErrors([...new Set(e)]); if (e.length) return;
-    const res = await a.run(() => api.procurement.createIndent({ department_name: dept.trim(), purpose: purpose.trim(), ...(budgetId ? { budget_line_id: budgetId } : {}), lines: out }));
+    const res = await a.run(() => api.procurement.createIndent({ ...campus.payload, department_name: dept.trim(), purpose: purpose.trim(), ...(budgetId ? { budget_line_id: budgetId } : {}), lines: out }));
     if (res) onDone("Indent sent for approval. A principal other than you has to approve it.");
   }
   return (
@@ -113,6 +116,7 @@ function IndentForm({ onClose, onDone }: { onClose: () => void; onDone: (m: stri
         {errors.length ? <Banner tone="error"><ul className="list-disc pl-4">{errors.map((x) => <li key={x}>{x}</li>)}</ul></Banner> : null}
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField label="Department" value={dept} onChange={setDept} required maxLength={120} />
+          <CampusField choice={campus} />
           {(budgets.data?.length ?? 0) > 0 ? <SelectField label="Charge to budget line" value={budgetId} onChange={setBudgetId} options={(budgets.data ?? []).map((b) => ({ value: b.id, label: b.label }))} placeholder="Not linked" hint="Linking lets the system check the budget." /> : <div />}
           <div className="sm:col-span-2"><TextAreaField label="Purpose" value={purpose} onChange={setPurpose} required rows={2} maxLength={500} /></div>
         </div>

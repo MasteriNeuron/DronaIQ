@@ -6,7 +6,7 @@ import { createInventoryService } from "@/lib/modules/inventory/service";
 export const GET = tenantRoute("campus_ops:read", "core.campus_ops", async ({ req, ctx }) => {
   const url = new URL(req.url);
   const svc = createInventoryService(createAdminClient());
-  const items = await svc.listTransactions(ctx.tenantId, {
+  const items = await svc.listTransactions(ctx, {
     item_id: url.searchParams.get("item_id") ?? undefined,
     txn_type: url.searchParams.get("txn_type") ?? undefined,
   });

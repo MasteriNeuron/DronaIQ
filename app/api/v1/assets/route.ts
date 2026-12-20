@@ -7,7 +7,7 @@ import { createAssetsService } from "@/lib/modules/assets/service";
 export const GET = tenantRoute("campus_ops:read", "core.campus_ops", async ({ req, ctx }) => {
   const url = new URL(req.url);
   const svc = createAssetsService(createAdminClient());
-  const items = await svc.listAssets(ctx.tenantId, {
+  const items = await svc.listAssets(ctx, {
     status: url.searchParams.get("status") ?? undefined,
     category: url.searchParams.get("category") ?? undefined,
   });

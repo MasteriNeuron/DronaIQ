@@ -4,4 +4,4 @@ import { json } from "@/lib/api/errors";
 import { createInventoryService } from "@/lib/modules/inventory/service";
 
 export const GET = tenantRoute("campus_ops:read", "core.campus_ops", async ({ req, ctx }) =>
-  json(await createInventoryService(createAdminClient()).reconcile(ctx.tenantId, new URL(req.url).searchParams.get("item_id") ?? undefined)));
+  json(await createInventoryService(createAdminClient()).reconcile(ctx, new URL(req.url).searchParams.get("item_id") ?? undefined)));
