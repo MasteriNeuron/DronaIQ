@@ -1,0 +1,40 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import pg from "pg";
+import { BOOTSTRAP } from "./harness";
+
+/**
+ * Real multi-connection PostgreSQL support for the Module 25 vault concurrency tests.
+ * Enabled only when DOCS_PG_URL names a LOCAL, disposable server (localhost / 127.0.0.1). Each run creates and drops its own database.
+ * The role bootstrap mirrors tests/db/harness.ts; roles are cluster-wide so they are created idempotently.
+ */
+export const DOCS_PG_URL = process.env.DOCS_PG_URL;
+export const pgEnabled = !!DOCS_PG_URL && /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(DOCS_PG_URL);
+const MIG = join(process.cwd(), "supabase", "migrations");
+
+const urlFor = (db: string) => { const u = new URL(DOCS_PG_URL!); u.pathname = `/${db}`; return u.toString(); };
+
+export async function createRealDb() {
+  const name = `docs_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  const admin = new pg.Client({ connectionString: urlFor("postgres") });
+  await admin.connect();
+  await admin.query(`create database ${name}`);
+  await admin.end();
+  const boot = BOOTSTRAP.replace(/create role (\w+) nologin( bypassrls)?;/g, (_m, r, b) => `do $$ begin if not exists (select 1 from pg_roles where rolname='${r}') then create role ${r} nologin${b ?? ""}; end if; end $$;`);
+  const c = new pg.Client({ connectionString: urlFor(name) });
+  await c.connect();
+  await c.query(boot);
+  for (const f of readdirSync(MIG).filter((n) => n.endsWith(".sql")).sort()) await c.query(readFileSync(join(MIG, f), "utf8"));
+  await c.end();
+  const clients: InstanceType<typeof pg.Client>[] = [];
+  return {
+    name,
+    /** A new, separate server connection (its own backend process). */
+    async conn() { const k = new pg.Client({ connectionString: urlFor(name) }); await k.connect(); clients.push(k); return k; },
+    async drop() {
+      await Promise.all(clients.map((k) => k.end().catch(() => undefined)));
+      const a = new pg.Client({ connectionString: urlFor("postgres") }); await a.connect();
+      await a.query(`drop database if exists ${name} with (force)`); await a.end();
+    },
+  };
+}

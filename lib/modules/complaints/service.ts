@@ -64,7 +64,7 @@ export function createComplaintsService(db: SupabaseClient, opts: { now?: () => 
         const ticketNo = formatTicketNo(ymd, (count ?? 0) + 1 + attempt);
         const { data, error } = await db.from("feedback_tickets").insert({
           tenant_id: a.tenantId, ticket_no: ticketNo, kind: v.kind, category: v.category, priority, confidential: isConfidential(v.category),
-          subject: v.subject, body: v.body, student_id: v.student_id ?? null, submitted_by: a.userId, contact_phone: v.contact_phone ?? null, created_at: t.toISOString(), due_at: dueAt(t, priority).toISOString(),
+          subject: v.subject, body: v.body, student_id: v.student_id ?? null, submitted_by: a.userId, contact_phone: v.contact_phone ?? null, due_at: dueAt(t, priority).toISOString(),
         }).select(COLS).single();
         if (!error) {
           await addEvent(a, data.id as string, { event: "created", to: "open" });
