@@ -1,4 +1,4 @@
-import { Activity, BookOpen, Users, Building2, Bus, Sparkles, ClipboardCheck, FileSpreadsheet, GraduationCap, IndianRupee, LayoutDashboard, Megaphone, ReceiptIndianRupee, Settings2, ShieldCheck, UserPlus } from "lucide-react";
+import { Activity, BookOpen, FileText, Users, Building2, Bus, Sparkles, ClipboardCheck, FileSpreadsheet, GraduationCap, IndianRupee, LayoutDashboard, Megaphone, ReceiptIndianRupee, Settings2, ShieldCheck, UserPlus } from "lucide-react";
 import type { PortalNavGroup } from "@/components/portal/PortalShell";
 
 /** The principal workspace navigation, shared by the dashboard and the pages under it. Only office roles reach these pages. */
@@ -20,6 +20,7 @@ export const PRINCIPAL_NAV: readonly PortalNavGroup[] = [
       { label: "AI Knowledge Base", href: "/portal/principal/knowledge", icon: <BookOpen className="h-4 w-4" /> },
       { label: "Campus Operations", href: "/portal/principal/operations", icon: <Activity className="h-4 w-4" /> },
       { label: "Transport", href: "/portal/principal/transport", icon: <Bus className="h-4 w-4" /> },
+      { label: "Documents & Certificates", href: "/portal/principal/documents", icon: <FileText className="h-4 w-4" /> },
       { label: "Communications", href: "/portal/principal/comms", icon: <Megaphone className="h-4 w-4" /> },
       { label: "AI Workspace", href: "/portal/principal/ai", icon: <Sparkles className="h-4 w-4" /> },
     ],
