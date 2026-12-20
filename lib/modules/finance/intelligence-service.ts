@@ -11,7 +11,7 @@ import { buildCashFlowForecast, runFinancialScenario, addDays, type ForecastInpu
 import { detectVendorPriceSpike, detectDuplicateInvoicePattern, detectLargeRefund, detectSettlementVariance, detectUnusualPostingHour, type Anomaly } from "./anomaly-engine";
 import { evaluatePurchaseAffordability } from "./decision-engine";
 import type { FinResult } from "./service";
-import { notify, APPROVER_ROLES, NOTIFY_TEMPLATES as T } from "../inventory-procurement/notify";
+import { notify, APPROVER_ROLES, NOTIFY_TEMPLATES as T, type NotifySpec } from "../inventory-procurement/notify";
 import { createCampusGate, type CampusKind } from "../inventory-procurement/campus";
 
 type Any = ReturnType<typeof JSON.parse>;
@@ -84,7 +84,7 @@ export function createFinanceIntelligenceService(db: Rpc, opts: { now?: () => Da
     return { items: r.items, total: r.total, truncated: r.truncated };
   };
   /** Best-effort request to Module 18 (Communication) after the business action has succeeded; it can never fail the action. */
-  const ping = (c: Ctx, template: (typeof T)[keyof typeof T], dedupeKey: string, to: { roles?: readonly string[]; userIds?: readonly (string | null | undefined)[] }, variables: Record<string, string | number | null | undefined>) =>
+  const ping = (c: Ctx, template: (typeof T)[keyof typeof T], dedupeKey: string, to: { roles?: readonly string[]; userIds?: readonly (string | null | undefined)[]; scope?: NotifySpec["scope"] }, variables: Record<string, string | number | null | undefined>) =>
     notify(db, { tenantId: c.tenantId, template, dedupeKey, excludeUserId: c.userId, variables, ...to });
 
   async function currentFy(c: Ctx, given?: string): Promise<string> {
@@ -149,7 +149,7 @@ export function createFinanceIntelligenceService(db: Rpc, opts: { now?: () => Da
       create: async (c: Ctx, raw: unknown) => {
         const { campus_id, ...rest } = indentInput.parse(raw), i = rest, campus = await gate.chooseCampus(c, campus_id ?? null);
         const out = await call<Any>(db, "m17_indent_create_v1", { p_tenant_id: c.tenantId, p_actor: c.userId, p_data: { ...i, financial_year_id: await currentFy(c, i.financial_year_id) }, p_campus: campus });
-        await ping(c, T.indentPending, `indent_pending:${out?.id}`, { roles: APPROVER_ROLES }, { indent_no: out?.indent_no, department: i.department_name, amount_paise: out?.estimated_total_paise });
+        await ping(c, T.indentPending, `indent_pending:${out?.id}`, { roles: APPROVER_ROLES, scope: { kind: "indent", id: out?.id } }, { indent_no: out?.indent_no, department: i.department_name, amount_paise: out?.estimated_total_paise });
         return out;
       },
       decide: async (c: Ctx, id: string, raw: unknown) => {
@@ -173,7 +173,7 @@ export function createFinanceIntelligenceService(db: Rpc, opts: { now?: () => Da
         const i = exceptionRequestInput.parse(raw);
         if (i.indent_id) await gate.assert(c, "indent", i.indent_id, true);
         const out = await call<Any>(db, "fin_procurement_exception_request_v1", { ...b(c), p_data: i });
-        await ping(c, T.exceptionPending, `exception_pending:${out?.id}`, { roles: APPROVER_ROLES }, { reason: out?.reason });
+        await ping(c, T.exceptionPending, `exception_pending:${out?.id}`, { roles: APPROVER_ROLES, scope: { kind: "exception", id: out?.id } }, { reason: out?.reason });
         return out;
       },
       decideException: async (c: Ctx, id: string, raw: unknown) => { const i = exceptionDecisionInput.parse(raw); await gate.assert(c, "exception", id, true); return call<Any>(db, "fin_procurement_exception_decide_v1", { ...b(c), p_exception_id: id, p_decision: i.decision, p_note: i.note ?? null }); },
@@ -192,7 +192,7 @@ export function createFinanceIntelligenceService(db: Rpc, opts: { now?: () => Da
         if (i.indent_id) await gate.assert(c, "indent", i.indent_id, true);
         const campus = i.indent_id && !campus_id ? null : await gate.chooseCampus(c, campus_id ?? null);
         const out = await call<Any>(db, "m17_po_create_v1", { p_tenant_id: c.tenantId, p_actor: c.userId, p_data: { ...i, financial_year_id: await currentFy(c, i.financial_year_id) }, p_campus: campus });
-        await ping(c, T.poPending, `po_pending:${out?.id}`, { roles: APPROVER_ROLES }, { po_no: out?.po_no, vendor: out?.vendor_name, amount_paise: out?.total_paise });
+        await ping(c, T.poPending, `po_pending:${out?.id}`, { roles: APPROVER_ROLES, scope: { kind: "purchase_order", id: out?.id } }, { po_no: out?.po_no, vendor: out?.vendor_name, amount_paise: out?.total_paise });
         return out;
       },
       approve: async (c: Ctx, id: string, raw: unknown) => {
@@ -209,7 +209,7 @@ export function createFinanceIntelligenceService(db: Rpc, opts: { now?: () => Da
       await call<Any>(db, "m17_receipt_campus_check_v1", { p_tenant_id: c.tenantId, p_actor: c.userId, p_po_id: i.po_id, p_location_id: i.location_id ?? null });
       const out = await call<Any>(db, "fin_grn_record", { ...b(c), p_data: i });
       const rejected = i.lines.reduce((n, l) => n + l.rejected_qty, 0);
-      if (rejected > 0 && !out?.replayed) await ping(c, T.grnRejection, `grn_rejection:${out?.id ?? out?.grn_id}`, { roles: APPROVER_ROLES }, { grn_no: out?.grn_no, rejected_qty: rejected });
+      if (rejected > 0 && !out?.replayed) await ping(c, T.grnRejection, `grn_rejection:${out?.id ?? out?.grn_id}`, { roles: APPROVER_ROLES, scope: { kind: "grn", id: out?.id ?? out?.grn_id } }, { grn_no: out?.grn_no, rejected_qty: rejected });
       return out;
     },
 
@@ -247,7 +247,7 @@ export function createFinanceIntelligenceService(db: Rpc, opts: { now?: () => Da
           ...b(c), p_invoice_id: i.invoice_id, p_result: { passed: result.passed, qty_discrepancies: result.qty_discrepancies, price_discrepancies: result.price_discrepancies, total_variance_paise: result.total_variance_paise, grn_ids: ctx.grn_ids },
           p_override_reason: result.passed ? null : i.override_reason ?? null, p_journal: journal, p_anomalies: anomalies,
         });
-        if (!result.passed && !i.override_reason) await ping(c, T.invoiceDiscrepancy, `invoice_discrepancy:${i.invoice_id}`, { roles: APPROVER_ROLES }, { invoice_no: ctx.invoice.invoice_no, po_no: ctx.po.po_no, variance_paise: result.total_variance_paise });
+        if (!result.passed && !i.override_reason) await ping(c, T.invoiceDiscrepancy, `invoice_discrepancy:${i.invoice_id}`, { roles: APPROVER_ROLES, scope: { kind: "invoice", id: i.invoice_id } }, { invoice_no: ctx.invoice.invoice_no, po_no: ctx.po.po_no, variance_paise: result.total_variance_paise });
         return { ...out, match: result };
       },
 

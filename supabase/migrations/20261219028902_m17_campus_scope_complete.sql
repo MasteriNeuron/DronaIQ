@@ -56,12 +56,12 @@ begin
   if p_id is null then return null; end if;
   if p_kind = 'transfer' then
     select true, t.from_campus_id, t.to_campus_id into v_found, v_a, v_b from public.inventory_transfers t where t.tenant_id = p_tenant and t.id = p_id;
-    if not v_found then return null; end if;
+    if v_found is not true then return null; end if;
     return array[v_a, v_b];
   end if;
   if p_kind = 'audit' then
     select true into v_found from public.inventory_stock_audits a where a.tenant_id = p_tenant and a.id = p_id;
-    if not v_found then return null; end if;
+    if v_found is not true then return null; end if;
     return array[null::uuid];   -- a stock audit counts a school-wide total, so it belongs to the school, not to one campus
   end if;
   case p_kind
@@ -81,7 +81,7 @@ begin
     when 'grn_line'       then select true, g.campus_id into v_found, v_a from public.goods_receipt_lines x join public.goods_receipt_notes g on g.tenant_id = x.tenant_id and g.id = x.grn_id where x.tenant_id = p_tenant and x.id = p_id;
     else raise exception 'invalid_kind' using errcode = '22023';
   end case;
-  if not v_found then return null; end if;
+  if v_found is not true then return null; end if;
   return array[v_a];
 end $$;
 revoke all on function private.m17_campuses_of(text, uuid, uuid) from public, anon, authenticated;
@@ -451,3 +451,27 @@ returns jsonb language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function public.m17_campus_choices_v1(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.m17_campus_choices_v1(uuid, uuid) to service_role;
+
+-- ---------------------------------------------------------------------------
+-- 9. Notifications stay inside the campus
+-- A request that belongs to one campus is announced to the managers who may act on that campus, not to every principal in the school.
+-- Same event contract as proc_notify_v1 (Module 18 consumes it unchanged); only the role-based recipients are narrowed. People named directly
+-- (the person who raised the request) are still told the outcome. A school-level record goes to school-wide managers only.
+-- ---------------------------------------------------------------------------
+create function public.proc_notify_scoped_v1(p_tenant_id uuid, p_template_key text, p_roles text[], p_user_ids uuid[], p_exclude_user uuid, p_variables jsonb, p_dedupe_key text, p_kind text, p_id uuid)
+returns jsonb
+language plpgsql security definer set search_path = ''
+as $$
+declare v_campuses uuid[]; v_who uuid[]; v_direct uuid[] := coalesce(p_user_ids, '{}'::uuid[]); v_all uuid[];
+begin
+  v_campuses := private.m17_campuses_of(p_kind, p_tenant_id, p_id);
+  if v_campuses is null then return jsonb_build_object('emitted', false, 'recipients', 0); end if;
+  select coalesce(array_agg(distinct m.user_id), '{}'::uuid[]) into v_who from public.tenant_memberships m
+   where m.tenant_id = p_tenant_id and m.status = 'active' and p_roles is not null and m.role::text = any (p_roles)
+     and private.m17_campuses_ok(p_tenant_id, m.user_id, v_campuses, false);
+  v_all := (select coalesce(array_agg(distinct x), '{}'::uuid[]) from unnest(v_who || v_direct) x);
+  if cardinality(v_all) = 0 then return jsonb_build_object('emitted', false, 'recipients', 0); end if;
+  return public.proc_notify_v1(p_tenant_id, p_template_key, null, v_all, p_exclude_user, p_variables, p_dedupe_key);
+end $$;
+revoke all on function public.proc_notify_scoped_v1(uuid, text, text[], uuid[], uuid, jsonb, text, text, uuid) from public, anon, authenticated;
+grant execute on function public.proc_notify_scoped_v1(uuid, text, text[], uuid[], uuid, jsonb, text, text, uuid) to service_role;

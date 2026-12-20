@@ -496,7 +496,7 @@ export function createInventoryService(db: SupabaseClient) {
       const { data, error } = await db.rpc("inventory_adjustment_request_v1", { p_tenant_id: actor.tenantId, p_actor: actor.userId, p_data: parsed });
       if (error) throw mapInventoryRpcError(error);
       const row = data as { id?: string; item_id?: string; quantity?: number; txn_type?: string } | null;
-      await notify(db, { tenantId: actor.tenantId, template: NOTIFY_TEMPLATES.adjustmentPending, roles: APPROVER_ROLES, excludeUserId: actor.userId, dedupeKey: `adjustment_pending:${row?.id}`,
+      await notify(db, { tenantId: actor.tenantId, template: NOTIFY_TEMPLATES.adjustmentPending, roles: APPROVER_ROLES, scope: { kind: "adjustment", id: row?.id }, excludeUserId: actor.userId, dedupeKey: `adjustment_pending:${row?.id}`,
         variables: { txn_type: parsed.txn_type, quantity: parsed.quantity } });
       return data;
     },

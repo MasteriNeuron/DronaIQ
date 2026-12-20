@@ -29,6 +29,8 @@ export interface NotifySpec {
   /** The person who just acted is never notified of their own action. */
   excludeUserId?: string;
   variables?: Record<string, string | number | null | undefined>;
+  /** The record the request is about. Role-based recipients are then limited to managers allowed at its campus (Module 28); people named in `userIds` are kept. */
+  scope?: { kind: "indent" | "exception" | "purchase_order" | "grn" | "invoice" | "adjustment"; id: string | null | undefined };
   /** One event per business fact: the same key is a no-op the second time. */
   dedupeKey: string;
   /** Called with a failure so the caller can log it; never rethrown. */
@@ -41,6 +43,12 @@ export async function notify(db: Rpc, s: NotifySpec): Promise<{ emitted: boolean
     const vars: Record<string, string | number> = {};
     for (const [k, v] of Object.entries(s.variables ?? {})) if (v !== null && v !== undefined) vars[k] = v;
     const ids = (s.userIds ?? []).filter((x): x is string => typeof x === "string" && x.length > 0);
+    if (s.scope?.id && s.roles?.length) {
+      return await call<{ emitted: boolean; recipients: number }>(db, "proc_notify_scoped_v1", {
+        p_tenant_id: s.tenantId, p_template_key: s.template, p_roles: [...s.roles], p_user_ids: ids.length ? ids : null,
+        p_exclude_user: s.excludeUserId ?? null, p_variables: vars, p_dedupe_key: s.dedupeKey, p_kind: s.scope.kind, p_id: s.scope.id,
+      });
+    }
     return await call<{ emitted: boolean; recipients: number }>(db, "proc_notify_v1", {
       p_tenant_id: s.tenantId, p_template_key: s.template, p_roles: s.roles?.length ? [...s.roles] : null, p_user_ids: ids.length ? ids : null,
       p_exclude_user: s.excludeUserId ?? null, p_variables: vars, p_dedupe_key: s.dedupeKey,
