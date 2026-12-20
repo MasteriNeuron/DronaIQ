@@ -76,12 +76,18 @@ Disposable PostgreSQL 17.12 (port 54430) and PGlite; synthetic data only.
 
 ## 5. The four full-suite failures (investigated)
 
-All four also fail on an untouched checkout of `dfc9a2f`. Causes, with evidence:
+All four also fail on an untouched checkout of `dfc9a2f`. Both causes are properties of this Windows machine, shown by experiment:
 
-- `site-nonce-navigation` (1) and `site-phone-header` (2): **line endings.** Git on this machine checks out CRLF (`core.autocrlf=true`); the tests match CSS with `\n`. On a baseline checkout with `core.autocrlf=false` (LF) all three pass (`tests/site-nonce-navigation`, `tests/site-phone-header` 2 of 2).
-- `hero-studio` (1): **`python3` is the Microsoft Store stub on this machine**; the test runs `python3 scripts/site/hero-studio-css.py`. With a real Python 3.11 placed first on PATH as `python3` (outside the repo) all 8 hero-studio tests pass.
+| Checkout of the M28 commit | `python3` | Result |
+|---|---|---|
+| CRLF (`core.autocrlf=true`, the default here) | Microsoft Store stub | 4 fail (the default run reported above) |
+| CRLF | real Python 3.11 first on PATH | `hero-studio` passes (8/8); the 3 CSS tests still fail |
+| LF (`core.autocrlf=false`) | real Python 3.11 | the 3 CSS tests pass (`site-nonce-navigation`, `site-phone-header`); `hero-studio` fails |
 
-So none is a product defect and none is caused by M28; they are failures of this Windows environment. They are still failures in the default environment and are reported as such.
+- `site-nonce-navigation` (1) and `site-phone-header` (2) match CSS with `\n`, so they fail on CRLF files and pass on LF files.
+- `hero-studio` (1) runs `python3 scripts/site/hero-studio-css.py` and compares its output with the committed file: the Store stub cannot run it, and a real Windows Python writes CRLF, which differs from an LF file.
+
+So on this machine **no combination passes all four**, and each is explained by line endings or the missing Python, not by M28 (they fail identically on `dfc9a2f`). A Linux run (LF files, `python3` writing LF) is the expected clean case but was **NOT RUN here (EXTERNALLY UNVERIFIED)**. In the default environment the suite is reported as 4 failed.
 
 ## 6. Security model (summary)
 
