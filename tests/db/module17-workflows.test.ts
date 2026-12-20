@@ -17,7 +17,7 @@ const q = async <T = Record<string, unknown>>(sql: string, p: unknown[] = []) =>
 const one = async <T = Record<string, unknown>>(sql: string, p: unknown[] = []) => (await q<T>(sql, p))[0]!;
 const failCode = async (p: PromiseLike<unknown>) => { try { await p; } catch (e) { if (e instanceof RpcError) return e.code; throw e; } throw new Error("expected failure"); };
 const ctx = (userId: string, role: string) => ({ tenantId: TA, userId, role: role as never });
-const p1 = ctx(U.p1, "principal"), p2 = ctx(U.p2, "principal"), acct = ctx(U.acct, "accountant"), desk = ctx(U.desk, "admin_staff");
+const p1 = ctx(U.p1, "principal"), acct = ctx(U.acct, "accountant"), desk = ctx(U.desk, "admin_staff");
 let fin: ReturnType<typeof createFinanceService>, intel: ReturnType<typeof createFinanceIntelligenceService>, views: ReturnType<typeof createInventoryProcurementService>;
 const acc: Record<string, string> = {};
 let bankId = "";
@@ -172,7 +172,7 @@ describe("Workflow 5: asset receipt -> capitalisation -> asset register", () => 
     await intel.purchaseOrders.approve(p1, po.id, {});
     const [pl] = await lines(po.id);
     const g = await recv(po.id, [{ po_line_id: pl!.id, received_qty: 3, accepted_qty: 2, rejected_qty: 1, rejection_reason: "dead on arrival" }]);
-    const waiting = await views.capitalizableLines(acct, 50);
+    const waiting = await views.capitalizableLines(acct);
     const mine = waiting.items.find((l: Any) => l.grn_no === g.grn_no);
     expect(mine).toMatchObject({ accepted_units: 2, capitalized_units: 0 });
     const args = { goods_receipt_line_id: mine.goods_receipt_line_id, category: "av_smartboard", location_label: "Hall" };
@@ -183,6 +183,6 @@ describe("Workflow 5: asset receipt -> capitalisation -> asset register", () => 
     const assets = await q<{ asset_tag: string; vendor_id: string; purchase_order_id: string; purchase_cost_paise: number }>(`select asset_tag, vendor_id, purchase_order_id, purchase_cost_paise from public.fixed_assets where goods_receipt_line_id=$1`, [mine.goods_receipt_line_id]);
     expect(assets).toHaveLength(2);
     for (const a of assets) expect(a).toMatchObject({ vendor_id: v, purchase_order_id: po.id, purchase_cost_paise: 4_500_000 });
-    expect((await views.capitalizableLines(acct, 50)).items.find((l: Any) => l.grn_no === g.grn_no)).toBeUndefined();
+    expect((await views.capitalizableLines(acct)).items.find((l: Any) => l.grn_no === g.grn_no)).toBeUndefined();
   });
 });

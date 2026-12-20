@@ -135,4 +135,27 @@ describe.skipIf(!URL_)("Module 17 on real PostgreSQL", () => {
     expect((await sql<{ n: string }>(`select count(*) n from public.fixed_assets where goods_receipt_line_id=$1`, [line]))[0]!.n).toBe("6");
     expect((await sql<{ n: string }>(`select count(distinct asset_tag) n from public.fixed_assets where goods_receipt_line_id=$1`, [line]))[0]!.n).toBe("6");
   });
+
+  it("parallel links of one document reference to one record leave exactly one live link", async () => {
+    const po = await approvedPo("R-4", 2);
+    const body = { entity_type: "purchase_order", entity_id: po.poId, doc_kind: "purchase_order", label: "Signed PO", document_ref: "tenant-a/po/race.pdf" };
+    const r = await settle(Array.from({ length: 8 }, () => call<Any>(rpc, "proc_document_link_add_v1", { p_tenant_id: TA, p_actor: U.acct, p_data: body })));
+    expect(r.ok).toBe(8);
+    expect((await sql<{ n: string }>(`select count(*) n from public.procurement_document_links where entity_id=$1 and removed_at is null`, [po.poId]))[0]!.n).toBe("1");
+  });
+
+  it("parallel payment releases for one invoice post exactly one payment", async () => {
+    const po = await approvedPo("R-5", 5);
+    await grn(po.poId, po.lineId, 5);
+    const vendorId = (await sql<{ vendor_id: string }>(`select vendor_id from public.purchase_orders where id=$1`, [po.poId]))[0]!.vendor_id;
+    const inv = (await intel.invoices.create(acct, { vendor_id: vendorId, po_id: po.poId, invoice_no: "RACE-1", invoice_date: "2026-12-12", due_date: "2026-12-31", subtotal_paise: 5000, tax_paise: 0, total_paise: 5000, lines: [{ po_line_id: po.lineId, billed_qty: 5, unit_price_paise: 1000 }] })) as Any;
+    expect(((await intel.invoices.match(acct, { invoice_id: inv.id })) as Any).match.passed).toBe(true);
+    const chart = ((await fin.accounts.list(acct)) as Any).accounts as Any[];
+    const bank = (await fin.bank.create(acct, { coa_account_id: chart.find((a) => a.account_code === "1110").id, bank_name: "HDFC Bank", account_label: "Race", account_number_last4: "9999" })) as Any;
+    const pay = () => intel.invoices.releasePayment(p1, inv.id, { bank_account_id: bank.id, payment_date: "2026-12-15" });
+    const r = await settle(Array.from({ length: 6 }, pay));
+    expect(r.ok).toBe(1);
+    expect((await sql<{ n: string }>(`select count(*) n from public.journal_entries where idempotency_key=$1`, [`vendor_payment:${inv.id}`]))[0]!.n).toBe("1");
+    expect((await sql<{ payment_status: string }>(`select payment_status from public.vendor_invoices where id=$1`, [inv.id]))[0]!.payment_status).toBe("paid");
+  });
 });

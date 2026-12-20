@@ -1,13 +1,16 @@
-# Module 17: Inventory and Procurement completion (backend)
+# Module 17: Inventory and Procurement completion
 
-Branch `feat/m17-inventory-procurement-claude`, based on `origin/main` `09fc27d`. Backend only.
+Branch `feat/m17-inventory-procurement-claude`, based on `origin/main` `09fc27d`. Backend (commit `6c31773`), then the screens, read models, document references and notifications (second part, below).
 Evidence labels: **PASS** (run, passed), **FAIL**, **NOT RUN**, **EXTERNALLY UNVERIFIED** (needs something outside this
 sandbox: production, a real school, an owner decision).
 
 ## Status
 
-**BACKEND COMPLETE FOR APPROVED SCOPE.** This is not "production ready". Nothing here has been applied to any real
-database, merged or deployed. Frontend screens, campus integration (Module 28) and the items in "Deferred" are not built.
+**MODULE 17 IS FUNCTIONALLY COMPLETE FOR ITS APPROVED SCOPE, with the limits listed under "Part 2: honest limits".** Backend,
+screens, security, the six workflows and the integrations that can be built from this repository are done and tested. This is
+not "production ready": nothing has been applied to any real database, merged or deployed, the screens have been tested as
+rendered markup and against their API contracts but not clicked through in a real browser, and Module 25 and Module 18 are only
+partly integrated because their sides do not exist in this repository (details below).
 
 ## What was built, by phase
 
@@ -118,6 +121,95 @@ Scratch checkout of `fix/m16-final-remediation-claude` (`3613386`) with the five
 - `tests/db/harness.ts` (`BOOTSTRAP` exported) and `tests/db/rpcAdapter.ts` (`JSON_ARGS` exported): shared with the new real-PG suite.
 - `lib/demo/runSeed.ts`: turns the quotation minimum off for the demo school before its direct purchase order.
 
+## Part 2: screens, read models, documents, notifications (this session)
+
+### Screens (principal portal, `/portal/principal/{inventory,procurement,assets}[/section]`)
+
+One optional catch-all page per area, behind `PrincipalPageShell` and the same permissions as the API (the database enforces the two-person
+rules again). Shared kit in `components/inventory-procurement/kit.tsx`: table on desktop and cards on a phone, search, pager, modal with
+focus trap, loading skeletons, empty and error states with retry. No inline styles. Linked from the principal menu.
+
+| Area | Section | What it does |
+|---|---|---|
+| Inventory | Overview | stock value, low stock, what is waiting for approval |
+| | Items | list, search, filter, create, edit, CSV export |
+| | Locations & stock | locations, stock per location |
+| | Movements & transfers | issue, return, stock in, transfer between locations |
+| | Stock audits | counts, variance, separate approval, reconciliation report |
+| | Adjustments | request; "waiting for decision" list for a different principal; own requests flagged |
+| | History & audit trail | movement history with filters and CSV export; audit trail by area or record |
+| Procurement | Overview | the flow from indent to payment with counts waiting on someone |
+| | Vendors | list, create, edit, approve or suspend (finance roles), scorecard |
+| | Indents | create, approve or reject (second person), links to quotations and orders |
+| | Quotations | add, side-by-side comparison, scoring, select (15-character justification if not the lowest), minimum setting, exceptions |
+| | Purchase orders | create (from an indent or direct), approve with budget override reason |
+| | Goods receipts | history, record a receipt with received / accepted / rejected / reason per line, replacement deliveries, idempotent |
+| | Invoices & payment | enter against an order, three-way match, principal override, release payment |
+| Assets | Register | list, search, filters, provenance, move, maintenance, disposal request and separate approval |
+| | Capitalise receipts | accepted goods not yet in the register, one asset per unit, idempotent |
+
+### New database objects (additive, `20261219017006` to `017008`)
+
+- `017006` read models: `proc_grns_list_v1`, `proc_audit_trail_v1` (office roles only, never returns the IP hash), `asset_capitalizable_lines_v1`, `proc_summary_v1`.
+- `017007` `procurement_document_links` (forced RLS, soft remove, partial unique index) with add, remove and list functions, audited.
+- `017008` `proc_notify_v1`: emits `comms.notify.requested` (schema version 1) to resolved school members, deduplicated by key.
+- Six new routes: `/api/v1/finance/procurement/{summary,grns,documents,documents/[id]}`, `/api/v1/inventory/audit-trail`, `/api/v1/assets/capitalizable`.
+
+### Integrations
+
+| With | State | Evidence |
+|---|---|---|
+| M12 Finance | Uses the existing contracts only (`post_journal_entry` via the invoice match and payment release); no change to M12 | workflow 2 PASS |
+| M16 Library | M16's `library_acquisition_*` bind to M17's indents, orders and goods-receipt lines. Compatible. | M16's own 50-test suite PASS on M17 + M16 migrations; `tests/db/module17-library-acquisition.test.ts` (workflow 6) PASS with M16's migrations applied, SKIPPED on this branch alone because M16 is not here |
+| M18 Communication | M17 **emits** `comms.notify.requested` for nine events (below). M18 must seed these template keys; until then M18 suppresses them as `template_missing`. Nothing is delivered by M17 itself. | emission, recipients, dedupe and sanitising PASS (`module17-completion.test.ts`); delivery EXTERNALLY UNVERIFIED |
+| M25 Documents | **References only.** There is no M25 code, table or contract anywhere in this repository, so M17 stores an opaque reference (entity, kind, label, `document_ref`) and never a file or URL. Nothing is uploaded, fetched or signed. | link, replay, remove, re-link, cross-school refusal PASS; integration with real documents EXTERNALLY UNVERIFIED and NOT BUILT |
+| M28 Multi-Campus | Not in this branch. Prepared and tested on **`integration/m17-m28-campus-claude`** (see `docs/MODULE_17_M28_CAMPUS_INTEGRATION.md` there). Neither M17 nor M28 changed. | 13 PGlite tests PASS on that branch; API lists not yet campus-filtered |
+
+Notification template keys M18 must seed: `procurement.indent_pending`, `procurement.indent_decided`, `procurement.po_pending`, `procurement.po_approved`,
+`procurement.grn_rejection`, `procurement.invoice_discrepancy`, `procurement.exception_pending`, `inventory.adjustment_pending`, `inventory.adjustment_decided`.
+Emission is best effort from the service layer after the business write has committed: if emitting fails, the business action still stands and no notification is sent.
+
+### The six workflows (all through the same services the API uses)
+
+| # | Workflow | Result |
+|---|---|---|
+| 1 | Indent, three quotations, order (second approver), goods receipt with a rejection, replacement, inventory | PASS |
+| 2 | Goods receipt, invoice, three-way match, override by a principal, payment once, books balance | PASS |
+| 3 | Stock issue, transfer, reconciliation (hand edit detected) | PASS |
+| 4 | Adjustment request, independent approval, stock update, no double posting | PASS |
+| 5 | Asset receipt, capitalisation, register (idempotent, provenance) | PASS |
+| 6 | Library acquisition, procurement, goods receipt | PASS with M16's migrations applied (scratch checkout); SKIPPED on this branch alone |
+
+Workflows 1 to 5: `tests/db/module17-workflows.test.ts` (PGlite). Concurrency on a real PostgreSQL 17 server: the 7 earlier races plus
+parallel document links (one live link) and parallel payment releases (exactly one payment): 9 of 9 PASS.
+
+### Part 2 verification
+
+| Gate | Result |
+|---|---|
+| `tsc --noEmit` | PASS |
+| `eslint` on everything this module touches, `--max-warnings 0` | PASS. Repo-wide `eslint .` still reports 13 warnings in files this module did not write (Aira, site preview, images) |
+| `tests/inventory-procurement-ui.test.ts` (UI logic, every API path has a route that exports its method, every screen renders without inline styles) | PASS, 93 tests |
+| `tests/db/module17-completion.test.ts` | PASS, 22 tests |
+| `tests/db/module17-workflows.test.ts` | PASS, 5 tests |
+| Earlier M17 suites after the notification hooks | PASS (46 tests across the three non-PG files) |
+| `tests/security/migrations-guard.test.ts` | PASS (new table, count 210) |
+| Full `npm test` | 4 FAIL, 2003 PASS, 9 skipped (the real-PG suite, skipped without `DATABASE_URL`). The 4 failures are in `hero-studio`, `site-nonce-navigation` and `site-phone-header`; they fail identically on `origin/main` `09fc27d` (checked), not caused by this module |
+| Real PostgreSQL 17 suite (`DATABASE_URL`) | PASS, 9 of 9 |
+| `next build` (Turbopack) | PASS with three scratch-only workarounds, all reverted and not in the repo: Google Fonts imports stubbed (no network), `web-push` stubbed (declared in `package.json` but absent from the shared `node_modules`), and `turbopack.root` widened (the worktree's `node_modules` is a junction). All new pages and routes appear in the route table |
+| Real browser click-through of the screens | NOT RUN. The portal pages need a signed-in school session; there is no auth stack in this sandbox |
+
+### Part 2: honest limits
+
+- The screens are verified as server-rendered markup and against the API contract, not in a browser. Layout at phone widths, focus order and the
+  modal flows have not been seen on a real screen.
+- Notifications are emitted, not delivered (needs M18 templates and channels). Documents are references only (no M25).
+- Campus scope (M28) is on the integration branch only. Until it is merged, a campus-scoped person is not restricted by campus in these screens.
+- A budget line picker needs a finance role; other roles see the order form without it.
+- Stock audits use the existing service rules; the counter cannot approve their own count.
+- Not built (unchanged from before): batches and expiry, FIFO valuation, vendor KYC, vendor ageing, debit notes, GRN accrual accounting,
+  depreciation postings, asset verification, amount-threshold approval chains.
+
 ## Known limitations
 
 - Capitalization cost is the PO line's pre-tax unit price. Freight, duty and non-recoverable tax are not allocated.
@@ -132,8 +224,8 @@ Scratch checkout of `fix/m16-final-remediation-claude` (`3613386`) with the five
 ## Deferred, deliberately not built
 
 Batches and expiry, FIFO valuation, vendor KYC, vendor ageing, debit notes, GRN accrual accounting, depreciation postings,
-asset verification, amount-threshold approval chains, frontend screens, campus integration (Module 28), Facilities work
-orders (Module 23).
+asset verification, amount-threshold approval chains, Facilities work orders (Module 23). The frontend is built (Part 2);
+campus integration (Module 28) is prepared on a separate branch and not merged.
 
 ## External dependencies and owner actions
 
@@ -145,6 +237,6 @@ orders (Module 23).
 
 ## Files
 
-Migrations `20261219017001` to `20261219017005`; services `lib/modules/inventory/{schemas,service}.ts`,
+Migrations `20261219017001` to `20261219017008`; screens `components/inventory-procurement/**`; pages `app/portal/principal/{inventory,procurement,assets}/[[...section]]/page.tsx`; read-model and notification services `lib/modules/inventory-procurement/*`; services `lib/modules/inventory/{schemas,service}.ts`,
 `lib/modules/assets/{schemas,service}.ts`, `lib/modules/finance/intelligence-service.ts`; 13 route files listed above;
-tests `tests/db/module17-inventory-procurement.test.ts` and `tests/db/module17-concurrency.pg.test.ts`.
+tests `tests/db/module17-{inventory-procurement,completion,workflows,library-acquisition}.test.ts`, `tests/db/module17-concurrency.pg.test.ts`, `tests/inventory-procurement-ui.test.ts`.
