@@ -61,6 +61,7 @@ export function createDocumentsService(db: Rpc, storage: DocumentStorage) {
     });
     if (!r.ok) {
       if (seen.exists && r.storage_key) await storage.remove(x.tenantId, r.storage_key).catch(() => undefined);
+      if (r.reason === "document_not_active") throw new ApiError(409, "conflict", "The document was archived or deleted while the file was uploading, so the upload was discarded.");
       throw new ApiError(422, "upload_rejected", seen.exists ? "The uploaded file does not match what was declared (size, SHA-256 or file type)." : "The file was not uploaded.");
     }
     return { document: r.document!, replayed: Boolean(r.replayed) };

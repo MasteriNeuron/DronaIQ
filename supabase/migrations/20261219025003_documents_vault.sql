@@ -173,13 +173,27 @@ create table public.document_access_log (
 create index document_access_log_tenant_idx on public.document_access_log (tenant_id, created_at desc);
 create index document_access_log_doc_idx on public.document_access_log (tenant_id, document_id, created_at desc);
 
-do $$ declare t text; begin
-  foreach t in array array['documents','document_versions','document_shares','document_attachment_grants','document_reminders','document_requirements','document_access_log'] loop
-    execute format('alter table public.%I enable row level security', t);
-    execute format('alter table public.%I force row level security', t);
-    execute format('revoke all on public.%I from public, anon, authenticated, service_role', t);
-  end loop;
-end $$;
+alter table public.documents enable row level security;
+alter table public.documents force row level security;
+revoke all on public.documents from public, anon, authenticated, service_role;
+alter table public.document_versions enable row level security;
+alter table public.document_versions force row level security;
+revoke all on public.document_versions from public, anon, authenticated, service_role;
+alter table public.document_shares enable row level security;
+alter table public.document_shares force row level security;
+revoke all on public.document_shares from public, anon, authenticated, service_role;
+alter table public.document_attachment_grants enable row level security;
+alter table public.document_attachment_grants force row level security;
+revoke all on public.document_attachment_grants from public, anon, authenticated, service_role;
+alter table public.document_reminders enable row level security;
+alter table public.document_reminders force row level security;
+revoke all on public.document_reminders from public, anon, authenticated, service_role;
+alter table public.document_requirements enable row level security;
+alter table public.document_requirements force row level security;
+revoke all on public.document_requirements from public, anon, authenticated, service_role;
+alter table public.document_access_log enable row level security;
+alter table public.document_access_log force row level security;
+revoke all on public.document_access_log from public, anon, authenticated, service_role;
 -- Nothing is readable or writable by a signed-in browser session or by the service key directly. Every access goes through the functions below, which decide per person.
 
 -- The log, and a version's stored object, are history: neither is edited or deleted.
@@ -356,9 +370,16 @@ begin
   else
     raise exception 'you may not add this kind of document' using errcode = 'P0403';
   end if;
-  insert into public.documents (tenant_id, campus_code, title, category, subject_kind, subject_id, entity_type, entity_id, visibility, tags, metadata, expires_on, idempotency_key, created_by, created_at, updated_at)
-  values (p_tenant_id, coalesce(p_campus_code, ''), btrim(p_title), p_category, v_kind, p_subject_id, p_entity_type, p_entity_id, v_vis, coalesce(p_tags, '{}'), coalesce(p_metadata, '{}'::jsonb), p_expires_on, p_idempotency_key, p_actor_id, p_now, p_now)
-  returning * into d;
+  begin
+    insert into public.documents (tenant_id, campus_code, title, category, subject_kind, subject_id, entity_type, entity_id, visibility, tags, metadata, expires_on, idempotency_key, created_by, created_at, updated_at)
+    values (p_tenant_id, coalesce(p_campus_code, ''), btrim(p_title), p_category, v_kind, p_subject_id, p_entity_type, p_entity_id, v_vis, coalesce(p_tags, '{}'), coalesce(p_metadata, '{}'::jsonb), p_expires_on, p_idempotency_key, p_actor_id, p_now, p_now)
+    returning * into d;
+  exception when unique_violation then
+    -- two identical requests raced: the loser replays the winner's document instead of failing
+    select * into d from public.documents x where x.tenant_id = p_tenant_id and x.created_by = p_actor_id and x.idempotency_key = p_idempotency_key;
+    if not found then raise; end if;
+    return jsonb_build_object('document', private.doc_public(d, null), 'replayed', true);
+  end;
   perform private.doc_log(p_tenant_id, d.id, null, p_actor_id, 'create', 'allowed', case when v_self then 'family' else 'role' end, null, null, null, jsonb_build_object('category', d.category, 'visibility', d.visibility));
   return jsonb_build_object('document', private.doc_public(d, null), 'replayed', false);
 end $$;
@@ -394,6 +415,11 @@ begin
   if v.uploaded_by <> p_actor_id and (private.doc_decide(p_tenant_id, p_actor_id, d.id, 'manage', p_now)->>'allowed')::boolean is not true then raise exception 'upload not found' using errcode = 'P0404'; end if;
   if v.status = 'active' then return jsonb_build_object('ok', true, 'replayed', true, 'document', private.doc_public(d, v)); end if;
   if v.status <> 'pending' then raise exception 'this upload was closed' using errcode = 'P0409'; end if;
+  if d.status <> 'active' then   -- archived or deleted while the file was uploading: it never goes live
+    update public.document_versions set status = 'abandoned', abandon_reason = 'document_not_active' where id = v.id;
+    perform private.doc_log(p_tenant_id, d.id, v.id, p_actor_id, 'upload_rejected', 'denied', null, 'document_not_active', null, null, '{}'::jsonb);
+    return jsonb_build_object('ok', false, 'reason', 'document_not_active', 'storage_key', v.storage_key);
+  end if;
   if p_found_size is distinct from v.size_bytes or lower(coalesce(p_found_sha256, '')) is distinct from v.sha256_hash or p_found_mime is distinct from v.mime_type then
     update public.document_versions set status = 'abandoned', abandon_reason = 'integrity_mismatch' where id = v.id;
     perform private.doc_log(p_tenant_id, d.id, v.id, p_actor_id, 'upload_rejected', 'denied', null, 'integrity_mismatch', null, null,
@@ -806,9 +832,47 @@ begin
 end $$;
 
 -- Every function above is for the server only.
-do $$ declare r record; begin
-  for r in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'docs\_%' loop
-    execute format('revoke all on function %s from public, anon, authenticated', r.sig);
-    execute format('grant execute on function %s to service_role', r.sig);
-  end loop;
-end $$;
+revoke all on function public.docs_create_v1(uuid, uuid, text, text, text, uuid, text, text, text[], jsonb, date, text, uuid, text, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_create_v1(uuid, uuid, text, text, text, uuid, text, text, text[], jsonb, date, text, uuid, text, timestamptz) to service_role;
+revoke all on function public.docs_version_begin_v1(uuid, uuid, uuid, text, bigint, text, text, text, text, date, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_version_begin_v1(uuid, uuid, uuid, text, bigint, text, text, text, text, date, timestamptz) to service_role;
+revoke all on function public.docs_version_confirm_v1(uuid, uuid, uuid, bigint, text, text, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_version_confirm_v1(uuid, uuid, uuid, bigint, text, text, timestamptz) to service_role;
+revoke all on function public.docs_version_peek_v1(uuid, uuid, uuid, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_version_peek_v1(uuid, uuid, uuid, timestamptz) to service_role;
+revoke all on function public.docs_pending_sweep_v1(timestamptz, integer) from public, anon, authenticated;
+grant execute on function public.docs_pending_sweep_v1(timestamptz, integer) to service_role;
+revoke all on function public.docs_get_v1(uuid, uuid, uuid, text, text, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_get_v1(uuid, uuid, uuid, text, text, timestamptz) to service_role;
+revoke all on function public.docs_file_authorize_v1(uuid, uuid, uuid, integer, text, text, text, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_file_authorize_v1(uuid, uuid, uuid, integer, text, text, text, timestamptz) to service_role;
+revoke all on function public.docs_list_v1(uuid, uuid, jsonb, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_list_v1(uuid, uuid, jsonb, timestamptz) to service_role;
+revoke all on function public.docs_update_v1(uuid, uuid, uuid, jsonb, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_update_v1(uuid, uuid, uuid, jsonb, timestamptz) to service_role;
+revoke all on function public.docs_set_status_v1(uuid, uuid, uuid, text, text, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_set_status_v1(uuid, uuid, uuid, text, text, timestamptz) to service_role;
+revoke all on function public.docs_share_v1(uuid, uuid, uuid, uuid, boolean, integer, text, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_share_v1(uuid, uuid, uuid, uuid, boolean, integer, text, timestamptz) to service_role;
+revoke all on function public.docs_share_revoke_v1(uuid, uuid, uuid, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_share_revoke_v1(uuid, uuid, uuid, timestamptz) to service_role;
+revoke all on function public.docs_attachment_issue_v1(uuid, uuid, uuid, uuid, text, integer, integer, boolean, text, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_attachment_issue_v1(uuid, uuid, uuid, uuid, text, integer, integer, boolean, text, timestamptz) to service_role;
+revoke all on function public.docs_attachment_open_v1(uuid, text, text, text, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_attachment_open_v1(uuid, text, text, text, timestamptz) to service_role;
+revoke all on function public.docs_attachment_revoke_v1(uuid, uuid, uuid, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_attachment_revoke_v1(uuid, uuid, uuid, timestamptz) to service_role;
+revoke all on function public.docs_ref_resolve_v1(uuid, uuid, text, text, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_ref_resolve_v1(uuid, uuid, text, text, timestamptz) to service_role;
+revoke all on function public.docs_register_certificate_v1(uuid, uuid, uuid, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_register_certificate_v1(uuid, uuid, uuid, timestamptz) to service_role;
+revoke all on function public.docs_expiry_scan_v1(timestamptz, integer[], integer) from public, anon, authenticated;
+grant execute on function public.docs_expiry_scan_v1(timestamptz, integer[], integer) to service_role;
+revoke all on function public.docs_requirements_set_v1(uuid, uuid, text, text, text, boolean, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_requirements_set_v1(uuid, uuid, text, text, text, boolean, timestamptz) to service_role;
+revoke all on function public.docs_report_v1(uuid, uuid, timestamptz) from public, anon, authenticated;
+grant execute on function public.docs_report_v1(uuid, uuid, timestamptz) to service_role;
+revoke all on function public.docs_missing_v1(uuid, uuid, text, text, integer) from public, anon, authenticated;
+grant execute on function public.docs_missing_v1(uuid, uuid, text, text, integer) to service_role;
+revoke all on function public.docs_audit_list_v1(uuid, uuid, jsonb) from public, anon, authenticated;
+grant execute on function public.docs_audit_list_v1(uuid, uuid, jsonb) to service_role;

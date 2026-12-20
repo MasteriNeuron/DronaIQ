@@ -3,19 +3,21 @@
 **Owner:** `DRONAIQ-AGENT-03`  
 **Branch:** `feat/m25-documents-certificates`  
 **Migrations (collision-free with Module 9):**  
-- `supabase/migrations/20261219000047_documents_certificates_lifecycle.sql`
+- `supabase/migrations/20261219025001_documents_certificates_lifecycle.sql` *(renumbered from `20261219000047`, which collided with Module 24's `20261219000047`; contents unchanged)*
+- `supabase/migrations/20261219025003_documents_vault.sql` *(document vault, sharing, attachment tokens, reminders, audit; additive)*
 - `supabase/migrations/20261219025002_m25_review_corrections.sql` *(renumbered from `20261219000048` which collided with Module 9's `20261219000048_exams_marks_ledger_locks_moderation.sql`; integration owner holds final authority on canonical ordering)*  
-**Frontend:** Not modified (backend-first phase).
+**Frontend:** See `docs/MODULE_25_DOCUMENTS_CERTIFICATES_REPORT.md`.
 
 ## 1. Complete Cross-Branch Migration Sequence
 
 | Version | File | Branch / Owner |
 |---|---|---|
 | `20261128000001` – `20261209000046` | 44 base migrations (`000029`/`000030` unused) | Base (`9756769`) |
-| `20261219000047` | `20261219000047_documents_certificates_lifecycle.sql` | Module 25 (`feat/m25-documents-certificates`) |
+| `20261219025001` | `20261219025001_documents_certificates_lifecycle.sql` | Module 25 (`feat/m25-documents-certificates`) |
 | `20261219000048` | `20261219000048_exams_marks_ledger_locks_moderation.sql` | Module 9 (`feat/m09-examinations-agent02`) |
 | `20261219000049` | `20261219000049_exams_configuration_and_scheduling.sql` | Module 9 (`feat/m09-examinations-agent02`) |
 | `20261219025002` | `20261219025002_m25_review_corrections.sql` | Module 25 (`feat/m25-documents-certificates`) |
+| `20261219025003` | `20261219025003_documents_vault.sql` | Module 25 (`feat/m25-documents-certificates`) |
 
 - `scripts/apply-migrations.mjs` requires unique 14-digit versions matching `/^(\d{14})_([a-z0-9_]+)\.sql$/`. All 4 above versions are unique and valid UTC timestamps.
 - Note: `origin/main` ends at `20261201000045`; `feat/cards-gate-alumni-desk-push-v2` ends at `20261209000046`. Module 1 has no separate local migration branch in this repository.

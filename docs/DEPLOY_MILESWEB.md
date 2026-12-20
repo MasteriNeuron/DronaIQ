@@ -169,6 +169,7 @@ date    # note the server time zone: cron times below are server time
 |---|---|---|
 | Daily: late fees, DPDP age-18 and erasure, transport, Principal Pulse | `30 0 * * *` (06:00 IST) | `curl -fsS -m 120 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/daily >/dev/null` |
 | Certificate expiry events (60/30/7 days, expiry) | `45 0 * * *` (06:15 IST) | `curl -fsS -m 60 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/certificate-expiry >/dev/null` |
+| Document expiry reminders and abandoned-upload sweep (30/7/1/0 days) | `50 0 * * *` (06:20 IST) | `curl -fsS -m 60 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/document-expiry >/dev/null` |
 | Event outbox (lead capture, reminders, alerts) | `*/5 * * * *` | `curl -fsS -m 60 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/domain-events >/dev/null` |
 
 If the server time zone is IST, use `0 6 * * *` and `15 6 * * *` instead. `-f` makes `curl` fail on 4xx/5xx so cPanel can email you the error. All three jobs are idempotent; a missed run is caught up by the next one. **Check**: run each command once by hand and expect JSON, not `Unauthorized`.

@@ -441,3 +441,14 @@ describe("vault: upload peek", () => {
     expect(await c("docs_version_peek_v1", { p_tenant_id: TB, p_actor_id: U.principalB, p_version_id: b.version_id })).toBeNull();
   });
 });
+
+describe("vault: a document archived mid-upload", () => {
+  it("never lets the pending upload go live", async () => {
+    const d = await create(U.clerk);
+    const b = await c<{ version_id: string }>("docs_version_begin_v1", { p_tenant_id: TA, p_actor_id: U.clerk, p_document_id: d.document.id, p_mime: "application/pdf", p_size: 10, p_sha256: hex("a"), p_filename: "x", p_provider: "local_mock", p_storage_key: key(TA, "mid1"), p_new_expires_on: null });
+    await c("docs_set_status_v1", { p_tenant_id: TA, p_actor_id: U.clerk, p_document_id: d.document.id, p_to: "archived", p_reason: null });
+    const r = await c<{ ok: boolean; reason: string }>("docs_version_confirm_v1", { p_tenant_id: TA, p_actor_id: U.clerk, p_version_id: b.version_id, p_found_size: 10, p_found_sha256: hex("a"), p_found_mime: "application/pdf" });
+    expect(r).toMatchObject({ ok: false, reason: "document_not_active" });
+    expect((await q<{ n: number }>(`select count(*)::int n from public.document_versions where document_id=$1 and status='active'`, [d.document.id]))[0]!.n).toBe(0);
+  });
+});
