@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { as, createDb, denied } from "./harness";
 import { pgliteRpc } from "./rpcAdapter";
+import { ApiError } from "@/lib/api/errors";
 import { call, RpcError, type Rpc } from "@/lib/db/rpc";
 import { createFinanceService } from "@/lib/modules/finance/service";
 import { createFinanceIntelligenceService } from "@/lib/modules/finance/intelligence-service";
@@ -17,7 +18,8 @@ type Any = ReturnType<typeof JSON.parse>;
 let db: PGlite, rpc: Rpc;
 const q = async <T = Record<string, unknown>>(sql: string, p: unknown[] = []) => (await db.query<T>(sql, p)).rows;
 const one = async <T = Record<string, unknown>>(sql: string, p: unknown[] = []) => (await q<T>(sql, p))[0]!;
-const failCode = async (p: PromiseLike<unknown>) => { try { await p; } catch (e) { if (e instanceof RpcError) return e.code; throw e; } throw new Error("expected failure"); };
+const apiCode = (e: ApiError) => (e.status === 403 ? "42501" : e.status === 404 ? "P0404" : e.status === 409 ? "P0409" : e.status === 422 ? "22023" : String(e.status));  // the campus gate answers before the database, with the database's own meaning
+const failCode = async (p: PromiseLike<unknown>) => { try { await p; } catch (e) { if (e instanceof RpcError) return e.code; if (e instanceof ApiError) return apiCode(e); throw e; } throw new Error("expected failure"); };
 const ctx = (tenantId: string, userId: string, role: string) => ({ tenantId, userId, role: role as never });
 const p1 = ctx(TA, U.p1, "principal"), p2 = ctx(TA, U.p2, "principal"), acct = ctx(TA, U.acct, "accountant"), desk = ctx(TA, U.desk, "admin_staff"), teacher = ctx(TA, U.teacher, "teacher"), pB = ctx(TB, U.pB, "principal");
 let fin: ReturnType<typeof createFinanceService>, intel: ReturnType<typeof createFinanceIntelligenceService>;

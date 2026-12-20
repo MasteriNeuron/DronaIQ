@@ -21,7 +21,8 @@ let db: PGlite, rpc: Rpc;
 const q = async <T = Record<string, unknown>>(sql: string, p: unknown[] = []) => (await db.query<T>(sql, p)).rows;
 const one = async <T = Record<string, unknown>>(sql: string, p: unknown[] = []) => (await q<T>(sql, p))[0]!;
 const asUser = <T>(userId: string, fn: () => Promise<T>) => as(db, { role: "authenticated", userId }, fn);
-const failCode = async (p: PromiseLike<unknown>) => { try { await p; } catch (e) { if (e instanceof RpcError) return e.code; if (e instanceof ApiError) return String(e.status); throw e; } throw new Error("expected failure"); };
+const apiCode = (e: ApiError) => (e.status === 403 ? "42501" : e.status === 404 ? "P0404" : e.status === 409 ? "P0409" : e.status === 422 ? "22023" : String(e.status));  // the campus gate answers before the database, with the database's own meaning
+const failCode = async (p: PromiseLike<unknown>) => { try { await p; } catch (e) { if (e instanceof RpcError) return e.code; if (e instanceof ApiError) return apiCode(e); throw e; } throw new Error("expected failure"); };
 const ctx = (tenantId: string, userId: string, role: string) => ({ tenantId, userId, role: role as never });
 const principal = ctx(TA, U.principalA, "principal"), accountant = ctx(TA, U.accountantA, "accountant"), desk = ctx(TA, U.adminStaff, "admin_staff"), teacher = ctx(TA, U.teacher, "teacher");
 const parent = ctx(TA, U.parent, "parent"), student = ctx(TA, U.student, "student"), principalB = ctx(TB, U.principalB, "principal");
@@ -329,7 +330,7 @@ describe("role and tenant isolation", () => {
     await intel.vendors.create(principalB, { vendor_code: "VEN-001", name: "B vendor" });
     for (const t of TABLES) { const seen = (await asUser(U.principalB, () => db.query(`select tenant_id from public.${t}`))).rows as Array<{ tenant_id: string }>; expect(seen.every((r) => r.tenant_id === TB), t).toBe(true); }
     expect(await failCode(intel.purchaseOrders.approve(principalB, ids.po2, {}))).toBe("P0404");
-    expect(await failCode(intel.invoices.releasePayment(principalB, ids.inv2, { bank_account_id: ids.bank }))).toBe("404");
+    expect(await failCode(intel.invoices.releasePayment(principalB, ids.inv2, { bank_account_id: ids.bank }))).toBe("P0404");
     expect(await failCode(intel.budgets.approve(principalB, ids.budget))).toBe("P0404");
     expect(await failCode(intel.anomalies.resolve(principalB, "00000000-0000-4000-8000-00000000dead", { status: "under_review" }))).toBe("P0404");
     const bVendor = (await one<{ id: string }>(`select id from public.vendors where tenant_id=$1`, [TB])).id;
