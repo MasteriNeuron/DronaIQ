@@ -23,6 +23,7 @@ import { createBulkImportService } from "@/lib/modules/bulk-import/service";
 import { createTransportOperationsService } from "@/lib/modules/transport-operations/service";
 import { createCommsService } from "@/lib/modules/comms/service";
 import { createStudentIntakeService } from "@/lib/modules/student-intake/service";
+import { createMulticampusService } from "@/lib/modules/multicampus/service";
 import type { Rpc } from "@/lib/db/rpc";
 import { ApiError, errorResponse, isSameOriginWrite } from "./errors";
 
@@ -30,7 +31,7 @@ export function services() {
   const db = createAdminClient();
   const payments = createPaymentsService(db);
   const academics = createAcademicsService(db), staff = createStaffService(db), sis = createSisService(db);
-  return { academics, staff, sis, admissions: createAdmissionsService(db), attendance: createAttendanceService(db), payments, dues: createDuesService(db, { payments }), billing: createBillingService(db), messaging: createMessagingService(db), comms: createCommsService(db), mis: createMisService(db), portals: createPortalsService(db), academic: createAcademicIntelligenceService(db), finance: createFinanceService(db), intel: createFinanceIntelligenceService(db), bulk: createBulkImportService({ db, academics, sis, staff }), transport: createTransportOperationsService(db as unknown as Rpc), intake: createStudentIntakeService(db, sis) };
+  return { academics, staff, sis, admissions: createAdmissionsService(db), attendance: createAttendanceService(db), payments, dues: createDuesService(db, { payments }), billing: createBillingService(db), messaging: createMessagingService(db), comms: createCommsService(db), mis: createMisService(db), portals: createPortalsService(db), academic: createAcademicIntelligenceService(db), finance: createFinanceService(db), intel: createFinanceIntelligenceService(db), bulk: createBulkImportService({ db, academics, sis, staff }), transport: createTransportOperationsService(db as unknown as Rpc), intake: createStudentIntakeService(db, sis), multicampus: createMulticampusService(db as unknown as Rpc) };
 }
 export type Services = ReturnType<typeof services>;
 
