@@ -183,7 +183,7 @@ describe("Module 18 consumes Module 17's real events", () => {
     await db.query(`update public.comms_contact_points set status='verified', verified_at=now() where id=$1`, [c.id]);
   }
   async function deliver() {
-    await processEvents(rpc, handlers());
+    for (let n = 0; n < 20; n++) if ((await processEvents(rpc, handlers())).claimed === 0) break;   // 50 events at a time
     for (let n = 0; n < 20; n++) if ((await runOutbox(rpc, [email], { now: soon() })).claimed === 0) break;   // the worker takes 25 at a time
   }
   beforeAll(async () => { for (const [u, a] of [[U.pA, "pa"], [U.pA2, "pa2"], [U.cpMain, "cpmain"], [U.office, "office"], [MULTI, "multi"], [U.acct, "acct"]] as const) await contact(u, `${a}@example.test`); });
@@ -203,6 +203,8 @@ describe("Module 18 consumes Module 17's real events", () => {
   });
   it("every one of the nine template keys is produced by a real M17 action, consumed by the real handler, and delivered in-app and by email", async () => {
     const seen = new Set<string>();
+    // Module 18 allows a recipient at most 10 non-critical messages a day on a channel. The earlier tests already sent several to the same principals, so start a fresh day.
+    await db.query(`update public.comms_outbox set created_at = created_at - interval '2 days' where tenant_id = $1`, [T.A]);
     const mk = async () => {
       const ind = (await intel.indents.create(office, { department_name: "Reception", purpose: "Full cycle", lines: [{ item_name: "Folders", item_code: "FC-1", quantity: 10, estimated_unit_price_paise: 1000 }] })) as Any;
       await intel.indents.decide(pA, ind.id, {});
@@ -227,7 +229,7 @@ describe("Module 18 consumes Module 17's real events", () => {
     const emitted = [...seen].filter((k) => Object.values(NOTIFY_TEMPLATES).includes(k as never));
     for (const key of emitted) {
       const rows = await outbox(key);
-      expect(rows.filter((r) => r.channel === "in_app").map((r) => `${r.status}/${r.suppress_reason}`), `${key} in-app`).toContain("delivered/null");
+      expect(rows.filter((r) => r.channel === "in_app").map((r) => `${r.status}/${r.suppress_reason}/${r.attempts}/${r.next_attempt_at ?? r.available_at}/${r.created_at}`).join(" | "), `${key} in-app`).toMatch(/delivered\/null/);
       expect(rows.some((r) => r.channel === "email" && r.status === "sent"), `${key} email`).toBe(true);
       expect(rows.some((r) => r.status === "suppressed" && r.suppress_reason === "template_missing"), `${key} has a template`).toBe(false);
     }

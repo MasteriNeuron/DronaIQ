@@ -203,12 +203,26 @@ parallel document links (one live link) and parallel payment releases (exactly o
 
 - The screens are verified as server-rendered markup and against the API contract, not in a browser. Layout at phone widths, focus order and the
   modal flows have not been seen on a real screen.
-- Notifications are emitted, not delivered (needs M18 templates and channels). Documents are references only (no M25).
-- Campus scope (M28) is on the integration branch only. Until it is merged, a campus-scoped person is not restricted by campus in these screens.
+- Notifications are emitted, not delivered, on this branch alone. Documents are references only here. **Both are superseded on the integration branch**: see "Part 3" below.
+- Campus scope (M28) is on the integration branch only ("Part 3"). On this branch alone a campus-scoped person is not restricted by campus in these screens.
 - A budget line picker needs a finance role; other roles see the order form without it.
 - Stock audits use the existing service rules; the counter cannot approve their own count.
 - Not built (unchanged from before): batches and expiry, FIFO valuation, vendor KYC, vendor ageing, debit notes, GRN accrual accounting,
   depreciation postings, asset verification, amount-threshold approval chains.
+
+## Part 3: campus scope, Module 25 documents and Module 18 delivery (branch `integration/m17-m28-campus-claude`)
+
+Work on the integration branch, not on this branch. Full details, rules and test results: `docs/MODULE_17_M28_CAMPUS_INTEGRATION.md`.
+
+- **Campus scope (Module 28) across all of Module 17**: database guards, service-layer gate on every list, detail, export, dashboard and action, and a campus picker on the create forms. A school-wide
+  principal keeps school-wide access; a single-campus person reaches only their campus; a multi-campus person sees exactly theirs and must choose one when creating. The earlier known problem (a
+  scoped person could not create indents, orders or assets) is fixed. History keeps the campus it happened at.
+- **Module 25**: document links hold only `m25:doc:<uuid>`; each is resolved through Module 25 with the viewer's own permissions, storage keys and private URLs never reach the browser, and a file can be
+  uploaded from the record and linked.
+- **Module 18**: the real handler consumes Module 17's events for all nine template keys (in-app and email test pipeline, nothing sent to a real provider). Campus requests notify only the managers allowed at
+  that campus.
+- Behaviour change for existing callers of the services: the inventory, asset and procurement read functions take the viewer (`{ tenantId, userId }`) instead of a tenant id, and a refusal can now come from the
+  campus gate as `ApiError` 403/404/409 before the database answers (same meaning as `42501`, `P0404`, `P0409`). Three existing test files were adjusted to map those.
 
 ## Known limitations
 

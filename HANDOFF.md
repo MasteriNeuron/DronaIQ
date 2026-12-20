@@ -4,7 +4,14 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 20 Dec 2026 (Module 17 session)._
+_Last updated: 21 Dec 2026 (M17 x M28 campus integration)._
+
+## Branch `integration/m17-m28-campus-claude`: M17 x M28 campus scope, with M25 and M18 merged in (21 Dec 2026, pushed, NO PR, NOT merged, migrations NOT applied anywhere real)
+- Contains: M17, M25 (`9d85efe`), M18 (`cf26665`) and the parts of M28 that M17 needs (three migrations, helpers, DB tests). The four source branches are unchanged. M28's RBAC, routes and manifest are NOT carried: merging M28 itself is a separate decision.
+- Done: server-side campus gate on every M17 list, detail, export, dashboard and action; database guards (migrations `20261219028901`, `028902`); create/approve workflows for scoped users fixed (campus passed and validated); campus picker on the new indent, order and store forms; history keeps its campus; stock audits and the item catalogue stay school-level.
+- M25: M17 document links hold only `m25:doc:<uuid>`, resolved by M25 with the viewer's permissions; keys and URLs never reach the browser. M18: the real handler consumes all nine template keys; campus requests notify only managers allowed at that campus.
+- Tests: combined PGlite test (16), real PostgreSQL 17 campus concurrency (7) and the other real-PG suites, 85-migration replay with M4/M11/M12/M16 on PG17, tsc, ESLint, `next build`. Remaining full-suite failures (6) are baseline and unrelated. Report: `docs/MODULE_17_M28_CAMPUS_INTEGRATION.md`.
+- Open: ops intelligence is school-level; scoped lists scan at most 5,000 rows; old opaque document refs are label-only; live S3, real email provider and any real database are unverified; merge order with M28 must reconcile `tests/security/migrations-guard.test.ts`.
 
 ## Branch `feat/m17-inventory-procurement-claude`: Module 17 Inventory and Procurement (20 Dec 2026, pushed, NO PR, NOT merged, migrations NOT applied anywhere real)
 - Status: **functionally complete for the approved scope** (backend 20 Dec, screens and integrations 20 Dec second session). Not production ready: nothing deployed or applied to real data; screens not clicked through in a real browser. Full report: `docs/MODULE_17_INVENTORY_PROCUREMENT_REPORT.md`.
