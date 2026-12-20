@@ -11,6 +11,7 @@ import { buildCashFlowForecast, runFinancialScenario, addDays, type ForecastInpu
 import { detectVendorPriceSpike, detectDuplicateInvoicePattern, detectLargeRefund, detectSettlementVariance, detectUnusualPostingHour, type Anomaly } from "./anomaly-engine";
 import { evaluatePurchaseAffordability } from "./decision-engine";
 import type { FinResult } from "./service";
+import { notify, APPROVER_ROLES, NOTIFY_TEMPLATES as T } from "../inventory-procurement/notify";
 
 type Any = ReturnType<typeof JSON.parse>;
 type Ctx = Pick<TenantContext, "tenantId" | "userId" | "role">;
@@ -73,6 +74,9 @@ export function createFinanceIntelligenceService(db: Rpc, opts: { now?: () => Da
   const now = () => (opts.now ?? (() => new Date()))();
   const today = () => istDate(now());
   const b = (c: Ctx) => ({ p_tenant_id: c.tenantId, p_actor: c.userId });
+  /** Best-effort request to Module 18 (Communication) after the business action has succeeded; it can never fail the action. */
+  const ping = (c: Ctx, template: (typeof T)[keyof typeof T], dedupeKey: string, to: { roles?: readonly string[]; userIds?: readonly (string | null | undefined)[] }, variables: Record<string, string | number | null | undefined>) =>
+    notify(db, { tenantId: c.tenantId, template, dedupeKey, excludeUserId: c.userId, variables, ...to });
 
   async function currentFy(c: Ctx, given?: string): Promise<string> {
     if (given) return given;
@@ -133,8 +137,16 @@ export function createFinanceIntelligenceService(db: Rpc, opts: { now?: () => Da
 
     indents: {
       list: async (c: Ctx, f: Record<string, string> = {}, page = { limit: 50, offset: 0 }) => call<Any>(db, "fin_indents_list", { p_tenant_id: c.tenantId, p_filters: f, p_limit: page.limit, p_offset: page.offset }),
-      create: async (c: Ctx, raw: unknown) => { const i = indentInput.parse(raw); return call<Any>(db, "fin_indent_create", { ...b(c), p_data: { ...i, financial_year_id: await currentFy(c, i.financial_year_id) } }); },
-      decide: async (c: Ctx, id: string, raw: unknown) => { const i = indentDecision.parse(raw ?? {}); return call<Any>(db, "fin_indent_decide", { ...b(c), p_id: id, p_decision: i.decision, p_note: i.note ?? null }); },
+      create: async (c: Ctx, raw: unknown) => {
+        const i = indentInput.parse(raw), out = await call<Any>(db, "fin_indent_create", { ...b(c), p_data: { ...i, financial_year_id: await currentFy(c, i.financial_year_id) } });
+        await ping(c, T.indentPending, `indent_pending:${out?.id}`, { roles: APPROVER_ROLES }, { indent_no: out?.indent_no, department: i.department_name, amount_paise: out?.estimated_total_paise });
+        return out;
+      },
+      decide: async (c: Ctx, id: string, raw: unknown) => {
+        const i = indentDecision.parse(raw ?? {}), out = await call<Any>(db, "fin_indent_decide", { ...b(c), p_id: id, p_decision: i.decision, p_note: i.note ?? null });
+        await ping(c, T.indentDecided, `indent_decided:${id}:${i.decision}`, { userIds: [out?.requested_by] }, { indent_no: out?.indent_no, decision: i.decision });
+        return out;
+      },
       addQuotation: async (c: Ctx, indentId: string, raw: unknown) => call<Any>(db, "fin_quotation_add", { ...b(c), p_data: { ...quotationInput.parse(raw), indent_id: indentId } }),
       /** Quotations ranked by price with evaluator scores, and whether the school's minimum number of quotations is met. */
       compareQuotations: async (c: Ctx, indentId: string) => call<Any>(db, "fin_quotation_compare_v1", { p_tenant_id: c.tenantId, p_indent_id: indentId }),
@@ -145,18 +157,35 @@ export function createFinanceIntelligenceService(db: Rpc, opts: { now?: () => Da
     procurementControls: {
       getSettings: async (c: Ctx) => call<Any>(db, "proc_settings_get_v1", { p_tenant_id: c.tenantId }),
       setMinQuotations: async (c: Ctx, raw: unknown) => call<Any>(db, "proc_settings_set_v1", { ...b(c), p_data: minQuotationsInput.parse(raw) }),
-      requestException: async (c: Ctx, raw: unknown) => call<Any>(db, "fin_procurement_exception_request_v1", { ...b(c), p_data: exceptionRequestInput.parse(raw) }),
+      requestException: async (c: Ctx, raw: unknown) => {
+        const out = await call<Any>(db, "fin_procurement_exception_request_v1", { ...b(c), p_data: exceptionRequestInput.parse(raw) });
+        await ping(c, T.exceptionPending, `exception_pending:${out?.id}`, { roles: APPROVER_ROLES }, { reason: out?.reason });
+        return out;
+      },
       decideException: async (c: Ctx, id: string, raw: unknown) => { const i = exceptionDecisionInput.parse(raw); return call<Any>(db, "fin_procurement_exception_decide_v1", { ...b(c), p_exception_id: id, p_decision: i.decision, p_note: i.note ?? null }); },
       listExceptions: async (c: Ctx, status?: string) => call<Any>(db, "fin_procurement_exceptions_list_v1", { p_tenant_id: c.tenantId, p_status: status ?? null, p_limit: 100 }),
     },
 
     purchaseOrders: {
       list: async (c: Ctx, f: Record<string, string> = {}, page = { limit: 50, offset: 0 }) => call<Any>(db, "fin_pos_list", { p_tenant_id: c.tenantId, p_filters: f, p_limit: page.limit, p_offset: page.offset }),
-      create: async (c: Ctx, raw: unknown) => { const i = poInput.parse(raw); return call<Any>(db, "fin_po_create", { ...b(c), p_data: { ...i, financial_year_id: await currentFy(c, i.financial_year_id) } }); },
-      approve: async (c: Ctx, id: string, raw: unknown) => call<Any>(db, "approve_purchase_order", { p_tenant_id: c.tenantId, p_po_id: id, p_actor_user_id: c.userId, p_budget_override_reason: poApprove.parse(raw ?? {}).budget_override_reason ?? null }),
+      create: async (c: Ctx, raw: unknown) => {
+        const i = poInput.parse(raw), out = await call<Any>(db, "fin_po_create", { ...b(c), p_data: { ...i, financial_year_id: await currentFy(c, i.financial_year_id) } });
+        await ping(c, T.poPending, `po_pending:${out?.id}`, { roles: APPROVER_ROLES }, { po_no: out?.po_no, vendor: out?.vendor_name, amount_paise: out?.total_paise });
+        return out;
+      },
+      approve: async (c: Ctx, id: string, raw: unknown) => {
+        const out = await call<Any>(db, "approve_purchase_order", { p_tenant_id: c.tenantId, p_po_id: id, p_actor_user_id: c.userId, p_budget_override_reason: poApprove.parse(raw ?? {}).budget_override_reason ?? null });
+        await ping(c, T.poApproved, `po_approved:${id}`, { userIds: [out?.created_by] }, { po_no: out?.po_no });
+        return out;
+      },
       cancel: async (c: Ctx, id: string, reason: string) => call<Any>(db, "fin_po_cancel", { ...b(c), p_po_id: id, p_reason: reason }),
     },
-    recordGrn: async (c: Ctx, raw: unknown) => call<Any>(db, "fin_grn_record", { ...b(c), p_data: grnInput.parse(raw) }),
+    recordGrn: async (c: Ctx, raw: unknown) => {
+      const i = grnInput.parse(raw), out = await call<Any>(db, "fin_grn_record", { ...b(c), p_data: i });
+      const rejected = i.lines.reduce((n, l) => n + l.rejected_qty, 0);
+      if (rejected > 0 && !out?.replayed) await ping(c, T.grnRejection, `grn_rejection:${out?.id ?? out?.grn_id}`, { roles: APPROVER_ROLES }, { grn_no: out?.grn_no, rejected_qty: rejected });
+      return out;
+    },
 
     invoices: {
       list: async (c: Ctx, f: Record<string, string> = {}, page = { limit: 50, offset: 0 }) => call<Any>(db, "fin_invoices_list", { p_tenant_id: c.tenantId, p_filters: f, p_limit: page.limit, p_offset: page.offset }),
@@ -191,6 +220,7 @@ export function createFinanceIntelligenceService(db: Rpc, opts: { now?: () => Da
           ...b(c), p_invoice_id: i.invoice_id, p_result: { passed: result.passed, qty_discrepancies: result.qty_discrepancies, price_discrepancies: result.price_discrepancies, total_variance_paise: result.total_variance_paise, grn_ids: ctx.grn_ids },
           p_override_reason: result.passed ? null : i.override_reason ?? null, p_journal: journal, p_anomalies: anomalies,
         });
+        if (!result.passed && !i.override_reason) await ping(c, T.invoiceDiscrepancy, `invoice_discrepancy:${i.invoice_id}`, { roles: APPROVER_ROLES }, { invoice_no: ctx.invoice.invoice_no, po_no: ctx.po.po_no, variance_paise: result.total_variance_paise });
         return { ...out, match: result };
       },
 

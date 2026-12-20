@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { writeCampusAuditLog, type CampusOpsActor } from "@/lib/modules/campus-ops/shared";
+import { notify, APPROVER_ROLES, NOTIFY_TEMPLATES } from "@/lib/modules/inventory-procurement/notify";
 import {
   calculateAuditVariance,
   detectLowStockItems,
@@ -453,6 +454,9 @@ export function createInventoryService(db: SupabaseClient) {
       const parsed = requestAdjustmentSchema.parse(input);
       const { data, error } = await db.rpc("inventory_adjustment_request_v1", { p_tenant_id: actor.tenantId, p_actor: actor.userId, p_data: parsed });
       if (error) throw mapInventoryRpcError(error);
+      const row = data as { id?: string; item_id?: string; quantity?: number; txn_type?: string } | null;
+      await notify(db, { tenantId: actor.tenantId, template: NOTIFY_TEMPLATES.adjustmentPending, roles: APPROVER_ROLES, excludeUserId: actor.userId, dedupeKey: `adjustment_pending:${row?.id}`,
+        variables: { txn_type: parsed.txn_type, quantity: parsed.quantity } });
       return data;
     },
 
@@ -462,6 +466,9 @@ export function createInventoryService(db: SupabaseClient) {
         p_tenant_id: actor.tenantId, p_actor: actor.userId, p_request_id: requestId, p_decision: parsed.decision, p_note: parsed.note ?? null,
       });
       if (error) throw mapInventoryRpcError(error);
+      const row = data as { requested_by?: string } | null;
+      await notify(db, { tenantId: actor.tenantId, template: NOTIFY_TEMPLATES.adjustmentDecided, userIds: [row?.requested_by], excludeUserId: actor.userId, dedupeKey: `adjustment_decided:${requestId}:${parsed.decision}`,
+        variables: { decision: parsed.decision } });
       return data;
     },
 
