@@ -4,18 +4,19 @@ import pg from "pg";
 import { BOOTSTRAP } from "./harness";
 
 /**
- * Real multi-connection PostgreSQL support for the Module 25 vault concurrency tests.
- * Enabled only when DOCS_PG_URL names a LOCAL, disposable server (localhost / 127.0.0.1). Each run creates and drops its own database.
+ * Real multi-connection PostgreSQL support for the Module 18, 25 and 17 concurrency tests (shared).
+ * Enabled only when COMMS_PG_URL, DOCS_PG_URL or INT_PG_URL (any one) names a LOCAL, disposable server (localhost / 127.0.0.1). Each run creates and drops its own database.
  * The role bootstrap mirrors tests/db/harness.ts; roles are cluster-wide so they are created idempotently.
  */
-export const DOCS_PG_URL = process.env.DOCS_PG_URL;
-export const pgEnabled = !!DOCS_PG_URL && /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(DOCS_PG_URL);
+export const COMMS_PG_URL = process.env.COMMS_PG_URL ?? process.env.DOCS_PG_URL ?? process.env.INT_PG_URL;
+export const DOCS_PG_URL = COMMS_PG_URL;
+export const pgEnabled = !!COMMS_PG_URL && /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(COMMS_PG_URL);
 const MIG = join(process.cwd(), "supabase", "migrations");
 
-const urlFor = (db: string) => { const u = new URL(DOCS_PG_URL!); u.pathname = `/${db}`; return u.toString(); };
+const urlFor = (db: string) => { const u = new URL(COMMS_PG_URL!); u.pathname = `/${db}`; return u.toString(); };
 
 export async function createRealDb() {
-  const name = `docs_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  const name = `it_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
   const admin = new pg.Client({ connectionString: urlFor("postgres") });
   await admin.connect();
   await admin.query(`create database ${name}`);

@@ -49,6 +49,7 @@ describe("migration source guard", () => {
       "certificate_no_dues_clearances", "certificate_serial_ledger", "certificate_approvals", "certificate_vault_artifacts", "certificate_download_logs",
       "certificate_signature_records", "certificate_issued_snapshots", "certificate_verification_tokens", "certificate_cancellations",
       "documents", "document_versions", "document_shares", "document_attachment_grants", "document_reminders", "document_requirements", "document_access_log",
+      "comms_audit_events", "comms_template_versions", "comms_contact_points", "comms_preferences", "comms_quiet_hours", "comms_quotas", "comms_usage_daily", "comms_emergencies", "comms_outbox", "comms_campaigns", "comms_system_templates",
     ];
     expect(tables.map((t) => t.name).sort()).toEqual([...expected].sort());
   });
@@ -59,8 +60,8 @@ describe("migration source guard", () => {
   });
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
-    const scoped = tables.filter((t) => !["tenants", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(217);
+    const scoped = tables.filter((t) => !["tenants", "comms_system_templates", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
+    expect(scoped.length).toBe(222);
     for (const t of scoped) {
       // the tenant reference is in the table, or added by a later migration (school_support_messages, migration 060)
       const laterFk = new RegExp(`alter\\s+table\\s+public\\.${t.name}\\s+add\\s+constraint\\s+\\w+\\s+foreign\\s+key\\s*\\(\\s*tenant_id\\s*\\)\\s+references\\s+public\\.tenants\\s*\\(\\s*id\\s*\\)`, "i");
