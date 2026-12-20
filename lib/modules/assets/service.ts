@@ -12,6 +12,7 @@ import {
 } from "./engine";
 import {
   approveDisposalSchema,
+  capitalizeGrnLineSchema,
   createAssetSchema,
   createMaintenanceSchema,
   patchAssetSchema,
@@ -113,11 +114,16 @@ export function createAssetsService(db: SupabaseClient) {
           condition: parsed.condition,
           status: parsed.status,
           created_by: actor.userId,
+          vendor_id: parsed.vendor_id ?? null,
+          purchase_order_id: parsed.purchase_order_id ?? null,
+          goods_receipt_line_id: parsed.goods_receipt_line_id ?? null,
+          vendor_invoice_id: parsed.vendor_invoice_id ?? null,
         })
         .select("*")
         .single();
 
       if (error) {
+        if (error.code === "23514") throw new ApiError(422, "invalid_value", error.message);
         if (error.code === "23505") throw new ApiError(409, "conflict", "asset_tag already exists");
         if (error.code === "23503") throw new ApiError(422, "invalid_reference", "Invalid custodian_staff_id");
         throw new ApiError(500, "server_error");
@@ -134,6 +140,20 @@ export function createAssetsService(db: SupabaseClient) {
         metadata: { asset_tag: parsed.asset_tag, category: parsed.category },
       });
 
+      return data;
+    },
+
+    /** Creates the missing fixed assets for an accepted goods-receipt line, once per unit however often it is called. */
+    async capitalizeGrnLine(actor: CampusOpsActor, input: unknown) {
+      const parsed = capitalizeGrnLineSchema.parse(input);
+      const { data, error } = await db.rpc("fin_asset_capitalize_grn_line_v1", { p_tenant_id: actor.tenantId, p_actor: actor.userId, p_data: parsed });
+      if (error) {
+        if (error.code === "P0404") throw new ApiError(404, "not_found", error.message);
+        if (error.code === "42501" || error.code === "P0403") throw new ApiError(403, "forbidden", error.message);
+        if (error.code === "P0409") throw new ApiError(409, "conflict", error.message);
+        if (error.code === "22023" || error.code === "23514") throw new ApiError(422, "invalid_value", error.message);
+        throw new ApiError(500, "server_error");
+      }
       return data;
     },
 

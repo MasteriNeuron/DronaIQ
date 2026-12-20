@@ -32,7 +32,7 @@ export const vendorInput = z.object({
   contact_phone: text(30).optional(), contact_email: z.email().optional(), bank_account_last4: z.string().regex(/^\d{4}$/).optional(), bank_ifsc: z.string().trim().toUpperCase().optional(), payment_terms_days: z.number().int().min(0).max(365).default(30),
 }).strict();
 export const vendorPatch = vendorInput.omit({ vendor_code: true, payment_terms_days: true }).partial().extend({ payment_terms_days: z.number().int().min(0).max(365).optional(), is_approved: z.boolean().optional(), status: z.enum(["active", "suspended", "blacklisted"]).optional() }).strict();
-const itemLine = z.object({ item_name: text(160), item_code: text(40).optional(), quantity: z.number().gt(0).max(99_999_999), unit: text(20).default("pcs"), estimated_unit_price_paise: paise }).strict();
+const itemLine = z.object({ item_name: text(160), item_code: text(40).optional(), quantity: z.number().gt(0).max(99_999_999), unit: text(20).default("pcs"), estimated_unit_price_paise: paise, inventory_item_id: uuid.optional() }).strict();
 export const indentInput = z.object({ financial_year_id: fy, department_name: text(120), budget_line_id: uuid.optional(), purpose: text(500), lines: z.array(itemLine).min(1).max(100) }).strict();
 export const indentDecision = z.object({ decision: z.enum(["approve", "reject"]).default("approve"), note: z.string().trim().max(500).optional() }).strict();
 export const quotationInput = z.object({
@@ -41,11 +41,16 @@ export const quotationInput = z.object({
 }).strict();
 export const poInput = z.object({
   financial_year_id: fy, indent_id: uuid.optional(), vendor_id: uuid, budget_line_id: uuid.optional(), expected_delivery_on: isoDate.optional(),
-  lines: z.array(z.object({ item_name: text(160), item_code: text(40).optional(), ordered_qty: z.number().gt(0).max(99_999_999), unit: text(20).default("pcs"), unit_price_paise: paise, tax_rate_bps: z.number().int().min(0).max(2_800).default(0) }).strict()).min(1).max(100),
+  lines: z.array(z.object({ item_name: text(160), item_code: text(40).optional(), ordered_qty: z.number().gt(0).max(99_999_999), unit: text(20).default("pcs"), unit_price_paise: paise, tax_rate_bps: z.number().int().min(0).max(2_800).default(0), inventory_item_id: uuid.optional() }).strict()).min(1).max(100),
 }).strict();
+export const minQuotationsInput = z.object({ min_quotations: z.number().int().min(0).max(10) }).strict();
+export const quotationEvaluateInput = z.object({ price_score: z.number().int().min(1).max(5), quality_score: z.number().int().min(1).max(5), delivery_score: z.number().int().min(1).max(5), remarks: z.string().trim().max(500).optional() }).strict();
+export const quotationSelectInput = z.object({ justification: z.string().trim().max(500).optional() }).strict();
+export const exceptionRequestInput = z.object({ indent_id: uuid.optional(), vendor_id: uuid.optional(), reason: z.string().trim().min(15).max(500) }).strict().refine((v) => v.indent_id || v.vendor_id, { message: "name the indent or the vendor", path: ["indent_id"] });
+export const exceptionDecisionInput = z.object({ decision: z.enum(["approve", "reject"]), note: z.string().trim().max(500).optional() }).strict();
 export const poApprove = z.object({ budget_override_reason: z.string().trim().min(5).max(300).optional() }).strict();
 export const grnInput = z.object({
-  po_id: uuid, received_on: isoDate, delivery_challan_no: text(60).optional(), notes: text(500).optional(),
+  po_id: uuid, received_on: isoDate, delivery_challan_no: text(60).optional(), notes: text(500).optional(), location_id: uuid.optional(), idempotency_key: z.string().trim().min(3).max(200).optional(),
   lines: z.array(z.object({ po_line_id: uuid, received_qty: z.number().min(0), accepted_qty: z.number().min(0), rejected_qty: z.number().min(0).default(0), rejection_reason: text(300).optional() }).strict()
     .refine((l) => Math.round(l.accepted_qty * 100) + Math.round(l.rejected_qty * 100) === Math.round(l.received_qty * 100), { message: "accepted plus rejected must equal received" })).min(1).max(100),
 }).strict();
@@ -131,6 +136,18 @@ export function createFinanceIntelligenceService(db: Rpc, opts: { now?: () => Da
       create: async (c: Ctx, raw: unknown) => { const i = indentInput.parse(raw); return call<Any>(db, "fin_indent_create", { ...b(c), p_data: { ...i, financial_year_id: await currentFy(c, i.financial_year_id) } }); },
       decide: async (c: Ctx, id: string, raw: unknown) => { const i = indentDecision.parse(raw ?? {}); return call<Any>(db, "fin_indent_decide", { ...b(c), p_id: id, p_decision: i.decision, p_note: i.note ?? null }); },
       addQuotation: async (c: Ctx, indentId: string, raw: unknown) => call<Any>(db, "fin_quotation_add", { ...b(c), p_data: { ...quotationInput.parse(raw), indent_id: indentId } }),
+      /** Quotations ranked by price with evaluator scores, and whether the school's minimum number of quotations is met. */
+      compareQuotations: async (c: Ctx, indentId: string) => call<Any>(db, "fin_quotation_compare_v1", { p_tenant_id: c.tenantId, p_indent_id: indentId }),
+      evaluateQuotation: async (c: Ctx, quotationId: string, raw: unknown) => call<Any>(db, "fin_quotation_evaluate_v1", { ...b(c), p_data: { ...quotationEvaluateInput.parse(raw), quotation_id: quotationId } }),
+      selectQuotation: async (c: Ctx, quotationId: string, raw: unknown) => call<Any>(db, "fin_quotation_select_v1", { ...b(c), p_data: { ...quotationSelectInput.parse(raw ?? {}), quotation_id: quotationId } }),
+    },
+
+    procurementControls: {
+      getSettings: async (c: Ctx) => call<Any>(db, "proc_settings_get_v1", { p_tenant_id: c.tenantId }),
+      setMinQuotations: async (c: Ctx, raw: unknown) => call<Any>(db, "proc_settings_set_v1", { ...b(c), p_data: minQuotationsInput.parse(raw) }),
+      requestException: async (c: Ctx, raw: unknown) => call<Any>(db, "fin_procurement_exception_request_v1", { ...b(c), p_data: exceptionRequestInput.parse(raw) }),
+      decideException: async (c: Ctx, id: string, raw: unknown) => { const i = exceptionDecisionInput.parse(raw); return call<Any>(db, "fin_procurement_exception_decide_v1", { ...b(c), p_exception_id: id, p_decision: i.decision, p_note: i.note ?? null }); },
+      listExceptions: async (c: Ctx, status?: string) => call<Any>(db, "fin_procurement_exceptions_list_v1", { p_tenant_id: c.tenantId, p_status: status ?? null, p_limit: 100 }),
     },
 
     purchaseOrders: {

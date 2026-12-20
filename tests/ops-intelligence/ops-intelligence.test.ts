@@ -73,7 +73,7 @@ beforeAll(async () => {
 
   // ---- inventory: low and zero stock; a real spike; a steady item; an adjustment that is not consumption; too little history
   const item = async (code: string, qty: number, reorder: number) => (await one<{ id: string }>(`insert into public.inventory_items (tenant_id, item_code, name, category, unit, current_qty, reorder_level, updated_at) values ($1,$2,$3,'stationery','pcs',$4,$5,$6) returning id`, [TA, code, `Item ${code}`, qty, reorder, FRESH])).id;
-  const txn = (it: string, type: string, qty: number, day: string, approved = false) => q(`insert into public.inventory_transactions (tenant_id, item_id, txn_type, quantity, qty_before, qty_after, recorded_by, approved_by, created_at) values ($1,$2,$3,$4,500,500,$5,$6,$7)`, [TA, it, type, qty, U.principal, approved ? U.principal : null, `${day}T06:00:00Z`]);
+  const txn = (it: string, type: string, qty: number, day: string, approved = false) => q(`insert into public.inventory_transactions (tenant_id, item_id, txn_type, quantity, qty_before, qty_after, recorded_by, approved_by, created_at) values ($1,$2,$3,$4,500,500,$5,$6,$7)`, [TA, it, type, qty, U.principal, approved ? U.admin : null, `${day}T06:00:00Z`]);
   await item("LOW", 3, 10); await item("ZERO", 0, 5);
   const spike = await item("SPIKE", 100, 10), steady = await item("STEADY", 100, 10), thin = await item("THIN", 100, 10);
   for (const day of ["2026-11-27", "2026-11-20", "2026-11-13", "2026-11-06", "2026-10-30"]) { await txn(spike, "issue", 10, day); await txn(steady, "issue", 10, day); }

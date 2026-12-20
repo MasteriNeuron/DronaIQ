@@ -14,11 +14,25 @@ import {
   approveStockAuditSchema,
   createInventoryItemSchema,
   createInventoryTxnSchema,
+  decideAdjustmentSchema,
+  requestAdjustmentSchema,
+  saveLocationSchema,
+  transferStockSchema,
   createStockAuditSchema,
   patchInventoryItemSchema,
 } from "./schemas";
 
 const PRINCIPAL_ROLES = new Set(["super_admin", "principal"]);
+
+/** Maps the database's stable error codes onto the API's error contract. */
+export function mapInventoryRpcError(error: { code?: string; message?: string }): ApiError {
+  const msg = error.message ?? undefined;
+  if (error.code === "P0409") return new ApiError(409, "insufficient_stock", msg);
+  if (error.code === "P0404") return new ApiError(404, "not_found", msg);
+  if (error.code === "P0403" || error.code === "42501") return new ApiError(403, "forbidden", msg);
+  if (error.code === "22023" || error.code === "23514") return new ApiError(422, "invalid_value", msg);
+  return new ApiError(500, "server_error");
+}
 
 export function createInventoryService(db: SupabaseClient) {
   return {
@@ -154,6 +168,14 @@ export function createInventoryService(db: SupabaseClient) {
           `Principal approval is required for '${parsed.txn_type}'`,
         );
       }
+      if (needsApproval) {
+        // Module 17: an adjustment needs two different people (maker-checker). One person can no longer record and approve it alone.
+        throw new ApiError(
+          403,
+          "forbidden",
+          `'${parsed.txn_type}' needs two people: request it at /inventory/adjustments and have a different principal approve it`,
+        );
+      }
 
       // Pre-check current stock for clear validation message before RPC lock
       const { data: item, error: itemErr } = await db
@@ -176,7 +198,7 @@ export function createInventoryService(db: SupabaseClient) {
         throw new ApiError(409, "insufficient_stock", check.reason);
       }
 
-      const { data, error } = await db.rpc("record_inventory_movement", {
+      const movementArgs = {
         p_tenant_id: actor.tenantId,
         p_item_id: parsed.item_id,
         p_txn_type: parsed.txn_type,
@@ -186,8 +208,11 @@ export function createInventoryService(db: SupabaseClient) {
         p_reference_no: parsed.reference_no ?? null,
         p_notes: parsed.notes ?? null,
         p_recorded_by: actor.userId,
-        p_approved_by: needsApproval ? actor.userId : null,
-      });
+        p_approved_by: null,
+      };
+      const { data, error } = parsed.location_id
+        ? await db.rpc("inventory_record_movement_at", { ...movementArgs, p_location_id: parsed.location_id })
+        : await db.rpc("record_inventory_movement", movementArgs);
 
       if (error) {
         if (error.code === "P0409") throw new ApiError(409, "insufficient_stock", error.message);
@@ -289,6 +314,10 @@ export function createInventoryService(db: SupabaseClient) {
         throw new ApiError(409, "invalid_transition", `Audit is '${audit.status}', expected 'pending_approval'`);
       }
 
+      if (audit.counted_by === actor.userId) {
+        throw new ApiError(403, "forbidden", "A stock audit cannot be approved or rejected by the person who counted it");
+      }
+
       const nowIso = new Date().toISOString();
 
       if (parsed.decision === "reject") {
@@ -384,6 +413,69 @@ export function createInventoryService(db: SupabaseClient) {
       });
 
       return { audit: approved, movement };
+    },
+    // -----------------------------------------------------------------------
+    // Locations, transfers, adjustments, reconciliation (Module 17)
+    // -----------------------------------------------------------------------
+    async listLocations(tenantId: string) {
+      const { data, error } = await db.rpc("inventory_locations_list_v1", { p_tenant_id: tenantId });
+      if (error) throw mapInventoryRpcError(error);
+      return data;
+    },
+
+    async saveLocation(actor: CampusOpsActor, input: unknown) {
+      const parsed = saveLocationSchema.parse(input);
+      const { data, error } = await db.rpc("inventory_location_save_v1", { p_tenant_id: actor.tenantId, p_actor: actor.userId, p_data: parsed });
+      if (error) throw mapInventoryRpcError(error);
+      return data;
+    },
+
+    async stockLevels(tenantId: string, itemId?: string) {
+      const { data, error } = await db.rpc("inventory_stock_levels_v1", { p_tenant_id: tenantId, p_item_id: itemId ?? null });
+      if (error) throw mapInventoryRpcError(error);
+      return data;
+    },
+
+    async transferStock(actor: CampusOpsActor, input: unknown) {
+      const parsed = transferStockSchema.parse(input);
+      const { data, error } = await db.rpc("inventory_transfer_v1", { p_tenant_id: actor.tenantId, p_actor: actor.userId, p_data: parsed });
+      if (error) throw mapInventoryRpcError(error);
+      return data;
+    },
+
+    async listTransfers(tenantId: string, itemId?: string) {
+      const { data, error } = await db.rpc("inventory_transfers_list_v1", { p_tenant_id: tenantId, p_item_id: itemId ?? null, p_limit: 100 });
+      if (error) throw mapInventoryRpcError(error);
+      return data;
+    },
+
+    async requestAdjustment(actor: CampusOpsActor, input: unknown) {
+      const parsed = requestAdjustmentSchema.parse(input);
+      const { data, error } = await db.rpc("inventory_adjustment_request_v1", { p_tenant_id: actor.tenantId, p_actor: actor.userId, p_data: parsed });
+      if (error) throw mapInventoryRpcError(error);
+      return data;
+    },
+
+    async decideAdjustment(actor: CampusOpsActor, requestId: string, input: unknown) {
+      const parsed = decideAdjustmentSchema.parse(input);
+      const { data, error } = await db.rpc("inventory_adjustment_decide_v1", {
+        p_tenant_id: actor.tenantId, p_actor: actor.userId, p_request_id: requestId, p_decision: parsed.decision, p_note: parsed.note ?? null,
+      });
+      if (error) throw mapInventoryRpcError(error);
+      return data;
+    },
+
+    async listAdjustments(tenantId: string, status?: string) {
+      const { data, error } = await db.rpc("inventory_adjustments_list_v1", { p_tenant_id: tenantId, p_status: status ?? null, p_limit: 100 });
+      if (error) throw mapInventoryRpcError(error);
+      return data;
+    },
+
+    /** Reports every item whose total differs from the sum of its locations, and every location whose quantity differs from opening + movements + transfers. */
+    async reconcile(tenantId: string, itemId?: string) {
+      const { data, error } = await db.rpc("inventory_reconcile_v1", { p_tenant_id: tenantId, p_item_id: itemId ?? null });
+      if (error) throw mapInventoryRpcError(error);
+      return data;
     },
   };
 }

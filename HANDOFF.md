@@ -4,7 +4,16 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 17 Dec 2026 (evening)._
+_Last updated: 20 Dec 2026 (Module 17 session)._
+
+## Branch `feat/m17-inventory-procurement-claude`: Module 17 Inventory and Procurement (20 Dec 2026, pushed, NO PR, NOT merged, migrations NOT applied anywhere real)
+- Status: **backend complete for the approved scope.** Not production ready. No frontend, no campus integration (Module 28), nothing deployed. Full report: `docs/MODULE_17_INVENTORY_PROCUREMENT_REPORT.md`.
+- Base `origin/main` `09fc27d`. Five additive migrations `20261219017001` to `017005` (031 and 036 untouched; `post_journal_entry` untouched): GRN replacement receiving and idempotency, inventory locations/transfers/adjustments/reconciliation, procurement-to-inventory links with exactly-once stock-in, quotation minimum/comparison/exceptions and journal validation, asset provenance and idempotent capitalization.
+- 13 new API routes under `/api/v1/inventory/*`, `/api/v1/finance/procurement/*`, `/api/v1/assets/capitalize` (listed in the report). Existing shapes only gained optional fields.
+- Behaviour changes callers will notice: a short delivery leaves the PO `partially_received`; adjustments through `POST /inventory/transactions` are refused (use `/inventory/adjustments`); the counter cannot approve a stock audit; a PO needs 3 quotations or an approved exception (per-school setting, 0 turns it off); payable journals must match the invoice and credit only the payable account.
+- Verified on disposable PG16/PGlite with synthetic data: typecheck, lint (0 errors), full suite 120 files / 1893 tests, real-PG concurrency suite (`tests/db/module17-concurrency.pg.test.ts`, needs `DATABASE_URL`), migration replay, M16 compatibility in a scratch checkout. Not run against production data.
+- Owner must: approve and apply the migrations (back up first; no automatic backups), choose each school's quotation minimum before go-live.
+- Merge note: whoever merges second between this branch and `fix/m16-final-remediation-claude` must add the other's tables to the expected list and count in `tests/security/migrations-guard.test.ts`. M16's `library-m16-lockorder` negative control is timing-flaky (about 1 in 10) with or without M17.
 
 ## Branch `fix/otp-length`: emailed code is 6 to 8 digits (18 Dec 2026, local only, NOT pushed)
 - Owner correction: the 6-digit code stays (code and link, as before). The real bug: the project's email-code length is 8, so emails carried 8 digits while the forms (`maxLength 6`, `\d{6}`) and actions rejected them. Fix: `lib/auth/otp.ts` and `otp-format.ts` accept 6 to 8 digits in sign-in, sign-up and reset (main site and school sites); copy says "code", not "6-digit".

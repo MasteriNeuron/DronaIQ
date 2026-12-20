@@ -41,6 +41,8 @@ beforeAll(async () => {
   await db.exec(`
     insert into auth.users (id) values ${Object.values(U).map((u) => `('${u}')`).join(",")};
     insert into public.tenants (id, slug, board, name) values ('${TA}', 'school-a', 'CBSE', 'School A'), ('${TB}', 'school-b', 'CBSE', 'School B');
+    -- M17: the competitive-quotation rule has its own tests (module17-*.test.ts); these legacy scenarios predate it
+    insert into public.procurement_settings (tenant_id, min_quotations) values ('${TA}', 0);
     insert into public.tenant_memberships (tenant_id, user_id, role, status) values
       ('${TA}', '${U.principalA}', 'principal', 'active'), ('${TA}', '${U.accountantA}', 'accountant', 'active'), ('${TA}', '${U.adminStaff}', 'admin_staff', 'active'),
       ('${TA}', '${U.teacher}', 'teacher', 'active'), ('${TA}', '${U.parent}', 'parent', 'active'), ('${TA}', '${U.student}', 'student', 'active'), ('${TB}', '${U.principalB}', 'principal', 'active');
@@ -177,15 +179,15 @@ describe("purchase orders approve atomically and commit the budget", () => {
 });
 
 describe("goods receipt", () => {
-  it("records 95 of 100 accepted and marks the order received", async () => {
+  it("records 95 of 100 accepted and leaves the order partially received (M17: rejected units are not accepted)", async () => {
     const body = { po_id: ids.po, received_on: "2026-12-10", delivery_challan_no: "DC-77", lines: [{ po_line_id: ids.poLine, received_qty: 100, accepted_qty: 95, rejected_qty: 5, rejection_reason: "5 chairs arrived broken" }] };
     expect(await failCode(intel.recordGrn(teacher, body))).toBe("42501");
     expect(await failCode(intel.recordGrn(desk, { ...body, lines: [{ ...body.lines[0], rejection_reason: undefined }] }))).toBe("23514");
     const g = (await intel.recordGrn(desk, body)) as Any;
-    expect(g).toMatchObject({ grn_no: "GRN/2026-27/000001", po_status: "fully_received", received_qty: 100, rejected_qty: 5 }); ids.grn = g.grn_id;
+    expect(g).toMatchObject({ grn_no: "GRN/2026-27/000001", po_status: "partially_received", received_qty: 100, rejected_qty: 5 }); ids.grn = g.grn_id;
     expect(await one(`select inspection_status from public.goods_receipt_notes where id=$1`, [ids.grn])).toEqual({ inspection_status: "partial_reject" });
     expect(Number((await one<{ received_qty: string }>(`select received_qty from public.purchase_order_lines where id=$1`, [ids.poLine])).received_qty)).toBe(100);
-    expect(await failCode(intel.recordGrn(desk, { ...body, received_on: "2026-12-11" }))).toBe("P0409");
+    expect(await failCode(intel.recordGrn(desk, { ...body, received_on: "2026-12-11" }))).toBe("22023"); // 95 + 95 accepted would exceed the 100 ordered
     expect(await denied(db.query(`insert into public.goods_receipt_lines (tenant_id, grn_id, po_line_id, received_qty, accepted_qty, rejected_qty) values ($1,$2,$3,10,5,2)`, [TA, ids.grn, ids.poLine]))).toBe("23514");
   });
   it("cannot receive against an unapproved order or more than was ordered", async () => {
