@@ -35,7 +35,7 @@ export const CORE_PLUGINS: readonly DronaPluginManifest[] = [
   { key: "core.announcements", name: "Circulars and acknowledgements", tier: "core", dependencies: ["core.rbac"], requires: "school_erp",
     permissions: ["announcements:read", "announcements:manage"], emitsEvents: [] },
   { key: "core.certificates", name: "Tamper-evident certificates", tier: "core", dependencies: ["core.sis"],
-    permissions: ["certificates:manage", "certificates:approve", "certificates:request", "certificates:clear_fees"],
+    permissions: ["certificates:manage", "certificates:approve", "certificates:request", "certificates:clear_fees", "documents:read", "documents:write", "documents:admin", "documents:audit"],
     emitsEvents: [
       "certificate.requested",
       "certificate.review_requested",
@@ -49,6 +49,8 @@ export const CORE_PLUGINS: readonly DronaPluginManifest[] = [
       "certificate.cancelled",
       "certificate.reissued",
       "certificate.downloaded",
+      "document.expiring",
+      "document.expired",
     ] },
   { key: "core.timetable", name: "Timetable and substitutions", tier: "core", dependencies: ["core.academics"],
     permissions: ["timetable:read", "timetable:manage"], emitsEvents: [] },

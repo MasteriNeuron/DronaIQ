@@ -76,6 +76,16 @@ export function buildHandlers(deps: { db: Rpc; notify: Notify; captureLead: (ten
         variables: [str(ev.payload.type_code), str(ev.payload.serial_no)], idempotencyKey: `event:${ev.id}` });
     },
 
+    // Module 25 document vault: expiry reminders to the principal. The database emits each window once (documents, expiry date, lead days).
+    "document.expiring": async (ev) => {
+      await notify({ tenantId: ev.tenant_id, eventType: "document.expiring", audience: "principal",
+        variables: [str(ev.payload.title), str(ev.payload.category), String(ev.payload.days_left ?? ""), str(ev.payload.expires_on).slice(0, 10)], idempotencyKey: `event:${ev.id}` });
+    },
+    "document.expired": async (ev) => {
+      await notify({ tenantId: ev.tenant_id, eventType: "document.expired", audience: "principal",
+        variables: [str(ev.payload.title), str(ev.payload.category), str(ev.payload.expires_on).slice(0, 10)], idempotencyKey: `event:${ev.id}` });
+    },
+
     "dpdp.student.turning_eighteen": async (ev) => {
       await notify({ tenantId: ev.tenant_id, eventType: "dpdp.student.turning_eighteen", audience: "principal",
         variables: [str(ev.payload.class_label), str(ev.payload.turns_18_on)], idempotencyKey: `event:${ev.id}` });

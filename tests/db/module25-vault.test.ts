@@ -430,3 +430,14 @@ describe("vault: Module 4 and Module 28 integration when present", () => {
     expect(await fails(mk(U.clerk, { p_title: "Ghost", p_campus_code: "NORTH" }))).toMatch(/may not add/);
   });
 });
+
+describe("vault: upload peek", () => {
+  it("gives the expected key only to the uploader or a manager", async () => {
+    const d = await create(U.clerk);
+    const b = await c<{ version_id: string }>("docs_version_begin_v1", { p_tenant_id: TA, p_actor_id: U.clerk, p_document_id: d.document.id, p_mime: "application/pdf", p_size: 10, p_sha256: hex("a"), p_filename: "x", p_provider: "local_mock", p_storage_key: key(TA, "peek1"), p_new_expires_on: null });
+    expect(await c("docs_version_peek_v1", { p_tenant_id: TA, p_actor_id: U.clerk, p_version_id: b.version_id })).toMatchObject({ storage_key: key(TA, "peek1") });
+    expect(await c("docs_version_peek_v1", { p_tenant_id: TA, p_actor_id: U.principal, p_version_id: b.version_id })).toMatchObject({ mime_type: "application/pdf" });
+    expect(await c("docs_version_peek_v1", { p_tenant_id: TA, p_actor_id: U.teacher, p_version_id: b.version_id })).toBeNull();
+    expect(await c("docs_version_peek_v1", { p_tenant_id: TB, p_actor_id: U.principalB, p_version_id: b.version_id })).toBeNull();
+  });
+});

@@ -408,6 +408,17 @@ begin
   return jsonb_build_object('ok', true, 'replayed', false, 'document', private.doc_public(d, v));
 end $$;
 
+-- The server needs the expected key, type and size to read an upload back. Only the person who started it, or someone who manages the document, gets them.
+create function public.docs_version_peek_v1(p_tenant_id uuid, p_actor_id uuid, p_version_id uuid, p_now timestamptz default now()) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare v public.document_versions%rowtype;
+begin
+  select * into v from public.document_versions x where x.tenant_id = p_tenant_id and x.id = p_version_id and x.status in ('pending','active');
+  if not found then return null; end if;
+  if v.uploaded_by <> p_actor_id and (private.doc_decide(p_tenant_id, p_actor_id, v.document_id, 'manage', p_now)->>'allowed')::boolean is not true then return null; end if;
+  return jsonb_build_object('storage_key', v.storage_key, 'mime_type', v.mime_type, 'size_bytes', v.size_bytes);
+end $$;
+
 -- Cron: uploads that never finished. Returns the stored objects to delete (never a version that was ever live).
 create function public.docs_pending_sweep_v1(p_now timestamptz default now(), p_older_than_seconds integer default 7200) returns jsonb
 language plpgsql security definer set search_path = '' as $$
