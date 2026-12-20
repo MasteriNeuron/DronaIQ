@@ -52,7 +52,7 @@ export const fmtQty = (v: unknown): string => { const n = Math.round(num(v) * 10
 
 export interface StockItem { current_qty: unknown; unit_cost_paise: unknown; reorder_level?: unknown; is_active?: boolean }
 export const stockValuePaise = (items: readonly StockItem[]): number => items.reduce((s, i) => s + Math.round(num(i.current_qty) * num(i.unit_cost_paise)), 0);
-export const isLowStock = (i: StockItem): boolean => i.is_active !== false && num(i.reorder_level) > 0 && num(i.current_qty) <= num(i.reorder_level);
+export const isLowStock = (i: Omit<StockItem, "unit_cost_paise">): boolean => i.is_active !== false && num(i.reorder_level) > 0 && num(i.current_qty) <= num(i.reorder_level);
 
 export interface PoLineView { id: string; ordered_qty: unknown; accepted_qty?: unknown; received_qty?: unknown }
 /** What is still owed on a purchase order line: ordered minus what was ACCEPTED (a rejected delivery does not count, so a replacement is expected). */
