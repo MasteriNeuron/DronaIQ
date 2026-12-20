@@ -239,4 +239,56 @@ d("Module 28 concurrency on real PostgreSQL", () => {
     const r = await Promise.all([...reads, ...writes]);
     expect(r.every((x) => x.ok)).toBe(true);
   });
+  // --- remediation (independent audit) -------------------------------------------------------------------------------
+  it("two trusts proposing the same school at once leave exactly one proposal, and every loser gets the same neutral refusal", async () => {
+    await pool.query(`insert into public.platform_admins (user_id, email) values ('${P1}', 'p@example.test') on conflict do nothing`);
+    const T4 = id("a", 4);
+    await pool.query(`insert into public.tenants (id, slug, board, name, status) values ('${T4}', 'conc-d', 'CBSE', 'Conc D', 'active')`);
+    const ta = (await fn("trust_create_v1", { p_actor: P1, p_slug: "conc-pa", p_name: "Proposer A", p_owners: [P2], p_now: NOW })).value as string;
+    const tb = (await fn("trust_create_v1", { p_actor: P1, p_slug: "conc-pb", p_name: "Proposer B", p_owners: [STAFF], p_now: NOW })).value as string;
+    const r = await Promise.all(Array.from({ length: 12 }, (_, i) => i % 2 === 0
+      ? fn("trust_school_propose_v1", { p_trust: ta, p_actor: P2, p_tenant: T4, p_now: NOW })
+      : fn("trust_school_propose_v1", { p_trust: tb, p_actor: STAFF, p_tenant: T4, p_now: NOW })));
+    expect(tally(r)).toEqual({ ok: 1, P0409: 11 });
+    expect(await count(`select count(*) n from public.trust_schools where tenant_id = '${T4}' and status = 'proposed'`)).toBe(1);
+  });
+
+  it("an alias and a campus code can never both claim the same word, however the two requests interleave", async () => {
+    for (let i = 0; i < 12; i++) {
+      const word = "w" + i;
+      const r = await Promise.all([
+        fn("campus_create_v1", { p_tenant: T1, p_actor: P1, p_code: word, p_name: "Race " + i, p_attrs: {}, p_make_primary: false, p_now: NOW }),
+        fn("campus_alias_set_v1", { p_tenant: T1, p_actor: P1, p_alias: word, p_campus: CA }),
+      ]);
+      expect(r.filter((x) => x.ok).length, "round " + i).toBe(1);
+      expect(r.filter((x) => !x.ok).map((x) => x.code), "round " + i).toEqual(["23505"]);
+      const code = await count(`select count(*) n from public.campuses where tenant_id = '${T1}' and code = '${word}'`);
+      const alias = await count(`select count(*) n from public.campus_code_aliases where tenant_id = '${T1}' and alias = '${word}'`);
+      expect(code + alias, "round " + i).toBe(1);
+    }
+  });
+
+  it("reports racing a revocation never fail, and the school's trail has one read for every report that saw the school", async () => {
+    const T3 = id("a", 3), ANALYST = id("c", 8), M_T3 = id("d", 60);
+    await pool.query(`insert into auth.users (id) values ('${ANALYST}') on conflict do nothing;
+      insert into public.tenants (id, slug, board, name, status) values ('${T3}', 'conc-c', 'CBSE', 'Conc C', 'active');
+      insert into public.tenant_memberships (id, tenant_id, user_id, role, status) values ('${M_T3}', '${T3}', '${P2}', 'principal', 'active');
+      insert into public.membership_scopes (tenant_id, membership_id, kind, ref_label) values ('${T3}', '${M_T3}', 'campus', '*');
+      insert into public.students (id, tenant_id, admission_no, full_name, class_label, status) select ('c' || lpad(g::text, 7, '0') || '-0000-4000-8000-0000000000c3')::uuid, '${T3}', 'T' || g, 'Synthetic ' || g, '5', 'active' from generate_series(1, 14) g`);
+    const tid = (await fn("trust_create_v1", { p_actor: P1, p_slug: "conc-audit", p_name: "Audit Trust", p_owners: [STAFF], p_now: NOW })).value as string;
+    expect((await fn("trust_member_set_v1", { p_trust: tid, p_actor: STAFF, p_user: ANALYST, p_role: "trust_analyst", p_status: "active", p_now: NOW })).ok).toBe(true);
+    expect((await fn("trust_school_propose_v1", { p_trust: tid, p_actor: STAFF, p_tenant: T3, p_now: NOW })).ok).toBe(true);
+    expect((await fn("trust_school_decide_v1", { p_tenant: T3, p_actor: P2, p_accept: true, p_now: NOW })).ok).toBe(true);
+    const mid = (await pool.query<{ id: string }>(`select id from public.trust_memberships where trust_id = '${tid}' and user_id = '${ANALYST}'`)).rows[0]!.id;
+    const g = (await fn("trust_grant_create_v1", { p_tenant: T3, p_actor: P2, p_trust_membership: mid, p_level: "school_summary", p_campus_ids: null, p_expires_at: "2026-07-15T10:00:00Z", p_now: NOW })).value as string;
+    const reads = Array.from({ length: 16 }, () => fn("trust_report_v1", { p_user: ANALYST, p_trust: tid, p_now: NOW }));
+    const revoke = fn("trust_grant_revoke_v1", { p_tenant: T3, p_actor: P2, p_grant: g, p_now: NOW });
+    const out = await Promise.all([revoke, ...reads]);
+    expect(out.every((x) => x.ok)).toBe(true);
+    const saw = out.slice(1).filter((x) => ((x.value as { schools: unknown[] }).schools?.length ?? 0) === 1).length;
+    const logged = await count(`select count(*) n from public.multicampus_audit_events where tenant_id = '${T3}' and action = 'trust.school_data_read' and resource_id = '${g}'`);
+    expect(logged).toBe(saw);                                   // no read without a trail, no trail without a read
+    expect((await pool.query(`select 1 from public.trust_access_v1('${ANALYST}', '${tid}', '${NOW}')`)).rows).toEqual([]);   // after the revoke nothing is readable
+  });
+
 });

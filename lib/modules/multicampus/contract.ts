@@ -1,5 +1,5 @@
 /**
- * Module 28 contract, version 1.0.0. This is what other modules may depend on; anything not exported here is internal.
+ * Module 28 contract, version 1.1.0 (1.1.0 = the independent-audit remediation: attribution by date, complementary suppression, school-visible trust access trail, opt-in banded peer benchmark; all additive, see docs/MODULE_28_MULTICAMPUS_FINAL_REPORT.md). This is what other modules may depend on; anything not exported here is internal.
  *
  * The school (tenant) stays the ownership boundary. A campus is a branch of ONE school. Other modules keep their free-text
  * `campus_code` columns for now: `resolveCampusCode` maps them to a campus without rewriting any data, and
@@ -8,7 +8,9 @@
  *
  * Pure: no server-only import, so every module (and every test) can use it.
  */
-export const MULTICAMPUS_CONTRACT_VERSION = "1.0.0" as const;
+export const MULTICAMPUS_CONTRACT_VERSION = "1.1.0" as const;
+/** The shape of the domain events did not change in 1.1.0, so they still carry the version they were introduced with. */
+export const MULTICAMPUS_EVENT_CONTRACT_VERSION = "1.0.0" as const;
 
 export type CampusStatus = "draft" | "active" | "suspended" | "closed";
 

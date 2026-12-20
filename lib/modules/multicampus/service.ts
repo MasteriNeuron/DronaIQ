@@ -24,6 +24,7 @@ export const requestSchema = z.discriminatedUnion("kind", [
 export const decideSchema = z.object({ approve: z.boolean(), note: z.string().trim().max(500).optional() }).strict();
 export const grantSchema = z.object({ trust_membership_id: uuid, level: z.enum(TRUST_LEVELS), campus_ids: z.array(uuid).min(1).max(200).nullable().optional(), expires_at: z.iso.datetime() }).strict();
 export const linkDecideSchema = z.object({ accept: z.boolean() }).strict();
+export const benchmarkOptInSchema = z.object({ enabled: z.boolean() }).strict();
 export const benchmarkSchema = z.object({ metric: z.enum(BENCHMARK_METRICS) }).strict();
 export const trustMemberSchema = z.object({ user_id: uuid, role: z.enum(["trust_admin", "trust_analyst"]), status: z.enum(["active", "suspended", "revoked"]).optional() }).strict();
 export const trustRequestSchema = z.discriminatedUnion("kind", [
@@ -69,6 +70,10 @@ export function createMulticampusService(db: Rpc) {
     report: (ctx: TenantContext) => call(db, "campus_report_v1", { p_tenant: ctx.tenantId, p_user: ctx.userId, p_now: now() }),
     comparison: (ctx: TenantContext) => call(db, "campus_comparison_v1", { p_tenant: ctx.tenantId, p_user: ctx.userId, p_now: now() }),
     alerts: (ctx: TenantContext) => call<unknown[]>(db, "campus_quality_alerts_v1", { p_tenant: ctx.tenantId, p_user: ctx.userId, p_now: now() }),
+    /** The school's own decision to take part in peer benchmarking (default: not taking part). */
+    benchmarkOptIn: (ctx: TenantContext, enabled: boolean) => call(db, "campus_benchmark_optin_set_v1", { ...t(ctx), p_enabled: enabled, p_now: now() }),
+    /** Every use of a trust grant on this school's data, and every refused attempt with an ended grant. School-wide principals only. */
+    trustAccessLog: (ctx: TenantContext) => call<unknown[]>(db, "trust_access_audit_list_v1", { ...t(ctx), p_limit: 100 }),
     schoolBenchmark: (ctx: TenantContext, metric: string) => call(db, "school_benchmark_v1", { ...t(ctx), p_metric: metric, p_now: now() }),
 
     trustStatus: (ctx: TenantContext) => call(db, "trust_link_status_v1", t(ctx)),

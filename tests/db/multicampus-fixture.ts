@@ -65,9 +65,9 @@ export async function seedMulticampus(db: PGlite) {
   for (let n = 13; n <= 16; n++) { att.push(`('${T.A}', '${stu("a", n)}', '2026-06-10', 'present')`, `('${T.A}', '${stu("a", n)}', '2026-06-11', 'absent')`); }
   await db.exec(`insert into public.attendance_daily (tenant_id, student_id, day, status) values ${att.join(",")};`);
   const inv: string[] = [];
-  for (let n = 1; n <= 12; n++) inv.push(`('${T.A}', '${stu("a", n)}', 'INV-M${n}', 'Q1', '2026-06-30', 100000, ${n <= 9 ? 100000 : 0}, '${n <= 9 ? "paid" : "open"}')`);
-  for (let n = 13; n <= 16; n++) inv.push(`('${T.A}', '${stu("a", n)}', 'INV-N${n}', 'Q1', '2026-06-30', 100000, ${n === 13 ? 100000 : 0}, '${n === 13 ? "paid" : "open"}')`);
-  await db.exec(`insert into public.student_invoices (tenant_id, student_id, invoice_no, period_label, due_date, gross_paise, paid_paise, status) values ${inv.join(",")};`);
+  for (let n = 1; n <= 12; n++) inv.push(`('${T.A}', '${stu("a", n)}', 'INV-M${n}', 'Q1', '2026-06-30', 100000, ${n <= 9 ? 100000 : 0}, '${n <= 9 ? "paid" : "open"}', '2026-04-15T09:00:00Z')`);
+  for (let n = 13; n <= 16; n++) inv.push(`('${T.A}', '${stu("a", n)}', 'INV-N${n}', 'Q1', '2026-06-30', 100000, ${n === 13 ? 100000 : 0}, '${n === 13 ? "paid" : "open"}', '2026-04-15T09:00:00Z')`);
+  await db.exec(`insert into public.student_invoices (tenant_id, student_id, invoice_no, period_label, due_date, gross_paise, paid_paise, status, created_at) values ${inv.join(",")};`);
   // school B and C: placed on one campus each
   await db.exec(`
     insert into public.campuses (id, tenant_id, code, name, status, is_primary, student_capacity) values ('${id("e", 5)}', '${T.C}', 'main', 'C Main', 'active', true, 12);

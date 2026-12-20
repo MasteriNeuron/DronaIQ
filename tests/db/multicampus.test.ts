@@ -307,16 +307,17 @@ describe("campus reports, comparisons and alerts", () => {
   it("the school-wide report adds up exactly and counts the unplaced", async () => {
     const r = await run<{ campuses: { code: string; students: number; attendance_rate_pct: number; billed_paise: number; collected_paise: number; outstanding_paise: number; seat_utilization_pct: number; collection_rate_pct: number }[]; unplaced_students: number; totals: { students: number } }>("campus_report_v1", { p_tenant: T.A, p_user: U.pA, p_now: NOW });
     const by = Object.fromEntries(r.campuses.map((c) => [c.code, c]));
-    // student 1 moved to north in the transfer test, so main has 11 and north 5 by now
-    expect(by.main!.students).toBe(11);
-    expect(by.north!.students).toBe(6);
-    expect(r.totals.students).toBe(17);
-    expect(by.main!.seat_utilization_pct).toBe(55);
-    expect(by.main!.attendance_rate_pct).toBe(Math.round((18 / 22) * 1000) / 10); // student 1 now counts at north
+    // student 1's transfer to north is effective 2026-07-01, AFTER the as-of day (2026-06-15): they are still at main, and everything
+    // they did at main stays at main. North holds its four students plus the one placed in the placement test.
+    expect(by.main!.students).toBe(12);
+    expect(by.north!.students).toBe(5);
+    expect(r.totals.students).toBe(18);                 // 17 placed + 1 without a campus: the school total is the true total
+    expect(by.main!.seat_utilization_pct).toBe(60);
+    expect(by.main!.attendance_rate_pct).toBe(Math.round((20 / 24) * 1000) / 10);
     expect(by.main!.outstanding_paise).toBe(300000);
-    expect(by.main!.collection_rate_pct).toBe(72.7);
-    expect(by.main!.billed_paise).toBe(1100000);
-    expect(by.north!.billed_paise).toBe(500000);
+    expect(by.main!.collection_rate_pct).toBe(75);
+    expect(by.main!.billed_paise).toBe(1200000);
+    expect(by.north!.billed_paise).toBe(400000);
     expect(r.unplaced_students).toBe(1);
   });
   it("a campus-scoped principal sees only their campus and no school-level counts", async () => {
@@ -329,7 +330,7 @@ describe("campus reports, comparisons and alerts", () => {
     for (const u of [U.teacher, U.parent, U.outsider]) expect(await code(run("campus_report_v1", { p_tenant: T.A, p_user: u, p_now: NOW })), u).toBe("42501");
     expect(await code(run("campus_report_v1", { p_tenant: T.B, p_user: U.pA, p_now: NOW }))).toBe("42501");
   });
-  it("comparison shows a scoped viewer only their own campus, and a school median only when three campuses exist", async () => {
+  it("comparison shows a scoped viewer only their own campus, and a school median only when five campuses exist", async () => {
     const wide = await run<{ campuses: unknown[]; school_median: unknown }>("campus_comparison_v1", { p_tenant: T.A, p_user: U.pA, p_now: NOW });
     expect(wide.campuses).toHaveLength(2);
     expect(wide.school_median).toBeNull(); // two active campuses: a median would reveal the other one
@@ -337,14 +338,18 @@ describe("campus reports, comparisons and alerts", () => {
     expect(own.campuses.map((c) => c.code)).toEqual(["main"]);
     expect(own.school_median).toBeNull();
     expect(own.active_campuses_compared).toBeNull();
-    await db.exec(`insert into public.campuses (id, tenant_id, code, name, status) values ('e0000000-0000-4000-8000-0000000000d2', '${T.A}', 'third', 'Third', 'active')`);
-    const own3 = await run<{ campuses: { code: string }[]; school_median: Record<string, number | null> }>("campus_comparison_v1", { p_tenant: T.A, p_user: U.cpMain, p_now: NOW });
-    expect(own3.campuses.map((c) => c.code)).toEqual(["main"]);
-    expect(Object.keys(own3.school_median)).toEqual(expect.arrayContaining(["attendance_rate_pct", "collection_rate_pct"]));
-    await db.exec(`delete from public.campuses where id = 'e0000000-0000-4000-8000-0000000000d2'`);
+    const extra = ["third", "fourth", "fifth"].map((c, i) => `('e0000000-0000-4000-8000-0000000000d${i + 2}', '${T.A}', '${c}', '${c}', 'active')`);
+    await db.exec(`insert into public.campuses (id, tenant_id, code, name, status) values ${extra[0]}`);
+    expect((await run<{ school_median: unknown }>("campus_comparison_v1", { p_tenant: T.A, p_user: U.cpMain, p_now: NOW })).school_median).toBeNull();   // three campuses: the middle one would be shown exactly
+    await db.exec(`insert into public.campuses (id, tenant_id, code, name, status) values ${extra[1]}, ${extra[2]}`);
+    const own5 = await run<{ campuses: { code: string }[]; school_median: Record<string, number | null> }>("campus_comparison_v1", { p_tenant: T.A, p_user: U.cpMain, p_now: NOW });
+    expect(own5.campuses.map((c) => c.code)).toEqual(["main"]);
+    expect(Object.keys(own5.school_median)).toEqual(expect.arrayContaining(["attendance_rate_pct", "collection_rate_pct"]));
+    for (const [k, v] of Object.entries(own5.school_median)) if (v !== null) expect(v % (k === "students_per_staff" ? 1 : 5), k).toBe(0);   // banded, never one campus's exact figure
+    await db.exec(`delete from public.campuses where id in ('e0000000-0000-4000-8000-0000000000d2', 'e0000000-0000-4000-8000-0000000000d3', 'e0000000-0000-4000-8000-0000000000d4')`);
   });
   it("raises data-quality and compliance alerts per campus", async () => {
-    await db.exec(`update public.campuses set student_capacity = 5 where id = '${C.north}'`);
+    await db.exec(`update public.campuses set student_capacity = 4 where id = '${C.north}'`);
     const codes = async (u: string) => (await run<{ code: string }[]>("campus_quality_alerts_v1", { p_tenant: T.A, p_user: u, p_now: NOW })).map((a) => a.code);
     const wide = await codes(U.pA);
     expect(wide).toEqual(expect.arrayContaining(["UNPLACED_STUDENTS", "CAMPUS_HAS_NO_LEAD", "OVER_CAPACITY"]));

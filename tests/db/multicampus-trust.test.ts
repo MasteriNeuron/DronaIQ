@@ -78,7 +78,7 @@ describe("linking a school needs both sides", () => {
     expect(await code(run("trust_school_propose_v1", { p_trust: X, p_actor: U.tAnalyst, p_tenant: T.A, p_now: NOW }))).toBe("42501");
     expect(await code(run("trust_school_propose_v1", { p_trust: X, p_actor: U.pA, p_tenant: T.A, p_now: NOW }))).toBe("42501"); // a school principal is not a trust member
     await run("trust_school_propose_v1", { p_trust: X, p_actor: U.tAdmin, p_tenant: T.A, p_now: NOW });
-    expect(await code(run("trust_school_propose_v1", { p_trust: Y, p_actor: U.owner9, p_tenant: T.A, p_now: NOW }))).toBe("23505"); // a school belongs to one trust at a time
+    expect(await code(run("trust_school_propose_v1", { p_trust: Y, p_actor: U.owner9, p_tenant: T.A, p_now: NOW }))).toBe("P0409"); // a school belongs to one trust at a time, and the refusal does not say why
     for (const [actor, why] of [[U.pB, "another school's principal"], [U.cpMain, "a campus-scoped principal"], [U.office, "office staff"], [U.owner1, "a trust owner"], [U.teacher, "a teacher"]] as const) {
       expect(await code(run("trust_school_decide_v1", { p_tenant: T.A, p_actor: actor, p_accept: true, p_now: NOW })), why).toBe("42501");
     }
@@ -111,7 +111,7 @@ describe("grants are the school's decision", () => {
     await grant(T.A, mAnalyst);
     const r = await report(U.tAnalyst);
     expect(r.schools).toHaveLength(1);
-    expect(r.schools[0]).toMatchObject({ tenant_id: T.A, suppressed: false, level: "school_summary", students: 16 });
+    expect(r.schools[0]).toMatchObject({ tenant_id: T.A, suppressed: false, level: "school_summary", students: 17 });   // 16 placed + 1 without a campus: the school total is the true total
     const json = JSON.stringify(r);
     for (const secret of ["Synthetic", "A-1", "admission", "guardian", "@", U.pA, U.teacher, MEM.pA, "full_name", "dob"]) expect(json, secret).not.toContain(secret);
     expect(r.schools[0]!.campuses).toEqual([]);     // school level shows no campus rows
@@ -121,8 +121,8 @@ describe("grants are the school's decision", () => {
   it("a campus-level grant lists campuses, and a campus list restricts everything including the roll-up", async () => {
     await grant(T.A, mAnalyst, "campus_summary", null);
     const all = (await report(U.tAnalyst)).schools[0]!;
-    expect(all.campuses.map((c) => [c.code, c.suppressed])).toEqual([["main", false], ["north", true]]); // north has 4 students: below the minimum of 10
-    expect(JSON.stringify(all.campuses.find((c) => c.code === "north"))).not.toMatch(/students|attendance|billed|collected/);
+    // main 12, north 4, unplaced 1: north and the unplaced remainder are below 10, together still below 10, so main joins the group. Everything is withheld.
+    expect(all.campuses).toEqual([{ suppressed: true, reason: "below_minimum_group_size", campuses_in_group: 3 }]);
     await grant(T.A, mAnalyst, "campus_summary", [C.north]);
     const onlyNorth = (await report(U.tAnalyst)).schools[0]!;
     expect(onlyNorth.suppressed).toBe(true);        // 4 students in scope: the whole school row is hidden
@@ -144,19 +144,19 @@ describe("grants are the school's decision", () => {
     expect(b.suppressed).toBe(true);
     expect(Object.keys(b).sort()).toEqual(["campuses", "level", "reason", "school", "suppressed", "tenant_id"]);
     expect(r.suppressed_schools).toBe(1);
-    expect(r.totals).toMatchObject({ students: 16 });   // B's 3 students are not in the total, so A's figure cannot be differenced out
+    expect(r.totals).toMatchObject({ students: 17 });   // B's 3 students are not in the total, so A's figure cannot be differenced out
   });
   it("the trust can raise the minimum group size, but only through a request a second owner approves", async () => {
     expect(await code(run("trust_request_v1", { p_trust: X, p_actor: U.owner1, p_kind: "privacy_policy", p_payload: { min_cell_size: 4, peer_benchmark_visible: false }, p_now: NOW }))).toBe("22023");
     expect(await code(run("trust_request_v1", { p_trust: X, p_actor: U.tAdmin, p_kind: "privacy_policy", p_payload: { min_cell_size: 20, peer_benchmark_visible: false }, p_now: NOW }))).toBe("42501");
-    const id = await run<string>("trust_request_v1", { p_trust: X, p_actor: U.owner1, p_kind: "privacy_policy", p_payload: { min_cell_size: 17, peer_benchmark_visible: false }, p_now: NOW });
+    const id = await run<string>("trust_request_v1", { p_trust: X, p_actor: U.owner1, p_kind: "privacy_policy", p_payload: { min_cell_size: 18, peer_benchmark_visible: false }, p_now: NOW });
     expect(await code(run("trust_request_decide_v1", { p_trust: X, p_actor: U.owner1, p_request: id, p_approve: true, p_now: NOW }))).toBe("42501");
     expect(await code(run("trust_request_decide_v1", { p_trust: X, p_actor: U.tAdmin, p_request: id, p_approve: true, p_now: NOW }))).toBe("42501");
     expect(await code(run("trust_request_decide_v1", { p_trust: Y, p_actor: U.owner9, p_request: id, p_approve: true, p_now: NOW }))).toBe("P0404"); // another trust cannot touch it
     await run("trust_request_decide_v1", { p_trust: X, p_actor: U.owner2, p_request: id, p_approve: true, p_now: NOW });
     const r = await report(U.tAnalyst);
-    expect(r.min_group_size).toBe(17);
-    expect(r.schools.find((s) => s.tenant_id === T.A)!.suppressed).toBe(true);   // 16 < 17
+    expect(r.min_group_size).toBe(18);
+    expect(r.schools.find((s) => s.tenant_id === T.A)!.suppressed).toBe(true);   // 17 < 18
     const back = await run<string>("trust_request_v1", { p_trust: X, p_actor: U.owner2, p_kind: "privacy_policy", p_payload: { min_cell_size: 10, peer_benchmark_visible: false }, p_now: NOW });
     await run("trust_request_decide_v1", { p_trust: X, p_actor: U.owner1, p_request: back, p_approve: true, p_now: NOW });
     expect((await report(U.tAnalyst)).schools.find((s) => s.tenant_id === T.A)!.suppressed).toBe(false);
@@ -242,6 +242,9 @@ describe("benchmarks never reveal another school", () => {
     expect(await code(bm())).toBe("P0409");                      // the trust has not enabled peer benchmarking
     const on = await run<string>("trust_request_v1", { p_trust: X, p_actor: U.owner1, p_kind: "privacy_policy", p_payload: { min_cell_size: 10, peer_benchmark_visible: true }, p_now: NOW });
     await run("trust_request_decide_v1", { p_trust: X, p_actor: U.owner2, p_request: on, p_approve: true, p_now: NOW });
+    expect(await code(bm())).toBe("P0409");                      // the trust enabled it but this school has not opted in
+    expect(await code(run("campus_benchmark_optin_set_v1", { p_tenant: T.A, p_actor: U.teacher, p_enabled: true, p_now: NOW }))).toBe("42501");
+    await run("campus_benchmark_optin_set_v1", { p_tenant: T.A, p_actor: U.pA, p_enabled: true, p_now: NOW });
     expect(await bm()).toMatchObject({ suppressed: true, peers_considered: 0 });
     // six peer schools, each with ten students at 50% seat utilisation
     for (let n = 1; n <= 6; n++) {
@@ -250,13 +253,14 @@ describe("benchmarks never reveal another school", () => {
         insert into public.campuses (id, tenant_id, code, name, status, is_primary, student_capacity) values ('${c}', '${t}', 'main', 'Main', 'active', true, 20);
         insert into public.students (id, tenant_id, admission_no, full_name, class_label, status) select ('f2' || lpad(g::text, 6, '0') || '-0000-4000-8000-00000000000${n}')::uuid, '${t}', 'P' || g, 'Peer Student ' || g, '5', 'active' from generate_series(1, 10) g;
         insert into public.student_campus_placements (tenant_id, student_id, campus_id, valid_from) select '${t}', id, '${c}', '2026-04-01' from public.students where tenant_id = '${t}';
-        insert into public.trust_schools (tenant_id, trust_id, status, proposed_by, decided_by, decided_at) values ('${t}', '${X}', 'active', '${U.tAdmin}', '${U.owner1}', now());`);
+        insert into public.trust_schools (tenant_id, trust_id, status, proposed_by, decided_by, decided_at) values ('${t}', '${X}', 'active', '${U.tAdmin}', '${U.owner1}', now());
+        insert into public.tenant_campus_settings (tenant_id, benchmark_opt_in) values ('${t}', true);`);
       if (n === 4) expect(await bm()).toMatchObject({ suppressed: true, peers_considered: 4 });
     }
     const r = await bm();
     expect(r).toMatchObject({ suppressed: false, peers_considered: 6, peer_median: 50 });
     expect(r.own).toBeCloseTo(53.3, 1);
-    expect(Object.keys(r).sort()).toEqual(["metric", "own", "peer_median", "peers_considered", "suppressed"]);
+    expect(Object.keys(r).sort()).toEqual(["banded", "metric", "own", "peer_median", "peers_considered", "suppressed"]);
     expect(JSON.stringify(r)).not.toMatch(/Peer|peer-|f0000000/);   // no peer name, id or individual value
   });
   it("trust members see per-school values only for schools that granted them access", async () => {

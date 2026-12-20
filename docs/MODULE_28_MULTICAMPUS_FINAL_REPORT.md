@@ -1,140 +1,104 @@
-# Module 28 — Multi-Campus & Trust Management: final report
+# Module 28 — Multi-Campus & Trust Management: final report (with audit remediation)
 
-Branch `feat/m28-multicampus-claude`, built on `origin/feat/m1-website-backend` at `dfc9a2f`.
-Ancestry checked: `dfc9a2f` descends from `origin/main` (`09fc27d`). The stale `9756769` is not an ancestor and was not used.
-Scope: backend only. No frontend, no production or hosted Supabase, no deployment, no PR, no merge.
-All data in tests is synthetic.
+Branch `feat/m28-multicampus-claude`, built on `origin/feat/m1-website-backend` at `dfc9a2f` (ancestry verified; the stale `9756769` is not an ancestor).
+Original delivery: `450c948`. Remediation of the independent acceptance audit: this revision (migration `…028003`).
+Scope: backend only. No frontend, no production or hosted Supabase, no deployment, no PR, no merge. All data is synthetic.
 
-**Verdict: BACKEND COMPLETE** for the scope below. The limits in section 9 are stated, not hidden. Section 10 lists what could not be verified here.
+## Status
 
----
+**BACKEND COMPLETE for Module 28's own surface. NOT fully accepted.**
 
-## 1. Gap matrix (what existed at `dfc9a2f`)
+- The independent audit (`MODULE_28_INDEPENDENT_ACCEPTANCE_AUDIT.md`) returned ACCEPTED WITH CONDITIONS. That audit was run by the same assistant that wrote the module, so it is not independent.
+- The remediation below has been verified by its author only. **An independent reviewer must verify it before the module is called fully accepted.** The author does not give the final acceptance verdict.
+- Campus isolation is **not enforced in any other module** (see `docs/MODULE_28_CAMPUS_ENFORCEMENT_GAP_MATRIX.md`). M28 is the authority; the other 37 modules are not integrated.
 
-| Area | Found | Action |
-|---|---|---|
-| Tenant boundary | `tenants` + `tenant_memberships`, forced RLS everywhere | Kept. A school stays the tenant. |
-| RBAC v2 | `lib/auth/rbac.ts`, `roleCatalog.ts`, `canAs` | Reused. Four `campus:*` permissions added. |
-| `membership_scopes` (migration 055) | `kind` includes `campus`, `ref_id`, `ref_label`. Nothing enforced it. | Reused. Gained `designation` and a guard trigger. |
-| Roles of the "group" tier | Listed as non-assignable placeholders | Left as is. Trust roles live in their own table. |
-| Campus entity | None. No `campuses` table. | Added. |
-| Trust or group | None | Added. |
-| Free-text `campus_code` | Not in this baseline. In M10, M11, M12, M13, M15 and M25 on other branches. | Mapping path built (section 5). Those modules were not touched. |
-| Maker-checker | Not for campus or trust changes | Added. |
-| Audit | Generic only | Added an append-only audit table. |
+## 1. What the module does (unchanged design, see the audit for review)
 
-## 2. What was built
+School = tenant, always. A campus is a branch of one school. Scoped memberships reuse `membership_scopes` and RBAC v2. Student placements are date ranges. Maker-checker for staff reassignment, student transfer, campus closure and strict scope. A trust sits above schools; being a trust member opens no data; a school issues expiring, revocable, audited grants; trust reports are aggregates with small-group suppression. A `campus_code` resolver and a scan function give the free-text codes of other modules a migration path without changing them.
 
-**Migrations**
-- `20261219028001_multicampus_foundation.sql`
-- `20261219028002_trust_hierarchy_and_group_reporting.sql`
+## 2. Remediation checklist (each audit finding and its resolution)
 
-**School side.** Tables: `campuses`, `campus_code_aliases`, `tenant_campus_settings`, `student_campus_placements`, `campus_change_requests`, `multicampus_audit_events`.
-- Lifecycle: draft → active ⇄ suspended, draft → closed. Closing a campus that is in use goes through a request. The primary campus can't be suspended or closed.
-- One primary campus per school (partial unique index).
-- Scope semantics on `membership_scopes` (kind `campus`):
-  - `'*'` row = school-wide.
-  - Specific campus rows = scoped to those campuses.
-  - Only a legacy text label = **unresolved, fails closed**.
-  - `strict_scope` on and no explicit row = no access.
-  - `'*'` and specific rows are mutually exclusive.
-  - A user cannot change their own scope.
-  - Clearing the last campus row would silently widen access, so it is refused in non-strict mode.
-- Maker-checker: kinds `staff_reassign`, `student_transfer`, `campus_close`, `strict_scope`. Four-eyes constraint, one pending request per target, 14-day expiry. The approver must be a different school-wide principal.
+| Finding | Severity | Resolution | Evidence |
+|---|---|---|---|
+| **H1** Campus scope not enforced elsewhere | High | Not fixable inside this branch by design (no other module may be touched). Resolved by stating it, and by a 38-module matrix measured on a real combined replay: 0 policies outside M28 mention campus, 0 other tables have `campus_id`, 21 tables (14 with M24) have free-text `campus_code`. | `docs/MODULE_28_CAMPUS_ENFORCEMENT_GAP_MATRIX.md`; test "the 38-module gap matrix exists" |
+| **H2** Campus figures wrong after a transfer | High | Attribution is by date. Students: the placement covering the as-of day. Attendance: the campus the student was at **on each day**. Invoices: the campus at the **invoice date** (else the last campus before it, else the first campus ever); never the current campus. Future-dated placements do not exist until their day. A transfer cannot be decided before a pending future-dated one, and a campus cannot close while a student is due to leave or arrive. | 4 tests in "H2" |
+| **M1** Suppressed campus recoverable by subtraction | Medium | Complementary suppression: cells below the minimum (campuses, plus the unplaced remainder) are folded with the next-smallest cells until the folded group itself reaches the minimum; only its size is shown, and folded campuses are not named. Two grants of one trust for one school may not differ by a group below the minimum (both are withheld). | 5 tests in "M1", incl. a 30-case randomised check |
+| **M2** Peer benchmark used non-consenting schools; median could be exact | Medium | Every school must opt in (default off, principal only, audited). Only opted-in peers count; at least 5 are needed. The median is banded (nearest 5 points; ratio to a whole number). A scoped viewer's school median now needs 5 active campuses and is banded. | 2 tests in "M2" |
+| **M3** Trust reads invisible to the school | Medium | Every school read by a trust (report or benchmark) writes an append-only event on the school's own trail: trust, user, grant, level, campus scope, report kind, whether the row was withheld, time. Expired, revoked and suspended-school attempts by a member are recorded as denied (once per day and reason). A non-member is refused with 42501 and leaves nothing (no school is involved). No figures or student data are in the trail. | 6 tests in "M3" + 2 HTTP tests |
+| **L1** Proposal squatting, link-state oracle | Low | One neutral refusal (`school_unavailable`) for unknown, suspended, already linked and already proposed; proposals lapse after 14 days; at most 25 open per trust. | 2 tests; 1 real-PostgreSQL race test |
+| **L2** Alias/code collision, silent re-point | Low | An alias can never equal a campus code and a code can never equal an alias (checked under the same lock). Re-pointing an alias records the previous campus in the audit event. | 1 test; 1 real-PostgreSQL race test |
+| **L3** Unplaced students in no figure | Low | School totals include them; they are their own bucket in the school report and a cell in the suppression logic. The trust school row does not expose their count. | tests in "M1" and "L1-L3" |
+| **L4** Two sources of truth for invoice campus (M11 `campus_code`) | Low | **Deferred.** M11's column is not in this baseline. M28 attributes by placement and invoice date; reconciling with `student_invoices.campus_code` is an integration task for M11. Affected workflow: campus fee reports. Owner: central integration, M11 agent. |
+| **L5** No queryable scope history | Low | **Deferred.** History exists in the append-only audit events (`campus.scope_set`, `campus.scope_cleared`, request events) but not as a table. Affected: "who could see campus X on date D" questions. Owner: M28 follow-up if a customer needs it. |
+| **L6** A grant is issued by one principal | Low | **Kept by decision.** The school owns the data; a grant is expiring, revocable, audited and visible to the school. Four-eyes would be a policy choice for the school, not a defect. |
+| Info: four full-suite failures | Info | **Investigated, not assumed.** See section 5. | evidence in section 5 |
 
-**Trust side.** Tables: `trusts`, `trust_memberships` (owner, admin, analyst), `trust_schools`, `trust_access_grants`, `trust_change_requests`.
-- A trust sits above schools. Being a trust member opens **no** school data.
-- A school link is proposed by the trust and accepted by the school (four-eyes).
-- Data access needs a **grant issued by the school**: level `school_summary` or `campus_summary`, an optional campus list, an expiry of at most 365 days. Revocable at any time.
-- Reports are aggregates only. Small groups are suppressed (`min_cell_size`, default 10, floor 5). Suppressed schools are left out of totals, so totals can't be used to back-compute them.
-- Benchmarks: `school_benchmark_v1` returns own value plus the peer median, and only if the trust opted in and at least 5 peers exist. Peer names and peer values are never returned.
-- Every trust report read is audited.
+All five acceptance conditions of the audit are covered: (1) documented and measured, not claimed; (2) H2; (3) M1; (4) M2; (5) M3.
 
-**Reports and alerts** (all evidence-backed from the school's own tables): campus report, campus comparison, trust report, benchmark, quality alerts.
-Alert codes: NO_PRIMARY_CAMPUS, CAMPUS_HAS_NO_LEAD, UNPLACED_STUDENTS, PLACEMENT_ON_INACTIVE_CAMPUS, OVER_CAPACITY, LEGACY_CAMPUS_SCOPE_UNMAPPED, UNMAPPED_LEGACY_CAMPUS_CODE, TRUST_GRANT_EXPIRING, STRICT_SCOPE_WITHOUT_SCHOOL_WIDE_PRINCIPAL, REQUEST_PENDING_TOO_LONG.
+## 3. Changed files and migrations
 
-**TypeScript**
-- `lib/modules/multicampus/contract.ts`: versioned contract `1.0.0`, types, `resolveCampusCode`.
-- `lib/modules/multicampus/access.ts`: reusable helpers `getCampusAccess`, `canReadCampus`, `canWriteCampus`, `assertCampusRead/Write`, `campusFilter`, `isSchoolWide`, `canAtCampus`. Access is read from the database on every call and never cached.
-- `lib/modules/multicampus/service.ts`: strict zod schemas and two services (school, trust).
-- `lib/api/trust.ts`: `trustRoute` wrapper for trust routes.
-- 26 route files under `app/api/v1/multicampus/**`, `app/api/v1/trust/**`, `app/api/v1/hq/trusts/**`.
-- `core.multicampus` plugin registered.
-- Existing files changed: `rbac.ts` (4 permissions), `roleCatalog.ts` (`campus:manage` and `campus:approve` are principal-final, so vice principals don't inherit them), `registry.ts`, `v1.ts`, three test guards, `harness.ts` (export only).
+Migrations (additive; the two earlier ones are unchanged):
+- `20261219028001_multicampus_foundation.sql`, `20261219028002_trust_hierarchy_and_group_reporting.sql` (as delivered)
+- **`20261219028003_multicampus_audit_remediation.sql`**: new helpers `mc_campus_on`, `mc_invoice_campus`, `unplaced_metrics`, `mc_band`, `mc_group_cells`, `mc_grants_overlap_safe`, `mc_audit_trust_read`, `mc_audit_trust_denied`; `create or replace` of `campus_metrics`, `school_rollup`, `campus_report_v1`, `campus_comparison_v1`, `campus_quality_alerts_v1`, `campus_create_v1`, `campus_alias_set_v1`, `campus_request_decide_v1`, `trust_report_v1`, `trust_benchmark_v1`, `school_benchmark_v1`, `trust_school_propose_v1`; **`trust_access_v1` is dropped and recreated** (its result gains `grant_id`; nothing outside M28 calls it); new `campus_benchmark_optin_set_v1`, `trust_access_audit_list_v1`; column `tenant_campus_settings.benchmark_opt_in`; index on placements. No table of another module is touched (a test checks this).
 
-## 3. Security model
+TypeScript: `contract.ts` (contract **1.1.0**, additive; event payloads stay at 1.0.0 via `MULTICAMPUS_EVENT_CONTRACT_VERSION`), `service.ts` (`benchmarkOptIn`, `trustAccessLog`), routes `POST /api/v1/multicampus/trust/benchmark` and `GET /api/v1/multicampus/trust/access-log`.
 
-- Every new table has RLS enabled and forced, with an explicit `revoke all` from public, anon, authenticated and service_role.
-- Only `campuses` and `student_campus_placements` have read policies, narrowed by `private.campus_scope_allows`. Everything else is server-only.
-- All RPCs are `security definer`, `search_path=''`, executable by `service_role` only. `auth.uid()` is always wrapped in a select.
-- Schools keep ownership of their records. A trust can see only what a school granted and only as aggregates.
-- Trust routes must use `trustRoute` and may not use `tenantRoute` or the admin client. A guard test enforces this.
+Documents: this report; `docs/MODULE_28_CAMPUS_ENFORCEMENT_GAP_MATRIX.md`.
 
-## 4. Concurrency design
+Tests: new `tests/db/multicampus-remediation.test.ts` (27); changed `multicampus.test.ts`, `multicampus-trust.test.ts`, `multicampus-contract.test.ts`, `multicampus-fixture.ts` (invoices now carry an explicit issue date), `multicampus-http.test.ts` (+2), `multicampus-concurrency.pg.test.ts` (+3).
 
-Advisory locks are keyed per tenant (`mc-campus:`, `mc-placement:`). `private.mc_campus_open_locked` takes `FOR SHARE` on the campus row. The scope guard trigger, `student_placement_assign_v1` and the staff and student request decisions all call it, so a campus close can't interleave with a scope or placement write.
+Behaviour changes callers should know about (all intended): school totals now include unplaced students; the trust "campuses" list may be a single suppressed group; proposals to an unavailable school return `P0409`; peer benchmarking needs the school's own opt-in; medians are banded.
 
-## 5. `campus_code` migration path (no silent replacement)
+## 4. Test evidence (PASS / FAIL / NOT RUN / EXTERNALLY UNVERIFIED)
 
-- `campus_resolve_code_v1` resolves in this order: exact campus code, then alias, then `''` to the primary campus. It never guesses. Unknown codes return unresolved.
-- `campus_legacy_code_audit_v1` scans every public table that has both `tenant_id` and `campus_code` and reports unmapped values. Verified on real PostgreSQL with other modules' migrations loaded (21 such tables with M25, 14 with M24; none on this baseline alone).
-- `resolveCampusCode` in TypeScript is a twin of the SQL, with a parity test.
-- Other modules' columns and APIs were not changed. Adopting `private.campus_scope_allows` in their RLS, and adding `campus_id` columns, is for the central integration phase.
-
-## 6. Bugs found by my own tests and fixed
-
-1. **SQL null logic let non-members through.** `not (a or null)` is null, so `trust_school_propose_v1`, `trust_school_unlink_v1` and `trust_grant_revoke_v1` allowed users who were not trust members. Found by the trust tests. Fixed with `coalesce(...)`.
-2. **Close vs scope/placement race.** A campus could be closed while a scope or placement was being written. Fixed with the shared lock. The real-PostgreSQL tests below prove the fix and fail without it.
-3. A repeated domain-event key dropped an event after draft → active → suspended → active. Now uses `gen_random_uuid()`.
-4. `campus_quality_alerts_v1` had unnamed UNION columns.
-5. The trust report listed draft campuses and distorted capacity. Now only active and suspended campuses count.
-6. `vice_principal` inherited `campus:manage`. Fixed in `PRINCIPAL_FINAL`.
-7. Process notes: shell quoting corrupted two SQL appends (rewritten from files). I once left a placeholder test and a wrong `OVER_CAPACITY` expectation; both were corrected before this report. Unused imports in generated routes were removed.
-
-## 7. Evidence (PASS / FAIL / NOT RUN / EXTERNALLY UNVERIFIED)
+Disposable PostgreSQL 17.12 (port 54430) and PGlite; synthetic data only.
 
 | Check | Result |
 |---|---|
-| Baseline ancestry | PASS |
-| Migration version and object-name collision scan, local worktrees and all remote branches | PASS (no collisions from M28; pre-existing duplicate `…047/048/049` between M24 and M25, not mine) |
-| Migration replay, PGlite, baseline + M28 | PASS |
-| Migration replay, real PostgreSQL 17.12, baseline + M28 | PASS (37 `campus_*`/`trust_*` v1 functions, forced RLS on 11/11 tables) |
-| Replay, real PostgreSQL, with M4, M9–M16, M18 and M25 | PASS (98 files, no duplicate versions) |
-| Replay, real PostgreSQL, with M4, M9–M16, M18 and M24 | PASS (97 files). M24 and M25 cannot be loaded together; they collide with each other at `…047`. |
-| `tests/db/multicampus.test.ts` (isolation, scopes, lifecycle, maker-checker, legacy mapping, reports, alerts) | PASS 33/33 |
-| `tests/db/multicampus-trust.test.ts` (trust isolation, grants, suppression, benchmark, audit) | PASS 22/22 |
-| `tests/db/multicampus-contract.test.ts` (contract, pinned RBAC baseline hashes) | PASS 11/11 |
-| `tests/unit/multicampus-http.test.ts` (real routes → service → SQL) | PASS 12/12 |
-| `tests/db/multicampus-concurrency.pg.test.ts` on real PostgreSQL | PASS 12/12 |
-| Negative control: close-vs-scope lock removed | FAIL as expected ("the close must wait for the open scope change"), then the lock was restored and the suite passed again |
-| Existing RBAC regression (`rbac-catalog`, `roles-access`, pinned per-role grant hashes) | PASS |
+| M28 PGlite suites: `multicampus` 33, `multicampus-trust` 22, `multicampus-contract` 11, `multicampus-http` 14, `multicampus-remediation` 27 | PASS 107/107 |
+| Real-PostgreSQL concurrency (`MC_PG_URL`): original 12 + 3 new (two trusts proposing one school; alias vs campus code; reports racing a revocation, trail = reads seen) | PASS 15/15 |
+| Negative control, remediation tests with migration 028003 removed | 20 of 27 FAIL as expected (the 7 that pass do not depend on it) |
+| Negative control, close-vs-scope lock removed (earlier run, original delivery) | FAIL as expected |
+| Negative control, alias-lock removed | FAILED in 1 of 3 runs (timing-dependent); with the lock 5 of 5 runs pass |
+| Historical attribution: immediate and future-dated transfers, invoice before first placement, never-placed student | PASS |
+| Small-campus subtraction, overlapping grants, time-period (5 dates after transfers), repeated queries, 30 randomised distributions | PASS |
+| Trust-read audit: success, withheld, denied (expired, revoked, suspended), non-member, other school, immutability | PASS |
+| Existing RBAC regression (pinned per-role grant hashes), migrations guard, api-v1 guard | PASS |
+| Migration replay, real PostgreSQL: baseline + M28 (70 files); + M4, M9–M16, M18, **M25** (99); + M4, M9–M16, M18, **M24** (98) | PASS ×3; no duplicate versions; forced RLS on 11/11 M28 tables; 39 M28 functions |
+| M24 and M25 together | NOT POSSIBLE: both use `…047` (pre-existing, not M28) |
 | `tsc --noEmit` | PASS |
-| ESLint on everything M28 touched, `--max-warnings 0` | PASS |
-| ESLint whole repo | 13 warnings, all in files M28 did not touch (aira, site preview); present on the baseline |
-| Full vitest suite | 2143 passed, 12 skipped, **4 failed**. The 4 are CSS and website tests (`hero-studio`, `site-nonce-navigation`, `site-phone-header` ×2). The same 4 fail on a clean checkout of `dfc9a2f`. NOT caused by M28. |
-| Concurrency suite in default CI | NOT RUN by default. It only runs when `MC_PG_URL` is set. It was run here against a disposable local PostgreSQL. |
+| ESLint `--max-warnings 0` on `lib`, M28 `app/api` trees and `tests` | PASS |
+| ESLint whole repository | 13 warnings in aira/site files M28 did not touch (present on the baseline) |
+| Full vitest suite (default environment) | 2172 passed, 15 skipped (the real-PostgreSQL suite, by design), **4 failed** (section 5) |
+| M16, M12, M13, M15 database tests with M28 | NOT RUN. Only schema replay was done; other modules' own suites were not executed against M28. |
+| Load and performance | NOT RUN |
+| Hosted Supabase | NOT USED / EXTERNALLY UNVERIFIED |
 
-Counts: 78 PGlite tests + 12 real-PostgreSQL tests are new for M28.
+## 5. The four full-suite failures (investigated)
 
-## 8. Cross-module compatibility
+All four also fail on an untouched checkout of `dfc9a2f`. Causes, with evidence:
 
-No existing table, column or API was changed. `membership_scopes` gained one nullable column. Existing school-wide behaviour is unchanged unless a school turns `strict_scope` on or adds campus rows.
+- `site-nonce-navigation` (1) and `site-phone-header` (2): **line endings.** Git on this machine checks out CRLF (`core.autocrlf=true`); the tests match CSS with `\n`. On a baseline checkout with `core.autocrlf=false` (LF) all three pass (`tests/site-nonce-navigation`, `tests/site-phone-header` 2 of 2).
+- `hero-studio` (1): **`python3` is the Microsoft Store stub on this machine**; the test runs `python3 scripts/site/hero-studio-css.py`. With a real Python 3.11 placed first on PATH as `python3` (outside the repo) all 8 hero-studio tests pass.
 
-## 9. Known limits (not defects, but you should know)
+So none is a product defect and none is caused by M28; they are failures of this Windows environment. They are still failures in the default environment and are reported as such.
 
-- Attendance and fee figures are attributed to the student's **current** placement, not the placement at the time of the event.
-- A school with a single principal can't approve its own requests (four-eyes). It needs a second school-wide principal. An alert flags schools in this state.
-- The last-owner protection in `trust_request_decide_v1` is defence in depth, not a primary control.
-- Benchmark differencing is mitigated (minimum 5 peers, trust opt-in, no peer values), not eliminated for adversarial repeated queries by a trust that also owns the peer data.
-- No frontend was built.
-- Other modules' RLS does not yet use the campus helpers. That is the central integration phase.
+## 6. Security model (summary)
 
-## 10. Not verified / external
+Forced RLS on every M28 table with explicit revokes; only `campuses` and `student_campus_placements` have read policies narrowed by scope; everything else is server-only. All RPCs are `security definer`, empty `search_path`, `service_role` only. Trust routes use `trustRoute`; trust time is always server time (the route cannot choose the as-of date). Grants: school-issued, at most 365 days, revocable, die with the link, the trust member or the school's suspension.
 
-- Hosted Supabase behaviour (no hosted access was used or available). EXTERNALLY UNVERIFIED.
-- Real notifications or any outside integration: none exist in M28, nothing is mocked as real.
-- Load and performance at large school counts: NOT RUN.
+## 7. Remaining limitations
 
-## 11. Next steps for approval (none were taken)
+- **No campus enforcement outside M28** (H1, 37 other modules). Not claimed.
+- Differencing across **time** is limited, not eliminated: a member who stores snapshots can still see how the folded group as a whole changes. Mitigated by server-chosen time, the group floor and the overlap rule; no noise is added.
+- Collusion between trust members is limited to what the overlap rule catches (grants of one trust for one school).
+- Payments have no separate table in this baseline: collected and outstanding amounts follow the invoice's campus, not the payment date. M11 owns payments.
+- A backdated transfer re-attributes the days since its effective date (intended: it is a correction), and is audited.
+- A school with a single school-wide principal still cannot approve its own requests.
+- Invoice campus uses `created_at` as the transaction date because the baseline has no separate issue date.
+- L4 and L5 deferred (section 2).
+- No frontend; no production migration; M2 and `feat/authz-v2` were not in the replay set.
 
-Open a PR, run the migrations on a staging Supabase, and schedule the central integration phase for the `campus_code` modules. Each needs your approval.
+## 8. Handover
+
+Push to the same branch only. No merge, PR, deployment or production change. **Next step: independent review** of this remediation (the earlier "independent" audit shared its author).

@@ -175,3 +175,34 @@ describe("trust routes", () => {
     expect((await json(await hqTrusts.POST(mk("/x", "POST", body)))).status).toBe(409);
   });
 });
+
+describe("remediation routes: the school's access log and benchmark opt-in", () => {
+  it("shows the school its own trust-access trail, to school-wide principals only, with no figures in it", async () => {
+    const log = () => import("@/app/api/v1/multicampus/trust/access-log/route");
+    as(U.pA);
+    const g = await json(await trustGrants.POST(mk("/x", "POST", { trust_membership_id: mAnalyst, level: "campus_summary", campus_ids: [C.main], expires_at: new Date(Date.now() + 86400000 * 30).toISOString() })));
+    expect(g.status).toBe(201);
+    as(U.tAnalyst);
+    expect((await json(await trustReport.GET(mk("/x"), param({ trustId: X })))).status).toBe(200);
+    as(null); expect((await json(await (await log()).GET(mk("/x")))).status).toBe(401);
+    for (const u of [U.teacher, U.parent, U.office]) { as(u); expect((await json(await (await log()).GET(mk("/x")))).status, u).toBe(403); }
+    as(U.pA);
+    const r = await (await log()).GET(mk("/api/v1/multicampus/trust/access-log"));
+    const rows = await r.json() as { action: string; accessed_by_user_id: string; campus_scope: unknown; level: string; trust_name: string }[];
+    expect(r.status).toBe(200);
+    const read = rows.find((x) => x.action === "trust.school_data_read" && x.accessed_by_user_id === U.tAnalyst)!;
+    expect(read).toMatchObject({ level: "campus_summary", campus_scope: [C.main], trust_name: "HTTP Trust" });
+    expect(JSON.stringify(rows)).not.toMatch(/billed|collected|attendance|Synthetic|students/);
+    as(U.pB); expect((await json(await (await log()).GET(mk("/x")))).body).toEqual([]);   // another school sees none of it
+  });
+  it("lets only a school-wide principal opt in to peer benchmarking, and validates the body", async () => {
+    const route = await import("@/app/api/v1/multicampus/trust/benchmark/route");
+    as(U.office); expect((await json(await route.POST(mk("/x", "POST", { enabled: true })))).status).toBe(403);
+    as(U.pA);
+    expect((await json(await route.POST(mk("/x", "POST", { enabled: "yes" })))).status).toBe(400);
+    expect((await json(await route.POST(mk("/x", "POST", { enabled: true, tenant_id: T.B })))).status).toBe(400);
+    expect((await json(await route.POST(mk("/x", "POST", { enabled: true })))).status).toBe(200);
+    expect((await db.query<{ benchmark_opt_in: boolean }>(`select benchmark_opt_in from public.tenant_campus_settings where tenant_id = '${T.A}'`)).rows[0]!.benchmark_opt_in).toBe(true);
+    expect((await db.query(`select 1 from public.tenant_campus_settings where tenant_id = '${T.B}'`)).rows).toHaveLength(0);
+  });
+});

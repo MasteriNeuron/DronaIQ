@@ -3,7 +3,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { createDb } from "./harness";
 import { pgliteRpc } from "./rpcAdapter";
 import { C, seedMulticampus, T, U } from "./multicampus-fixture";
-import { MULTICAMPUS_CONTRACT_VERSION, CAMPUS_EVENTS, resolveCampusCode, type CampusRef } from "@/lib/modules/multicampus/contract";
+import { MULTICAMPUS_CONTRACT_VERSION, MULTICAMPUS_EVENT_CONTRACT_VERSION, CAMPUS_EVENTS, resolveCampusCode, type CampusRef } from "@/lib/modules/multicampus/contract";
 import { campusFilter, canAtCampus, canReadCampus, canWriteCampus, getCampusAccess, assertCampusRead, assertCampusWrite } from "@/lib/modules/multicampus/access";
 import { createHash } from "node:crypto";
 import { can, canAs, PERMISSIONS, RBAC_MATRIX, ROLES, type Role } from "@/lib/auth/rbac";
@@ -18,8 +18,9 @@ const acc = (mode: "school_wide" | "scoped" | "unresolved" | "none" | "self_only
   ({ mode, campus_ids: ids, suspended_ids: suspended, designations });
 
 describe("versioned contract", () => {
-  it("is 1.0.0 and the plugin manifest declares exactly the events the SQL emits", () => {
-    expect(MULTICAMPUS_CONTRACT_VERSION).toBe("1.0.0");
+  it("is 1.1.0 (events stay at 1.0.0) and the plugin manifest declares exactly the events the SQL emits", () => {
+    expect(MULTICAMPUS_CONTRACT_VERSION).toBe("1.1.0");
+    expect(MULTICAMPUS_EVENT_CONTRACT_VERSION).toBe("1.0.0");
     const plugin = CORE_PLUGINS.find((p) => p.key === "core.multicampus")!;
     expect([...plugin.emitsEvents].sort()).toEqual([...CAMPUS_EVENTS].sort());
   });
@@ -28,7 +29,7 @@ describe("versioned contract", () => {
     await rpc.rpc("campus_create_v1", { p_tenant: T.A, p_actor: U.pA, p_code: "evt", p_name: "Event Campus", p_attrs: {}, p_make_primary: false, p_now: "2026-06-15T10:00:00Z" });
     const rows = (await db.query<{ event_type: string; payload: { contract: string } }>("select event_type, payload from public.domain_events where event_type like 'campus.%'")).rows;
     expect(rows.length).toBeGreaterThan(0);
-    for (const r of rows) { expect(CAMPUS_EVENTS as readonly string[]).toContain(r.event_type); expect(r.payload.contract).toBe(MULTICAMPUS_CONTRACT_VERSION); }
+    for (const r of rows) { expect(CAMPUS_EVENTS as readonly string[]).toContain(r.event_type); expect(r.payload.contract).toBe(MULTICAMPUS_EVENT_CONTRACT_VERSION); }
   });
 });
 
