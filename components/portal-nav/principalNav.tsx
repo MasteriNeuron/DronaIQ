@@ -21,6 +21,7 @@ export const PRINCIPAL_NAV: readonly PortalNavGroup[] = [
       { label: "Campus Operations", href: "/portal/principal/operations", icon: <Activity className="h-4 w-4" /> },
       { label: "Transport", href: "/portal/principal/transport", icon: <Bus className="h-4 w-4" /> },
       { label: "Communications", href: "/portal/principal/comms", icon: <Megaphone className="h-4 w-4" /> },
+      { label: "Message centre", href: "/portal/principal/comms/platform", icon: <Megaphone className="h-4 w-4" /> },
       { label: "AI Workspace", href: "/portal/principal/ai", icon: <Sparkles className="h-4 w-4" /> },
     ],
   },

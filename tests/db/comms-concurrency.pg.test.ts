@@ -120,6 +120,22 @@ describe.skipIf(!pgEnabled)("Module 18 concurrency (real PostgreSQL, separate co
     expect(await admin.R("comms_contact_verify_v1", { p_tenant_id: TA, p_actor_id: U.p1, p_contact_id: c.id, p_code_hash: "a".repeat(64), p_now: new Date().toISOString() })).toMatchObject({ verified: false });
   });
 
+  it("campaigns: eight connections creating and cancelling campaigns queue each message once, and a cancelled campaign never releases", async () => {
+    await admin.template("cmp.notice", "in_app", "service", "Hi {{name}}", ["name"], { subject: "Notice" });
+    const mk = (w: ReturnType<typeof commsKit>, i: number) => w.R("comms_campaign_create_v1", { p_tenant_id: TA, p_actor_id: U.staff, p_name: `C${i}`, p_template_key: "cmp.notice", p_category: "service", p_channels: ["in_app"], p_locale: "en", p_variables: { name: "P" },
+      p_audience_type: "all_guardians", p_audience_filter: {}, p_send_at: "2027-01-10T06:30:00Z", p_now: DAY });
+    const made = await settle(workers.map((w, i) => mk(w, i)));
+    expect(ok(made), info(made)).toBe(N);
+    const ids = made.map((m) => (m as PromiseFulfilledResult<{ id: string }>).value.id);
+    expect((await adminX.q(`select count(*)::int n from public.comms_outbox where source_type = 'campaign'`))[0]!.n).toBe(N * 2); // two guardians in school A, eight campaigns
+    const cancels = await settle(workers.map((w) => w.R("comms_campaign_cancel_v1", { p_tenant_id: TA, p_actor_id: U.p1, p_id: ids[0] })));
+    expect(ok(cancels), info(cancels)).toBe(N);
+    expect((await adminX.q(`select count(*)::int n from public.comms_outbox where dedupe_key like $1 and status = 'cancelled'`, [`campaign:${ids[0]}:%`]))[0]!.n).toBe(2);
+    const claimed = await admin.claim(500, "2027-01-11T00:00:00Z");
+    expect(claimed.length).toBeGreaterThan(0); // the other seven campaigns are released once their time has come
+    expect((await adminX.q(`select count(*)::int n from public.comms_outbox where dedupe_key like $1 and status = 'claimed'`, [`campaign:${ids[0]}:%`]))[0]!.n).toBe(0);
+  });
+
   it("parallel template versions of one key get distinct consecutive numbers, and the audit chain is intact after all the races", async () => {
     const rs = await settle(workers.map((w) => w.R("comms_tpl_version_create_v1", { p_tenant_id: TA, p_actor_id: U.p1, p_key: "race.t", p_channel: "email", p_locale: "en", p_category: "service", p_subject: "S", p_body: "B", p_variable_keys: [] })));
     expect(ok(rs), info(rs)).toBe(N);

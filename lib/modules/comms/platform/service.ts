@@ -25,6 +25,12 @@ export const emergencySchema = z.object({
   audience_type: z.enum(["all_school", "class_section", "transport_route", "custom_students"]), audience_filter: z.record(z.string(), z.unknown()).default({}),
   channels: z.array(channel).min(1).max(5),
 }).strict();
+export const campaignSchema = z.object({
+  name: z.string().trim().min(1).max(120), template_key: z.string().regex(/^[a-z][a-z0-9_.]{1,63}$/), category: z.enum(["transactional", "service", "promotional"]),
+  channels: z.array(channel).min(1).max(5), locale: locale.default("en"), variables: z.record(z.string(), z.union([z.string().max(1000), z.number()])).default({}),
+  audience_type: z.enum(["all_guardians", "class_guardians", "all_staff", "staff_role"]), audience_filter: z.record(z.string(), z.string().max(60)).default({}),
+  send_at: z.string().datetime({ offset: true }).nullish(),
+}).strict();
 export const contactSchema = z.object({ owner_kind: kind, owner_id: uuid, channel: z.enum(["email", "sms", "whatsapp"]), value: z.string().min(5).max(254) }).strict();
 export const preferenceSchema = z.object({ owner_kind: kind, owner_id: uuid, channel, category: z.enum(["all", "transactional", "service", "promotional"]), opted_in: z.boolean() }).strict();
 export const quietHoursSchema = z.object({ owner_kind: kind, owner_id: uuid, starts_at: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/), ends_at: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/) }).strict();
@@ -81,6 +87,16 @@ export function createCommsPlatform(db: Rpc, deps: { now?: () => Date; code?: ()
     decideEmergency: (c: Ctx, id: string, approve: boolean, note?: string) => call(db, "comms_emergency_decide_v1", A(c, { p_id: uuid.parse(id), p_approve: approve, p_note: note ?? null })),
     releaseEmergency: (c: Ctx, id: string) => call(db, "comms_emergency_release_v1", A(c, { p_id: uuid.parse(id), p_now: now() })),
     cancelEmergency: (c: Ctx, id: string) => call(db, "comms_emergency_cancel_v1", A(c, { p_id: uuid.parse(id) })),
+
+    /** Scheduled or bulk: the audience is resolved here, on the server, from the school's own records, never from a list the browser sends. */
+    createCampaign(c: Ctx, raw: unknown) {
+      const i = campaignSchema.parse(raw);
+      return call<{ id: string; recipients: number; messages: number; send_at: string }>(db, "comms_campaign_create_v1", A(c, { p_name: i.name, p_template_key: i.template_key, p_category: i.category, p_channels: i.channels, p_locale: i.locale,
+        p_variables: i.variables, p_audience_type: i.audience_type, p_audience_filter: i.audience_filter, p_send_at: i.send_at ?? now(), p_now: now() }));
+    },
+    cancelCampaign: (c: Ctx, id: string) => call(db, "comms_campaign_cancel_v1", A(c, { p_id: uuid.parse(id) })),
+    listCampaigns: (c: Ctx) => call<Array<Record<string, unknown>>>(db, "comms_campaigns_list_v1", A(c)),
+    templateCatalog: (c: Ctx) => call<{ versions: Array<Record<string, unknown>>; defaults: Array<Record<string, unknown>> }>(db, "comms_templates_catalog_v1", A(c)),
 
     acknowledge: (c: Ctx, id: string, k: "read" | "acknowledged" = "acknowledged") => call(db, "comms_outbox_ack_v1", { p_tenant_id: c.tenantId, p_actor_id: c.userId, p_id: uuid.parse(id), p_kind: k }),
     requeue: (c: Ctx, id: string) => call(db, "comms_outbox_requeue_v1", A(c, { p_id: uuid.parse(id) })),
