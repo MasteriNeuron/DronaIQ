@@ -1,4 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import type { PGlite } from "@electric-sql/pglite";
 import { createDb } from "./harness";
 import { pgliteRpc } from "./rpcAdapter";
@@ -381,7 +383,10 @@ describe("vault: certificates in the vault", () => {
   });
 });
 
-describe("vault: Module 4 and Module 28 integration when present", () => {
+// This block stands in for Module 4 and Module 28 with fakes of their exact signatures. When the real Module 28 migrations are present (the combined
+// integration branch) creating a fake `campuses` table would collide, and the real functions are tested for real in tests/db/m17-m25-m18-m28-combined.test.ts.
+const REAL_M28 = readdirSync(join(process.cwd(), "supabase", "migrations")).some((f) => f.startsWith("20261219028001_"));
+describe.skipIf(REAL_M28)("vault: Module 4 and Module 28 integration when present", () => {
   let db2: PGlite; let rpc2: Rpc; const D2 = "00000000-0000-4000-8000-0000000000c1";
   const c2 = <T = Record<string, unknown>>(fn: string, a: Record<string, unknown>) => call<T>(rpc2, fn, a);
   let studentDoc = "";

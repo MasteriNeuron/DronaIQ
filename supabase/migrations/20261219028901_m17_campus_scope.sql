@@ -136,12 +136,18 @@ begin
 end $$;
 create trigger fixed_assets_campus_guard before insert on public.fixed_assets for each row execute function private.m17_guard_asset_campus();
 
-do $$ declare f text; begin
-  foreach f in array array['m17_guard_location_campus', 'm17_guard_txn_campus', 'm17_guard_transfer_campus', 'm17_guard_indent_campus', 'm17_guard_po_campus', 'm17_guard_asset_campus'] loop
-    execute format('revoke all on function private.%I() from public, anon, authenticated', f);
-    execute format('grant execute on function private.%I() to service_role', f);
-  end loop;
-end $$;
+revoke all on function private.m17_guard_location_campus() from public, anon, authenticated;
+grant execute on function private.m17_guard_location_campus() to service_role;
+revoke all on function private.m17_guard_txn_campus() from public, anon, authenticated;
+grant execute on function private.m17_guard_txn_campus() to service_role;
+revoke all on function private.m17_guard_transfer_campus() from public, anon, authenticated;
+grant execute on function private.m17_guard_transfer_campus() to service_role;
+revoke all on function private.m17_guard_indent_campus() from public, anon, authenticated;
+grant execute on function private.m17_guard_indent_campus() to service_role;
+revoke all on function private.m17_guard_po_campus() from public, anon, authenticated;
+grant execute on function private.m17_guard_po_campus() to service_role;
+revoke all on function private.m17_guard_asset_campus() from public, anon, authenticated;
+grant execute on function private.m17_guard_asset_campus() to service_role;
 
 -- ---------------------------------------------------------------------------
 -- Assigning a campus (a school manager decision, audited)

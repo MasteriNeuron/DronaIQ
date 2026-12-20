@@ -78,7 +78,7 @@ export const RBAC_MATRIX: Readonly<Record<Role, readonly Permission[]>> = {
   principal: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify"],
   admin_staff: [...ALL_MANAGEMENT, ...CONSOLE_ADMIN_STAFF, "student_intake:verify"],
   trustee: [...CONSOLE_VIEW, "academics:read", "sis:read", "staff:read", "attendance:read", "calendar:read", "announcements:read", "timetable:read", "exams:read", "promotion:read", "notifications:read", "mis:read", "campus_ops:self_service", "chatbot:ask", "ai:orchestrate", "ops:read"],
-  accountant: [...CONSOLE_ACCOUNTANT, "academics:read", "sis:read", "calendar:read", "announcements:read", "payments:gateway_manage", "payments:refund_request", "notifications:read", "mis:read", ...FINANCE_DAILY,
+  accountant: [...CONSOLE_ACCOUNTANT, "academics:read", "sis:read", "calendar:read", "announcements:read", "payments:gateway_manage", "payments:refund_request", "notifications:read", "mis:read", "certificates:clear_fees", "certificates:request", "documents:read", "documents:write", ...FINANCE_DAILY,
     "campus_ops:read", "campus_ops:write", "campus_ops:self_service", "hr:staff", "campus_life:read", "campus_life:record", "chatbot:ask", "ai:orchestrate", "ai:mis_query",
     "desk:submit", "lost_found:report", "classroom:read", "push:subscribe"],
   teacher: [

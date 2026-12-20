@@ -1,7 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-// @ts-expect-error -- `pg` ships no types in this repo and the driver is only used by this opt-in real-PostgreSQL suite
 import pg from "pg";
 import { BOOTSTRAP, migrationFiles } from "./harness";
 import { JSON_ARGS } from "./rpcAdapter";
@@ -20,7 +19,7 @@ const TA = "00000000-0000-4000-8000-0000000000a1";
 const U = { p1: "10000000-0000-4000-8000-0000000000a1", p2: "10000000-0000-4000-8000-0000000000a2", acct: "10000000-0000-4000-8000-0000000000f1", desk: "10000000-0000-4000-8000-0000000000f2" };
 
 describe.skipIf(!URL_)("Module 17 on real PostgreSQL", () => {
-  let admin: pg.Client, pool: pg.Pool, dbName = "";
+  let admin: InstanceType<typeof pg.Client>, pool: InstanceType<typeof pg.Pool>, dbName = "";
   let intel: ReturnType<typeof createFinanceIntelligenceService>, fin: ReturnType<typeof createFinanceService>;
   const rpc: Rpc = {
     async rpc(fn, args = {}) {

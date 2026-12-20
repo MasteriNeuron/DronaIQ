@@ -44,7 +44,7 @@ describe("migration source guard", () => {
       "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist",
       "campus_credentials", "credential_scans", "alumni_profiles", "feedback_tickets", "feedback_ticket_events", "lost_found_items", "lost_found_claims", "classroom_links", "push_subscriptions",
       "inventory_locations", "inventory_stock_levels", "inventory_transfers", "inventory_adjustment_requests", "procurement_settings", "quotation_evaluations", "procurement_quotation_exceptions", "procurement_document_links", "asset_capitalizations",
-      "membership_scopes", "student_intake_links", "student_intake_submissions", "school_support_tickets", "school_support_messages",
+      "membership_scopes", "campuses", "campus_code_aliases", "tenant_campus_settings", "student_campus_placements", "campus_change_requests", "multicampus_audit_events", "trusts", "trust_memberships", "trust_schools", "trust_access_grants", "trust_change_requests", "student_intake_links", "student_intake_submissions", "school_support_tickets", "school_support_messages",
       "certificate_type_configs", "certificate_template_versions", "certificate_serial_policies", "certificate_requests", "certificate_request_history",
       "certificate_no_dues_clearances", "certificate_serial_ledger", "certificate_approvals", "certificate_vault_artifacts", "certificate_download_logs",
       "certificate_signature_records", "certificate_issued_snapshots", "certificate_verification_tokens", "certificate_cancellations",
@@ -60,8 +60,8 @@ describe("migration source guard", () => {
   });
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
-    const scoped = tables.filter((t) => !["tenants", "comms_system_templates", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(222);
+    const scoped = tables.filter((t) => !["tenants", "trusts", "trust_memberships", "trust_change_requests", "multicampus_audit_events", "comms_system_templates", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
+    expect(scoped.length).toBe(248);
     for (const t of scoped) {
       // the tenant reference is in the table, or added by a later migration (school_support_messages, migration 060)
       const laterFk = new RegExp(`alter\\s+table\\s+public\\.${t.name}\\s+add\\s+constraint\\s+\\w+\\s+foreign\\s+key\\s*\\(\\s*tenant_id\\s*\\)\\s+references\\s+public\\.tenants\\s*\\(\\s*id\\s*\\)`, "i");
