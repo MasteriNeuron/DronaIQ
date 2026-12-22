@@ -3,6 +3,7 @@ import { extractAndHashClientIp } from "@/lib/modules/campus-ops/shared";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { json, readJson } from "@/lib/api/errors";
 import { createLibraryService } from "@/lib/modules/library/service";
+import { deskCtx, deskFor, queryOf } from "@/lib/modules/library/desk-http";
 
 export const GET = tenantRoute("campus_life:read", "core.campus_life", async ({ req, ctx }) => {
   const url = new URL(req.url);
@@ -21,12 +22,8 @@ export const GET = tenantRoute("campus_life:read", "core.campus_life", async ({ 
     });
   }
 
-  const items = await svc.listLoans(actor, {
-    status: url.searchParams.get("status") ?? undefined,
-    overdue_only: url.searchParams.get("overdue") === "true",
-  });
-  return json({ items });
-  
+  // Role-aware read model (office: their campuses; teacher: their own; student and parent: their own and their children's), with search and paging.
+  return json(await deskFor(req).loans(deskCtx(ctx), queryOf(req)));
 });
 
 export const POST = tenantRoute("campus_life:manage", "core.campus_life", async ({ req, ctx }) => {
