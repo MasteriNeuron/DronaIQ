@@ -1170,3 +1170,35 @@ begin
 end $$;
 revoke all on function public.library_book_detail_v1(uuid, uuid, uuid) from public, anon, authenticated;
 grant execute on function public.library_book_detail_v1(uuid, uuid, uuid) to service_role;
+
+-- Digital access follows the campus rule too (Module 28). Same function as before with one added check, so its grants stay as they were.
+create or replace function public.library_digital_access_v1(p_tenant_id uuid, p_actor_id uuid, p_book_id uuid) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v_role text; v_book public.library_books%rowtype; v_type text; v_borrower uuid; v_l public.library_digital_licenses%rowtype; v_used integer; v_today timestamptz := date_trunc('day', now() at time zone 'utc') at time zone 'utc'; v_seen boolean := false;
+begin
+  v_role := private.library_require_actor(p_tenant_id, p_actor_id, null);
+  if not private.library_adapter_up(p_tenant_id, 'storage') then raise exception 'private storage adapter is unavailable' using errcode = 'P0503'; end if;
+  select * into v_book from public.library_books where tenant_id = p_tenant_id and id = p_book_id and category = 'digital';
+  if not found or v_book.digital_storage_key is null then raise exception 'digital resource not found' using errcode = 'P0404'; end if;
+  -- the caller reads as themselves: a student as the student, a teacher as staff. Parents and office roles have no digital borrower identity.
+  if v_role = 'student' then
+    select id into v_borrower from public.students where tenant_id = p_tenant_id and user_id = p_actor_id and status::text = 'active' limit 1; v_type := 'student';
+  elsif v_role = 'teacher' then
+    select id into v_borrower from public.staff_profiles where tenant_id = p_tenant_id and user_id = p_actor_id limit 1; v_type := 'staff';
+  end if;
+  if v_borrower is null then raise exception 'caller is not an eligible digital borrower' using errcode = '42501'; end if;
+  -- Module 28: a resource catalogued at a campus is for that campus's readers (school-level resources are for everyone)
+  perform private.library_borrower_campus_check(p_tenant_id, v_book.campus_id, case when v_type = 'student' then v_borrower end, case when v_type = 'staff' then v_borrower end);
+  -- lock candidate licences in id order; per-user daily limit is evaluated while holding the licence lock so concurrent opens cannot both pass
+  for v_l in select * from public.library_digital_licenses where tenant_id = p_tenant_id and book_id = p_book_id and active and starts_on <= current_date and (ends_on is null or ends_on >= current_date)
+               and v_type = any(allowed_borrower_types) order by id for update loop
+    v_seen := true;
+    select count(*) into v_used from public.library_digital_access_logs where tenant_id = p_tenant_id and license_id = v_l.id and user_id = p_actor_id and accessed_at >= v_today;
+    if v_used < v_l.max_accesses_per_user_day then
+      insert into public.library_digital_access_logs (tenant_id, license_id, book_id, user_id, borrower_type, borrower_id) values (p_tenant_id, v_l.id, p_book_id, p_actor_id, v_type, v_borrower);
+      return jsonb_build_object('book_id', p_book_id, 'license_id', v_l.id, 'storage_key', v_book.digital_storage_key, 'storage_adapter', case when private.library_adapter_up(p_tenant_id, 'storage') then 'available' else 'unavailable' end);
+    end if;
+  end loop;
+  if v_seen then raise exception 'daily access limit reached' using errcode = 'P0409'; end if;
+  raise exception 'no valid licence for this resource' using errcode = 'P0409';
+end $$;
