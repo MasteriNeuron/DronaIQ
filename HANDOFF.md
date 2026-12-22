@@ -4,7 +4,13 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 22 Dec 2026 (Module 20 Teacher Portal completed)._
+_Last updated: 22 Dec 2026 (Module 21 Reception and Visitor Management completed)._
+
+## Branch `feat/m21-reception-visitors-claude`: Module 21 Reception and Visitor Management (22 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
+- Built on the M20 frontend branch (`687a0552`). Migration `20261222000100_reception_visitors_m21.sql` extends `gate_visitors` and `student_gate_passes` and adds `reception_blocklist`, `reception_pickup_handovers`, `reception_visit_documents`, 29 `reception_*_v1` functions and guard triggers. API `/api/v1/reception/*`; screens `/portal/reception/*`; printable badge `/portal/print/visitor-pass/[id]`. The old `/api/v1/gate/*` visitor and pass writes now call the same service.
+- Pickup is released only to a server-verified guardian or authorization, with a server-side OTP and a handover record; a database trigger blocks any other route. Out-of-scope campus or school objects answer 404.
+- Tests: PGlite 49, real PG17 concurrency and migration replay 7, UI 54, service 6, security 378, tsc, ESLint, migration check, `next build` PASS; full suite has the 6 baseline failures only. Browser click-through NOT RUN. Real M4 verdict path NOT RUN. Report: `docs/MODULE_21_FINAL_REPORT.md`.
+- Open: no SMS/WhatsApp/phone push (in-app only); merge must reconcile `tests/security/migrations-guard.test.ts` (270 scoped tables here); I changed the demo seed passes and the ops-intelligence fixture because the new pickup and one-open-visit-per-phone rules reject their old rows.
 
 ## Branches `feat/m20-teacher-portal-claude` (backend) and `feat/m20-teacher-portal-frontend-claude` (screens): Module 20 Teacher Portal (22 Dec 2026, pushed, NO PR, NOT merged, migrations NOT applied anywhere real)
 - Built on the Module 19 branch. Migration `20261222000090_teacher_portal_m20.sql`: one teacher rule (class, subject, campus), teacher reads, `lesson_plans` workflow. Homework creation and marks entry now check the subject, and marks entry checks the campus; `GET /api/v1/students/[id]` for teachers now also checks the campus (403 instead of 404).

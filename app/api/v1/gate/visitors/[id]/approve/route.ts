@@ -1,5 +1,4 @@
 import { tenantRoute } from "@/lib/api/v1";
-import { extractAndHashClientIp } from "@/lib/modules/campus-ops/shared";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { json, readJson } from "@/lib/api/errors";
 import { createGateService } from "@/lib/modules/gate/service";
@@ -11,8 +10,7 @@ export const POST = tenantRoute<{ id: string }>("campus_ops:read", "core.campus_
   const updated = await svc.approveVisitor(
     { tenantId: ctx.tenantId, userId: ctx.userId, role: ctx.role },
     id,
-    body,
-    extractAndHashClientIp(req),
+    body,
   );
   return json(updated);
   

@@ -96,13 +96,16 @@ beforeAll(async () => {
   await q(`insert into public.asset_custody_logs (tenant_id, asset_id, to_location, to_staff_id, transferred_by, created_at) values ($1,$2,'Room 4',$3,$4,'2026-11-20T06:00:00Z')`, [TA, a1, staff[0], U.principal]);
 
   // ---- gate: a visitor left signed in since Saturday, one signed in this morning, an approved pickup waiting 4h, five late exits on school days, one on a Sunday
-  const visitor = (n: string, at: string) => q(`insert into public.gate_visitors (tenant_id, pass_no, visitor_name, phone, visitor_type, id_proof_type, purpose, status, checked_in_at, logged_by, updated_at) values ($1,$2,$3,'9876543210','guest','other','meeting','checked_in',$4,$5,$6)`, [TA, `V-${n}`, `Visitor Secretname${n}`, at, U.principal, FRESH]);
+  const visitor = (n: string, at: string) => q(`insert into public.gate_visitors (tenant_id, pass_no, visitor_name, phone, visitor_type, id_proof_type, purpose, status, checked_in_at, logged_by, updated_at) values ($1,$2,$3,'987654321'||right($2, 1),'guest','other','meeting','checked_in',$4,$5,$6)`, [TA, `V-${n}`, `Visitor Secretname${n}`, at, U.principal, FRESH]);
   await visitor("1", "2026-12-05T04:30:00Z"); await visitor("2", "2026-12-07T05:30:00Z");
+  // Module 21 refuses a pass without a verified person; these are historic rows for the analytics, so the guard is off only while they are loaded.
+  await q(`alter table public.student_gate_passes disable trigger student_gate_passes_reception_guard`);
   const pass = (n: string, student: string, status: string, approvedAt: string | null, exitedAt: string | null) => q(`insert into public.student_gate_passes (tenant_id, pass_no, student_id, pickup_person_name, pickup_person_phone, relationship, reason, verification_method, status, approved_by, approved_at, exited_at, created_by, updated_at) values ($1,$2,$3,'Pickup Secretperson','9123456780','uncle','family','parent_phone_confirmed',$4,$5,$6,$7,$8,$9)`,
     [TA, `P-${n}`, student, status, approvedAt ? U.principal : null, approvedAt, exitedAt, U.principal, FRESH]);
   await pass("w", stud[0]!, "approved", "2026-12-07T02:00:00Z", null);
   for (const [i, d] of ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"].entries()) await pass(`l${i}`, stud[i]!, "exited", `${d}T10:00:00Z`, `${d}T11:40:00Z`);
   await pass("sun", stud[5]!, "exited", "2026-12-06T10:00:00Z", "2026-12-06T11:40:00Z");
+  await q(`alter table public.student_gate_passes enable trigger student_gate_passes_reception_guard`);
 
   // ---- welfare: six different Class 1 students this week against one last week; three Class 2 students (too few to report)
   const visit = (s: string, at: string, comp = "SECRETFEVER") => q(`insert into public.infirmary_visits (tenant_id, academic_session_id, student_id, visited_at, chief_complaint, outcome, recorded_by, created_at) values ($1,$2,$3,$4,$5,'returned_to_class',$6,$7)`, [TA, ids.session, s, at, comp, U.principal, FRESH]);

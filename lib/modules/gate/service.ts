@@ -1,25 +1,15 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
-import { writeCampusAuditLog, type CampusOpsActor } from "@/lib/modules/campus-ops/shared";
+import { createReceptionService } from "@/lib/modules/reception/service";
+import type { CampusOpsActor } from "@/lib/modules/campus-ops/shared";
+import { detectOverstayVisitors, type ActiveVisitorRecord } from "./engine";
 import {
-  detectOverstayVisitors,
-  formatStudentPassNo,
-  formatVisitorPassNo,
-  hashPickupOtp,
-  transitionVisitorStatus,
-  validateEarlyPickupExit,
-  verifyPickupOtp,
-  type ActiveVisitorRecord,
-} from "./engine";
-import {
-  approveStudentPassSchema,
   approveVisitorSchema,
   createStudentPassSchema,
   createVisitorSchema,
   denyVisitorSchema,
   exitStudentPassSchema,
-  type VisitorStatus,
 } from "./schemas";
 
 const GATE_ADMIN_ROLES = new Set(["super_admin", "principal", "admin_staff"]);
@@ -27,6 +17,7 @@ const STUDENT_PASS_SAFE_COLS =
   "id, tenant_id, pass_no, student_id, guardian_id, pickup_person_name, pickup_person_phone, relationship, reason, verification_method, status, approved_by, approved_at, exited_at, gate_officer_id, created_by, created_at, updated_at";
 
 export function createGateService(db: SupabaseClient) {
+  const reception = createReceptionService(db as never);
   async function resolveStaffIdForUser(tenantId: string, userId: string): Promise<string | null> {
     const { data } = await db
       .from("staff_profiles")
@@ -35,23 +26,6 @@ export function createGateService(db: SupabaseClient) {
       .eq("user_id", userId)
       .maybeSingle();
     return (data?.id as string | undefined) ?? null;
-  }
-
-  async function nextDailyPassNo(
-    table: "gate_visitors" | "student_gate_passes",
-    tenantId: string,
-    formatter: (ymd: string, seq: number) => string,
-  ): Promise<string> {
-    const ymd = new Date().toISOString().slice(0, 10);
-    const prefix = formatter(ymd, 1).replace(/001$/, "");
-    const { count, error } = await db
-      .from(table)
-      .select("id", { count: "exact", head: true })
-      .eq("tenant_id", tenantId)
-      .like("pass_no", `${prefix}%`);
-
-    if (error) throw new ApiError(500, "server_error");
-    return formatter(ymd, (count ?? 0) + 1);
   }
 
   return {
@@ -118,208 +92,6 @@ export function createGateService(db: SupabaseClient) {
       };
     },
 
-    async createVisitor(actor: CampusOpsActor, input: unknown, ipHash?: string) {
-      const parsed = createVisitorSchema.parse(input);
-      const passNo = await nextDailyPassNo("gate_visitors", actor.tenantId, formatVisitorPassNo);
-
-      const { data, error } = await db
-        .from("gate_visitors")
-        .insert({
-          tenant_id: actor.tenantId,
-          pass_no: passNo,
-          visitor_name: parsed.visitor_name,
-          phone: parsed.phone,
-          visitor_type: parsed.visitor_type,
-          id_proof_type: parsed.id_proof_type,
-          id_proof_last4: parsed.id_proof_last4 ?? null,
-          purpose: parsed.purpose,
-          host_staff_id: parsed.host_staff_id ?? null,
-          vehicle_no: parsed.vehicle_no ?? null,
-          badge_no: parsed.badge_no ?? null,
-          photo_storage_key: parsed.photo_storage_key ?? null,
-          status: "pending_host_approval",
-          logged_by: actor.userId,
-        })
-        .select("*")
-        .single();
-
-      if (error) {
-        if (error.code === "23503") throw new ApiError(422, "invalid_reference", "Invalid host_staff_id");
-        if (error.code === "23505") throw new ApiError(409, "conflict");
-        throw new ApiError(500, "server_error");
-      }
-
-      await writeCampusAuditLog(db, {
-        tenantId: actor.tenantId,
-        actorUserId: actor.userId,
-        actorRole: actor.role,
-        action: "gate.visitor.logged",
-        resourceType: "gate_visitors",
-        resourceId: data.id as string,
-        ipHash,
-        metadata: { pass_no: passNo, visitor_type: parsed.visitor_type },
-      });
-
-      return data;
-    },
-
-    async approveVisitor(actor: CampusOpsActor, visitorId: string, input: unknown, ipHash?: string) {
-      const parsed = approveVisitorSchema.parse(input ?? {});
-
-      const { data: current, error: fetchErr } = await db
-        .from("gate_visitors")
-        .select("*")
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", visitorId)
-        .maybeSingle();
-
-      if (fetchErr) throw new ApiError(500, "server_error");
-      if (!current) throw new ApiError(404, "not_found");
-
-      if (!GATE_ADMIN_ROLES.has(actor.role)) {
-        const staffId = await resolveStaffIdForUser(actor.tenantId, actor.userId);
-        if (!staffId || current.host_staff_id !== staffId) {
-          throw new ApiError(403, "forbidden", "Only gate staff or the assigned host may approve this visitor");
-        }
-      }
-
-      const transition = transitionVisitorStatus(current.status as VisitorStatus, "approve");
-      if (!transition.ok) {
-        throw new ApiError(409, "invalid_transition", transition.reason);
-      }
-
-      const nowIso = new Date().toISOString();
-      const { data, error } = await db
-        .from("gate_visitors")
-        .update({
-          status: transition.nextStatus,
-          approved_by: actor.userId,
-          checked_in_at: nowIso,
-          badge_no: parsed.badge_no !== undefined ? parsed.badge_no : current.badge_no,
-          updated_at: nowIso,
-        })
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", visitorId)
-        .select("*")
-        .single();
-
-      if (error) throw new ApiError(500, "server_error");
-
-      await writeCampusAuditLog(db, {
-        tenantId: actor.tenantId,
-        actorUserId: actor.userId,
-        actorRole: actor.role,
-        action: "gate.visitor.approved",
-        resourceType: "gate_visitors",
-        resourceId: visitorId,
-        ipHash,
-      });
-
-      return data;
-    },
-
-    async denyVisitor(actor: CampusOpsActor, visitorId: string, input: unknown, ipHash?: string) {
-      const parsed = denyVisitorSchema.parse(input);
-
-      const { data: current, error: fetchErr } = await db
-        .from("gate_visitors")
-        .select("*")
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", visitorId)
-        .maybeSingle();
-
-      if (fetchErr) throw new ApiError(500, "server_error");
-      if (!current) throw new ApiError(404, "not_found");
-
-      if (!GATE_ADMIN_ROLES.has(actor.role)) {
-        const staffId = await resolveStaffIdForUser(actor.tenantId, actor.userId);
-        if (!staffId || current.host_staff_id !== staffId) {
-          throw new ApiError(403, "forbidden");
-        }
-      }
-
-      const transition = transitionVisitorStatus(current.status as VisitorStatus, "deny");
-      if (!transition.ok) {
-        throw new ApiError(409, "invalid_transition", transition.reason);
-      }
-
-      const nowIso = new Date().toISOString();
-      const { data, error } = await db
-        .from("gate_visitors")
-        .update({
-          status: transition.nextStatus,
-          approved_by: actor.userId,
-          denial_reason: parsed.denial_reason,
-          updated_at: nowIso,
-        })
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", visitorId)
-        .select("*")
-        .single();
-
-      if (error) throw new ApiError(500, "server_error");
-
-      await writeCampusAuditLog(db, {
-        tenantId: actor.tenantId,
-        actorUserId: actor.userId,
-        actorRole: actor.role,
-        action: "gate.visitor.denied",
-        resourceType: "gate_visitors",
-        resourceId: visitorId,
-        ipHash,
-        metadata: { denial_reason: parsed.denial_reason },
-      });
-
-      return data;
-    },
-
-    async checkoutVisitor(actor: CampusOpsActor, visitorId: string, ipHash?: string) {
-      const { data: current, error: fetchErr } = await db
-        .from("gate_visitors")
-        .select("*")
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", visitorId)
-        .maybeSingle();
-
-      if (fetchErr) throw new ApiError(500, "server_error");
-      if (!current) throw new ApiError(404, "not_found");
-
-      const transition = transitionVisitorStatus(current.status as VisitorStatus, "checkout");
-      if (!transition.ok) {
-        throw new ApiError(409, "invalid_transition", transition.reason);
-      }
-
-      const nowIso = new Date().toISOString();
-      const { data, error } = await db
-        .from("gate_visitors")
-        .update({
-          status: transition.nextStatus,
-          checked_out_at: nowIso,
-          updated_at: nowIso,
-        })
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", visitorId)
-        .select("*")
-        .single();
-
-      if (error) throw new ApiError(500, "server_error");
-
-      await writeCampusAuditLog(db, {
-        tenantId: actor.tenantId,
-        actorUserId: actor.userId,
-        actorRole: actor.role,
-        action: "gate.visitor.checked_out",
-        resourceType: "gate_visitors",
-        resourceId: visitorId,
-        ipHash,
-      });
-
-      return data;
-    },
-
-    // -----------------------------------------------------------------------
-    // Student Gate Passes (Child-Safe Early Pickup)
-    // -----------------------------------------------------------------------
     async listStudentPasses(
       actor: CampusOpsActor,
       filters: { student_id?: string; status?: string } = {},
@@ -397,186 +169,37 @@ export function createGateService(db: SupabaseClient) {
       return data ?? [];
     },
 
-    async createStudentPass(actor: CampusOpsActor, input: unknown, ipHash?: string) {
-      const parsed = createStudentPassSchema.parse(input);
-      const passNo = await nextDailyPassNo(
-        "student_gate_passes",
-        actor.tenantId,
-        formatStudentPassNo,
-      );
-
-      // If guardian_id is provided, confirm guardian belongs to this student and is authorized for pickup
-      if (parsed.guardian_id) {
-        const { data: link } = await db
-          .from("student_guardians")
-          .select("can_pickup")
-          .eq("tenant_id", actor.tenantId)
-          .eq("student_id", parsed.student_id)
-          .eq("guardian_id", parsed.guardian_id)
-          .maybeSingle();
-
-        if (!link) {
-          throw new ApiError(422, "invalid_reference", "Guardian is not linked to this student");
-        }
-        if (!link.can_pickup) {
-          throw new ApiError(403, "pickup_not_authorized", "This guardian does not have pickup authorization");
-        }
-      }
-
-      const otpHash = parsed.otp ? hashPickupOtp(parsed.otp) : null;
-
-      const { data, error } = await db
-        .from("student_gate_passes")
-        .insert({
-          tenant_id: actor.tenantId,
-          pass_no: passNo,
-          student_id: parsed.student_id,
-          guardian_id: parsed.guardian_id ?? null,
-          pickup_person_name: parsed.pickup_person_name,
-          pickup_person_phone: parsed.pickup_person_phone,
-          relationship: parsed.relationship,
-          reason: parsed.reason,
-          verification_method: parsed.verification_method,
-          otp_hash: otpHash,
-          status: "pending_approval",
-          created_by: actor.userId,
-        })
-        .select(STUDENT_PASS_SAFE_COLS)
-        .single();
-
-      if (error) {
-        if (error.code === "23503") throw new ApiError(422, "invalid_reference", "Invalid student or guardian reference");
-        if (error.code === "23505") throw new ApiError(409, "conflict");
-        throw new ApiError(500, "server_error");
-      }
-
-      await writeCampusAuditLog(db, {
-        tenantId: actor.tenantId,
-        actorUserId: actor.userId,
-        actorRole: actor.role,
-        action: "gate.student_pass.created",
-        resourceType: "student_gate_passes",
-        resourceId: data.id as string,
-        ipHash,
-        metadata: { pass_no: passNo, student_id: parsed.student_id, verification_method: parsed.verification_method },
+    // Visitor and early-pickup writes go through the reception functions (campus scope, restrictions, verified guardians, handover record).
+    async createVisitor(actor: CampusOpsActor, input: unknown) {
+      const v = createVisitorSchema.parse(input);
+      const out = await reception.visits.create(actor, {
+        visit_kind: "walk_in", visitor_type: v.visitor_type, visitor_name: v.visitor_name, phone: v.phone, purpose: v.purpose, host_staff_id: v.host_staff_id ?? undefined,
+        id_proof_type: v.id_proof_type, id_proof_last4: v.id_proof_last4 ?? undefined, vehicle_no: v.vehicle_no ?? undefined,
       });
-
-      return data;
+      return out;
     },
-
-    async approveStudentPass(actor: CampusOpsActor, passId: string, input: unknown, ipHash?: string) {
-      const parsed = approveStudentPassSchema.parse(input ?? {});
-
-      const { data: current, error: fetchErr } = await db
-        .from("student_gate_passes")
-        .select("*")
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", passId)
-        .maybeSingle();
-
-      if (fetchErr) throw new ApiError(500, "server_error");
-      if (!current) throw new ApiError(404, "not_found");
-      if (current.status !== "pending_approval") {
-        throw new ApiError(409, "invalid_transition", `Pass is '${current.status}', expected 'pending_approval'`);
-      }
-
-      const method = parsed.verification_method ?? (current.verification_method as string);
-      if (current.otp_hash && method === "otp_verified") {
-        if (!parsed.otp || !verifyPickupOtp(parsed.otp, current.otp_hash as string)) {
-          throw new ApiError(422, "invalid_otp", "Pickup OTP verification failed");
-        }
-      }
-
-      const nowIso = new Date().toISOString();
-      const { data, error } = await db
-        .from("student_gate_passes")
-        .update({
-          status: "approved",
-          verification_method: method,
-          approved_by: actor.userId,
-          approved_at: nowIso,
-          updated_at: nowIso,
-        })
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", passId)
-        .select(STUDENT_PASS_SAFE_COLS)
-        .single();
-
-      if (error) throw new ApiError(500, "server_error");
-
-      await writeCampusAuditLog(db, {
-        tenantId: actor.tenantId,
-        actorUserId: actor.userId,
-        actorRole: actor.role,
-        action: "gate.student_pass.approved",
-        resourceType: "student_gate_passes",
-        resourceId: passId,
-        ipHash,
-        metadata: { student_id: current.student_id, verification_method: method },
-      });
-
-      return data;
+    async approveVisitor(actor: CampusOpsActor, visitorId: string, input: unknown) {
+      const v = approveVisitorSchema.parse(input ?? {});
+      return (await reception.visits.decide(actor, visitorId, { decision: "approve", badge_no: v.badge_no ?? undefined })).visit;
     },
-
-    async exitStudentPass(actor: CampusOpsActor, passId: string, input: unknown, ipHash?: string) {
-      const parsed = exitStudentPassSchema.parse(input ?? {});
-
-      const { data: current, error: fetchErr } = await db
-        .from("student_gate_passes")
-        .select("*")
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", passId)
-        .maybeSingle();
-
-      if (fetchErr) throw new ApiError(500, "server_error");
-      if (!current) throw new ApiError(404, "not_found");
-
-      const method = parsed.verification_method ?? (current.verification_method as string);
-      const guard = validateEarlyPickupExit({
-        status: current.status as string,
-        verification_method: method,
-        approved_by: current.approved_by as string | null,
-        approved_at: current.approved_at as string | null,
-      });
-
-      if (!guard.ok) {
-        throw new ApiError(409, "early_pickup_blocked", guard.reason);
-      }
-
-      if (current.otp_hash && method === "otp_verified" && parsed.otp) {
-        if (!verifyPickupOtp(parsed.otp, current.otp_hash as string)) {
-          throw new ApiError(422, "invalid_otp", "Pickup OTP does not match");
-        }
-      }
-
-      const nowIso = new Date().toISOString();
-      const { data, error } = await db
-        .from("student_gate_passes")
-        .update({
-          status: "exited",
-          exited_at: nowIso,
-          gate_officer_id: actor.userId,
-          updated_at: nowIso,
-        })
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", passId)
-        .select(STUDENT_PASS_SAFE_COLS)
-        .single();
-
-      if (error) throw new ApiError(500, "server_error");
-
-      await writeCampusAuditLog(db, {
-        tenantId: actor.tenantId,
-        actorUserId: actor.userId,
-        actorRole: actor.role,
-        action: "gate.student_pass.exited",
-        resourceType: "student_gate_passes",
-        resourceId: passId,
-        ipHash,
-        metadata: { student_id: current.student_id, exited_at: nowIso },
-      });
-
-      return data;
+    async denyVisitor(actor: CampusOpsActor, visitorId: string, input: unknown) {
+      const v = denyVisitorSchema.parse(input);
+      return (await reception.visits.decide(actor, visitorId, { decision: "deny", note: v.denial_reason })).visit;
+    },
+    async checkoutVisitor(actor: CampusOpsActor, visitorId: string) {
+      return (await reception.visits.checkOut(actor, visitorId)).visit;
+    },
+    async createStudentPass(actor: CampusOpsActor, input: unknown) {
+      const v = createStudentPassSchema.parse(input);
+      if (!v.guardian_id) throw new ApiError(422, "invalid_value", "Choose the guardian from the student's family list");
+      return (await reception.pickups.request(actor, { student_id: v.student_id, guardian_id: v.guardian_id, reason: v.reason, verification_method: v.verification_method })).pass;
+    },
+    async approveStudentPass(actor: CampusOpsActor, passId: string) {
+      return (await reception.pickups.decide(actor, passId, { decision: "approve" })).pass;
+    },
+    async exitStudentPass(actor: CampusOpsActor, passId: string, input: unknown) {
+      const v = exitStudentPassSchema.parse(input ?? {});
+      return (await reception.pickups.handover(actor, passId, { otp: v.otp, id_checked: v.verification_method === "guardian_in_person" })).pass;
     },
   };
 }

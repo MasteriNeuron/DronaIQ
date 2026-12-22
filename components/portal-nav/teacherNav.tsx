@@ -1,4 +1,4 @@
-import { BookOpen, CalendarCheck2, CalendarDays, ClipboardList, FileText, GraduationCap, LayoutDashboard, Megaphone, MessageSquare, NotebookPen, Users } from "lucide-react";
+import { BookOpen, DoorOpen, CalendarCheck2, CalendarDays, ClipboardList, FileText, GraduationCap, LayoutDashboard, Megaphone, MessageSquare, NotebookPen, Users } from "lucide-react";
 import type { PortalNavGroup } from "@/components/portal/PortalShell";
 
 /** The teacher workspace navigation, shared by the dashboard and the section pages. */
@@ -8,6 +8,7 @@ export const TEACHER_NAV: readonly PortalNavGroup[] = [
     { label: "My Timetable", href: "/portal/teacher/timetable", icon: <CalendarDays className="h-4 w-4" /> },
     { label: "Attendance", href: "/portal/teacher/attendance", icon: <CalendarCheck2 className="h-4 w-4" /> },
     { label: "My Classes & Students", href: "/portal/teacher/classes", icon: <Users className="h-4 w-4" /> },
+    { label: "My Visitors", href: "/portal/reception/my-visitors", icon: <DoorOpen className="h-4 w-4" /> },
   ] },
   { group: "Classroom & Parents", items: [
     { label: "Homework", href: "/portal/teacher/homework", icon: <ClipboardList className="h-4 w-4" /> },
