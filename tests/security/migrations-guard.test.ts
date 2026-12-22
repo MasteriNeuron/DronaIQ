@@ -41,7 +41,7 @@ describe("migration source guard", () => {
       "student_transport_assignments", "transport_boarding_events", "transport_documents", "transport_notices", "transport_partners", "transport_routes", "transport_staff", "transport_stops", "transport_telemetry_daily", "transport_trips", "transport_vehicles", "upi_mandates", "wallet_ledger",
       "webhook_events", "whatsapp_accounts", "whatsapp_templates",
       "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist",
-      "fam_settings", "fam_adapters", "fam_link_events", "fam_relationship_evidence", "fam_access_grants", "fam_custody_orders", "fam_custody_restrictions", "fam_households", "fam_household_members", "fam_student_relations", "fam_emergency_contacts", "fam_pickup_authorizations", "fam_cases", "fam_case_events", "fam_access_log", "fam_consent_notices", "fam_consent_requests", "fam_consents", "fam_consent_state", "fam_comm_prefs", "fam_dispatches", "fam_duplicate_candidates", "fam_merge_requests", "campus_credentials", "credential_scans", "alumni_profiles", "feedback_tickets", "feedback_ticket_events", "lost_found_items", "lost_found_claims", "classroom_links", "push_subscriptions",
+      "fam_contact_changes", "fam_contact_change_events", "fam_contact_outbox", "fam_settings", "fam_adapters", "fam_link_events", "fam_relationship_evidence", "fam_access_grants", "fam_custody_orders", "fam_custody_restrictions", "fam_households", "fam_household_members", "fam_student_relations", "fam_emergency_contacts", "fam_pickup_authorizations", "fam_cases", "fam_case_events", "fam_access_log", "fam_consent_notices", "fam_consent_requests", "fam_consents", "fam_consent_state", "fam_comm_prefs", "fam_dispatches", "fam_duplicate_candidates", "fam_merge_requests", "campus_credentials", "credential_scans", "alumni_profiles", "feedback_tickets", "feedback_ticket_events", "lost_found_items", "lost_found_claims", "classroom_links", "push_subscriptions",
     ];
     expect(tables.map((t) => t.name).sort()).toEqual([...expected].sort());
   });
@@ -53,7 +53,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(213);
+    expect(scoped.length).toBe(216);
     for (const t of scoped) {
       expect(t.body, t.name).toMatch(/tenant_id\s+uuid\s+not\s+null\s+references\s+public\.tenants\s*\(id\)/i);
       const leadingIndex = new RegExp(`create\\s+(?:unique\\s+)?index\\s+\\w+\\s+on\\s+public\\.${t.name}\\s*\\(\\s*tenant_id\\b`, "i");

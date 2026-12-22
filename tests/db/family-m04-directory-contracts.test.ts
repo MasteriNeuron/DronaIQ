@@ -101,7 +101,7 @@ describe("3. guardian profile update", () => {
     expect(await svc.updateGuardian(admin, g3, { full_name: "Synthetic Meera Iyer-Rao" })).toMatchObject({ status: "unchanged" });
     expect(await q(`select 1 from public.dpdp_audit_logs where action = 'family.guardian.updated' and resource_id = '${g3}'`)).toHaveLength(1);
   });
-  it("phone and email can change for a guardian with no login, but a phone already used by another guardian is a conflict", async () => {
+  it("phone and email can change directly only for a guardian with no login, but a phone already used by another guardian is a conflict", async () => {
     expect(await svc.updateGuardian(admin, g2, { email: "Ravi@Example.test" })).toMatchObject({ status: "applied" });
     expect((await q<{ email: string }>(`select email from public.guardians where id = '${g2}'`))[0]!.email).toBe("ravi@example.test");
     const taken = (await q<{ phone: string }>(`select phone from public.guardians where id = '${g1}'`))[0]!.phone;
@@ -112,10 +112,10 @@ describe("3. guardian profile update", () => {
     for (const bad of [{ phone: "12345" }, { email: "not-an-email" }, { full_name: "x" }, {}, { user_id: U.p2 }, { status: "merged" }] as unknown[]) expect(await code(() => svc.updateGuardian(admin, g1, bad)), JSON.stringify(bad)).toBe(422);
     expect(await rc(R("update_fam_guardian", { p_tenant_id: TA, p_actor_user_id: U.admin, p_guardian_id: g1, p_patch: { user_id: U.p2 }, p_expected_updated_at: null }))).toBe("22023");
   });
-  it("contact details of a guardian who has a login change only with a principal; the name can be changed by front office", async () => {
-    expect(await code(() => svc.updateGuardian(admin, gBound, { email: "bound@example.test" }))).toBe(403);
+  it("contact details of a guardian who has a login cannot be edited directly by anyone; the name can be changed by front office", async () => {
+    expect(await code(() => svc.updateGuardian(admin, gBound, { email: "bound@example.test" }))).toBe(409);
     expect(await svc.updateGuardian(admin, gBound, { occupation: "Teacher" })).toMatchObject({ status: "applied" });
-    expect(await svc.updateGuardian(principal, gBound, { email: "bound@example.test" })).toMatchObject({ status: "applied", changed: ["email"] });
+    expect(await code(() => svc.updateGuardian(principal, gBound, { email: "bound@example.test" }))).toBe(409);   // even a principal must use the maker-checker request
   });
   it("a protective hold freezes contact details, not the name", async () => {
     const link = (await q<{ id: string }>(`select id from public.student_guardians where guardian_id = '${g1}' and student_id = '${S1}'`))[0]!.id;

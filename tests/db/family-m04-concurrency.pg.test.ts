@@ -35,7 +35,7 @@ describe.runIf(pgEnabled)("Module 4 on real PostgreSQL", () => {
 
   it("applies every migration on a real server", async () => {
     const r = await xs[0]!.q<{ n: number }>(`select count(*)::int n from pg_tables where schemaname = 'public' and tablename like 'fam\\_%'`);
-    expect(r[0]!.n).toBe(23);
+    expect(r[0]!.n).toBe(26);
   });
 
   it("eight simultaneous requests for the same link create one pending link", async () => {
@@ -118,5 +118,61 @@ describe.runIf(pgEnabled)("Module 4 on real PostgreSQL", () => {
     const res = await settle([1, 2, 3, 4].map((i) => xs[i]!.R("update_fam_guardian", A(U.admin, { p_guardian_id: g, p_patch: JSON.stringify({ occupation: `Job ${i}` }), p_expected_updated_at: at }))));
     expect(res.filter((r) => r.ok)).toHaveLength(1);
     expect(res.filter((r) => !r.ok).map((r) => (r as { code: string }).code)).toEqual(["P0409", "P0409", "P0409"]);
+  });
+
+  describe("contact change maker-checker", () => {
+    const stampOf = async (g: string) => (await xs[0]!.q<{ t: string }>(`select to_char(updated_at at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') t from public.guardians where id = $1`, [g]))[0]!.t;
+    const mkReq = (x: Exec, by: string, g: string, value: string, at: string) => x.R("request_fam_contact_change", A(by, { p_guardian_id: g, p_field: "phone", p_new_value: value, p_reason: "Guardian asked at the front desk", p_expected_updated_at: at }));
+    let gl: string;
+    it("six principals requesting the same contact at once: one request is open", async () => {
+      gl = await a.guardian("Synthetic Race Login", { user: U.p5 });
+      const at = await stampOf(gl);
+      const res = await settle([0, 1, 2, 3, 4, 5].map((i) => mkReq(xs[i]!, U.principal, gl, "+919876500" + (100 + i), at)));
+      expect(res.filter((r) => r.ok)).toHaveLength(1);
+      expect(res.filter((r) => !r.ok).map((r) => (r as { code: string }).code)).toEqual(["P0409", "P0409", "P0409", "P0409", "P0409"]);
+    });
+    it("the requester racing a second principal: only the second principal's decision stands, and a self-approval is never recorded", async () => {
+      const open = (await xs[0]!.q<{ id: string }>(`select id from public.fam_contact_changes where guardian_id = $1 and status = 'pending_approval'`, [gl]))[0]!.id;
+      const at = await stampOf(gl);
+      const res = await settle([
+        xs[1]!.R("decide_fam_contact_change", A(U.principal, { p_change_id: open, p_decision: "approve", p_note: "Approving my own request", p_expected_updated_at: at })),
+        xs[2]!.R("decide_fam_contact_change", A(U.principal2, { p_change_id: open, p_decision: "approve", p_note: "Checked the request", p_expected_updated_at: at })),
+        xs[3]!.R("decide_fam_contact_change", A(U.principal2, { p_change_id: open, p_decision: "reject", p_note: "Rejecting at the same time", p_expected_updated_at: at })),
+      ]);
+      expect(res.filter((r) => r.ok)).toHaveLength(1);
+      expect((res[0] as { code?: string }).code).toBe("42501");
+      const row = (await xs[0]!.q<{ status: string; decided_by: string }>(`select status, decided_by from public.fam_contact_changes where id = $1`, [open]))[0]!;
+      expect(["awaiting_verification", "rejected"]).toContain(row.status); expect(row.decided_by).toBe(U.principal2);
+      expect((await xs[0]!.q(`select 1 from public.fam_contact_change_events where change_id = $1 and kind in ('approved','rejected')`, [open])).length).toBe(1);
+      if (row.status === "rejected") await xs[0]!.R("cancel_fam_contact_change", A(U.principal, { p_change_id: open, p_reason: "already closed" })).catch(() => undefined);
+    });
+    it("five correct verifications at once: the contact is switched exactly once and one 'activated' event exists", async () => {
+      const g = await a.guardian("Synthetic Race Verify", { user: U.p6 });
+      const value = "+919876500777"; const r = await mkReq(xs[0]!, U.principal, g, value, await stampOf(g)) as { change_id: string };
+      await xs[1]!.R("decide_fam_contact_change", A(U.principal2, { p_change_id: r.change_id, p_decision: "approve", p_note: "Checked the request", p_expected_updated_at: await stampOf(g) }));
+      const codeV = (await xs[0]!.q<{ c: string }>(`select payload->>'code' c from public.fam_contact_outbox where change_id = $1 and purpose = 'new_contact_code'`, [r.change_id]))[0]!.c;
+      const res = await settle([1, 2, 3, 4, 5].map((i) => xs[i]!.R("verify_fam_contact_change", A(U.p6, { p_change_id: r.change_id, p_code: codeV }))));
+      expect(res.filter((r2) => r2.ok)).toHaveLength(1);
+      expect(res.filter((r2) => !r2.ok).every((r2) => (r2 as { code: string }).code === "P0409")).toBe(true);
+      expect((await xs[0]!.q<{ phone: string }>(`select phone from public.guardians where id = $1`, [g]))[0]!.phone).toBe(value);
+      expect((await xs[0]!.q(`select 1 from public.fam_contact_change_events where change_id = $1 and kind = 'activated'`, [r.change_id])).length).toBe(1);
+    });
+    it("two guardians whose approved changes want the same phone: one activates, the other is a conflict, and the number stays unique", async () => {
+      const gA = await a.guardian("Synthetic Same Number A", { user: U.p7 }), gB = await a.guardian("Synthetic Same Number B", { user: U.p8 });
+      const value = "+919876500888"; const ids: string[] = [];
+      for (const g of [gA, gB]) {
+        const r = await mkReq(xs[0]!, U.principal, g, value, await stampOf(g)) as { change_id: string };
+        await xs[1]!.R("decide_fam_contact_change", A(U.principal2, { p_change_id: r.change_id, p_decision: "approve", p_note: "Checked the request", p_expected_updated_at: await stampOf(g) }));
+        ids.push(r.change_id);
+      }
+      const codes = await Promise.all(ids.map(async (id) => (await xs[0]!.q<{ c: string }>(`select payload->>'code' c from public.fam_contact_outbox where change_id = $1 and purpose = 'new_contact_code'`, [id]))[0]!.c));
+      const res = await settle([xs[2]!.R("verify_fam_contact_change", A(U.p7, { p_change_id: ids[0], p_code: codes[0] })), xs[3]!.R("verify_fam_contact_change", A(U.p8, { p_change_id: ids[1], p_code: codes[1] }))]);
+      expect(res.filter((r) => r.ok)).toHaveLength(1);
+      expect((await xs[0]!.q<{ n: number }>(`select count(*)::int n from public.guardians where tenant_id = $1 and phone = $2`, [TA, value]))[0]!.n).toBe(1);
+    });
+    it("the event history cannot be changed even by the service role, on a real server", async () => {
+      await expect(conns[1]!.query(`delete from public.fam_contact_change_events`)).rejects.toThrow();
+      await expect(conns[1]!.query(`update public.fam_contact_change_events set kind = 'rejected'`)).rejects.toThrow();
+    });
   });
 });

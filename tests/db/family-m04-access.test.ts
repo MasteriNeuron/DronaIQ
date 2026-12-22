@@ -193,7 +193,7 @@ describe("RLS and privileges", () => {
   });
   it("every fam table forces row level security and has a tenant column", async () => {
     const t = await q<{ relname: string; relforcerowsecurity: boolean }>(`select c.relname, c.relforcerowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and c.relname like 'fam\\_%'`);
-    expect(t.length).toBe(23);
+    expect(t.length).toBe(26);
     expect(t.filter((r) => !r.relforcerowsecurity)).toEqual([]);
   });
   it("write functions are not executable by authenticated users", async () => {
