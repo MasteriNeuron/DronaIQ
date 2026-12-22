@@ -5,7 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export const GET = tenantRoute<{ id: string }>("campus_life:read", "core.campus_life", async ({ ctx, params }) => {
   const service = createActivitiesService(createAdminClient());
-  return json(await service.getEvent(ctx.tenantId, params.id, ctx.role));
+  return json(await service.getEvent(ctx.tenantId, params.id, ctx.userId));
 });
 
 export const PATCH = tenantRoute<{ id: string }>("campus_life:record", "core.campus_life", async ({ req, ctx, params }) => {

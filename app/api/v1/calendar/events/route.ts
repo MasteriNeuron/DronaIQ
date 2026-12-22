@@ -12,6 +12,7 @@ export const GET = tenantRoute("calendar:read", "core.calendar", async ({ req, c
       from: url.searchParams.get("from") ?? undefined,
       to: url.searchParams.get("to") ?? undefined,
       viewer_role: ctx.role,
+      viewer_id: ctx.userId,
     });
     return json({ items: events });
 });

@@ -25,7 +25,7 @@ describe("migration source guard", () => {
       "financial_years", "accounting_periods", "chart_of_accounts", "accounting_rule_versions", "journal_entries", "journal_entry_lines", "bank_accounts",
       "bank_statement_imports", "bank_statement_lines", "reconciliation_matches",
       "budgets", "budget_lines", "budget_revisions", "budget_commitments", "vendors", "purchase_indents", "purchase_indent_lines", "vendor_quotations", "purchase_orders", "purchase_order_lines",
-            "chatbot_messages", "chatbot_sessions", "event_activity_history", "event_approvals", "event_certificate_issuances", "event_guardian_consents", "event_participations", "house_memberships", "house_points_ledger", "infirmary_visits", "job_applications", "job_openings", "leave_policies", "library_books", "library_loans", "library_reservations", "payroll_runs", "payroll_slips", "school_clubs", "school_events", "school_houses", "school_knowledge_chunks", "school_knowledge_docs", "staff_leave_balances", "staff_leave_requests", "staff_salary_structures", "student_discipline_records", "student_health_profiles", "student_scholarships",
+            "chatbot_messages", "chatbot_sessions", "event_activity_history", "event_approvals", "event_budget_lines", "event_certificate_issuances", "event_guardian_consents", "event_guests", "event_participations", "event_reminders", "event_resources", "event_support_requests", "house_memberships", "house_points_ledger", "infirmary_visits", "job_applications", "job_openings", "leave_policies", "library_books", "library_loans", "library_reservations", "payroll_runs", "payroll_slips", "school_clubs", "school_events", "school_houses", "school_knowledge_chunks", "school_knowledge_docs", "staff_leave_balances", "staff_leave_requests", "staff_salary_structures", "student_discipline_records", "student_health_profiles", "student_scholarships",
       "goods_receipt_notes", "goods_receipt_lines", "vendor_invoices", "invoice_matching_results", "cash_flow_forecasts", "financial_scenarios", "financial_anomalies",
       "ai_provider_configs", "ai_tenant_quotas", "ai_usage_logs", "ai_agent_tasks", "ai_action_proposals", "chatbot_feedback",
       "comms_broadcasts", "comms_channel_configs", "comms_delivery_logs", "comms_guardian_consents", "comms_templates",
@@ -53,7 +53,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(194);
+    expect(scoped.length).toBe(199);
     for (const t of scoped) {
       expect(t.body, t.name).toMatch(/tenant_id\s+uuid\s+not\s+null\s+references\s+public\.tenants\s*\(id\)/i);
       const leadingIndex = new RegExp(`create\\s+(?:unique\\s+)?index\\s+\\w+\\s+on\\s+public\\.${t.name}\\s*\\(\\s*tenant_id\\b`, "i");

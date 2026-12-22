@@ -93,6 +93,8 @@ export function buildHandlers(deps: { db: Rpc; notify: Notify; captureLead: (ten
     "activities.event.guardian_consent_revoked",
     "activities.event.certificate_requested",
     "activities.event.certificate_failed",
+    "activities.event.reminder",
+    "activities.event.rescheduled",
   ];
 
   for (const eventType of activityEvents) {

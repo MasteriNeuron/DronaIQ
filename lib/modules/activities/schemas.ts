@@ -98,47 +98,67 @@ export const createClubSchema = z.object({
   is_active: z.boolean().default(true),
 });
 
+const eligibilitySchema = z.object({
+  student_ids: z.array(z.string().uuid()).max(500).optional(),
+  class_ids: z.array(z.string().uuid()).max(100).optional(),
+  section_ids: z.array(z.string().uuid()).max(500).optional(),
+  staff_ids: z.array(z.string().uuid()).max(500).optional(),
+}).strict();
+
+export const EVENT_VISIBILITIES = ["school", "eligible", "staff"] as const;
+export const REMINDER_DAYS = [0, 1, 2, 3, 5, 7, 14, 30] as const;
+
+// The fields an event is made of. Defaults are added for a new event only: a partial update must not reset a field it did not name.
+const eventShape = {
+  title: z.string().trim().min(1).max(200),
+  event_type: z.enum(EVENT_TYPES),
+  starts_on: dateYmd,
+  ends_on: dateYmd,
+  venue: z.string().trim().max(160).nullable().optional(),
+  coordinator_staff_id: z.string().uuid().nullable().optional(),
+  organizer_staff_id: z.string().uuid().nullable().optional(),
+  calendar_type: z.enum(EVENT_CALENDAR_TYPES),
+  category: z.enum(EVENT_CATEGORIES),
+  description: z.string().trim().max(5000).nullable().optional(),
+  eligibility_json: eligibilitySchema,
+  max_participants: z.number().int().positive().max(100_000).nullable().optional(),
+  waitlist_enabled: z.boolean(),
+  registration_opens_at: z.string().datetime({ offset: true }).nullable().optional(),
+  registration_closes_at: z.string().datetime({ offset: true }).nullable().optional(),
+  starts_at: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/).nullable().optional(),
+  ends_at: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/).nullable().optional(),
+  fee_amount_paise: z.number().int().min(0).max(100_000_000),
+  requires_guardian_consent: z.boolean(),
+  campus_id: z.string().uuid().nullable().optional(),
+  visibility: z.enum(EVENT_VISIBILITIES),
+  reminder_days: z.array(z.number().int().refine((d) => (REMINDER_DAYS as readonly number[]).includes(d), 'Choose 0, 1, 2, 3, 5, 7, 14 or 30 days')).max(5).optional(),
+};
+
+type EventTimes = {
+  starts_on?: string; ends_on?: string; registration_opens_at?: string | null; registration_closes_at?: string | null; starts_at?: string | null; ends_at?: string | null;
+};
+const checkEventTimes = (v: EventTimes, ctx: z.RefinementCtx) => {
+  if (v.starts_on && v.ends_on && v.ends_on < v.starts_on) ctx.addIssue({ code: "custom", message: "ends_on must be on or after starts_on", path: ["ends_on"] });
+  if (v.registration_opens_at && v.registration_closes_at && v.registration_closes_at < v.registration_opens_at) {
+    ctx.addIssue({ code: "custom", message: "registration_closes_at must be on or after registration_opens_at", path: ["registration_closes_at"] });
+  }
+  if (v.starts_at && v.ends_at && v.ends_at <= v.starts_at) ctx.addIssue({ code: "custom", message: "ends_at must be after starts_at", path: ["ends_at"] });
+};
+
 export const createEventSchema = z
   .object({
+    ...eventShape,
     academic_session_id: z.string().uuid(),
-    title: z.string().trim().min(1).max(200),
-    event_type: z.enum(EVENT_TYPES),
-    starts_on: dateYmd,
-    ends_on: dateYmd,
-    venue: z.string().trim().max(160).nullable().optional(),
     status: z.enum(EVENT_STATUSES).default("planned"),
-    coordinator_staff_id: z.string().uuid().nullable().optional(),
-    organizer_staff_id: z.string().uuid().nullable().optional(),
-    calendar_type: z.enum(EVENT_CALENDAR_TYPES).default("cultural"),
-    category: z.enum(EVENT_CATEGORIES).default("other"),
-    description: z.string().trim().max(5000).nullable().optional(),
-    eligibility_json: z.object({
-      student_ids: z.array(z.string().uuid()).max(500).optional(),
-      class_ids: z.array(z.string().uuid()).max(100).optional(),
-      section_ids: z.array(z.string().uuid()).max(500).optional(),
-      staff_ids: z.array(z.string().uuid()).max(500).optional(),
-    }).strict().default({}),
-    max_participants: z.number().int().positive().max(100_000).nullable().optional(),
-    waitlist_enabled: z.boolean().default(true),
-    registration_opens_at: z.string().datetime({ offset: true }).nullable().optional(),
-    registration_closes_at: z.string().datetime({ offset: true }).nullable().optional(),
-    starts_at: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/).nullable().optional(),
-    ends_at: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/).nullable().optional(),
-    fee_amount_paise: z.number().int().min(0).max(100_000_000).default(0),
-    requires_guardian_consent: z.boolean().default(true),
+    calendar_type: eventShape.calendar_type.default("cultural"),
+    category: eventShape.category.default("other"),
+    eligibility_json: eventShape.eligibility_json.default({}),
+    waitlist_enabled: eventShape.waitlist_enabled.default(true),
+    fee_amount_paise: eventShape.fee_amount_paise.default(0),
+    requires_guardian_consent: eventShape.requires_guardian_consent.default(true),
+    visibility: eventShape.visibility.default("school"),
   })
-  .refine((v) => v.ends_on >= v.starts_on, {
-    message: "ends_on must be on or after starts_on",
-    path: ["ends_on"],
-  })
-  .refine((v) => !v.registration_opens_at || !v.registration_closes_at || v.registration_closes_at >= v.registration_opens_at, {
-    message: "registration_closes_at must be on or after registration_opens_at",
-    path: ["registration_closes_at"],
-  })
-  .refine((v) => !v.starts_at || !v.ends_at || v.ends_at > v.starts_at, {
-    message: "ends_at must be after starts_at",
-    path: ["ends_at"],
-  });
+  .superRefine(checkEventTimes);
 
 export const recordParticipationSchema = z.object({
   student_id: z.string().uuid().nullable().optional(),
@@ -153,9 +173,10 @@ export const recordParticipationSchema = z.object({
   message: "A participant cannot be both a student and a staff member",
 });
 
-export const patchEventSchema = createEventSchema
-  .omit({ academic_session_id: true, status: true })
+export const patchEventSchema = z
+  .object({ ...eventShape, expected_version: z.number().int().positive().optional() })
   .partial()
+  .superRefine(checkEventTimes)
   .refine((value) => Object.keys(value).length > 0, "At least one event field is required");
 
 export const eventDecisionSchema = z.object({
@@ -177,4 +198,63 @@ export const eventConsentSchema = z.object({
 
 export const eventCheckInSchema = z.object({
   present: z.boolean().default(true),
+});
+
+const idemKey = z.string().trim().min(8).max(100).regex(/^[A-Za-z0-9_.:-]+$/);
+
+export const eventResourceSchema = z.object({
+  id: z.string().uuid().optional(),
+  kind: z.enum(["room", "equipment", "library", "transport", "refreshment", "staff_support", "other"]).optional(),
+  label: z.string().trim().min(2).max(160).optional(),
+  quantity: z.number().int().min(1).max(100_000).optional(),
+  facility_location_id: z.string().uuid().nullable().optional(),
+  library_book_id: z.string().uuid().nullable().optional(),
+  note: z.string().trim().max(500).nullable().optional(),
+  expected_version: z.number().int().positive().optional(),
+}).refine((v) => v.id || (v.kind && v.label), { message: "kind and label are required for a new resource" });
+
+export const eventResourceDecisionSchema = z.object({
+  decision: z.enum(["confirm", "reject", "release"]),
+  note: z.string().trim().max(500).nullable().optional(),
+}).refine((v) => v.decision !== "reject" || Boolean(v.note && v.note.length >= 3), { message: "A reason is required to reject", path: ["note"] });
+
+export const eventBudgetLineSchema = z.object({
+  id: z.string().uuid().optional(),
+  category: z.enum(["venue", "equipment", "printing", "refreshment", "prizes", "transport", "honorarium", "other"]).optional(),
+  description: z.string().trim().max(300).nullable().optional(),
+  planned_paise: z.number().int().min(0).max(10_000_000_000).optional(),
+  actual_paise: z.number().int().min(0).max(10_000_000_000).optional(),
+}).refine((v) => v.id || (v.category && v.planned_paise !== undefined), { message: "category and planned_paise are required for a new line" });
+
+export const eventBudgetDecisionSchema = z.object({
+  action: z.enum(["submit", "approve", "reject"]),
+  note: z.string().trim().max(300).nullable().optional(),
+}).refine((v) => v.action !== "reject" || Boolean(v.note && v.note.length >= 5), { message: "A reason is required to reject", path: ["note"] });
+
+export const eventSupportSchema = z.object({
+  kind: z.enum(["facilities", "medical"]),
+  idempotency_key: idemKey,
+  note: z.string().trim().max(500).nullable().optional(),
+  location_id: z.string().uuid().nullable().optional(),
+  category: z.enum(["electrical", "plumbing", "civil", "hvac", "it_av", "furniture", "cleaning", "safety", "grounds", "other"]).optional(),
+});
+
+export const eventGuestSchema = z.object({
+  idempotency_key: idemKey,
+  full_name: z.string().trim().min(2).max(160),
+  phone: z.string().trim().min(7).max(20),
+  organisation: z.string().trim().max(160).nullable().optional(),
+  purpose: z.string().trim().max(200).nullable().optional(),
+});
+
+export const eventRemindersSchema = z.object({ on: dateYmd.optional() });
+
+export const eventAuditQuerySchema = z.object({
+  event_id: z.string().uuid().optional(),
+  actor_id: z.string().uuid().optional(),
+  action: z.string().trim().max(80).optional(),
+  from: z.string().datetime({ offset: true }).optional(),
+  to: z.string().datetime({ offset: true }).optional(),
+  limit: z.coerce.number().int().min(1).max(500).optional(),
+  offset: z.coerce.number().int().min(0).max(100_000).optional(),
 });

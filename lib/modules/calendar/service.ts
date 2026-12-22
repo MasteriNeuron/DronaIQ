@@ -107,7 +107,7 @@ export function createCalendarService(db: SupabaseClient) {
 
     async listEvents(
       tenantId: string,
-      filters: { academic_year?: string; event_type?: string; from?: string; to?: string; viewer_role?: string },
+      filters: { academic_year?: string; event_type?: string; from?: string; to?: string; viewer_role?: string; viewer_id?: string },
     ) {
       let query = db
         .from("school_calendar_events")
@@ -131,19 +131,36 @@ export function createCalendarService(db: SupabaseClient) {
         if (sessionError) throw new ApiError(500, "server_error");
         const sessionNames = new Map((sessions ?? []).map((session) => [session.id as string, session.name as string]));
         if (sessionNames.size > 0) {
-          let activityQuery = db.from("school_events")
-            .select("id, academic_session_id, title, description, starts_on, ends_on, calendar_type, category")
-            .eq("tenant_id", tenantId)
-            .eq("approval_status", "approved")
-            .neq("status", "cancelled")
-            .in("academic_session_id", [...sessionNames.keys()])
-            .order("starts_on", { ascending: true })
-            .limit(500);
-          if (filters.from) activityQuery = activityQuery.gte("ends_on", filters.from);
-          if (filters.to) activityQuery = activityQuery.lte("starts_on", filters.to);
-          const { data: scheduled, error: activityError } = await activityQuery;
-          if (activityError) throw new ApiError(500, "server_error");
-          activityEvents = (scheduled ?? []).map((event) => ({
+          // A signed-in viewer sees what the events module says they may see (campus, audience, eligibility). The public token feed
+          // and internal callers see only school-wide, school-visible events.
+          let scheduled: Array<Record<string, unknown>> = [];
+          if (filters.viewer_id) {
+            const { data: visible, error: visibleError } = await db.rpc("activities_event_list_v1", {
+              p_tenant_id: tenantId,
+              p_actor_id: filters.viewer_id,
+              p: { from: filters.from ?? null, to: filters.to ?? null, limit: 500 },
+            });
+            if (visibleError) throw new ApiError(500, "server_error");
+            scheduled = ((visible ?? []) as Array<Record<string, unknown>>).filter((event) =>
+              event.approval_status === "approved" && event.status !== "cancelled" && sessionNames.has(event.academic_session_id as string));
+          } else {
+            let activityQuery = db.from("school_events")
+              .select("id, academic_session_id, title, description, starts_on, ends_on, calendar_type, category")
+              .eq("tenant_id", tenantId)
+              .eq("approval_status", "approved")
+              .neq("status", "cancelled")
+              .eq("visibility", "school")
+              .is("campus_id", null)
+              .in("academic_session_id", [...sessionNames.keys()])
+              .order("starts_on", { ascending: true })
+              .limit(500);
+            if (filters.from) activityQuery = activityQuery.gte("ends_on", filters.from);
+            if (filters.to) activityQuery = activityQuery.lte("starts_on", filters.to);
+            const { data: scheduledRows, error: activityError } = await activityQuery;
+            if (activityError) throw new ApiError(500, "server_error");
+            scheduled = (scheduledRows ?? []) as Array<Record<string, unknown>>;
+          }
+          activityEvents = scheduled.map((event) => ({
             id: `activity:${event.id}`,
             academic_year_label: sessionNames.get(event.academic_session_id as string) ?? "",
             title: event.title,

@@ -6,7 +6,7 @@ import { createActivitiesService } from "@/lib/modules/activities/service";
 export const GET = tenantRoute("campus_life:read", "core.campus_life", async ({ req, ctx }) => {
   const url = new URL(req.url);
   const svc = createActivitiesService(createAdminClient());
-  const items = await svc.listEvents(ctx.tenantId, {
+  const items = await svc.listEvents(ctx.tenantId, ctx.userId, {
     academic_session_id: url.searchParams.get("academic_session_id") ?? undefined,
     status: url.searchParams.get("status") ?? undefined,
     approval_status: url.searchParams.get("approval_status") ?? undefined,
@@ -14,7 +14,7 @@ export const GET = tenantRoute("campus_life:read", "core.campus_life", async ({ 
     category: url.searchParams.get("category") ?? undefined,
     from: url.searchParams.get("from") ?? undefined,
     to: url.searchParams.get("to") ?? undefined,
-    viewer_role: ctx.role,
+    campus_id: url.searchParams.get("campus_id") ?? undefined,
   });
   return json({ items });
 });

@@ -5,6 +5,14 @@ import type { CampusOpsActor } from "@/lib/modules/campus-ops/shared";
 import { createEventCertificateAdapterV1 } from "./certificates";
 import {
   cancelEventSchema,
+  eventAuditQuerySchema,
+  eventBudgetDecisionSchema,
+  eventBudgetLineSchema,
+  eventGuestSchema,
+  eventRemindersSchema,
+  eventResourceDecisionSchema,
+  eventResourceSchema,
+  eventSupportSchema,
   createEventSchema,
   eventCheckInSchema,
   eventConsentSchema,
@@ -25,8 +33,6 @@ type EventRow = Record<string, unknown> & {
   approval_status: string;
   status: string;
 };
-
-const EVENT_MANAGERS = new Set(["super_admin", "principal", "admin_staff", "teacher", "trustee", "accountant"]);
 
 function throwRpcError(error: { code?: string } | null): never {
   switch (error?.code) {
@@ -57,50 +63,33 @@ export function createActivitiesEventsV1(db: SupabaseClient) {
   }
 
   return {
+    /** What this person may see: the database applies campus, audience, eligibility and approval; nothing is filtered here. */
     async listEvents(
       tenantId: string,
+      viewerId: string,
       filters: {
         academic_session_id?: string;
         status?: string;
         approval_status?: string;
         calendar_type?: string;
         category?: string;
+        campus_id?: string;
         from?: string;
         to?: string;
-        viewer_role?: string;
       } = {},
     ): Promise<EventRow[]> {
-      let query = db
-        .from("school_events")
-        .select("*")
-        .eq("tenant_id", tenantId)
-        .order("starts_on", { ascending: true })
-        .limit(500);
-
-      if (filters.academic_session_id) query = query.eq("academic_session_id", filters.academic_session_id);
-      if (filters.status) query = query.eq("status", filters.status);
-      if (filters.calendar_type) query = query.eq("calendar_type", filters.calendar_type);
-      if (filters.category) query = query.eq("category", filters.category);
-      if (filters.from) query = query.gte("ends_on", filters.from);
-      if (filters.to) query = query.lte("starts_on", filters.to);
-
-      const isManager = filters.viewer_role ? EVENT_MANAGERS.has(filters.viewer_role) : true;
-      if (!isManager) {
-        query = query.eq("approval_status", "approved").neq("status", "cancelled");
-      } else if (filters.approval_status) {
-        query = query.eq("approval_status", filters.approval_status);
-      }
-
-      const { data, error } = await query;
-      if (error) throw new ApiError(500, "server_error");
-      return (data ?? []) as EventRow[];
+      return rpc<EventRow[]>("activities_event_list_v1", { p_tenant_id: tenantId, p_actor_id: viewerId, p: { ...filters, limit: 500 } });
     },
 
-    async getEvent(tenantId: string, eventId: string, viewerRole: string) {
-      const events = await this.listEvents(tenantId, { viewer_role: viewerRole });
-      const event = events.find((item) => item.id === eventId);
-      if (!event) throw new ApiError(404, "not_found");
-      return event;
+    async getEvent(tenantId: string, eventId: string, viewerId: string) {
+      return rpc<EventRow>("activities_event_get_v1", { p_tenant_id: tenantId, p_actor_id: viewerId, p_event_id: eventId });
+    },
+
+    /** Throws 404 when the person cannot see the event, 403 when they can see it but not at this level. */
+    async eventAccess(actor: CampusOpsActor, eventId: string, mode: "view" | "roster" | "manage" = "view") {
+      return rpc<{ access: "manage" | "staff" | "family"; role: string; campus_id: string | null }>("activities_event_access_v1", {
+        p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_event_id: eventId, p_mode: mode,
+      });
     },
 
     async createEvent(actor: CampusOpsActor, input: unknown) {
@@ -169,6 +158,7 @@ export function createActivitiesEventsV1(db: SupabaseClient) {
         summary: { ...summarizeEventParticipations([]), total_participants: 0 },
         pagination: { limit, offset, total: 0, has_more: false },
       });
+      const { access } = await this.eventAccess(actor, eventId, "view");
       let query = db
         .from("event_participations")
         .select("*", { count: "exact" })
@@ -177,7 +167,7 @@ export function createActivitiesEventsV1(db: SupabaseClient) {
         .order("created_at", { ascending: true })
         .range(offset, offset + limit - 1);
 
-      if (!EVENT_MANAGERS.has(actor.role)) {
+      if (access === "family") {
         if (actor.role === "student") {
           const { data, error } = await db.from("students").select("id").eq("tenant_id", actor.tenantId).eq("user_id", actor.userId);
           if (error) throw new ApiError(500, "server_error");
@@ -197,12 +187,7 @@ export function createActivitiesEventsV1(db: SupabaseClient) {
           if (!studentIds.length) return empty();
           query = query.in("student_id", studentIds);
         } else {
-          const { data: staff, error: staffError } = await db
-            .from("staff_profiles").select("id").eq("tenant_id", actor.tenantId).eq("user_id", actor.userId);
-          if (staffError) throw new ApiError(500, "server_error");
-          const staffIds = (staff ?? []).map((row) => row.id as string);
-          if (!staffIds.length) return empty();
-          query = query.in("staff_id", staffIds);
+          return empty();
         }
       }
 
@@ -289,17 +274,19 @@ export function createActivitiesEventsV1(db: SupabaseClient) {
       });
     },
 
-    async eventHistory(tenantId: string, eventId: string) {
+    async eventHistory(actor: CampusOpsActor, eventId: string) {
+      await this.eventAccess(actor, eventId, "roster");
       const { data, error } = await db.from("event_activity_history")
-        .select("*").eq("tenant_id", tenantId).eq("event_id", eventId)
+        .select("*").eq("tenant_id", actor.tenantId).eq("event_id", eventId)
         .order("created_at", { ascending: false }).limit(200);
       if (error) throw new ApiError(500, "server_error");
       return data ?? [];
     },
 
-    async eventApprovals(tenantId: string, eventId: string) {
+    async eventApprovals(actor: CampusOpsActor, eventId: string) {
+      await this.eventAccess(actor, eventId, "roster");
       const { data, error } = await db.from("event_approvals")
-        .select("*").eq("tenant_id", tenantId).eq("event_id", eventId)
+        .select("*").eq("tenant_id", actor.tenantId).eq("event_id", eventId)
         .order("created_at", { ascending: false }).limit(100);
       if (error) throw new ApiError(500, "server_error");
       return data ?? [];
@@ -310,6 +297,7 @@ export function createActivitiesEventsV1(db: SupabaseClient) {
     },
 
     async eventReport(actor: CampusOpsActor, eventId: string) {
+      await this.eventAccess(actor, eventId, "roster");
       const report = await rpc<Record<string, unknown>>("activities_event_report_v1", {
         p_tenant_id: actor.tenantId,
         p_actor_id: actor.userId,
@@ -322,6 +310,63 @@ export function createActivitiesEventsV1(db: SupabaseClient) {
       const participants = items ?? [];
       const summary = report.summary as { total_participants?: number } | undefined;
       return { ...report, participants, participants_truncated: (summary?.total_participants ?? 0) > participants.length };
+    },
+
+    // ---- resources, budget, support, guests, reminders and the audit list ----
+    async listResources(actor: CampusOpsActor, eventId: string) {
+      return rpc<{ items: unknown[] }>("activities_event_resource_list_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_event_id: eventId });
+    },
+
+    async saveResource(actor: CampusOpsActor, eventId: string, input: unknown) {
+      const parsed = eventResourceSchema.parse(input);
+      return rpc<Record<string, unknown>>("activities_event_resource_save_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_event_id: eventId, p: parsed });
+    },
+
+    async decideResource(actor: CampusOpsActor, resourceId: string, input: unknown) {
+      const parsed = eventResourceDecisionSchema.parse(input);
+      return rpc<Record<string, unknown>>("activities_event_resource_decide_v1", {
+        p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_resource_id: resourceId, p_decision: parsed.decision, p_note: parsed.note ?? null,
+      });
+    },
+
+    async getBudget(actor: CampusOpsActor, eventId: string) {
+      return rpc<Record<string, unknown>>("activities_event_budget_get_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_event_id: eventId });
+    },
+
+    async saveBudgetLine(actor: CampusOpsActor, eventId: string, input: unknown) {
+      const parsed = eventBudgetLineSchema.parse(input);
+      return rpc<Record<string, unknown>>("activities_event_budget_save_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_event_id: eventId, p: parsed });
+    },
+
+    async decideBudget(actor: CampusOpsActor, eventId: string, input: unknown) {
+      const parsed = eventBudgetDecisionSchema.parse(input);
+      return rpc<Record<string, unknown>>("activities_event_budget_decide_v1", {
+        p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_event_id: eventId, p_action: parsed.action, p_note: parsed.note ?? null,
+      });
+    },
+
+    async requestSupport(actor: CampusOpsActor, eventId: string, input: unknown) {
+      const parsed = eventSupportSchema.parse(input);
+      return rpc<Record<string, unknown>>("activities_event_support_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_event_id: eventId, p: parsed });
+    },
+
+    async inviteGuest(actor: CampusOpsActor, eventId: string, input: unknown) {
+      const parsed = eventGuestSchema.parse(input);
+      return rpc<Record<string, unknown>>("activities_event_guest_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_event_id: eventId, p: parsed });
+    },
+
+    async eventExtras(actor: CampusOpsActor, eventId: string) {
+      return rpc<{ support: unknown[]; guests: unknown[] }>("activities_event_extras_list_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_event_id: eventId });
+    },
+
+    async runReminders(actor: CampusOpsActor, input: unknown = {}) {
+      const parsed = eventRemindersSchema.parse(input);
+      return rpc<{ on: string; events: number; reminders_sent: number }>("activities_event_reminders_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_on: parsed.on ?? null });
+    },
+
+    async auditList(actor: CampusOpsActor, query: unknown) {
+      const parsed = eventAuditQuerySchema.parse(query);
+      return rpc<{ items: unknown[]; limit: number; offset: number }>("activities_event_audit_list_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p: parsed });
     },
 
     async analytics(actor: CampusOpsActor, range: { from?: string; to?: string }) {
