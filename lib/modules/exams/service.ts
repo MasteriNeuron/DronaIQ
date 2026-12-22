@@ -43,31 +43,12 @@ export function createExamsService(db: SupabaseClient) {
     return (data?.id as string | undefined) ?? null;
   }
 
-  async function resolveAccessibleStudentIds(actor: ExamsActor): Promise<string[]> {
-    if (actor.role === "student") {
-      const { data } = await db
-        .from("students")
-        .select("id")
-        .eq("tenant_id", actor.tenantId)
-        .eq("user_id", actor.userId);
-      return (data ?? []).map((r) => r.id as string);
-    }
-    if (actor.role === "parent") {
-      const { data: guardian } = await db
-        .from("guardians")
-        .select("id")
-        .eq("tenant_id", actor.tenantId)
-        .eq("user_id", actor.userId)
-        .maybeSingle();
-      if (!guardian) return [];
-      const { data: links } = await db
-        .from("student_guardians")
-        .select("student_id")
-        .eq("tenant_id", actor.tenantId)
-        .eq("guardian_id", guardian.id as string);
-      return (links ?? []).map((r) => r.student_id as string);
-    }
-    return [];
+  /** Who a student or guardian may see, by kind of information: a custody restriction or a revoked link (Module 4) hides a child from the portals. */
+  async function resolveAccessibleStudentIds(actor: ExamsActor, category: "results" | "report_cards"): Promise<string[]> {
+    if (actor.role !== "student" && actor.role !== "parent") return [];
+    const { data, error } = await db.rpc("family_student_ids_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_category: category });
+    if (error) return [];   // fail closed
+    return (data as string[] | null) ?? [];
   }
 
   async function resolveGradingBands(
@@ -374,7 +355,7 @@ export function createExamsService(db: SupabaseClient) {
         if (termJoin.status !== "published" && termJoin.status !== "locked") {
           return [];
         }
-        const studentIds = await resolveAccessibleStudentIds(actor);
+        const studentIds = await resolveAccessibleStudentIds(actor, "results");
         if (studentIds.length === 0) return [];
 
         const { data, error } = await db
@@ -798,7 +779,7 @@ export function createExamsService(db: SupabaseClient) {
         query = query.in("section_id", sectionIds);
         if (filters.student_id) query = query.eq("student_id", filters.student_id);
       } else if (actor.role === "parent" || actor.role === "student") {
-        const studentIds = await resolveAccessibleStudentIds(actor);
+        const studentIds = await resolveAccessibleStudentIds(actor, "report_cards");
         if (studentIds.length === 0) return [];
         const targetIds = filters.student_id
           ? studentIds.filter((id) => id === filters.student_id)
@@ -850,7 +831,7 @@ export function createExamsService(db: SupabaseClient) {
 
       if (actor.role === "parent" || actor.role === "student") {
         if (data.status !== "published") throw new ApiError(404, "not_found");
-        const studentIds = await resolveAccessibleStudentIds(actor);
+        const studentIds = await resolveAccessibleStudentIds(actor, "report_cards");
         if (!studentIds.includes(data.student_id as string)) {
           throw new ApiError(403, "forbidden");
         }

@@ -81,6 +81,21 @@ export function fakeDb(seed: Record<string, Row[]> = {}, unique: Record<string, 
     void selected;
     return b;
   }
-  const db = { from: (n: string) => builder(n) } as unknown as SupabaseClient;
+  /**
+   * The family access rule lives in the database (public.family_student_ids_v1 / family_authorize_v1). This stand-in applies the same rule
+   * WITHOUT Module 4: a student sees themself, a guardian sees the children linked to their guardian record. Real behaviour is tested on PostgreSQL.
+   */
+  const familyIds = (tenant: unknown, user: unknown): string[] => {
+    const own = t("students").filter((s) => s.tenant_id === tenant && s.user_id === user).map((s) => s.id as string);
+    const gids = t("guardians").filter((g) => g.tenant_id === tenant && g.user_id === user).map((g) => g.id);
+    const kids = t("student_guardians").filter((l) => l.tenant_id === tenant && gids.includes(l.guardian_id)).map((l) => l.student_id as string);
+    return [...new Set([...own, ...kids])];
+  };
+  const rpc = async (fn: string, a: Record<string, unknown> = {}) => {
+    if (fn === "family_student_ids_v1") return { data: familyIds(a.p_tenant_id, a.p_actor_id), error: null };
+    if (fn === "family_authorize_v1") return { data: { allowed: familyIds(a.p_tenant_id, a.p_actor_id).includes(a.p_student_id as string) }, error: null };
+    return { data: null, error: { code: "42883", message: `unknown function ${fn}` } };
+  };
+  const db = { from: (n: string) => builder(n), rpc } as unknown as SupabaseClient;
   return { db, tables, t };
 }

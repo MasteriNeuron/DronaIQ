@@ -65,7 +65,7 @@ export function createDuesService(db: SupabaseClient, deps: { payments: OrderCre
   async function assertCanSee(c: Ctx, studentId: string): Promise<void> {
     if (OFFICE.has(c.role)) return;
     if (c.role === "parent") {
-      const kids = await call<Row[]>(rpc, "sis_children_for_user", { p_tenant_id: c.tenantId, p_user_id: c.userId });
+      const kids = await call<Row[]>(rpc, "sis_children_for_user", { p_tenant_id: c.tenantId, p_user_id: c.userId, p_category: "fees" });
       if (kids.some((k) => String(k.id) === studentId)) return;
     }
     throw new ApiError(404, "not_found");

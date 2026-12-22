@@ -30,10 +30,8 @@ export function createComplaintsService(db: SupabaseClient, opts: { now?: () => 
   const isManager = (a: CampusOpsActor) => can(a.role, "desk:manage");
 
   async function guardianOwnsStudent(tenantId: string, userId: string, studentId: string): Promise<boolean> {
-    const { data: g } = await db.from("guardians").select("id").eq("tenant_id", tenantId).eq("user_id", userId).maybeSingle();
-    if (!g) return false;
-    const { data } = await db.from("student_guardians").select("id").eq("tenant_id", tenantId).eq("guardian_id", g.id).eq("student_id", studentId).maybeSingle();
-    return !!data;
+    const { data, error } = await db.rpc("family_authorize_v1", { p_tenant_id: tenantId, p_actor_id: userId, p_student_id: studentId, p_category: "basic" });
+    return !error && (data as { allowed?: boolean } | null)?.allowed === true;
   }
 
   async function load(a: CampusOpsActor, id: string): Promise<Ticket> {

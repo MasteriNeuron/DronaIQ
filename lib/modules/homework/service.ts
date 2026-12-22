@@ -94,7 +94,7 @@ export function createHomeworkService(db: SupabaseClient) {
       if (error) throw new ApiError(500, "server_error");
 
       // The service role bypasses RLS: narrow to the sections this teacher teaches / this family belongs to.
-      const keys = await scope.visibleSectionKeys(actor);
+      const keys = await scope.visibleSectionKeys(actor, "homework");
       const rows = ((data ?? []) as HomeworkAssignmentRecord[]).filter((r) => !keys || keys.has(sectionKey(r.academic_session_id, r.section_id)));
       return rows.map((row) => resolveLocalizedHomework(row, locale));
     },
@@ -115,7 +115,7 @@ export function createHomeworkService(db: SupabaseClient) {
         throw new ApiError(404, "not_found");
       }
 
-      const keys = await scope.visibleSectionKeys(actor);
+      const keys = await scope.visibleSectionKeys(actor, "homework");
       if (keys && !keys.has(sectionKey(row.academic_session_id, row.section_id))) throw new ApiError(404, "not_found");
 
       return resolveLocalizedHomework(row, locale);
