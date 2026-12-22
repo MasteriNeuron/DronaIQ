@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   FileCheck2,
+  KeyRound,
   LayoutDashboard,
   Link2,
   Scale,
@@ -14,6 +15,7 @@ import {
 const TABS = [
   { href: "/admin/families", label: "Overview", exact: true, Icon: LayoutDashboard },
   { href: "/admin/families/profiles", label: "Guardians & Households", exact: false, Icon: Users },
+  { href: "/admin/families/contact-changes", label: "Contact Changes", exact: false, Icon: KeyRound },
   { href: "/admin/families/relationships", label: "Relationships & Access", exact: false, Icon: Link2 },
   { href: "/admin/families/custody", label: "Custody & Cases", exact: false, Icon: Scale },
   { href: "/admin/families/safety", label: "Emergency & Pickup", exact: false, Icon: ShieldCheck },

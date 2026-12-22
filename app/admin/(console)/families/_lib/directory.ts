@@ -23,7 +23,7 @@ export async function loadFamilyDirectory(tenantId: string): Promise<FamilyDirec
       .limit(500),
     db
       .from("guardians")
-      .select("id, full_name, phone, email, occupation, user_id, status")
+      .select("id, full_name, phone, email, occupation, user_id, status, updated_at")
       .eq("tenant_id", tenantId)
       .order("full_name")
       .limit(500),
@@ -44,6 +44,7 @@ export async function loadFamilyDirectory(tenantId: string): Promise<FamilyDirec
     occupation: g.occupation ? String(g.occupation) : null,
     user_id: g.user_id ? String(g.user_id) : null,
     status: String(g.status ?? "active"),
+    updated_at: g.updated_at ? String(g.updated_at) : null,
   }));
 
   const studentLabels: Record<string, string> = {};

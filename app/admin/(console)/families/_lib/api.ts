@@ -93,6 +93,7 @@ export interface DirectoryGuardian {
   occupation: string | null;
   user_id: string | null;
   status: string;
+  updated_at?: string | null;
 }
 
 export interface FamilyReport {
@@ -369,6 +370,61 @@ export interface MyAccessHistoryRow {
   created_at: string;
 }
 
+export const CONTACT_CHANGE_STATUSES = [
+  "pending_approval",
+  "awaiting_verification",
+  "activated",
+  "rejected",
+  "cancelled",
+  "expired",
+] as const;
+
+export type ContactChangeStatus = (typeof CONTACT_CHANGE_STATUSES)[number];
+export type ContactChangeField = "phone" | "email";
+
+export interface ContactChangeRow {
+  id: string;
+  guardian_id: string;
+  field: ContactChangeField;
+  old_value: string | null;
+  new_value: string;
+  reason: string | null;
+  status: ContactChangeStatus;
+  requested_by: string | null;
+  requested_at: string;
+  expires_at: string;
+  decided_by: string | null;
+  decided_at: string | null;
+  decision_note?: string | null;
+  code_expires_at?: string | null;
+  verify_attempts: number;
+  activated_at: string | null;
+  base_updated_at?: string | null;
+  guardian_updated_at: string | null;
+}
+
+export interface ContactChangeEvent {
+  id: string;
+  kind: string;
+  actor_user_id: string | null;
+  detail: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface ContactChangeDetail extends ContactChangeRow {
+  events: ContactChangeEvent[];
+}
+
+export interface ContactVerifyResult {
+  verified: boolean;
+  status?: ContactChangeStatus;
+  change_id?: string;
+  reason?: "expired" | "too_many_attempts" | "mismatch" | string;
+  attempts_left?: number;
+}
+
+export const MAX_VERIFY_ATTEMPTS = 5;
+
 export class FamilyApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -463,6 +519,54 @@ export function validateSha256(hash: string): string | null {
 export function makeIdempotencyKey(prefix: string): string {
   const rand = Math.random().toString(36).slice(2, 10);
   return `${prefix}-${Date.now()}-${rand}`;
+}
+
+export function remainingVerifyAttempts(verifyAttempts: number): number {
+  return Math.max(0, MAX_VERIFY_ATTEMPTS - Math.max(0, Math.floor(verifyAttempts)));
+}
+
+/** Enforces maker-checker in UI: only pending requests not created by the current principal may be decided. */
+export function canDecideContactChange(
+  req: { status: string; requested_by: string | null | undefined },
+  currentUserId: string,
+): { allowed: boolean; reason?: string } {
+  if (req.status !== "pending_approval") {
+    return { allowed: false, reason: `Request is already ${req.status.replace(/_/g, " ")}.` };
+  }
+  if (req.requested_by && req.requested_by === currentUserId) {
+    return { allowed: false, reason: "You requested this change. A different Principal must approve or reject it." };
+  }
+  return { allowed: true };
+}
+
+export function canCancelContactChange(status: string): boolean {
+  return status === "pending_approval" || status === "awaiting_verification";
+}
+
+export function validateContactChangeInput(input: {
+  field: ContactChangeField;
+  new_value: string;
+  reason: string;
+}): string | null {
+  const val = input.new_value.trim();
+  const reason = input.reason.trim();
+  if (input.field === "phone") {
+    if (!/^\+91[6-9][0-9]{9}$/.test(val)) {
+      return "Enter a valid Indian mobile number starting with +91 (e.g. +919876543210).";
+    }
+  } else {
+    if (val.length < 5 || val.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val)) {
+      return "Enter a valid email address.";
+    }
+  }
+  if (reason.length < 5 || reason.length > 300) {
+    return "A mandatory reason of 5–300 characters is required.";
+  }
+  return null;
+}
+
+export function validateSixDigitCode(code: string): boolean {
+  return /^[0-9]{6}$/.test(code.trim());
 }
 
 export function labelOf(map: Record<string, string>, id: string | null | undefined): string {

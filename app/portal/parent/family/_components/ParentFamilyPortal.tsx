@@ -50,6 +50,7 @@ import {
   m4Input,
   type PillTone,
 } from "@/app/admin/(console)/families/_components/FamilyUI";
+import { ContactChangeVerifySection } from "./ContactChangeVerifySection";
 
 type ParentTab = "consents" | "safety" | "notices" | "history";
 
@@ -67,7 +68,13 @@ function statusTone(status: string): PillTone {
   return "neutral";
 }
 
-export function ParentFamilyPortal({ schoolName }: { schoolName: string }) {
+export function ParentFamilyPortal({
+  schoolName,
+  initialContactChangeIds = [],
+}: {
+  schoolName: string;
+  initialContactChangeIds?: string[];
+}) {
   const [children, setChildren] = useState<MyChildRow[]>([]);
   const [selectedStudentId, setSelectedStudentId] = useState<string>("");
   const [tab, setTab] = useState<ParentTab>("consents");
@@ -342,6 +349,9 @@ export function ParentFamilyPortal({ schoolName }: { schoolName: string }) {
         </FamilyAlert>
       ) : null}
       {error ? <FamilyAlert tone="error">{error}</FamilyAlert> : null}
+
+      {/* Guardian Contact Change Verification (always accessible regardless of child selection) */}
+      <ContactChangeVerifySection initialRequestIds={initialContactChangeIds} />
 
       {/* Linked Children Switcher */}
       <FamilyCard

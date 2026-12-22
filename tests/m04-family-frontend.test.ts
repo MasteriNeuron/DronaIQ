@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  CONTACT_CHANGE_STATUSES,
   FAM_CATEGORIES,
   FAM_CASE_KINDS,
   FAM_CHANNELS,
@@ -10,15 +11,20 @@ import {
   FAM_RESTRICTION_KINDS,
   FAM_STUDENT_RELATIONS,
   FamilyApiError,
+  canCancelContactChange,
+  canDecideContactChange,
   famFetch,
   humanize,
   isPrincipalRole,
   labelOf,
   makeIdempotencyKey,
+  remainingVerifyAttempts,
+  validateContactChangeInput,
   validateE164Phone,
   validateIndianPhone,
   validatePrivateStorageKey,
   validateSha256,
+  validateSixDigitCode,
 } from "@/app/admin/(console)/families/_lib/api";
 
 describe("Module 4 — Parent & Guardian Frontend Utilities", () => {
@@ -102,5 +108,53 @@ describe("Module 4 — Parent & Guardian Frontend Utilities", () => {
     });
 
     vi.unstubAllGlobals();
+  });
+
+  it("enforces maker-checker self-approval prevention and cancellation eligibility for contact changes", () => {
+    expect(CONTACT_CHANGE_STATUSES).toEqual([
+      "pending_approval",
+      "awaiting_verification",
+      "activated",
+      "rejected",
+      "cancelled",
+      "expired",
+    ]);
+
+    // Self-approval blocked
+    const selfCheck = canDecideContactChange({ status: "pending_approval", requested_by: "principal-1" }, "principal-1");
+    expect(selfCheck.allowed).toBe(false);
+    expect(selfCheck.reason).toMatch(/different Principal/i);
+
+    // Second Principal allowed
+    const peerCheck = canDecideContactChange({ status: "pending_approval", requested_by: "principal-1" }, "principal-2");
+    expect(peerCheck.allowed).toBe(true);
+
+    // Non-pending blocked
+    expect(canDecideContactChange({ status: "awaiting_verification", requested_by: "principal-1" }, "principal-2").allowed).toBe(false);
+
+    // Cancellation eligibility
+    expect(canCancelContactChange("pending_approval")).toBe(true);
+    expect(canCancelContactChange("awaiting_verification")).toBe(true);
+    expect(canCancelContactChange("activated")).toBe(false);
+    expect(canCancelContactChange("rejected")).toBe(false);
+    expect(canCancelContactChange("cancelled")).toBe(false);
+    expect(canCancelContactChange("expired")).toBe(false);
+  });
+
+  it("validates contact-change inputs, 6-digit verification codes, and remaining attempts", () => {
+    expect(validateContactChangeInput({ field: "phone", new_value: "+919876543210", reason: "Parent changed SIM" })).toBeNull();
+    expect(validateContactChangeInput({ field: "email", new_value: "parent@school.in", reason: "Updated email address" })).toBeNull();
+    expect(validateContactChangeInput({ field: "phone", new_value: "9876543210", reason: "Parent changed SIM" })).toMatch(/\+91/);
+    expect(validateContactChangeInput({ field: "email", new_value: "bad-email", reason: "Updated email address" })).toMatch(/valid email/i);
+    expect(validateContactChangeInput({ field: "phone", new_value: "+919876543210", reason: "abc" })).toMatch(/5–300/);
+
+    expect(validateSixDigitCode("123456")).toBe(true);
+    expect(validateSixDigitCode("12345")).toBe(false);
+    expect(validateSixDigitCode("12345a")).toBe(false);
+
+    expect(remainingVerifyAttempts(0)).toBe(5);
+    expect(remainingVerifyAttempts(3)).toBe(2);
+    expect(remainingVerifyAttempts(5)).toBe(0);
+    expect(remainingVerifyAttempts(9)).toBe(0);
   });
 });
