@@ -32,7 +32,8 @@ describe("migration source guard", () => {
       "comms_broadcasts", "comms_channel_configs", "comms_delivery_logs", "comms_guardian_consents", "comms_templates",
       "ops_rule_configurations", "ops_scan_runs", "ops_health_snapshots", "ops_alerts",
       "platform_billing_config", "platform_plans", "platform_plan_prices", "tenant_subscriptions", "platform_subscription_orders", "platform_subscription_invoices", "platform_webhook_events", "platform_billing_audit",
-      "gate_visitors", "student_gate_passes", "inventory_items", "inventory_transactions", "inventory_stock_audits", "fixed_assets", "asset_custody_logs", "asset_maintenance_logs",
+      "gate_visitors", "student_gate_passes", "inventory_items", "inventory_transactions", "inventory_stock_audits", "fixed_assets", "asset_custody_logs", "asset_maintenance_logs",
+      "med_designations", "med_profiles", "med_conditions", "med_contacts", "med_consents", "med_supplies", "med_batches", "med_medications", "med_administrations", "med_visits", "med_incidents", "med_incident_events", "med_notices", "med_documents", "med_immunizations", "med_screenings", "med_stock_movements", "wel_referrals", "wel_cases", "wel_case_notes", "wel_followups", "wel_case_events", "med_emergency_access", "med_access_log", "med_disclosures", "med_maintenance_runs",
       "admission_applications", "attendance_sessions", "student_attendance_records", "staff_attendance_records", "biometric_device_mappings",
       "admission_leads", "admission_stage_history", "adms_devices", "adms_pin_map", "apaar_records", "attendance_daily", "attendance_punches", "breach_incidents", "campus_media",
       "cbse_disclosures", "consent_events", "consent_notice_versions", "domain_events", "dpdp_audit_logs", "erasure_requests",
@@ -62,7 +63,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "trusts", "trust_memberships", "trust_change_requests", "multicampus_audit_events", "comms_system_templates", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(270);
+    expect(scoped.length).toBe(296);
     for (const t of scoped) {
       // the tenant reference is in the table, or added by a later migration (school_support_messages, migration 060)
       const laterFk = new RegExp(`alter\\s+table\\s+public\\.${t.name}\\s+add\\s+constraint\\s+\\w+\\s+foreign\\s+key\\s*\\(\\s*tenant_id\\s*\\)\\s+references\\s+public\\.tenants\\s*\\(\\s*id\\s*\\)`, "i");

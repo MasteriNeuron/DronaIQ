@@ -4,7 +4,13 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 22 Dec 2026 (Module 21 Reception and Visitor Management completed)._
+_Last updated: 22 Dec 2026 (Module 22 Medical and Student Welfare completed)._
+
+## Branch `feat/m22-medical-welfare-claude`: Module 22 Medical and Student Welfare (22 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
+- Built on the M21 branch (`004c8415`). Backend only; the screens are built separately. Migration `20261222000110_medical_welfare_m22.sql` adds 26 `med_*` / `wel_*` tables (RLS forced, no client grants, service role only), 63 `*_v1` functions and `private.med_*` / `wel_*` helpers. API `/api/v1/medical/*` (48 routes, `campus_life:read`, plugin `core.campus_life`; the database decides who may do what). Medical data is separate from the student profile and from the generic student APIs.
+- Roles come from `med_designations` (medical, counsellor, safeguarding), granted by a principal. Teachers get only an alert card for students they teach. Parents see a summary only with a verified M4 link and health grant. Counselling notes: counsellor only. Safeguarding: safeguarding officer or principal. Emergency access: any staff on the campus, with a reason, 30 minutes, 5 an hour, immutable, guardians and clinic told. History tables are append-only.
+- Tests: PGlite 41, service 6, real PG17 replay and 9 races, real PG17 with the real M4 migrations 4 (needs `M04_MIGRATIONS_DIR`), security (296 scoped tables), tsc, ESLint, migration check, `next build` PASS; full suite has the 6 baseline failures only. Notices are in-app only (no SMS, WhatsApp or push). Old `student_health_profiles` / `infirmary_visits` are untouched. Report: `docs/MODULE_22_FINAL_REPORT.md` (has the permission table for the screen builders).
+- Left unfinished: the M4 contact-change screens (`feat/m04-contact-change-frontend-claude`, not pushed). Next module: M23 Facilities and Maintenance.
 
 ## Branch `feat/m21-reception-visitors-claude`: Module 21 Reception and Visitor Management (22 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
 - Built on the M20 frontend branch (`687a0552`). Migration `20261222000100_reception_visitors_m21.sql` extends `gate_visitors` and `student_gate_passes` and adds `reception_blocklist`, `reception_pickup_handovers`, `reception_visit_documents`, 29 `reception_*_v1` functions and guard triggers. API `/api/v1/reception/*`; screens `/portal/reception/*`; printable badge `/portal/print/visitor-pass/[id]`. The old `/api/v1/gate/*` visitor and pass writes now call the same service.
