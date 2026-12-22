@@ -4,7 +4,13 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 22 Dec 2026 (Module 19 Parent and Student Portals completed)._
+_Last updated: 22 Dec 2026 (Module 20 Teacher Portal completed)._
+
+## Branches `feat/m20-teacher-portal-claude` (backend) and `feat/m20-teacher-portal-frontend-claude` (screens): Module 20 Teacher Portal (22 Dec 2026, pushed, NO PR, NOT merged, migrations NOT applied anywhere real)
+- Built on the Module 19 branch. Migration `20261222000090_teacher_portal_m20.sql`: one teacher rule (class, subject, campus), teacher reads, `lesson_plans` workflow. Homework creation and marks entry now check the subject, and marks entry checks the campus; `GET /api/v1/students/[id]` for teachers now also checks the campus (403 instead of 404).
+- API `/api/v1/teacher/*`; screens `/portal/teacher/{classes,attendance,timetable,homework,marks,lesson-plans,leave}` and `/portal/principal/lesson-plans`. Frontend is on its own branch and worktree; Gemini Neon could not be reached, so nothing was coordinated.
+- Tests: PGlite 22, real PG17 4, services 12, UI 35, tsc, migration check, `next build` PASS; full suite 6 baseline failures only; browser click-through NOT RUN. Report: `docs/MODULE_20_TEACHER_PORTAL_REPORT.md`.
+- Open: merge with M4/M28 must reconcile `tests/security/migrations-guard.test.ts` counts (267 scoped tables here); the existing `student-details` page has a lint error that predates M20.
 
 ## Branch `feat/m19-parent-student-portals-claude`: Module 19 Parent and Student Portals (22 Dec 2026, pushed, NO PR, NOT merged, migrations NOT applied anywhere real)
 - Built on `feat/m16-library-complete-claude` (`a8a83fe9`). Migration `20261222000080_family_portals_m19.sql`: one database rule `private.family_access` (student self; parent needs membership plus guardian link; M4 verdict decides per category when installed, fails closed), family RPCs, and the `student_leave_requests` leave workflow.
