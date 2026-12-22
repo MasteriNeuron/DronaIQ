@@ -44,19 +44,22 @@ export function createHomeworkService(db: SupabaseClient) {
     staffId: string,
     academicSessionId: string,
     sectionId: string,
+    subjectId?: string | null,
   ): Promise<void> {
     const { data } = await db
       .from("teacher_assignments")
-      .select("id")
+      .select("id, subject_id")
       .eq("tenant_id", tenantId)
       .eq("staff_id", staffId)
       .eq("academic_session_id", academicSessionId)
-      .eq("section_id", sectionId)
-      .limit(1)
-      .maybeSingle();
+      .eq("section_id", sectionId);
 
-    if (!data) {
+    if (!data || data.length === 0) {
       throw new ApiError(403, "forbidden", "Teacher is not assigned to this section");
+    }
+    // Module 20: an assignment for one subject covers that subject only; a class teacher or all-subjects assignment covers every subject.
+    if (subjectId && !data.some((r) => r.subject_id === null || r.subject_id === subjectId)) {
+      throw new ApiError(403, "forbidden", "Teacher is not assigned to this subject in this section");
     }
   }
 
@@ -133,7 +136,7 @@ export function createHomeworkService(db: SupabaseClient) {
         const ownStaffId = await resolveStaffIdForUser(actor.tenantId, actor.userId);
         if (!ownStaffId) throw new ApiError(403, "forbidden", "Staff profile not linked");
         staffId = ownStaffId;
-        await assertTeacherAssignedToSection(actor.tenantId, ownStaffId, parsed.academic_session_id, parsed.section_id);
+        await assertTeacherAssignedToSection(actor.tenantId, ownStaffId, parsed.academic_session_id, parsed.section_id, parsed.subject_id);
       }
 
       if (!staffId) {
@@ -202,6 +205,7 @@ export function createHomeworkService(db: SupabaseClient) {
           ownStaffId,
           existing.academic_session_id as string,
           existing.section_id as string,
+          (existing as { subject_id?: string | null }).subject_id ?? null,
         );
       }
 
@@ -232,7 +236,7 @@ export function createHomeworkService(db: SupabaseClient) {
 
       const { data: existing, error: fetchErr } = await db
         .from("homework_assignments")
-        .select("id, academic_session_id, section_id")
+        .select("id, academic_session_id, section_id, subject_id")
         .eq("tenant_id", actor.tenantId)
         .eq("id", id)
         .maybeSingle();
@@ -248,6 +252,7 @@ export function createHomeworkService(db: SupabaseClient) {
           ownStaffId,
           existing.academic_session_id as string,
           existing.section_id as string,
+          (existing as { subject_id?: string | null }).subject_id ?? null,
         );
       }
 
@@ -292,6 +297,7 @@ export function createHomeworkService(db: SupabaseClient) {
           ownStaffId,
           assignment.academic_session_id as string,
           assignment.section_id as string,
+          (assignment as { subject_id?: string | null }).subject_id ?? null,
         );
       }
 
@@ -434,7 +440,7 @@ export function createHomeworkService(db: SupabaseClient) {
 
       const { data: assignment, error: aErr } = await db
         .from("homework_assignments")
-        .select("id, academic_session_id, section_id, max_marks")
+        .select("id, academic_session_id, section_id, subject_id, max_marks")
         .eq("tenant_id", actor.tenantId)
         .eq("id", assignmentId)
         .maybeSingle();
@@ -450,6 +456,7 @@ export function createHomeworkService(db: SupabaseClient) {
           graderStaffId,
           assignment.academic_session_id as string,
           assignment.section_id as string,
+          (assignment as { subject_id?: string | null }).subject_id ?? null,
         );
       }
 

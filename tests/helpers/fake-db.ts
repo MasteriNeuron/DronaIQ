@@ -94,6 +94,8 @@ export function fakeDb(seed: Record<string, Row[]> = {}, unique: Record<string, 
   const rpc = async (fn: string, a: Record<string, unknown> = {}) => {
     if (fn === "family_student_ids_v1") return { data: familyIds(a.p_tenant_id, a.p_actor_id), error: null };
     if (fn === "family_authorize_v1") return { data: { allowed: familyIds(a.p_tenant_id, a.p_actor_id).includes(a.p_student_id as string) }, error: null };
+    // Module 20: nobody is blocked in unit tests unless a test seeds `teacher_blocked` student ids
+    if (fn === "teacher_blocked_students_v1") return { data: ((t("teacher_blocked")[0]?.ids as string[] | undefined) ?? []).filter((x) => ((a.p_student_ids as string[]) ?? []).includes(x)), error: null };
     return { data: null, error: { code: "42883", message: `unknown function ${fn}` } };
   };
   const db = { from: (n: string) => builder(n), rpc } as unknown as SupabaseClient;

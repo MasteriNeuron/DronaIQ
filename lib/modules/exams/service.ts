@@ -385,7 +385,7 @@ export function createExamsService(db: SupabaseClient) {
 
       const { data: schedule, error: schedErr } = await db
         .from("exam_schedules")
-        .select("id, exam_term_id, max_theory_marks, max_internal_marks, pass_marks, is_graded_only")
+        .select("id, exam_term_id, subject_id, max_theory_marks, max_internal_marks, pass_marks, is_graded_only")
         .eq("tenant_id", actor.tenantId)
         .eq("id", scheduleId)
         .maybeSingle();
@@ -414,18 +414,23 @@ export function createExamsService(db: SupabaseClient) {
         const uniqueSections = [...new Set(parsed.marks.map((m) => m.section_id))];
         const { data: assignments } = await db
           .from("teacher_assignments")
-          .select("section_id")
+          .select("section_id, subject_id")
           .eq("tenant_id", actor.tenantId)
           .eq("staff_id", staffId)
           .eq("academic_session_id", term.academic_session_id as string)
           .in("section_id", uniqueSections);
 
-        const assignedSet = new Set((assignments ?? []).map((a) => a.section_id as string));
+        // Module 20: an assignment for one subject covers that subject only; a class teacher or all-subjects assignment covers every subject.
+        const examSubject = (schedule as { subject_id?: string | null }).subject_id ?? null;
+        const assignedSet = new Set((assignments ?? []).filter((a) => !examSubject || a.subject_id === null || a.subject_id === examSubject).map((a) => a.section_id as string));
         for (const sec of uniqueSections) {
           if (!assignedSet.has(sec)) {
             throw new ApiError(403, "forbidden", `Teacher is not assigned to section ${sec}`);
           }
         }
+        // Module 20: only students at a campus this teacher works at (Module 28).
+        const { data: blocked, error: blockedErr } = await db.rpc("teacher_blocked_students_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_student_ids: [...new Set(parsed.marks.map((m) => m.student_id))] });
+        if (blockedErr || (Array.isArray(blocked) && blocked.length > 0)) throw new ApiError(403, "forbidden", "Teacher may not enter marks for some of these students");
       }
 
       // Every student must actually be enrolled in the section they are being graded in (this session).

@@ -50,7 +50,7 @@ describe("migration source guard", () => {
       "certificate_signature_records", "certificate_issued_snapshots", "certificate_verification_tokens", "certificate_cancellations",
       "documents", "document_versions", "document_shares", "document_attachment_grants", "document_reminders", "document_requirements", "document_access_log",
       "comms_audit_events", "comms_template_versions", "comms_contact_points", "comms_preferences", "comms_quiet_hours", "comms_quotas", "comms_usage_daily", "comms_emergencies", "comms_outbox", "comms_campaigns", "comms_system_templates",
-      ...["student_leave_requests", "library_document_links","library_copies","library_borrowing_policies","library_adapters","library_circulation_history","library_renewal_requests","library_fine_history","library_fine_disputes","library_fine_collections","library_digital_licenses","library_digital_access_logs","library_stocktakes","library_stock_discrepancies","library_event_outbox","library_acquisition_requests","library_acquisition_items","library_acquisition_receipts"],
+      ...["student_leave_requests", "lesson_plans", "library_document_links","library_copies","library_borrowing_policies","library_adapters","library_circulation_history","library_renewal_requests","library_fine_history","library_fine_disputes","library_fine_collections","library_digital_licenses","library_digital_access_logs","library_stocktakes","library_stock_discrepancies","library_event_outbox","library_acquisition_requests","library_acquisition_items","library_acquisition_receipts"],
     ];
     expect(tables.map((t) => t.name).sort()).toEqual([...expected].sort());
   });
@@ -62,7 +62,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "trusts", "trust_memberships", "trust_change_requests", "multicampus_audit_events", "comms_system_templates", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(266);
+    expect(scoped.length).toBe(267);
     for (const t of scoped) {
       // the tenant reference is in the table, or added by a later migration (school_support_messages, migration 060)
       const laterFk = new RegExp(`alter\\s+table\\s+public\\.${t.name}\\s+add\\s+constraint\\s+\\w+\\s+foreign\\s+key\\s*\\(\\s*tenant_id\\s*\\)\\s+references\\s+public\\.tenants\\s*\\(\\s*id\\s*\\)`, "i");
