@@ -11,7 +11,7 @@ import { BOOTSTRAP } from "./harness";
 export const COMMS_PG_URL = process.env.COMMS_PG_URL ?? process.env.DOCS_PG_URL ?? process.env.INT_PG_URL ?? process.env.LIB_PG_URL;
 export const DOCS_PG_URL = COMMS_PG_URL;
 export const pgEnabled = !!COMMS_PG_URL && /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(COMMS_PG_URL);
-const MIG = join(process.cwd(), "supabase", "migrations");
+const MIG = process.env.M26_MIG_DIR ?? join(process.cwd(), "supabase", "migrations"); // M26_MIG_DIR: replay a different migration set (e.g. with Module 24 installed)
 
 const urlFor = (db: string) => { const u = new URL(COMMS_PG_URL!); u.pathname = `/${db}`; return u.toString(); };
 
