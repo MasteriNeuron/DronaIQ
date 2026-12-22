@@ -100,18 +100,21 @@ describe("library service: existing API behaviour is preserved", () => {
     const cancel = mockDb({ library_reservation_cancel_v1: { error: { code: "42501", message: "outside scope" } } });
     await expect(createLibraryService(cancel.db).cancelReservation(parent, id(7))).rejects.toMatchObject({ status: 404, code: "not_found" });
   });
-  it("parents see only children the database verifies (no direct student_guardians read in the service)", async () => {
-    const none = mockDb({ library_my_borrowers_v1: { data: { role: "parent", student_ids: [], staff_id: null } } }, { library_loans: [{ id: id(1) }] });
+  it("loans and reservations come from the database's own role-aware functions (the service reads no guardian table)", async () => {
+    const none = mockDb({ library_loans_v1: { data: { items: [], total: 0 } } });
     expect(await createLibraryService(none.db).listLoans(parent)).toEqual([]);
-    const some = mockDb({ library_my_borrowers_v1: { data: { role: "parent", student_ids: [id(3)], staff_id: null } } }, { library_loans: [{ id: id(1) }] });
-    expect(await createLibraryService(some.db).listLoans(parent)).toEqual([{ id: id(1) }]);
+    const some = mockDb({ library_loans_v1: { data: { items: [{ id: id(1), title: "T", author: "A", due_on: "2026-01-01", accession_no: "a1", borrower_type: "student", student_id: id(3), staff_id: null }], total: 1 } } });
+    const loans = await createLibraryService(some.db).listLoans(parent);
+    expect(loans).toHaveLength(1);
+    expect(loans[0]).toMatchObject({ id: id(1), library_books: { title: "T", author: "A" } });
     const tables = (some.db.from as unknown as { mock: { calls: string[][] } }).mock.calls.map((c) => c[0]);
     expect(tables).not.toContain("student_guardians"); expect(tables).not.toContain("guardians");
-    expect(none.calls[0]).toMatchObject({ fn: "library_my_borrowers_v1", args: { p_actor_id: parent.userId } });
-    const res = mockDb({ library_my_borrowers_v1: { data: { role: "parent", student_ids: [], staff_id: null } } });
+    expect(none.calls[0]).toMatchObject({ fn: "library_loans_v1", args: { p_actor_id: parent.userId } });
+    const res = mockDb({ library_reservations_v1: { data: { items: [], total: 0 } } });
     expect(await createLibraryService(res.db).listReservations(parent)).toEqual([]);
+    expect(res.calls[0]).toMatchObject({ fn: "library_reservations_v1" });
   });
-});
+});
 
 describe("library workflows service", () => {
   it("validates input before calling the database", async () => {

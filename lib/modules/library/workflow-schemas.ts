@@ -39,6 +39,8 @@ export const acquisitionRequestSchema = z.object({
 }).strict();
 export const acquisitionReceiveSchema = z.object({
   goods_receipt_line_id: z.string().uuid(), copies: z.number().int().min(1).max(10_000), accession_numbers: z.array(text(1, 60)).max(10_000).optional(),
+  /** A repeat of the same receipt (a retry) carries the same key and changes nothing; a different receipt on the same delivery line needs its own. */
+  idempotency_key: text(1, 120).optional(),
 }).strict().refine((v) => !v.accession_numbers || v.accession_numbers.length === v.copies, { message: "accession_numbers must match copies", path: ["accession_numbers"] });
 
 export const adapterSetSchema = z.object({
