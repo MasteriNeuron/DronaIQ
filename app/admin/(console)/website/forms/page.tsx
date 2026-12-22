@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/admin/ui";
+import { ClipboardList } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/server";
 import { FormsConsole } from "../_components/FormsConsole";
+import { StudioHero } from "../_components/StudioUI";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Forms & enquiries · Website · School admin", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Forms & enquiries · Website · School admin",
+  robots: { index: false, follow: false },
+};
 
 export default async function WebsiteFormsPage() {
   const ctx = await requireAdmin("/admin/website/forms", "website.manage");
   return (
     <>
-      <PageHeader
+      <StudioHero
+        eyebrow={`${ctx.tenantName} · Website Studio`}
         title="Forms, campaigns & enquiries"
-        subtitle={`${ctx.tenantName} · versioned admission forms, UTM campaigns, attribution reports and CRM hand-off health`}
+        subtitle="Manage versioned admission forms, UTM attribution campaigns, and Admissions CRM hand-off health."
+        icon={<ClipboardList className="h-5 w-5" />}
       />
       <FormsConsole tenantSlug={ctx.tenantSlug} role={ctx.role} />
     </>

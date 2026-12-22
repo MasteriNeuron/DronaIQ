@@ -1,7 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Badge, Card, Empty, Field, Notice, Stat, Table, Td, btnGhost, btnPrimary, inputCls } from "@/components/admin/ui";
+import {
+  Activity,
+  BarChart3,
+  Calendar,
+  Eye,
+  Lock,
+  RefreshCw,
+  Search,
+  Settings2,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import {
   formatDate,
   isPrincipal,
@@ -14,8 +25,24 @@ import {
   type AnalyticsSummary,
   type AnalyticsTopItem,
 } from "../_lib/api";
+import {
+  SegmentedTabs,
+  StatusPill,
+  StudioAlert,
+  StudioCard,
+  StudioEmpty,
+  StudioField,
+  StudioSkeleton,
+  StudioStat,
+  StudioTable,
+  StudioTd,
+  m1BtnGhost,
+  m1BtnPrimary,
+  m1Input,
+  type PillTone,
+} from "./StudioUI";
 
-const MODE_META: Record<AnalyticsMode, { label: string; tone: "neutral" | "ok" | "gold"; desc: string }> = {
+const MODE_META: Record<AnalyticsMode, { label: string; tone: PillTone; desc: string }> = {
   off: { label: "Off", tone: "neutral", desc: "No analytics hits are recorded for your public site." },
   aggregate_only: {
     label: "Aggregate only",
@@ -98,11 +125,23 @@ export function AnalyticsConsole({ role }: { role: string }) {
   }, []);
 
   useEffect(() => {
-    void loadSettingsAndSummary(from, to);
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) void loadSettingsAndSummary(from, to);
+    });
+    return () => {
+      active = false;
+    };
   }, [from, to, loadSettingsAndSummary]);
 
   useEffect(() => {
-    void loadTop(dimension, from, to);
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) void loadTop(dimension, from, to);
+    });
+    return () => {
+      active = false;
+    };
   }, [dimension, from, to, loadTop]);
 
   function applyPreset(days: number) {
@@ -151,208 +190,226 @@ export function AnalyticsConsole({ role }: { role: string }) {
   const activeModeMeta = MODE_META[settings.mode];
 
   return (
-    <div className="space-y-5">
-      <Notice tone={settings.mode === "off" ? "warn" : "info"}>
+    <div className="space-y-6">
+      <StudioAlert tone={settings.mode === "off" ? "warn" : "info"}>
         <strong>Zero-PII architecture:</strong> No cookies, IP addresses, user agents, or persistent visitor IDs are stored. Unique visitors use a daily-rotating one-way hash deleted after 2 days. Do Not Track and Global Privacy Control headers are honored automatically.
-      </Notice>
+      </StudioAlert>
 
-      {flash ? <Notice tone="info">{flash}</Notice> : null}
-      {error ? (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-          {error}
-        </div>
-      ) : null}
+      {flash ? <StudioAlert tone="success" onDismiss={() => setFlash(null)}>{flash}</StudioAlert> : null}
+      {error ? <StudioAlert tone="error" onDismiss={() => setError(null)}>{error}</StudioAlert> : null}
 
       {/* Date Range Controls */}
-      <Card>
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => applyPreset(7)} className={btnGhost}>Last 7 days</button>
-            <button type="button" onClick={() => applyPreset(30)} className={btnGhost}>Last 30 days</button>
-            <button type="button" onClick={() => applyPreset(90)} className={btnGhost}>Last 90 days</button>
+      <StudioCard>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500 mr-1">
+              <Calendar className="h-3.5 w-3.5" />
+              Range
+            </span>
+            <button type="button" onClick={() => applyPreset(7)} className={m1BtnGhost}>Last 7 days</button>
+            <button type="button" onClick={() => applyPreset(30)} className={m1BtnGhost}>Last 30 days</button>
+            <button type="button" onClick={() => applyPreset(90)} className={m1BtnGhost}>Last 90 days</button>
           </div>
           <div className="flex flex-wrap items-end gap-3">
-            <label className="text-xs font-medium text-adm-mute">
+            <label className="text-xs font-semibold text-slate-600">
               From
-              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={`${inputCls} mt-1 w-40`} />
+              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={`${m1Input} mt-1 w-40`} />
             </label>
-            <label className="text-xs font-medium text-adm-mute">
+            <label className="text-xs font-semibold text-slate-600">
               To
-              <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={`${inputCls} mt-1 w-40`} />
+              <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={`${m1Input} mt-1 w-40`} />
             </label>
-            <button type="button" onClick={() => { void loadSettingsAndSummary(from, to); void loadTop(dimension, from, to); }} className={btnPrimary}>
-              Refresh
+            <button
+              type="button"
+              onClick={() => {
+                void loadSettingsAndSummary(from, to);
+                void loadTop(dimension, from, to);
+              }}
+              className={m1BtnPrimary}
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              <span>Refresh</span>
             </button>
           </div>
         </div>
-      </Card>
+      </StudioCard>
 
       {/* KPI Row */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <Stat label="Page views" value={loading ? "…" : (summary?.totals.page_views ?? 0).toLocaleString("en-IN")} hint={`${from} to ${to}`} />
-        </Card>
-        <Card>
-          <Stat label="Daily unique visitors" value={loading ? "…" : (summary?.totals.visitors ?? 0).toLocaleString("en-IN")} hint="Sum of daily unique hashes" />
-        </Card>
-        <Card>
-          <Stat label="Tracked events" value={loading ? "…" : (summary?.totals.events ?? 0).toLocaleString("en-IN")} hint="Forms, CTAs & downloads" />
-        </Card>
-        <Card>
-          <Stat
-            label="Collection mode"
-            value={<Badge tone={activeModeMeta.tone}>{activeModeMeta.label}</Badge>}
-            hint={`Retention: ${settings.retention_days} days`}
-          />
-        </Card>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StudioStat
+          label="Page views"
+          value={loading ? "…" : (summary?.totals.page_views ?? 0).toLocaleString("en-IN")}
+          hint={`${from} to ${to}`}
+          icon={<Eye className="h-4 w-4" />}
+        />
+        <StudioStat
+          label="Daily unique visitors"
+          value={loading ? "…" : (summary?.totals.visitors ?? 0).toLocaleString("en-IN")}
+          hint="Sum of daily unique hashes"
+          tone="gold"
+          icon={<Users className="h-4 w-4" />}
+        />
+        <StudioStat
+          label="Tracked events"
+          value={loading ? "…" : (summary?.totals.events ?? 0).toLocaleString("en-IN")}
+          hint="Forms, CTAs & downloads"
+          tone="ok"
+          icon={<Activity className="h-4 w-4" />}
+        />
+        <StudioStat
+          label="Collection mode"
+          value={<StatusPill tone={activeModeMeta.tone}>{activeModeMeta.label}</StatusPill>}
+          hint={`Retention: ${settings.retention_days} days`}
+          icon={<ShieldCheck className="h-4 w-4" />}
+        />
       </div>
 
       {/* Daily Trend Bar Visualization */}
-      <Card title="Daily traffic trend">
+      <StudioCard
+        title="Daily traffic trend"
+        subtitle="Hover over any day column to inspect page views, unique daily visitors and tracked events."
+        icon={<BarChart3 className="h-4 w-4" />}
+      >
         {loading ? (
-          <div className="h-44 animate-pulse rounded-lg bg-slate-100" />
+          <StudioSkeleton rows={3} />
         ) : !summary || summary.by_day.length === 0 ? (
-          <Empty>
-            {settings.mode === "off"
-              ? "Analytics collection is currently turned off. A Principal can enable it in the settings panel below."
-              : "No traffic recorded in the selected date range."}
-          </Empty>
+          <StudioEmpty
+            icon={<BarChart3 className="h-5 w-5" />}
+            title={settings.mode === "off" ? "Analytics collection is turned off" : "No traffic recorded"}
+            description={
+              settings.mode === "off"
+                ? "A Principal can enable privacy-safe analytics in the settings panel below."
+                : "No visits or events were recorded in the selected date range."
+            }
+          />
         ) : (
           <div>
-            <div className="mb-3 flex flex-wrap items-center gap-4 text-xs text-adm-mute">
-              <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-adm-navy" />Page views</span>
-              <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-adm-gold" />Unique visitors</span>
-              <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-600" />Events</span>
+            <div className="mb-4 flex flex-wrap items-center gap-5 text-xs font-medium text-slate-600">
+              <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-adm-navy" />Page views</span>
+              <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-adm-gold" />Unique visitors</span>
+              <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-600" />Events</span>
             </div>
-            <div className="overflow-x-auto pb-2">
-              <div className="flex h-48 min-w-[480px] items-end gap-1.5 border-b border-adm-line px-1 pt-4">
+            <div className="m1-scrollbar overflow-x-auto pb-2">
+              <div className="flex h-52 min-w-[480px] items-end gap-1.5 rounded-xl border border-slate-100 bg-slate-50/60 px-3 pb-2 pt-5">
                 {summary.by_day.map((row) => {
-                  const pvPct = Math.max(2, Math.round((row.page_views / maxDayViews) * 100));
-                  const visPct = Math.max(2, Math.round((row.visitors / maxDayViews) * 100));
-                  const evPct = Math.max(2, Math.round((row.events / maxDayViews) * 100));
+                  const pvPct = Math.max(3, Math.round((row.page_views / maxDayViews) * 100));
+                  const visPct = Math.max(3, Math.round((row.visitors / maxDayViews) * 100));
+                  const evPct = Math.max(3, Math.round((row.events / maxDayViews) * 100));
                   return (
                     <div
                       key={row.day}
-                      className="group relative flex flex-1 flex-col items-center justify-end h-full"
+                      className="group relative flex h-full flex-1 flex-col items-center justify-end"
                       title={`${formatDate(row.day)} · ${row.page_views} views · ${row.visitors} visitors · ${row.events} events`}
                     >
                       <div className="flex h-full w-full items-end justify-center gap-0.5">
-                        <div className="w-1/3 rounded-t bg-adm-navy/90 transition-all group-hover:bg-adm-navy" style={{ height: `${pvPct}%` }} />
-                        <div className="w-1/3 rounded-t bg-adm-gold/90 transition-all group-hover:bg-adm-gold" style={{ height: `${visPct}%` }} />
-                        <div className="w-1/3 rounded-t bg-emerald-600/80 transition-all group-hover:bg-emerald-600" style={{ height: `${evPct}%` }} />
+                        <div className="w-1/3 rounded-t-sm bg-adm-navy/85 transition-all group-hover:bg-adm-navy" style={{ height: `${pvPct}%` }} />
+                        <div className="w-1/3 rounded-t-sm bg-adm-gold/85 transition-all group-hover:bg-adm-gold" style={{ height: `${visPct}%` }} />
+                        <div className="w-1/3 rounded-t-sm bg-emerald-600/80 transition-all group-hover:bg-emerald-600" style={{ height: `${evPct}%` }} />
                       </div>
                     </div>
                   );
                 })}
               </div>
-              <div className="mt-1.5 flex justify-between text-[11px] text-adm-mute">
+              <div className="mt-2 flex justify-between text-[11px] font-medium text-slate-500">
                 <span>{formatDate(summary.by_day[0]?.day)}</span>
                 <span>{summary.by_day.length} days shown</span>
                 <span>{formatDate(summary.by_day[summary.by_day.length - 1]?.day)}</span>
               </div>
             </div>
-            {summary.note ? <p className="mt-2 text-xs text-adm-mute">{summary.note}</p> : null}
+            {summary.note ? <p className="mt-2 text-xs text-slate-500">{summary.note}</p> : null}
           </div>
         )}
-      </Card>
+      </StudioCard>
 
       {/* Top Breakdown */}
-      <Card title="Top traffic breakdown">
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Analytics dimensions">
-            {DIMENSIONS.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                role="tab"
-                aria-selected={dimension === d.id}
-                onClick={() => setDimension(d.id)}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-                  dimension === d.id ? "bg-adm-navy text-white" : "border border-adm-line bg-white text-adm-ink hover:bg-adm-canvas"
-                }`}
-              >
-                {d.label}
-              </button>
-            ))}
+      <StudioCard title="Top traffic breakdown" subtitle="Compare top pages, referring domains, UTM campaigns, events and device classes.">
+        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <SegmentedTabs items={DIMENSIONS} value={dimension} onChange={setDimension} ariaLabel="Analytics dimensions" />
+          <div className="relative lg:w-64">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={topSearch}
+              onChange={(e) => setTopSearch(e.target.value)}
+              placeholder="Filter breakdown…"
+              className={`${m1Input} pl-9`}
+              aria-label="Filter breakdown results"
+            />
           </div>
-          <input
-            type="search"
-            value={topSearch}
-            onChange={(e) => setTopSearch(e.target.value)}
-            placeholder="Filter results…"
-            className={`${inputCls} sm:max-w-xs`}
-            aria-label="Filter breakdown results"
-          />
         </div>
 
         {topLoading ? (
-          <div className="space-y-2 py-4">
-            <div className="h-10 animate-pulse rounded-lg bg-slate-100" />
-            <div className="h-10 animate-pulse rounded-lg bg-slate-100" />
-          </div>
+          <StudioSkeleton rows={3} />
         ) : filteredTop.length === 0 ? (
-          <Empty>No breakdown entries for this dimension and date range.</Empty>
+          <StudioEmpty title="No breakdown entries" description="Try another dimension or widen the selected date range." />
         ) : (
-          <Table head={[DIMENSIONS.find((d) => d.id === dimension)?.label ?? "Item", "Share", "Hits"]}>
+          <StudioTable head={[DIMENSIONS.find((d) => d.id === dimension)?.label ?? "Item", "Relative share", "Hits"]}>
             {filteredTop.map((item) => {
               const pct = Math.max(2, Math.round((item.hits / maxTopHits) * 100));
               const label = item.value === "" ? (dimension === "page" ? "/ (Home page)" : "(direct)") : item.value;
               return (
-                <tr key={`${dimension}-${item.value}`}>
-                  <Td className="font-medium text-adm-navy">{label}</Td>
-                  <Td className="w-1/2">
+                <tr key={`${dimension}-${item.value}`} className="transition-colors hover:bg-slate-50/70">
+                  <StudioTd className="font-semibold text-adm-navy">{label}</StudioTd>
+                  <StudioTd className="w-1/2">
                     <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-                      <div className="h-full rounded-full bg-adm-navy" style={{ width: `${pct}%` }} />
+                      <div className="h-full rounded-full bg-gradient-to-r from-adm-navy to-[#1d427d]" style={{ width: `${pct}%` }} />
                     </div>
-                  </Td>
-                  <Td className="text-right tabular-nums font-semibold text-adm-ink">{item.hits.toLocaleString("en-IN")}</Td>
+                  </StudioTd>
+                  <StudioTd className="text-right font-semibold tabular-nums text-slate-900">{item.hits.toLocaleString("en-IN")}</StudioTd>
                 </tr>
               );
             })}
-          </Table>
+          </StudioTable>
         )}
-      </Card>
+      </StudioCard>
 
       {/* Principal Privacy & Retention Settings */}
-      <Card title="Privacy & retention settings">
+      <StudioCard
+        title="Privacy & retention settings"
+        subtitle="Controlled exclusively by the school Principal. Counters older than the retention window are purged daily."
+        icon={<Settings2 className="h-4 w-4" />}
+      >
         {!canConfigure ? (
-          <p className="text-sm text-adm-mute">
-            Current mode: <strong>{activeModeMeta.label}</strong> ({settings.retention_days} days retention). Only a Principal can modify analytics privacy settings.
-          </p>
+          <div className="flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3 text-sm text-slate-600">
+            <Lock className="h-4 w-4 text-slate-400" />
+            <span>
+              Current mode: <strong className="text-adm-navy">{activeModeMeta.label}</strong> ({settings.retention_days} days retention). Only a Principal can modify analytics privacy settings.
+            </span>
+          </div>
         ) : (
           <form onSubmit={saveSettings} className="grid gap-4 sm:grid-cols-3 sm:items-end">
-            <Field label="Collection mode" hint={MODE_META[draftMode].desc}>
+            <StudioField label="Collection mode" hint={MODE_META[draftMode].desc}>
               <select
                 value={draftMode}
                 onChange={(e) => setDraftMode(e.target.value as AnalyticsMode)}
-                className={inputCls}
+                className={m1Input}
                 disabled={savingSettings}
               >
                 <option value="off">Off (disabled)</option>
                 <option value="aggregate_only">Aggregate only (cookieless)</option>
                 <option value="consent_required">Consent required</option>
               </select>
-            </Field>
-            <Field label="Retention window (days)" hint="Allowed: 30 to 730 days. Older counters are purged daily.">
+            </StudioField>
+            <StudioField label="Retention window (days)" hint="Allowed: 30 to 730 days.">
               <input
                 type="number"
                 min={30}
                 max={730}
                 value={draftRetention}
                 onChange={(e) => setDraftRetention(Number(e.target.value))}
-                className={inputCls}
+                className={m1Input}
                 disabled={savingSettings}
                 required
               />
-            </Field>
+            </StudioField>
             <div>
-              <button type="submit" className={btnPrimary} disabled={savingSettings}>
+              <button type="submit" className={m1BtnPrimary} disabled={savingSettings}>
                 {savingSettings ? "Saving…" : "Save privacy settings"}
               </button>
             </div>
           </form>
         )}
-      </Card>
+      </StudioCard>
     </div>
   );
 }

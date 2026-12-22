@@ -2,7 +2,25 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Badge, Card, Empty, Field, Notice, Stat, Table, Td, btnGhost, btnGold, btnPrimary, inputCls } from "@/components/admin/ui";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Edit3,
+  FileCheck2,
+  FileStack,
+  Layers,
+  Megaphone,
+  RotateCcw,
+  Search,
+  Send,
+  ShieldCheck,
+  Zap,
+} from "lucide-react";
 import {
   formatDateTime,
   isPrincipal,
@@ -15,10 +33,28 @@ import {
   type SiteRedirectRow,
   type SiteRevisionRow,
 } from "../_lib/api";
+import {
+  SegmentedTabs,
+  StatusPill,
+  StudioAlert,
+  StudioCard,
+  StudioEmpty,
+  StudioField,
+  StudioModal,
+  StudioStat,
+  StudioTable,
+  StudioTd,
+  m1BtnDanger,
+  m1BtnGhost,
+  m1BtnGold,
+  m1BtnPrimary,
+  m1Input,
+  type PillTone,
+} from "./StudioUI";
 
 type TabId = "revisions" | "circulars" | "disclosures";
 
-const REV_TONE: Record<RevisionState, "neutral" | "warn" | "ok" | "bad" | "gold" | "navy"> = {
+const REV_TONE: Record<RevisionState, PillTone> = {
   draft: "neutral",
   submitted: "warn",
   in_review: "warn",
@@ -63,7 +99,7 @@ export function PublishingConsole({
   const [revStateFilter, setRevStateFilter] = useState<string>("all");
   const [revPage, setRevPage] = useState(0);
 
-  // Revision modal state (decision note / emergency / schedule)
+  // Revision modal state
   const [modalAction, setModalAction] = useState<
     | null
     | { kind: "decision"; rev: SiteRevisionRow; action: "approve" | "reject" | "changes" }
@@ -97,7 +133,14 @@ export function PublishingConsole({
   }, []);
 
   useEffect(() => {
-    if (tab === "disclosures") void loadDisclosureStatus();
+    if (tab !== "disclosures") return;
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) void loadDisclosureStatus();
+    });
+    return () => {
+      active = false;
+    };
   }, [tab, loadDisclosureStatus]);
 
   const pageById = useMemo(() => new Map(pages.map((p) => [p.id, p])), [pages]);
@@ -134,7 +177,14 @@ export function PublishingConsole({
       if (discFilter === "approved" && d.pub_state !== "approved") return false;
       if (discFilter === "pending" && d.pub_state !== null) return false;
       if (discFilter === "withdrawn" && d.pub_state !== "withdrawn") return false;
-      if (q && !d.label.toLowerCase().includes(q) && !d.section.toLowerCase().includes(q) && !d.item_key.toLowerCase().includes(q)) return false;
+      if (
+        q &&
+        !d.label.toLowerCase().includes(q) &&
+        !d.section.toLowerCase().includes(q) &&
+        !d.item_key.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
       return true;
     });
   }, [disclosures, discSearch, discFilter]);
@@ -244,76 +294,122 @@ export function PublishingConsole({
     }
   }
 
-  return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Publishing sections">
-        {([
-          ["revisions", `Pages & revisions (${revisions.length})`],
-          ["circulars", `Public circulars (${circulars.length})`],
-          ["disclosures", `CBSE disclosures (${disclosures.length})`],
-        ] as const).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => {
-              setTab(id);
-              setError(null);
-              setFlash(null);
-            }}
-            className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-              tab === id ? "bg-adm-navy text-white shadow-sm" : "border border-adm-line bg-white text-adm-ink hover:bg-adm-canvas"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+  const pendingReviewCount = revisions.filter((r) => r.state === "submitted" || r.state === "in_review").length;
+  const scheduledCount = revisions.filter((r) => r.state === "scheduled").length;
 
-      {flash ? <Notice tone="info">{flash}</Notice> : null}
+  function modalTitle() {
+    if (!modalAction) return "";
+    if (modalAction.kind === "decision") return `${modalAction.action.toUpperCase()} revision v${modalAction.rev.revision_no}`;
+    if (modalAction.kind === "emergency") return `Emergency publish v${modalAction.rev.revision_no}`;
+    if (modalAction.kind === "schedule") return `Schedule revision v${modalAction.rev.revision_no}`;
+    if (modalAction.kind === "rename") return `Rename /${modalAction.page.slug}`;
+    if (modalAction.kind === "unpublish") return `Unpublish /${modalAction.page.slug}`;
+    if (modalAction.kind === "rollback") return `Rollback to v${modalAction.rev.revision_no}`;
+    if (modalAction.kind === "withdraw_circular") return "Withdraw public circular";
+    return "Withdraw CBSE disclosure";
+  }
+
+  return (
+    <div className="space-y-6">
+      <SegmentedTabs<TabId>
+        ariaLabel="Publishing sections"
+        value={tab}
+        onChange={(next) => {
+          setTab(next);
+          setError(null);
+          setFlash(null);
+        }}
+        items={[
+          { id: "revisions", label: "Pages & revisions", icon: <FileStack className="h-4 w-4" />, count: revisions.length },
+          { id: "circulars", label: "Public circulars", icon: <Megaphone className="h-4 w-4" />, count: circulars.length },
+          { id: "disclosures", label: "CBSE disclosures", icon: <FileCheck2 className="h-4 w-4" />, count: disclosures.length },
+        ]}
+      />
+
+      {flash ? (
+        <StudioAlert tone="success" onDismiss={() => setFlash(null)}>
+          {flash}
+        </StudioAlert>
+      ) : null}
       {error ? (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <StudioAlert tone="error" onDismiss={() => setError(null)}>
           {error}
-        </div>
+        </StudioAlert>
       ) : null}
 
       {/* TAB 1: PAGES & REVISIONS */}
       {tab === "revisions" ? (
-        <div className="space-y-5">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Card><Stat label="Website pages" value={pages.length} hint={`${pages.filter((p) => p.status === "published").length} published`} /></Card>
-            <Card><Stat label="Pending review" value={revisions.filter((r) => r.state === "submitted" || r.state === "in_review").length} tone="warn" /></Card>
-            <Card><Stat label="Scheduled" value={revisions.filter((r) => r.state === "scheduled").length} /></Card>
-            <Card>
-              <Stat
-                label="Approval workflow"
-                value={<Badge tone={workflowEnforced ? "ok" : "neutral"}>{workflowEnforced ? "Enforced" : "Standard"}</Badge>}
-                hint="Protected slugs require review"
-              />
-            </Card>
+        <div className="space-y-6">
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            <StudioStat
+              label="Website pages"
+              value={pages.length}
+              hint={`${pages.filter((p) => p.status === "published").length} published`}
+              icon={<Layers className="h-4 w-4" />}
+            />
+            <StudioStat
+              label="Pending review"
+              value={pendingReviewCount}
+              tone={pendingReviewCount > 0 ? "warn" : "default"}
+              hint={pendingReviewCount > 0 ? "Awaiting Principal decision" : "Queue clear"}
+              icon={<Clock className="h-4 w-4" />}
+            />
+            <StudioStat
+              label="Scheduled releases"
+              value={scheduledCount}
+              icon={<Calendar className="h-4 w-4" />}
+              hint={scheduledCount > 0 ? "Auto-publishes on schedule" : "None queued"}
+            />
+            <StudioStat
+              label="Approval workflow"
+              value={
+                <div className="mt-0.5">
+                  <StatusPill tone={workflowEnforced ? "ok" : "neutral"}>
+                    {workflowEnforced ? "Enforced" : "Standard"}
+                  </StatusPill>
+                </div>
+              }
+              hint="Protected slugs require review"
+              icon={<ShieldCheck className="h-4 w-4" />}
+              tone={workflowEnforced ? "ok" : "default"}
+            />
           </div>
 
-          <Card title="Pages (live snapshot, rename & unpublish)">
+          <StudioCard
+            title="Website pages"
+            subtitle="Snapshot a live page into a draft revision, rename its URL slug (auto-301), or unpublish."
+            icon={<Layers className="h-4 w-4" />}
+          >
             {pages.length === 0 ? (
-              <Empty>No website pages found for this school.</Empty>
+              <StudioEmpty icon={<Layers className="h-5 w-5" />} title="No website pages found for this school" />
             ) : (
-              <Table head={["Page", "Status", "Updated", "Page actions"]}>
+              <StudioTable head={["Page", "Status", "Updated", "Page actions"]}>
                 {pages.map((p) => (
-                  <tr key={p.id}>
-                    <Td>
-                      <div className="font-medium text-adm-navy">{p.title}</div>
-                      <code className="text-xs text-adm-mute">/{p.slug}</code>
-                    </Td>
-                    <Td><Badge tone={p.status === "published" ? "ok" : "neutral"}>{p.status}</Badge></Td>
-                    <Td className="text-xs text-adm-mute">{formatDateTime(p.updated_at)}</Td>
-                    <Td>
+                  <tr key={p.id} className="transition-colors hover:bg-slate-50/75">
+                    <StudioTd>
+                      <div className="font-semibold text-adm-navy">{p.title}</div>
+                      <code className="mt-0.5 inline-block rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-600">
+                        /{p.slug}
+                      </code>
+                    </StudioTd>
+                    <StudioTd>
+                      <StatusPill tone={p.status === "published" ? "ok" : "neutral"}>{p.status}</StatusPill>
+                    </StudioTd>
+                    <StudioTd className="text-xs text-slate-500">{formatDateTime(p.updated_at)}</StudioTd>
+                    <StudioTd>
                       <div className="flex flex-wrap gap-1.5">
                         <button
                           type="button"
                           disabled={busyId === p.id}
-                          onClick={() => void callApi(`/api/v1/site/pages/${p.id}/from-live`, { locale: "en" }, `Created draft revision from live /${p.slug}.`, p.id)}
-                          className={btnGhost}
+                          onClick={() =>
+                            void callApi(
+                              `/api/v1/site/pages/${p.id}/from-live`,
+                              { locale: "en" },
+                              `Created draft revision from live /${p.slug}.`,
+                              p.id,
+                            )
+                          }
+                          className={m1BtnGhost}
                         >
                           Snapshot to draft
                         </button>
@@ -325,8 +421,9 @@ export function PublishingConsole({
                               setModalText(p.slug);
                               setModalAction({ kind: "rename", page: p });
                             }}
-                            className={btnGhost}
+                            className={m1BtnGhost}
                           >
+                            <Edit3 className="h-3.5 w-3.5" />
                             Rename slug
                           </button>
                         ) : null}
@@ -338,201 +435,401 @@ export function PublishingConsole({
                               setModalText("");
                               setModalAction({ kind: "unpublish", page: p });
                             }}
-                            className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+                            className={m1BtnDanger}
                           >
                             Unpublish
                           </button>
                         ) : null}
                       </div>
-                    </Td>
+                    </StudioTd>
                   </tr>
                 ))}
-              </Table>
+              </StudioTable>
             )}
-          </Card>
+          </StudioCard>
 
-          <Card title="Page revisions">
+          <StudioCard
+            title="Page revisions"
+            subtitle="Submit drafts for Principal approval, schedule future releases, or roll back superseded revisions."
+            icon={<FileStack className="h-4 w-4" />}
+          >
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <input
-                type="search"
-                value={revSearch}
-                onChange={(e) => {
-                  setRevSearch(e.target.value);
-                  setRevPage(0);
-                }}
-                placeholder="Search by page title or slug…"
-                className={`${inputCls} sm:max-w-xs`}
-              />
+              <div className="relative sm:max-w-xs sm:flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  value={revSearch}
+                  onChange={(e) => {
+                    setRevSearch(e.target.value);
+                    setRevPage(0);
+                  }}
+                  placeholder="Search by page title or slug…"
+                  className={`${m1Input} pl-10`}
+                />
+              </div>
               <select
                 value={revStateFilter}
                 onChange={(e) => {
                   setRevStateFilter(e.target.value);
                   setRevPage(0);
                 }}
-                className={`${inputCls} sm:w-52`}
+                className={`${m1Input} sm:w-52`}
               >
                 <option value="all">All states</option>
                 {(Object.keys(REV_TONE) as RevisionState[]).map((s) => (
-                  <option key={s} value={s}>{s.replace(/_/g, " ")}</option>
+                  <option key={s} value={s}>
+                    {s.replace(/_/g, " ")}
+                  </option>
                 ))}
               </select>
             </div>
 
             {pagedRevisions.length === 0 ? (
-              <Empty>No revisions match the current filter. Use &ldquo;Snapshot to draft&rdquo; on any page above to create a revision.</Empty>
+              <StudioEmpty
+                icon={<FileStack className="h-5 w-5" />}
+                title="No revisions match the current filter"
+                description='Use "Snapshot to draft" on any page above to create a revision.'
+              />
             ) : (
               <>
-                <Table head={["Revision", "State", "Timestamps", "Workflow actions"]}>
+                <StudioTable head={["Revision", "State", "Timestamps", "Workflow actions"]}>
                   {pagedRevisions.map((r) => {
                     const pg = pageById.get(r.page_id);
                     const busy = busyId === r.id;
                     return (
-                      <tr key={r.id}>
-                        <Td>
-                          <div className="font-medium text-adm-navy">
-                            {r.title} <span className="text-xs text-adm-mute">v{r.revision_no} ({r.locale})</span>
+                      <tr key={r.id} className="transition-colors hover:bg-slate-50/75">
+                        <StudioTd>
+                          <div className="font-semibold text-adm-navy">
+                            {r.title}{" "}
+                            <span className="font-mono text-xs font-normal text-slate-500">
+                              v{r.revision_no} ({r.locale})
+                            </span>
                           </div>
-                          <div className="text-xs text-adm-mute">/{pg?.slug ?? "…"}</div>
-                          {r.review_note ? <div className="mt-1 text-xs text-amber-800">Note: {r.review_note}</div> : null}
-                        </Td>
-                        <Td>
-                          <div className="flex flex-wrap gap-1">
-                            <Badge tone={REV_TONE[r.state]}>{r.state.replace(/_/g, " ")}</Badge>
-                            {r.emergency ? <Badge tone="bad">Emergency</Badge> : null}
-                            {r.self_approved ? <Badge tone="warn">Self-approved</Badge> : null}
+                          <div className="mt-0.5 text-xs text-slate-500">/{pg?.slug ?? "…"}</div>
+                          {r.review_note ? (
+                            <div className="mt-1.5 rounded-lg bg-amber-50/90 px-2.5 py-1 text-xs text-amber-900">
+                              Note: {r.review_note}
+                            </div>
+                          ) : null}
+                        </StudioTd>
+                        <StudioTd>
+                          <div className="flex flex-wrap gap-1.5">
+                            <StatusPill tone={REV_TONE[r.state]}>{r.state.replace(/_/g, " ")}</StatusPill>
+                            {r.emergency ? <StatusPill tone="bad">Emergency</StatusPill> : null}
+                            {r.self_approved ? <StatusPill tone="warn">Self-approved</StatusPill> : null}
                           </div>
-                        </Td>
-                        <Td className="text-xs text-adm-mute">
+                        </StudioTd>
+                        <StudioTd className="space-y-0.5 text-xs text-slate-500">
                           <div>Created: {formatDateTime(r.created_at)}</div>
-                          {r.scheduled_publish_at ? <div>Scheduled: {formatDateTime(r.scheduled_publish_at)}</div> : null}
-                          {r.published_at ? <div>Published: {formatDateTime(r.published_at)}</div> : null}
-                        </Td>
-                        <Td>
+                          {r.scheduled_publish_at ? (
+                            <div className="font-medium text-adm-navy">
+                              Scheduled: {formatDateTime(r.scheduled_publish_at)}
+                            </div>
+                          ) : null}
+                          {r.published_at ? (
+                            <div className="text-emerald-700">Published: {formatDateTime(r.published_at)}</div>
+                          ) : null}
+                        </StudioTd>
+                        <StudioTd>
                           <div className="flex flex-wrap gap-1.5">
                             {r.state === "draft" || r.state === "changes_requested" ? (
-                              <button type="button" disabled={busy} onClick={() => void callApi(`/api/v1/site/revisions/${r.id}/submit`, {}, `Submitted v${r.revision_no} for review.`, r.id)} className={btnPrimary}>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() =>
+                                  void callApi(
+                                    `/api/v1/site/revisions/${r.id}/submit`,
+                                    {},
+                                    `Submitted v${r.revision_no} for review.`,
+                                    r.id,
+                                  )
+                                }
+                                className={m1BtnPrimary}
+                              >
+                                <Send className="h-3.5 w-3.5" />
                                 Submit
                               </button>
                             ) : null}
                             {principal && r.state === "submitted" ? (
-                              <button type="button" disabled={busy} onClick={() => void callApi(`/api/v1/site/revisions/${r.id}/claim`, {}, `Claimed v${r.revision_no} for review.`, r.id)} className={btnGhost}>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() =>
+                                  void callApi(
+                                    `/api/v1/site/revisions/${r.id}/claim`,
+                                    {},
+                                    `Claimed v${r.revision_no} for review.`,
+                                    r.id,
+                                  )
+                                }
+                                className={m1BtnGhost}
+                              >
                                 Claim
                               </button>
                             ) : null}
                             {principal && (r.state === "submitted" || r.state === "in_review") ? (
                               <>
-                                <button type="button" disabled={busy} onClick={() => { setModalText(""); setModalAction({ kind: "decision", rev: r, action: "approve" }); }} className={btnGold}>Approve</button>
-                                <button type="button" disabled={busy} onClick={() => { setModalText(""); setModalAction({ kind: "decision", rev: r, action: "changes" }); }} className={btnGhost}>Request changes</button>
-                                <button type="button" disabled={busy} onClick={() => { setModalText(""); setModalAction({ kind: "decision", rev: r, action: "reject" }); }} className={btnGhost}>Reject</button>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => {
+                                    setModalText("");
+                                    setModalAction({ kind: "decision", rev: r, action: "approve" });
+                                  }}
+                                  className={m1BtnGold}
+                                >
+                                  <CheckCircle2 className="h-3.5 w-3.5" />
+                                  Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => {
+                                    setModalText("");
+                                    setModalAction({ kind: "decision", rev: r, action: "changes" });
+                                  }}
+                                  className={m1BtnGhost}
+                                >
+                                  Request changes
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => {
+                                    setModalText("");
+                                    setModalAction({ kind: "decision", rev: r, action: "reject" });
+                                  }}
+                                  className={m1BtnDanger}
+                                >
+                                  Reject
+                                </button>
                               </>
                             ) : null}
                             {r.state === "approved" || (!workflowEnforced && r.state === "draft") ? (
                               <>
-                                <button type="button" disabled={busy} onClick={() => void callApi(`/api/v1/site/revisions/${r.id}/publish`, {}, `Published v${r.revision_no}.`, r.id)} className={btnGold}>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() =>
+                                    void callApi(
+                                      `/api/v1/site/revisions/${r.id}/publish`,
+                                      {},
+                                      `Published v${r.revision_no}.`,
+                                      r.id,
+                                    )
+                                  }
+                                  className={m1BtnGold}
+                                >
                                   Publish now
                                 </button>
-                                <button type="button" disabled={busy} onClick={() => { setModalPublishAt(""); setModalUnpublishAt(""); setModalAction({ kind: "schedule", rev: r }); }} className={btnGhost}>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  onClick={() => {
+                                    setModalPublishAt("");
+                                    setModalUnpublishAt("");
+                                    setModalAction({ kind: "schedule", rev: r });
+                                  }}
+                                  className={m1BtnGhost}
+                                >
+                                  <Calendar className="h-3.5 w-3.5" />
                                   Schedule
                                 </button>
                               </>
                             ) : null}
                             {principal && (r.state === "draft" || r.state === "submitted" || r.state === "in_review") ? (
-                              <button type="button" disabled={busy} onClick={() => { setModalText(""); setModalAction({ kind: "emergency", rev: r }); }} className="rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50">
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => {
+                                  setModalText("");
+                                  setModalAction({ kind: "emergency", rev: r });
+                                }}
+                                className={m1BtnDanger}
+                              >
+                                <Zap className="h-3.5 w-3.5" />
                                 Emergency publish
                               </button>
                             ) : null}
                             {r.state === "scheduled" ? (
-                              <button type="button" disabled={busy} onClick={() => void callApi(`/api/v1/site/revisions/${r.id}/cancel-schedule`, {}, `Cancelled schedule for v${r.revision_no}.`, r.id)} className={btnGhost}>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() =>
+                                  void callApi(
+                                    `/api/v1/site/revisions/${r.id}/cancel-schedule`,
+                                    {},
+                                    `Cancelled schedule for v${r.revision_no}.`,
+                                    r.id,
+                                  )
+                                }
+                                className={m1BtnGhost}
+                              >
                                 Cancel schedule
                               </button>
                             ) : null}
                             {r.state === "superseded" || r.state === "unpublished" ? (
-                              <button type="button" disabled={busy} onClick={() => { setModalText(""); setModalAction({ kind: "rollback", rev: r }); }} className={btnGhost}>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => {
+                                  setModalText("");
+                                  setModalAction({ kind: "rollback", rev: r });
+                                }}
+                                className={m1BtnGhost}
+                              >
+                                <RotateCcw className="h-3.5 w-3.5" />
                                 Rollback to v{r.revision_no}
                               </button>
                             ) : null}
                           </div>
-                        </Td>
+                        </StudioTd>
                       </tr>
                     );
                   })}
-                </Table>
+                </StudioTable>
 
                 {filteredRevisions.length > PAGE_SIZE ? (
-                  <div className="mt-4 flex items-center justify-between text-xs text-adm-mute">
-                    <span>Page {revPage + 1} of {Math.ceil(filteredRevisions.length / PAGE_SIZE)}</span>
+                  <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
+                    <span className="tabular-nums">
+                      Page {revPage + 1} of {Math.ceil(filteredRevisions.length / PAGE_SIZE)}
+                    </span>
                     <div className="flex gap-2">
-                      <button type="button" onClick={() => setRevPage((p) => Math.max(0, p - 1))} disabled={revPage === 0} className={btnGhost}>Previous</button>
-                      <button type="button" onClick={() => setRevPage((p) => p + 1)} disabled={(revPage + 1) * PAGE_SIZE >= filteredRevisions.length} className={btnGhost}>Next</button>
+                      <button
+                        type="button"
+                        onClick={() => setRevPage((p) => Math.max(0, p - 1))}
+                        disabled={revPage === 0}
+                        className={m1BtnGhost}
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                        Previous
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRevPage((p) => p + 1)}
+                        disabled={(revPage + 1) * PAGE_SIZE >= filteredRevisions.length}
+                        className={m1BtnGhost}
+                      >
+                        Next
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
                     </div>
                   </div>
                 ) : null}
               </>
             )}
-          </Card>
+          </StudioCard>
 
-          <Card title={`Active redirects (${redirects.length})`}>
+          <StudioCard
+            title={`Active redirects (${redirects.length})`}
+            subtitle="Permanent 301 redirects are created automatically whenever a page slug is renamed."
+            icon={<ArrowRight className="h-4 w-4" />}
+          >
             {redirects.length === 0 ? (
-              <Empty>No URL redirects configured. Renaming a page slug automatically creates a 301 redirect.</Empty>
+              <StudioEmpty
+                icon={<ArrowRight className="h-5 w-5" />}
+                title="No URL redirects configured"
+                description="Renaming a page slug automatically creates a 301 redirect to preserve search rankings and bookmarks."
+              />
             ) : (
-              <Table head={["From path", "To path", "Code", "Status", "Reason"]}>
+              <StudioTable head={["From path", "To path", "Code", "Status", "Reason"]}>
                 {redirects.map((rd) => (
-                  <tr key={rd.id}>
-                    <Td><code>{rd.from_path}</code></Td>
-                    <Td><code>{rd.to_path}</code></Td>
-                    <Td><Badge tone="neutral">{rd.status_code}</Badge></Td>
-                    <Td><Badge tone={rd.active ? "ok" : "neutral"}>{rd.active ? "Active" : "Disabled"}</Badge></Td>
-                    <Td className="text-xs text-adm-mute">{rd.reason ?? "—"}</Td>
+                  <tr key={rd.id} className="transition-colors hover:bg-slate-50/75">
+                    <StudioTd>
+                      <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">
+                        {rd.from_path}
+                      </code>
+                    </StudioTd>
+                    <StudioTd>
+                      <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-adm-navy">
+                        {rd.to_path}
+                      </code>
+                    </StudioTd>
+                    <StudioTd>
+                      <StatusPill tone="neutral" dot={false}>
+                        {rd.status_code}
+                      </StatusPill>
+                    </StudioTd>
+                    <StudioTd>
+                      <StatusPill tone={rd.active ? "ok" : "neutral"}>{rd.active ? "Active" : "Disabled"}</StatusPill>
+                    </StudioTd>
+                    <StudioTd className="text-xs text-slate-500">{rd.reason ?? "—"}</StudioTd>
                   </tr>
                 ))}
-              </Table>
+              </StudioTable>
             )}
-          </Card>
+          </StudioCard>
         </div>
       ) : null}
 
       {/* TAB 2: PUBLIC CIRCULARS */}
       {tab === "circulars" ? (
-        <Card title="Public circulars authorisation">
-          <p className="mb-4 text-xs text-adm-mute">
-            Only published school announcements addressed to everyone (<code>all</code>) can be authorised for the public website. Authorising and withdrawing circulars is Principal-only.
-          </p>
+        <StudioCard
+          title="Public circulars authorisation"
+          subtitle="Only published school announcements addressed to everyone (all) can be authorised for the public website. Principal-only."
+          icon={<Megaphone className="h-4 w-4" />}
+        >
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <input type="search" value={circSearch} onChange={(e) => setCircSearch(e.target.value)} placeholder="Search announcements…" className={`${inputCls} sm:max-w-xs`} />
-            <select value={circFilter} onChange={(e) => setCircFilter(e.target.value as "all" | "public" | "internal")} className={`${inputCls} sm:w-48`}>
+            <div className="relative sm:max-w-xs sm:flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={circSearch}
+                onChange={(e) => setCircSearch(e.target.value)}
+                placeholder="Search announcements…"
+                className={`${m1Input} pl-10`}
+              />
+            </div>
+            <select
+              value={circFilter}
+              onChange={(e) => setCircFilter(e.target.value as "all" | "public" | "internal")}
+              className={`${m1Input} sm:w-48`}
+            >
               <option value="all">All announcements</option>
               <option value="public">Authorised public</option>
               <option value="internal">Internal only</option>
             </select>
           </div>
           {filteredCirculars.length === 0 ? (
-            <Empty>No school announcements match this filter.</Empty>
+            <StudioEmpty icon={<Megaphone className="h-5 w-5" />} title="No school announcements match this filter" />
           ) : (
-            <Table head={["Announcement", "Audience", "Public status", "Actions"]}>
+            <StudioTable head={["Announcement", "Audience", "Public status", "Actions"]}>
               {filteredCirculars.map((c) => {
                 const isPub = Boolean(c.public_slug && !c.withdrawn_at);
                 const eligible = c.status === "published" && c.audience_roles.includes("all");
                 return (
-                  <tr key={c.id}>
-                    <Td>
-                      <div className="font-medium text-adm-navy">{c.title}</div>
-                      <div className="text-xs text-adm-mute">{c.category ?? "General"} · Published {formatDateTime(c.publish_at)}</div>
-                    </Td>
-                    <Td className="text-xs">{c.audience_roles.join(", ") || "—"}</Td>
-                    <Td>
+                  <tr key={c.id} className="transition-colors hover:bg-slate-50/75">
+                    <StudioTd>
+                      <div className="font-semibold text-adm-navy">{c.title}</div>
+                      <div className="mt-0.5 text-xs text-slate-500">
+                        {c.category ?? "General"} · Published {formatDateTime(c.publish_at)}
+                      </div>
+                    </StudioTd>
+                    <StudioTd className="text-xs text-slate-600">{c.audience_roles.join(", ") || "—"}</StudioTd>
+                    <StudioTd>
                       {isPub ? (
                         <div>
-                          <Badge tone="ok">Live on website</Badge>
-                          <div className="mt-1 text-[11px] text-adm-mute">/{c.public_slug}</div>
+                          <StatusPill tone="ok">Live on website</StatusPill>
+                          <div className="mt-1 font-mono text-[11px] text-slate-500">/{c.public_slug}</div>
                         </div>
                       ) : (
-                        <Badge tone="neutral">Internal only</Badge>
+                        <StatusPill tone="neutral" dot={false}>
+                          Internal only
+                        </StatusPill>
                       )}
-                    </Td>
-                    <Td>
+                    </StudioTd>
+                    <StudioTd>
                       {principal ? (
                         isPub ? (
-                          <button type="button" disabled={busyId === c.id} onClick={() => { setModalText(""); setModalAction({ kind: "withdraw_circular", item: c }); }} className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50">
+                          <button
+                            type="button"
+                            disabled={busyId === c.id}
+                            onClick={() => {
+                              setModalText("");
+                              setModalAction({ kind: "withdraw_circular", item: c });
+                            }}
+                            className={m1BtnDanger}
+                          >
                             Withdraw
                           </button>
                         ) : (
@@ -540,44 +837,76 @@ export function PublishingConsole({
                             type="button"
                             disabled={busyId === c.id || !eligible}
                             title={eligible ? "Publish to school website" : "Must be published and addressed to 'all'"}
-                            onClick={() => void callApi(`/api/v1/site/circulars/${c.id}/authorise`, {}, `Authorised "${c.title}" for public website.`, c.id)}
-                            className={btnGold}
+                            onClick={() =>
+                              void callApi(
+                                `/api/v1/site/circulars/${c.id}/authorise`,
+                                {},
+                                `Authorised "${c.title}" for public website.`,
+                                c.id,
+                              )
+                            }
+                            className={m1BtnGold}
                           >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
                             Authorise public
                           </button>
                         )
                       ) : (
-                        <span className="text-xs text-adm-mute">Principal only</span>
+                        <span className="text-xs text-slate-400">Principal only</span>
                       )}
-                    </Td>
+                    </StudioTd>
                   </tr>
                 );
               })}
-            </Table>
+            </StudioTable>
           )}
-        </Card>
+        </StudioCard>
       ) : null}
 
       {/* TAB 3: CBSE MANDATORY DISCLOSURES */}
       {tab === "disclosures" ? (
-        <div className="space-y-5">
+        <div className="space-y-6">
           {discStatus ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              <Card><Stat label="Total items" value={discStatus.items} /></Card>
-              <Card><Stat label="Live approved" value={discStatus.live} tone="ok" /></Card>
-              <Card><Stat label="Awaiting approval" value={discStatus.awaiting_approval} tone={discStatus.awaiting_approval > 0 ? "warn" : undefined} /></Card>
-              <Card><Stat label="Expired" value={discStatus.expired} tone={discStatus.expired > 0 ? "bad" : undefined} /></Card>
-              <Card><Stat label="Withdrawn" value={discStatus.withdrawn} /></Card>
+            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+              <StudioStat label="Total items" value={discStatus.items} icon={<FileCheck2 className="h-4 w-4" />} />
+              <StudioStat label="Live approved" value={discStatus.live} tone="ok" icon={<CheckCircle2 className="h-4 w-4" />} />
+              <StudioStat
+                label="Awaiting approval"
+                value={discStatus.awaiting_approval}
+                tone={discStatus.awaiting_approval > 0 ? "warn" : "default"}
+                icon={<Clock className="h-4 w-4" />}
+              />
+              <StudioStat
+                label="Expired"
+                value={discStatus.expired}
+                tone={discStatus.expired > 0 ? "bad" : "default"}
+                icon={<AlertTriangle className="h-4 w-4" />}
+              />
+              <StudioStat label="Withdrawn" value={discStatus.withdrawn} />
             </div>
           ) : null}
 
-          <Card title="CBSE mandatory public disclosure approvals">
-            <p className="mb-4 text-xs text-adm-mute">
-              Approvals are bound to a content hash: any later edit to a disclosure automatically hides it until a Principal re-approves. Only <code>https://</code> document links can be marked public; private evidence files stay private.
-            </p>
+          <StudioCard
+            title="CBSE mandatory public disclosure approvals"
+            subtitle="Approvals are bound to a content hash: any later edit automatically hides the item until a Principal re-approves. Only https:// links can be marked public."
+            icon={<FileCheck2 className="h-4 w-4" />}
+          >
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <input type="search" value={discSearch} onChange={(e) => setDiscSearch(e.target.value)} placeholder="Search by section, label or key…" className={`${inputCls} sm:max-w-xs`} />
-              <select value={discFilter} onChange={(e) => setDiscFilter(e.target.value as "all" | "approved" | "pending" | "withdrawn")} className={`${inputCls} sm:w-48`}>
+              <div className="relative sm:max-w-xs sm:flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  value={discSearch}
+                  onChange={(e) => setDiscSearch(e.target.value)}
+                  placeholder="Search by section, label or key…"
+                  className={`${m1Input} pl-10`}
+                />
+              </div>
+              <select
+                value={discFilter}
+                onChange={(e) => setDiscFilter(e.target.value as "all" | "approved" | "pending" | "withdrawn")}
+                className={`${m1Input} sm:w-48`}
+              >
                 <option value="all">All statuses</option>
                 <option value="approved">Approved</option>
                 <option value="pending">Awaiting approval</option>
@@ -585,39 +914,45 @@ export function PublishingConsole({
               </select>
             </div>
             {filteredDisclosures.length === 0 ? (
-              <Empty>No disclosure items found.</Empty>
+              <StudioEmpty icon={<FileCheck2 className="h-5 w-5" />} title="No disclosure items found" />
             ) : (
-              <Table head={["Section / Item", "Document", "Publication state", "Actions"]}>
+              <StudioTable head={["Section / Item", "Document", "Publication state", "Actions"]}>
                 {filteredDisclosures.map((d) => {
                   const hasHttps = Boolean(d.document_url && d.document_url.startsWith("https://"));
                   const docPublic = discDocPublic[d.id] ?? d.document_public;
                   return (
-                    <tr key={d.id}>
-                      <Td>
-                        <div className="font-medium text-adm-navy">{d.label}</div>
-                        <div className="text-xs text-adm-mute">Section {d.section} · <code>{d.item_key}</code></div>
-                      </Td>
-                      <Td className="text-xs">
+                    <tr key={d.id} className="transition-colors hover:bg-slate-50/75">
+                      <StudioTd>
+                        <div className="font-semibold text-adm-navy">{d.label}</div>
+                        <div className="mt-0.5 text-xs text-slate-500">
+                          Section {d.section} ·{" "}
+                          <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px]">{d.item_key}</code>
+                        </div>
+                      </StudioTd>
+                      <StudioTd className="text-xs">
                         {hasHttps ? (
-                          <label className="inline-flex items-center gap-1.5 text-adm-ink">
+                          <label className="inline-flex items-center gap-2 text-slate-700">
                             <input
                               type="checkbox"
                               checked={docPublic}
                               disabled={!principal}
                               onChange={(e) => setDiscDocPublic((prev) => ({ ...prev, [d.id]: e.target.checked }))}
+                              className="h-4 w-4 rounded border-slate-300 accent-adm-navy"
                             />
                             Publish HTTPS link
                           </label>
                         ) : (
-                          <span className="text-adm-mute">{d.document_url ? "Private evidence (not public)" : "No document"}</span>
+                          <span className="text-slate-400">
+                            {d.document_url ? "Private evidence (not public)" : "No document"}
+                          </span>
                         )}
-                      </Td>
-                      <Td>
-                        <Badge tone={d.pub_state === "approved" ? "ok" : d.pub_state === "withdrawn" ? "bad" : "warn"}>
+                      </StudioTd>
+                      <StudioTd>
+                        <StatusPill tone={d.pub_state === "approved" ? "ok" : d.pub_state === "withdrawn" ? "bad" : "warn"}>
                           {d.pub_state ?? "awaiting approval"}
-                        </Badge>
-                      </Td>
-                      <Td>
+                        </StatusPill>
+                      </StudioTd>
+                      <StudioTd>
                         {principal ? (
                           <div className="flex flex-wrap gap-1.5">
                             <button
@@ -631,8 +966,9 @@ export function PublishingConsole({
                                   d.id,
                                 )
                               }
-                              className={btnGold}
+                              className={m1BtnGold}
                             >
+                              <CheckCircle2 className="h-3.5 w-3.5" />
                               {d.pub_state === "approved" ? "Re-approve" : "Approve"}
                             </button>
                             {d.pub_state === "approved" ? (
@@ -643,51 +979,51 @@ export function PublishingConsole({
                                   setModalText("");
                                   setModalAction({ kind: "withdraw_disclosure", item: d });
                                 }}
-                                className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+                                className={m1BtnDanger}
                               >
                                 Withdraw
                               </button>
                             ) : null}
                           </div>
                         ) : (
-                          <span className="text-xs text-adm-mute">Principal only</span>
+                          <span className="text-xs text-slate-400">Principal only</span>
                         )}
-                      </Td>
+                      </StudioTd>
                     </tr>
                   );
                 })}
-              </Table>
+              </StudioTable>
             )}
-          </Card>
+          </StudioCard>
         </div>
       ) : null}
 
       {/* ACTION MODAL */}
       {modalAction ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-label="Publishing action">
-          <form onSubmit={submitModal} className="w-full max-w-md rounded-2xl border border-adm-line bg-white p-5 shadow-xl space-y-4">
-            <h3 className="text-lg font-semibold text-adm-navy">
-              {modalAction.kind === "decision" ? `${modalAction.action.toUpperCase()} revision v${modalAction.rev.revision_no}` : null}
-              {modalAction.kind === "emergency" ? `Emergency publish v${modalAction.rev.revision_no}` : null}
-              {modalAction.kind === "schedule" ? `Schedule revision v${modalAction.rev.revision_no}` : null}
-              {modalAction.kind === "rename" ? `Rename /${modalAction.page.slug}` : null}
-              {modalAction.kind === "unpublish" ? `Unpublish /${modalAction.page.slug}` : null}
-              {modalAction.kind === "rollback" ? `Rollback to v${modalAction.rev.revision_no}` : null}
-              {modalAction.kind === "withdraw_circular" ? `Withdraw circular` : null}
-              {modalAction.kind === "withdraw_disclosure" ? `Withdraw disclosure` : null}
-            </h3>
-
+        <StudioModal title={modalTitle()} onClose={() => setModalAction(null)}>
+          <form onSubmit={submitModal} className="space-y-4">
             {modalAction.kind === "schedule" ? (
-              <div className="space-y-3">
-                <Field label="Publish at (local time)">
-                  <input type="datetime-local" value={modalPublishAt} onChange={(e) => setModalPublishAt(e.target.value)} className={inputCls} required />
-                </Field>
-                <Field label="Optional unpublish / expiry time">
-                  <input type="datetime-local" value={modalUnpublishAt} onChange={(e) => setModalUnpublishAt(e.target.value)} className={inputCls} />
-                </Field>
+              <div className="space-y-3.5">
+                <StudioField label="Publish at (local time)">
+                  <input
+                    type="datetime-local"
+                    value={modalPublishAt}
+                    onChange={(e) => setModalPublishAt(e.target.value)}
+                    className={m1Input}
+                    required
+                  />
+                </StudioField>
+                <StudioField label="Optional unpublish / expiry time">
+                  <input
+                    type="datetime-local"
+                    value={modalUnpublishAt}
+                    onChange={(e) => setModalUnpublishAt(e.target.value)}
+                    className={m1Input}
+                  />
+                </StudioField>
               </div>
             ) : (
-              <Field
+              <StudioField
                 label={
                   modalAction.kind === "rename"
                     ? "New slug (lowercase letters, digits, hyphens, slashes)"
@@ -702,20 +1038,22 @@ export function PublishingConsole({
                   type="text"
                   value={modalText}
                   onChange={(e) => setModalText(e.target.value)}
-                  className={inputCls}
+                  className={m1Input}
                   required={modalAction.kind !== "decision" && modalAction.kind !== "unpublish"}
                 />
-              </Field>
+              </StudioField>
             )}
 
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setModalAction(null)} className={btnGhost}>Cancel</button>
-              <button type="submit" disabled={busyId !== null} className={btnPrimary}>
+            <div className="flex justify-end gap-2.5 pt-1">
+              <button type="button" onClick={() => setModalAction(null)} className={m1BtnGhost}>
+                Cancel
+              </button>
+              <button type="submit" disabled={busyId !== null} className={m1BtnPrimary}>
                 {busyId ? "Working…" : "Confirm"}
               </button>
             </div>
           </form>
-        </div>
+        </StudioModal>
       ) : null}
     </div>
   );

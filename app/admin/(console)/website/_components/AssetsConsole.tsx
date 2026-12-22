@@ -1,7 +1,27 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Badge, Card, Empty, Field, Notice, Stat, Table, Td, btnGhost, btnGold, btnPrimary, inputCls } from "@/components/admin/ui";
+import {
+  Archive,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Eye,
+  FileCheck2,
+  Images,
+  Link2,
+  Play,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  Send,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+  UploadCloud,
+  XCircle,
+} from "lucide-react";
 import { ASSET_CATEGORIES, ASSET_TYPES, type AssetCategory } from "@/lib/modules/site-assets/policy";
 import {
   formatBytes,
@@ -15,6 +35,27 @@ import {
   type LegacyCutoverRun,
   type SiteAssetItem,
 } from "../_lib/api";
+import {
+  SegmentedTabs,
+  StatusPill,
+  StudioAlert,
+  StudioCard,
+  StudioDrawer,
+  StudioEmpty,
+  StudioField,
+  StudioModal,
+  StudioSkeleton,
+  StudioStat,
+  StudioTable,
+  StudioTd,
+  m1BtnDanger,
+  m1BtnDangerSolid,
+  m1BtnGhost,
+  m1BtnGold,
+  m1BtnPrimary,
+  m1Input,
+  type PillTone,
+} from "./StudioUI";
 
 const VISIBILITY_TABS: Array<{ id: "all" | AssetVisibility; label: string }> = [
   { id: "all", label: "All" },
@@ -25,7 +66,7 @@ const VISIBILITY_TABS: Array<{ id: "all" | AssetVisibility; label: string }> = [
   { id: "archived", label: "Archived" },
 ];
 
-const VIS_TONE: Record<AssetVisibility, "neutral" | "warn" | "ok" | "bad"> = {
+const VIS_TONE: Record<AssetVisibility, PillTone> = {
   private: "neutral",
   internal: "neutral",
   pending_publication: "warn",
@@ -106,11 +147,24 @@ export function AssetsConsole({ role }: { role: string }) {
   }, [principal]);
 
   useEffect(() => {
-    void loadAssets();
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) void loadAssets();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadAssets]);
 
   useEffect(() => {
-    if (section === "cutover") void loadCutover();
+    if (section !== "cutover") return;
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) void loadCutover();
+    });
+    return () => {
+      active = false;
+    };
   }, [section, loadCutover]);
 
   async function onUpload(e: React.FormEvent) {
@@ -132,17 +186,20 @@ export function AssetsConsole({ role }: { role: string }) {
     setError(null);
     setFlash(null);
     try {
-      const step1 = await siteFetch<{ asset_id: string; upload_url: string; headers?: Record<string, string> }>("/api/v1/site/assets", {
-        method: "POST",
-        body: JSON.stringify({
-          category: uploadCategory,
-          filename: uploadFile.name,
-          mime: uploadFile.type,
-          size: uploadFile.size,
-          contains_students: uploadStudents,
-          alt_text: uploadAlt.trim() || undefined,
-        }),
-      });
+      const step1 = await siteFetch<{ asset_id: string; upload_url: string; headers?: Record<string, string> }>(
+        "/api/v1/site/assets",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            category: uploadCategory,
+            filename: uploadFile.name,
+            mime: uploadFile.type,
+            size: uploadFile.size,
+            contains_students: uploadStudents,
+            alt_text: uploadAlt.trim() || undefined,
+          }),
+        },
+      );
 
       const putRes = await fetch(step1.upload_url, {
         method: "PUT",
@@ -266,243 +323,345 @@ export function AssetsConsole({ role }: { role: string }) {
   }, [items, search]);
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Asset management sections">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={section === "registry"}
-          onClick={() => setSection("registry")}
-          className={`rounded-lg px-4 py-2 text-sm font-medium ${section === "registry" ? "bg-adm-navy text-white" : "border border-adm-line bg-white text-adm-ink hover:bg-adm-canvas"}`}
-        >
-          Verified asset registry
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={section === "cutover"}
-          onClick={() => setSection("cutover")}
-          className={`rounded-lg px-4 py-2 text-sm font-medium ${section === "cutover" ? "bg-adm-navy text-white" : "border border-adm-line bg-white text-adm-ink hover:bg-adm-canvas"}`}
-        >
-          Legacy public-file cutover
-        </button>
-      </div>
+    <div className="space-y-6">
+      <SegmentedTabs<"registry" | "cutover">
+        ariaLabel="Asset management sections"
+        value={section}
+        onChange={(next) => {
+          setSection(next);
+          setError(null);
+          setFlash(null);
+        }}
+        items={[
+          { id: "registry", label: "Verified asset registry", icon: <Images className="h-4 w-4" />, count: items.length },
+          { id: "cutover", label: "Legacy public-file cutover", icon: <ShieldAlert className="h-4 w-4" /> },
+        ]}
+      />
 
-      {flash ? <Notice tone="info">{flash}</Notice> : null}
+      {flash ? (
+        <StudioAlert tone="success" onDismiss={() => setFlash(null)}>
+          {flash}
+        </StudioAlert>
+      ) : null}
       {error ? (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <StudioAlert tone="error" onDismiss={() => setError(null)}>
           {error}
-        </div>
+        </StudioAlert>
       ) : null}
 
       {section === "registry" ? (
-        <div className="space-y-5">
+        <div className="space-y-6">
           {/* Private-First Upload */}
-          <Card title="Upload private asset">
-            <p className="mb-3 text-xs text-adm-mute">
-              Every file uploads to private storage first and undergoes server-side byte-signature and dimension checks. It becomes public only after Principal approval.
-            </p>
-            <form onSubmit={onUpload} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
-              <Field label="Category">
-                <select value={uploadCategory} onChange={(e) => setUploadCategory(e.target.value as AssetCategory)} className={inputCls}>
-                  {ASSET_CATEGORIES.map((c) => <option key={c} value={c}>{c.replace(/_/g, " ")}</option>)}
+          <StudioCard
+            title="Upload private asset"
+            subtitle="Every file uploads to private storage first for byte-signature and dimension verification, becoming public only after Principal approval."
+            icon={<UploadCloud className="h-4 w-4" />}
+          >
+            <form onSubmit={onUpload} className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+              <StudioField label="Category">
+                <select
+                  value={uploadCategory}
+                  onChange={(e) => setUploadCategory(e.target.value as AssetCategory)}
+                  className={m1Input}
+                >
+                  {ASSET_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c.replace(/_/g, " ")}
+                    </option>
+                  ))}
                 </select>
-              </Field>
-              <Field label="Alt text (required before publishing images)">
-                <input type="text" value={uploadAlt} onChange={(e) => setUploadAlt(e.target.value)} maxLength={300} placeholder="Describe the image for accessibility" className={inputCls} />
-              </Field>
-              <Field label="File (JPEG, PNG, WebP, AVIF, PDF, MP4)">
+              </StudioField>
+              <StudioField label="Alt text (required before publishing images)">
+                <input
+                  type="text"
+                  value={uploadAlt}
+                  onChange={(e) => setUploadAlt(e.target.value)}
+                  maxLength={300}
+                  placeholder="Describe the image for accessibility"
+                  className={m1Input}
+                />
+              </StudioField>
+              <StudioField label="File (JPEG, PNG, WebP, AVIF, PDF, MP4)">
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/avif,application/pdf,video/mp4"
                   onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)}
-                  className={inputCls}
+                  className={`${m1Input} file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-adm-navy hover:file:bg-slate-200`}
                   required
                 />
-              </Field>
-              <div className="flex flex-col gap-2">
-                <label className="inline-flex items-center gap-2 text-xs font-medium text-adm-ink">
-                  <input type="checkbox" checked={uploadStudents} onChange={(e) => setUploadStudents(e.target.checked)} />
+              </StudioField>
+              <div className="flex flex-col gap-2.5">
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={uploadStudents}
+                    onChange={(e) => setUploadStudents(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300 accent-adm-navy"
+                  />
                   Contains identifiable students
                 </label>
-                <button type="submit" disabled={uploading} className={btnPrimary}>
+                <button type="submit" disabled={uploading} className={m1BtnPrimary}>
+                  <UploadCloud className="h-4 w-4" />
                   {uploading ? "Uploading & verifying…" : "Upload privately"}
                 </button>
               </div>
             </form>
-          </Card>
+          </StudioCard>
 
           {/* Registry Table */}
-          <Card
+          <StudioCard
             title="Asset registry"
-            action={<button type="button" onClick={() => void loadAssets()} className={btnGhost} disabled={loading}>Refresh</button>}
+            subtitle="Inspect byte-verified media, check live page references, and manage publication approvals."
+            icon={<FileCheck2 className="h-4 w-4" />}
+            action={
+              <button type="button" onClick={() => void loadAssets()} className={m1BtnGhost} disabled={loading}>
+                <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+                Refresh
+              </button>
+            }
           >
             <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-wrap gap-1.5">
-                {VISIBILITY_TABS.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => {
-                      setVisibility(t.id);
-                      setOffset(0);
-                    }}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
-                      visibility === t.id ? "bg-adm-navy text-white" : "border border-adm-line bg-white text-adm-ink hover:bg-adm-canvas"
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
+                {VISIBILITY_TABS.map((t) => {
+                  const active = visibility === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => {
+                        setVisibility(t.id);
+                        setOffset(0);
+                      }}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                        active
+                          ? "bg-adm-navy text-white shadow-sm"
+                          : "border border-slate-200/90 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-adm-navy"
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  );
+                })}
               </div>
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Filter by filename, category, alt…"
-                className={`${inputCls} lg:max-w-xs`}
-              />
+              <div className="relative lg:max-w-xs lg:flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Filter by filename, category, alt…"
+                  className={`${m1Input} pl-10`}
+                />
+              </div>
             </div>
 
             {loading ? (
-              <div className="h-32 animate-pulse rounded-lg bg-slate-100" />
+              <StudioSkeleton rows={4} />
             ) : filtered.length === 0 ? (
-              <Empty>No assets found for this filter.</Empty>
+              <StudioEmpty
+                icon={<Images className="h-5 w-5" />}
+                title="No assets found for this filter"
+                description="Upload a private file above or switch to another visibility tab."
+              />
             ) : (
               <>
-                <Table head={["Asset", "Category", "Visibility", "Checks & Consent", "Size", "Actions"]}>
+                <StudioTable head={["Asset", "Category", "Visibility", "Checks & Consent", "Size", "Actions"]}>
                   {filtered.map((a) => (
-                    <tr key={a.id}>
-                      <Td>
-                        <div className="font-medium text-adm-navy">{a.safe_filename ?? a.id.slice(0, 8)}</div>
-                        <div className="mt-0.5 text-xs text-adm-mute">
+                    <tr key={a.id} className="transition-colors hover:bg-slate-50/75">
+                      <StudioTd>
+                        <div className="font-semibold text-adm-navy">{a.safe_filename ?? a.id.slice(0, 8)}</div>
+                        <div className="mt-0.5 text-xs text-slate-500">
                           {a.mime_type} {a.width && a.height ? `· ${a.width}×${a.height}` : ""}
                         </div>
-                      </Td>
-                      <Td className="text-xs capitalize text-adm-ink">{a.category.replace(/_/g, " ")}</Td>
-                      <Td>
-                        <Badge tone={VIS_TONE[a.visibility]}>{a.visibility.replace(/_/g, " ")}</Badge>
+                      </StudioTd>
+                      <StudioTd className="text-xs capitalize text-slate-600">{a.category.replace(/_/g, " ")}</StudioTd>
+                      <StudioTd>
+                        <StatusPill tone={VIS_TONE[a.visibility]}>{a.visibility.replace(/_/g, " ")}</StatusPill>
                         {a.visibility === "approved_public" && !a.public_ready ? (
-                          <div className="mt-1 text-[11px] text-amber-700">Copy to public pending</div>
+                          <div className="mt-1 text-[11px] font-medium text-amber-700">Copy to public pending</div>
                         ) : null}
-                      </Td>
-                      <Td className="text-xs">
-                        <div>Processing: <span className="font-medium">{a.processing_status}</span> · Scan: <span className="font-medium">{a.scan_status}</span></div>
+                      </StudioTd>
+                      <StudioTd className="text-xs text-slate-600">
+                        <div>
+                          Processing: <span className="font-semibold text-slate-800">{a.processing_status}</span> · Scan:{" "}
+                          <span className="font-semibold text-slate-800">{a.scan_status}</span>
+                        </div>
                         {a.contains_students ? (
-                          <div className="mt-0.5 text-amber-800">Students shown · Consent: {a.consent_state}</div>
+                          <div className="mt-0.5 font-medium text-amber-800">
+                            Students shown · Consent: {a.consent_state}
+                          </div>
                         ) : null}
-                      </Td>
-                      <Td className="tabular-nums text-xs text-adm-mute">{formatBytes(a.byte_size)}</Td>
-                      <Td>
-                        <button type="button" onClick={() => void openDetail(a.id)} className={btnGhost}>
+                      </StudioTd>
+                      <StudioTd className="text-xs tabular-nums text-slate-500">{formatBytes(a.byte_size)}</StudioTd>
+                      <StudioTd>
+                        <button type="button" onClick={() => void openDetail(a.id)} className={m1BtnGhost}>
+                          <Eye className="h-3.5 w-3.5" />
                           Inspect
                         </button>
-                      </Td>
+                      </StudioTd>
                     </tr>
                   ))}
-                </Table>
+                </StudioTable>
 
-                <div className="mt-4 flex items-center justify-between text-xs text-adm-mute">
-                  <span>Showing {offset + 1}–{offset + filtered.length}</span>
+                <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
+                  <span className="tabular-nums">
+                    Showing {offset + 1}–{offset + filtered.length}
+                  </span>
                   <div className="flex gap-2">
-                    <button type="button" onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))} disabled={offset === 0} className={btnGhost}>
+                    <button
+                      type="button"
+                      onClick={() => setOffset((o) => Math.max(0, o - PAGE_SIZE))}
+                      disabled={offset === 0}
+                      className={m1BtnGhost}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
                       Previous
                     </button>
-                    <button type="button" onClick={() => setOffset((o) => o + PAGE_SIZE)} disabled={items.length < PAGE_SIZE} className={btnGhost}>
+                    <button
+                      type="button"
+                      onClick={() => setOffset((o) => o + PAGE_SIZE)}
+                      disabled={items.length < PAGE_SIZE}
+                      className={m1BtnGhost}
+                    >
                       Next
+                      <ChevronRight className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
               </>
             )}
-          </Card>
+          </StudioCard>
         </div>
       ) : (
         /* LEGACY CUTOVER TAB */
-        <div className="space-y-5">
+        <div className="space-y-6">
           {!principal ? (
-            <Notice tone="warn">Legacy public-file cutover is Principal-only. Contact your school Principal to inspect or run a cutover.</Notice>
+            <StudioAlert tone="warn">
+              Legacy public-file cutover is Principal-only. Contact your school Principal to inspect or run a cutover.
+            </StudioAlert>
           ) : cutoverLoading ? (
-            <div className="h-32 animate-pulse rounded-lg bg-slate-100" />
+            <StudioSkeleton rows={3} />
           ) : !cutover ? (
-            <Empty>Cutover status unavailable.</Empty>
+            <StudioEmpty icon={<ShieldAlert className="h-5 w-5" />} title="Cutover status unavailable" />
           ) : (
             <>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <Card>
-                  <Stat
-                    label="Ungoverned public files"
-                    value={cutover.status.exposed_now}
-                    tone={cutover.status.exposed_now > 0 ? "warn" : "ok"}
-                    hint={`${cutover.inventory.media.length} gallery · ${cutover.inventory.announcements.length} attachments`}
-                  />
-                </Card>
-                <Card>
-                  <Stat
-                    label="School logo status"
-                    value={cutover.inventory.logo_needs_reupload ? "Needs re-upload" : "Governed"}
-                    tone={cutover.inventory.logo_needs_reupload ? "warn" : "ok"}
-                  />
-                </Card>
-                <Card>
-                  <Stat label="Historical runs" value={cutover.status.runs.length} />
-                </Card>
+              <div className="grid gap-3.5 sm:grid-cols-3">
+                <StudioStat
+                  label="Ungoverned public files"
+                  value={cutover.status.exposed_now}
+                  tone={cutover.status.exposed_now > 0 ? "warn" : "ok"}
+                  hint={`${cutover.inventory.media.length} gallery · ${cutover.inventory.announcements.length} attachments`}
+                  icon={<ShieldAlert className="h-4 w-4" />}
+                />
+                <StudioStat
+                  label="School logo status"
+                  value={cutover.inventory.logo_needs_reupload ? "Needs re-upload" : "Governed"}
+                  tone={cutover.inventory.logo_needs_reupload ? "warn" : "ok"}
+                  icon={<ShieldCheck className="h-4 w-4" />}
+                />
+                <StudioStat
+                  label="Historical runs"
+                  value={cutover.status.runs.length}
+                  icon={<FileCheck2 className="h-4 w-4" />}
+                />
               </div>
 
-              <Card
+              <StudioCard
                 title="Cutover runs"
+                subtitle="Plan, execute, or roll back migration of legacy public storage files into the governed registry."
+                icon={<ShieldCheck className="h-4 w-4" />}
                 action={
-                  <div className="flex gap-2">
-                    <button type="button" onClick={() => void loadCutover()} className={btnGhost} disabled={cutoverBusy}>Refresh</button>
+                  <>
+                    <button type="button" onClick={() => void loadCutover()} className={m1BtnGhost} disabled={cutoverBusy}>
+                      <RefreshCw className={`h-4 w-4 ${cutoverLoading ? "animate-spin" : ""}`} />
+                      Refresh
+                    </button>
                     <button
                       type="button"
                       onClick={() => void planCutover()}
-                      className={btnPrimary}
+                      className={m1BtnPrimary}
                       disabled={cutoverBusy || cutover.status.exposed_now === 0}
                     >
                       Plan cutover
                     </button>
-                  </div>
+                  </>
                 }
               >
                 {cutover.status.runs.length === 0 ? (
-                  <Empty>No cutover runs recorded yet.</Empty>
+                  <StudioEmpty
+                    icon={<ShieldCheck className="h-5 w-5" />}
+                    title="No cutover runs recorded yet"
+                    description="When ungoverned public files exist, plan a cutover run to migrate them safely."
+                  />
                 ) : (
-                  <Table head={["Run", "State", "Objects", "Timeline", "Actions"]}>
+                  <StudioTable head={["Run", "State", "Objects", "Timeline", "Actions"]}>
                     {cutover.status.runs.map((r) => (
-                      <tr key={r.id}>
-                        <Td><code className="text-xs">{r.id.slice(0, 8)}…</code></Td>
-                        <Td>
-                          <Badge tone={r.state === "verified" ? "ok" : r.state === "executing" || r.state === "planned" ? "warn" : "neutral"}>
+                      <tr key={r.id} className="transition-colors hover:bg-slate-50/75">
+                        <StudioTd>
+                          <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">
+                            {r.id.slice(0, 8)}…
+                          </code>
+                        </StudioTd>
+                        <StudioTd>
+                          <StatusPill
+                            tone={
+                              r.state === "verified"
+                                ? "ok"
+                                : r.state === "executing" || r.state === "planned"
+                                  ? "warn"
+                                  : "neutral"
+                            }
+                          >
                             {r.state}
-                          </Badge>
-                          {r.last_error ? <div className="mt-1 text-xs text-red-700">{r.last_error}</div> : null}
-                        </Td>
-                        <Td className="tabular-nums">{r.objects}</Td>
-                        <Td className="text-xs text-adm-mute">
+                          </StatusPill>
+                          {r.last_error ? <div className="mt-1 text-xs text-rose-700">{r.last_error}</div> : null}
+                        </StudioTd>
+                        <StudioTd className="font-semibold tabular-nums text-adm-navy">{r.objects}</StudioTd>
+                        <StudioTd className="text-xs text-slate-500">
                           <div>Planned: {formatDateTime(r.planned_at)}</div>
                           {r.verified_at ? <div>Verified: {formatDateTime(r.verified_at)}</div> : null}
-                        </Td>
-                        <Td>
+                        </StudioTd>
+                        <StudioTd>
                           <div className="flex flex-wrap gap-1.5">
                             {r.state === "planned" ? (
                               <>
-                                <button type="button" onClick={() => void runCutoverAction(r.id, "execute")} disabled={cutoverBusy} className={btnGold}>Execute</button>
-                                <button type="button" onClick={() => void runCutoverAction(r.id, "cancel")} disabled={cutoverBusy} className={btnGhost}>Cancel</button>
+                                <button
+                                  type="button"
+                                  onClick={() => void runCutoverAction(r.id, "execute")}
+                                  disabled={cutoverBusy}
+                                  className={m1BtnGold}
+                                >
+                                  <Play className="h-3.5 w-3.5" />
+                                  Execute
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => void runCutoverAction(r.id, "cancel")}
+                                  disabled={cutoverBusy}
+                                  className={m1BtnGhost}
+                                >
+                                  Cancel
+                                </button>
                               </>
                             ) : null}
                             {r.state === "executing" || r.state === "verified" ? (
-                              <button type="button" onClick={() => setRollbackRun(r)} disabled={cutoverBusy} className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50">
+                              <button
+                                type="button"
+                                onClick={() => setRollbackRun(r)}
+                                disabled={cutoverBusy}
+                                className={m1BtnDanger}
+                              >
+                                <RotateCcw className="h-3.5 w-3.5" />
                                 Rollback bytes
                               </button>
                             ) : null}
                           </div>
-                        </Td>
+                        </StudioTd>
                       </tr>
                     ))}
-                  </Table>
+                  </StudioTable>
                 )}
-              </Card>
+              </StudioCard>
             </>
           )}
         </div>
@@ -510,187 +669,322 @@ export function AssetsConsole({ role }: { role: string }) {
 
       {/* ASSET DETAIL DRAWER */}
       {selected ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-end bg-slate-900/40" role="dialog" aria-modal="true" aria-label="Asset inspector">
-          <div className="h-full w-full max-w-xl overflow-y-auto bg-white p-6 shadow-2xl space-y-5">
-            <div className="flex items-start justify-between gap-3 border-b border-adm-line pb-4">
-              <div>
-                <h3 className="text-lg font-semibold text-adm-navy">{selected.safe_filename ?? selected.id}</h3>
-                <p className="text-xs text-adm-mute">
-                  Token: <code>asset:{selected.id}</code>
-                </p>
-              </div>
-              <button type="button" onClick={() => setSelected(null)} className={btnGhost}>Close</button>
-            </div>
-
-            {detailLoading ? (
-              <div className="h-32 animate-pulse rounded-lg bg-slate-100" />
-            ) : (
-              <>
-                <div className="flex flex-wrap gap-2">
-                  <Badge tone={VIS_TONE[selected.visibility]}>{selected.visibility.replace(/_/g, " ")}</Badge>
-                  <Badge tone="neutral">{selected.processing_status}</Badge>
-                  <Badge tone={selected.scan_status === "infected" ? "bad" : "neutral"}>scan: {selected.scan_status}</Badge>
-                  {selected.contains_students ? <Badge tone="warn">students · consent: {selected.consent_state}</Badge> : null}
-                </div>
-
-                {selected.contains_students && selected.consent_state !== "verified" ? (
-                  <Notice tone="warn">
-                    Identifiable student media cannot be published until verified parental consent is available (Module 4 consent port).
-                  </Notice>
+        <StudioDrawer
+          title={selected.safe_filename ?? selected.id}
+          subtitle={
+            <span>
+              Token:{" "}
+              <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] text-slate-700">
+                asset:{selected.id}
+              </code>
+            </span>
+          }
+          onClose={() => setSelected(null)}
+        >
+          {detailLoading ? (
+            <StudioSkeleton rows={4} />
+          ) : (
+            <>
+              <div className="flex flex-wrap gap-2">
+                <StatusPill tone={VIS_TONE[selected.visibility]}>{selected.visibility.replace(/_/g, " ")}</StatusPill>
+                <StatusPill tone="neutral" dot={false}>
+                  {selected.processing_status}
+                </StatusPill>
+                <StatusPill tone={selected.scan_status === "infected" ? "bad" : "neutral"}>
+                  scan: {selected.scan_status}
+                </StatusPill>
+                {selected.contains_students ? (
+                  <StatusPill tone="warn">students · consent: {selected.consent_state}</StatusPill>
                 ) : null}
+              </div>
 
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => void runAssetAction("read-link")} disabled={actionBusy} className={btnGhost}>
-                    Get private preview link
+              {selected.contains_students && selected.consent_state !== "verified" ? (
+                <StudioAlert tone="warn">
+                  Identifiable student media cannot be published until verified parental consent is available (Module 4 consent port).
+                </StudioAlert>
+              ) : null}
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void runAssetAction("read-link")}
+                  disabled={actionBusy}
+                  className={m1BtnGhost}
+                >
+                  <Eye className="h-4 w-4" />
+                  Get private preview link
+                </button>
+                {selected.contains_students ? (
+                  <button
+                    type="button"
+                    onClick={() => void runAssetAction("refresh-consent", {}, "Consent status refreshed.")}
+                    disabled={actionBusy}
+                    className={m1BtnGhost}
+                  >
+                    <RefreshCw className="h-4 w-4" />
+                    Refresh consent
                   </button>
-                  {selected.contains_students ? (
-                    <button type="button" onClick={() => void runAssetAction("refresh-consent", {}, "Consent status refreshed.")} disabled={actionBusy} className={btnGhost}>
-                      Refresh consent
+                ) : null}
+              </div>
+
+              {previewUrl ? (
+                <a
+                  href={previewUrl}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-adm-navy/15 bg-adm-navy/5 px-3.5 py-2 text-xs font-semibold text-adm-navy transition-colors hover:bg-adm-navy/10"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Open short-lived signed file
+                </a>
+              ) : null}
+
+              {/* Metadata form */}
+              <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+                  Accessibility & metadata
+                </div>
+                <StudioField label="Alt text">
+                  <input
+                    type="text"
+                    value={editAlt}
+                    onChange={(e) => setEditAlt(e.target.value)}
+                    maxLength={300}
+                    className={m1Input}
+                  />
+                </StudioField>
+                <StudioField label="Caption">
+                  <input
+                    type="text"
+                    value={editCaption}
+                    onChange={(e) => setEditCaption(e.target.value)}
+                    maxLength={500}
+                    className={m1Input}
+                  />
+                </StudioField>
+                <button
+                  type="button"
+                  disabled={actionBusy}
+                  onClick={() =>
+                    void runAssetAction(
+                      "update",
+                      { alt_text: editAlt.trim() || null, caption: editCaption.trim() || null },
+                      "Metadata updated.",
+                    )
+                  }
+                  className={m1BtnPrimary}
+                >
+                  Save metadata
+                </button>
+              </div>
+
+              {/* Lifecycle actions */}
+              <div className="space-y-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+                  Lifecycle workflow
+                </div>
+                <StudioField label="Review note / reason (required for reject or withdraw, min 3 chars)">
+                  <input
+                    type="text"
+                    value={actionNote}
+                    onChange={(e) => setActionNote(e.target.value)}
+                    maxLength={500}
+                    className={m1Input}
+                  />
+                </StudioField>
+                <div className="flex flex-wrap gap-2">
+                  {selected.visibility === "private" || selected.visibility === "rejected" ? (
+                    <button
+                      type="button"
+                      disabled={actionBusy}
+                      onClick={() => void runAssetAction("submit", {}, "Submitted for Principal review.")}
+                      className={m1BtnPrimary}
+                    >
+                      <Send className="h-4 w-4" />
+                      Submit for publication
+                    </button>
+                  ) : null}
+                  {principal && selected.visibility === "pending_publication" ? (
+                    <>
+                      <button
+                        type="button"
+                        disabled={actionBusy}
+                        onClick={() =>
+                          void runAssetAction(
+                            "approve",
+                            { note: actionNote.trim() || undefined },
+                            "Approved; public copy queued.",
+                          )
+                        }
+                        className={m1BtnGold}
+                      >
+                        <CheckCircle2 className="h-4 w-4" />
+                        Approve & publish
+                      </button>
+                      <button
+                        type="button"
+                        disabled={actionBusy || actionNote.trim().length < 3}
+                        onClick={() => void runAssetAction("reject", { note: actionNote.trim() }, "Asset rejected.")}
+                        className={m1BtnDanger}
+                      >
+                        <XCircle className="h-4 w-4" />
+                        Reject
+                      </button>
+                    </>
+                  ) : null}
+                  {principal && selected.visibility === "approved_public" ? (
+                    <button
+                      type="button"
+                      disabled={actionBusy || actionNote.trim().length < 3}
+                      onClick={() =>
+                        void runAssetAction("withdraw", { reason: actionNote.trim() }, "Asset withdrawn from public site.")
+                      }
+                      className={m1BtnDanger}
+                    >
+                      Withdraw
+                    </button>
+                  ) : null}
+                  {principal && selected.visibility !== "archived" ? (
+                    <button
+                      type="button"
+                      disabled={actionBusy}
+                      onClick={() =>
+                        void runAssetAction("archive", { reason: actionNote.trim() || undefined }, "Asset archived.")
+                      }
+                      className={m1BtnGhost}
+                    >
+                      <Archive className="h-4 w-4" />
+                      Archive
                     </button>
                   ) : null}
                 </div>
-                {previewUrl ? (
-                  <a href={previewUrl} target="_blank" rel="noopener" className="block text-xs font-semibold text-adm-navy underline">
-                    Open short-lived signed file ↗
-                  </a>
-                ) : null}
-
-                {/* Metadata form */}
-                <div className="space-y-2.5 rounded-xl border border-adm-line p-3.5">
-                  <Field label="Alt text">
-                    <input type="text" value={editAlt} onChange={(e) => setEditAlt(e.target.value)} maxLength={300} className={inputCls} />
-                  </Field>
-                  <Field label="Caption">
-                    <input type="text" value={editCaption} onChange={(e) => setEditCaption(e.target.value)} maxLength={500} className={inputCls} />
-                  </Field>
-                  <button
-                    type="button"
-                    disabled={actionBusy}
-                    onClick={() => void runAssetAction("update", { alt_text: editAlt.trim() || null, caption: editCaption.trim() || null }, "Metadata updated.")}
-                    className={btnPrimary}
-                  >
-                    Save metadata
-                  </button>
-                </div>
-
-                {/* Lifecycle actions */}
-                <div className="space-y-3 rounded-xl border border-adm-line p-3.5">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-adm-mute">Lifecycle workflow</div>
-                  <Field label="Review note / reason (required for reject or withdraw, min 3 chars)">
-                    <input type="text" value={actionNote} onChange={(e) => setActionNote(e.target.value)} maxLength={500} className={inputCls} />
-                  </Field>
-                  <div className="flex flex-wrap gap-2">
-                    {selected.visibility === "private" || selected.visibility === "rejected" ? (
-                      <button type="button" disabled={actionBusy} onClick={() => void runAssetAction("submit", {}, "Submitted for Principal review.")} className={btnPrimary}>
-                        Submit for publication
-                      </button>
-                    ) : null}
-                    {principal && selected.visibility === "pending_publication" ? (
-                      <>
-                        <button type="button" disabled={actionBusy} onClick={() => void runAssetAction("approve", { note: actionNote.trim() || undefined }, "Approved; public copy queued.")} className={btnGold}>
-                          Approve & publish
-                        </button>
-                        <button type="button" disabled={actionBusy || actionNote.trim().length < 3} onClick={() => void runAssetAction("reject", { note: actionNote.trim() }, "Asset rejected.")} className={btnGhost}>
-                          Reject
-                        </button>
-                      </>
-                    ) : null}
-                    {principal && selected.visibility === "approved_public" ? (
-                      <button type="button" disabled={actionBusy || actionNote.trim().length < 3} onClick={() => void runAssetAction("withdraw", { reason: actionNote.trim() }, "Asset withdrawn from public site.")} className={btnGhost}>
-                        Withdraw
-                      </button>
-                    ) : null}
-                    {principal && selected.visibility !== "archived" ? (
-                      <button type="button" disabled={actionBusy} onClick={() => void runAssetAction("archive", { reason: actionNote.trim() || undefined }, "Asset archived.")} className={btnGhost}>
-                        Archive
-                      </button>
-                    ) : null}
-                  </div>
-                  {principal ? (
-                    <div className="flex flex-col gap-2 border-t border-adm-line pt-3 sm:flex-row sm:items-end">
-                      <div className="flex-1">
-                        <Field label="Replace with published asset UUID">
-                          <input type="text" value={replacementId} onChange={(e) => setReplacementId(e.target.value)} placeholder="Published replacement UUID" className={inputCls} />
-                        </Field>
-                      </div>
-                      <button type="button" disabled={actionBusy || !replacementId.trim()} onClick={() => void runAssetAction("replace", { replacement_id: replacementId.trim() }, "Replacement linked.")} className={btnGhost}>
-                        Link replacement
-                      </button>
+                {principal ? (
+                  <div className="flex flex-col gap-2.5 border-t border-slate-200/70 pt-3.5 sm:flex-row sm:items-end">
+                    <div className="flex-1">
+                      <StudioField label="Replace with published asset UUID">
+                        <input
+                          type="text"
+                          value={replacementId}
+                          onChange={(e) => setReplacementId(e.target.value)}
+                          placeholder="Published replacement UUID"
+                          className={`${m1Input} font-mono`}
+                        />
+                      </StudioField>
                     </div>
+                    <button
+                      type="button"
+                      disabled={actionBusy || !replacementId.trim()}
+                      onClick={() =>
+                        void runAssetAction("replace", { replacement_id: replacementId.trim() }, "Replacement linked.")
+                      }
+                      className={m1BtnGhost}
+                    >
+                      <Link2 className="h-4 w-4" />
+                      Link replacement
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Usage & Delete */}
+              <div className="space-y-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4 text-xs">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+                  Live page references ({usage.length})
+                </div>
+                {usage.length === 0 ? (
+                  <p className="text-slate-500">Not referenced by any published page revision.</p>
+                ) : (
+                  usage.map((u, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-white px-3 py-2"
+                    >
+                      <span className="font-medium text-adm-navy">
+                        /{u.page_slug} <span className="font-normal text-slate-500">({u.kind})</span>
+                      </span>
+                      {u.broken ? <StatusPill tone="bad">Broken</StatusPill> : <StatusPill tone="ok">{u.usage}</StatusPill>}
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {deletePreview ? (
+                <div className="space-y-2.5 rounded-2xl border border-rose-200/80 bg-rose-50/50 p-4 text-xs">
+                  <div className="font-semibold text-rose-900">Delete safety check</div>
+                  {deletePreview.can_delete ? (
+                    <p className="text-slate-600">No active references or retention blocks. Safe to delete.</p>
+                  ) : (
+                    <ul className="list-disc space-y-1 pl-4 text-rose-800">
+                      {deletePreview.blocked_by.map((r, idx) => (
+                        <li key={idx}>{r}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {principal ? (
+                    <button
+                      type="button"
+                      disabled={actionBusy || !deletePreview.can_delete}
+                      onClick={() => void runAssetAction("delete")}
+                      className={m1BtnDangerSolid}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Delete asset permanently
+                    </button>
                   ) : null}
                 </div>
-
-                {/* Usage & Delete */}
-                <div className="space-y-2 rounded-xl border border-adm-line p-3.5 text-xs">
-                  <div className="font-semibold uppercase tracking-wide text-adm-mute">Live page references ({usage.length})</div>
-                  {usage.length === 0 ? (
-                    <p className="text-adm-mute">Not referenced by any published page revision.</p>
-                  ) : (
-                    usage.map((u, idx) => (
-                      <div key={idx} className="flex items-center justify-between rounded bg-adm-canvas px-2.5 py-1.5">
-                        <span>/{u.page_slug} ({u.kind})</span>
-                        {u.broken ? <Badge tone="bad">Broken</Badge> : <Badge tone="ok">{u.usage}</Badge>}
-                      </div>
-                    ))
-                  )}
-                </div>
-
-                {deletePreview ? (
-                  <div className="rounded-xl border border-red-200 bg-red-50/40 p-3.5 text-xs space-y-2">
-                    <div className="font-semibold text-red-900">Delete safety check</div>
-                    {deletePreview.can_delete ? (
-                      <p className="text-adm-mute">No active references or retention blocks. Safe to delete.</p>
-                    ) : (
-                      <ul className="list-disc pl-4 text-red-800">
-                        {deletePreview.blocked_by.map((r, idx) => <li key={idx}>{r}</li>)}
-                      </ul>
-                    )}
-                    {principal ? (
-                      <button
-                        type="button"
-                        disabled={actionBusy || !deletePreview.can_delete}
-                        onClick={() => void runAssetAction("delete")}
-                        className="rounded-lg bg-red-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-800 disabled:opacity-50"
-                      >
-                        Delete asset permanently
-                      </button>
-                    ) : null}
-                  </div>
-                ) : null}
-              </>
-            )}
-          </div>
-        </div>
+              ) : null}
+            </>
+          )}
+        </StudioDrawer>
       ) : null}
 
       {/* ROLLBACK MODAL */}
       {rollbackRun ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-label="Rollback legacy cutover">
-          <div className="w-full max-w-md rounded-2xl border border-adm-line bg-white p-5 shadow-xl space-y-4">
-            <h3 className="text-lg font-semibold text-adm-navy">Roll back legacy cutover bytes?</h3>
-            <p className="text-xs text-adm-mute">
-              This restores stored bytes to their previous public keys only. Gallery rows stay secured and unregistered attachments remain unserved.
-            </p>
-            <Field label="Reason (required, min 3 chars)">
-              <input type="text" value={rollbackReason} onChange={(e) => setRollbackReason(e.target.value)} className={inputCls} required />
-            </Field>
-            <label className="flex items-start gap-2 text-xs text-adm-ink">
-              <input type="checkbox" checked={rollbackAck} onChange={(e) => setRollbackAck(e.target.checked)} className="mt-0.5" />
+        <StudioModal
+          title="Roll back legacy cutover bytes?"
+          subtitle="Restores stored bytes to their previous public keys only. Gallery rows stay secured and unregistered attachments remain unserved."
+          onClose={() => setRollbackRun(null)}
+        >
+          <div className="space-y-4">
+            <StudioField label="Reason (required, min 3 chars)">
+              <input
+                type="text"
+                value={rollbackReason}
+                onChange={(e) => setRollbackReason(e.target.value)}
+                className={m1Input}
+                required
+              />
+            </StudioField>
+            <label className="flex items-start gap-2.5 rounded-xl border border-amber-200/80 bg-amber-50/60 p-3 text-xs leading-relaxed text-amber-950">
+              <input
+                type="checkbox"
+                checked={rollbackAck}
+                onChange={(e) => setRollbackAck(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-amber-400 accent-adm-navy"
+              />
               I acknowledge that old public file URLs will become reachable again after rollback.
             </label>
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setRollbackRun(null)} className={btnGhost}>Cancel</button>
+            <div className="flex justify-end gap-2.5 pt-1">
+              <button type="button" onClick={() => setRollbackRun(null)} className={m1BtnGhost}>
+                Cancel
+              </button>
               <button
                 type="button"
                 disabled={cutoverBusy || rollbackReason.trim().length < 3 || !rollbackAck}
-                onClick={() => void runCutoverAction(rollbackRun.id, "rollback", { reason: rollbackReason.trim(), acknowledge_exposure: true })}
-                className="rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-50"
+                onClick={() =>
+                  void runCutoverAction(rollbackRun.id, "rollback", {
+                    reason: rollbackReason.trim(),
+                    acknowledge_exposure: true,
+                  })
+                }
+                className={m1BtnDangerSolid}
               >
+                <RotateCcw className="h-4 w-4" />
                 Confirm rollback
               </button>
             </div>
           </div>
-        </div>
+        </StudioModal>
       ) : null}
     </div>
   );

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/admin/ui";
+import { Send } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PublishingConsole } from "../_components/PublishingConsole";
+import { StudioHero } from "../_components/StudioUI";
 import type {
   CircularPublishRow,
   DisclosurePublishRow,
@@ -12,7 +13,10 @@ import type {
 } from "../_lib/api";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Publishing & approvals · Website · School admin", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Publishing & approvals · Website · School admin",
+  robots: { index: false, follow: false },
+};
 
 export default async function WebsitePublishingPage() {
   const ctx = await requireAdmin("/admin/website/publishing", "website.manage");
@@ -28,15 +32,26 @@ export default async function WebsitePublishingPage() {
     { data: disclosuresData },
     { data: discPubsData },
   ] = await Promise.all([
-    db.from("site_publication_settings").select("workflow_enforced, default_locale, approval_slugs").eq("tenant_id", ctx.tenantId).maybeSingle(),
+    db
+      .from("site_publication_settings")
+      .select("workflow_enforced, default_locale, approval_slugs")
+      .eq("tenant_id", ctx.tenantId)
+      .maybeSingle(),
     db.from("site_pages").select("id, slug, title, status, updated_at").eq("tenant_id", ctx.tenantId).order("slug").limit(200),
     db
       .from("site_page_revisions")
-      .select("id, page_id, locale, revision_no, state, title, created_at, submitted_at, reviewed_at, review_note, self_approved, scheduled_publish_at, scheduled_unpublish_at, published_at, emergency")
+      .select(
+        "id, page_id, locale, revision_no, state, title, created_at, submitted_at, reviewed_at, review_note, self_approved, scheduled_publish_at, scheduled_unpublish_at, published_at, emergency",
+      )
       .eq("tenant_id", ctx.tenantId)
       .order("created_at", { ascending: false })
       .limit(200),
-    db.from("site_redirects").select("id, from_path, to_path, status_code, active, reason, created_at").eq("tenant_id", ctx.tenantId).order("from_path").limit(200),
+    db
+      .from("site_redirects")
+      .select("id, from_path, to_path, status_code, active, reason, created_at")
+      .eq("tenant_id", ctx.tenantId)
+      .order("from_path")
+      .limit(200),
     db
       .from("school_announcements")
       .select("id, title, category, status, audience_roles, publish_at, expires_at")
@@ -99,7 +114,10 @@ export default async function WebsitePublishingPage() {
     created_at: String(r.created_at ?? ""),
   }));
 
-  const circPubByAnn = new Map<string, { public_slug: string; authorised_at: string; public_until: string | null; withdrawn_at: string | null }>();
+  const circPubByAnn = new Map<
+    string,
+    { public_slug: string; authorised_at: string; public_until: string | null; withdrawn_at: string | null }
+  >();
   for (const cp of circPubsData ?? []) {
     circPubByAnn.set(String(cp.announcement_id), {
       public_slug: String(cp.public_slug),
@@ -154,9 +172,11 @@ export default async function WebsitePublishingPage() {
 
   return (
     <>
-      <PageHeader
+      <StudioHero
+        eyebrow={`${ctx.tenantName} · Website Studio`}
         title="Publishing, circulars & disclosures"
-        subtitle={`${ctx.tenantName} · revision workflow, scheduled publishing, public circulars and CBSE Appendix IX approvals`}
+        subtitle="Manage page revision approvals, scheduled releases, public circular authorisations, and CBSE Appendix IX disclosures."
+        icon={<Send className="h-5 w-5" />}
       />
       <PublishingConsole
         role={ctx.role}
