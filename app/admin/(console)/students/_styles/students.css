@@ -1,0 +1,337 @@
+/* ============================================================================
+   DronaIQ — Module 3: Student Information Management (Scoped Module Styles)
+   Visual Direction: Restrained Glassmorphism, Deep Navy (#0A2142), Warm Gold (#D49B27)
+   Strictly module-local — zero global style modifications.
+   ============================================================================ */
+
+.m3-root {
+  --m3-navy: #0a2142;
+  --m3-navy-soft: #14325e;
+  --m3-navy-deep: #06152b;
+  --m3-gold: #d49b27;
+  --m3-gold-soft: #f5e6c4;
+  --m3-gold-glow: rgba(212, 155, 39, 0.16);
+  --m3-surface: rgba(255, 255, 255, 0.84);
+  --m3-surface-strong: rgba(255, 255, 255, 0.96);
+  --m3-border: rgba(10, 33, 66, 0.09);
+  --m3-border-strong: rgba(10, 33, 66, 0.16);
+  --m3-ink: #0f1f38;
+  --m3-muted: #516178;
+  --m3-subtle: #7c8ca3;
+  --m3-shadow-sm: 0 2px 10px -2px rgba(10, 33, 66, 0.06), 0 1px 3px rgba(10, 33, 66, 0.04);
+  --m3-shadow-md: 0 12px 32px -10px rgba(10, 33, 66, 0.12), 0 4px 12px -4px rgba(10, 33, 66, 0.06);
+  --m3-shadow-lg: 0 24px 56px -16px rgba(10, 33, 66, 0.22), 0 8px 20px -8px rgba(10, 33, 66, 0.1);
+  color: var(--m3-ink);
+  position: relative;
+}
+
+/* Ambient Hero Header */
+.m3-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    radial-gradient(circle at 88% 12%, rgba(212, 155, 39, 0.24), transparent 42%),
+    radial-gradient(circle at 12% 90%, rgba(56, 189, 248, 0.14), transparent 44%),
+    linear-gradient(135deg, #0a2142 0%, #102b54 55%, #0c2347 100%);
+  color: #ffffff;
+  padding: 1.5rem 1.75rem;
+  box-shadow: var(--m3-shadow-md);
+}
+
+.m3-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f3d284;
+  background: rgba(212, 155, 39, 0.14);
+  border: 1px solid rgba(212, 155, 39, 0.3);
+  border-radius: 9999px;
+  padding: 0.25rem 0.75rem;
+}
+
+/* Sub-navigation glass bar */
+.m3-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.45rem;
+  border-radius: 1rem;
+  background: var(--m3-surface);
+  border: 1px solid var(--m3-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--m3-shadow-sm);
+}
+
+.m3-subnav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--m3-muted);
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 140ms ease;
+  white-space: nowrap;
+}
+
+.m3-subnav-link:hover {
+  background: rgba(10, 33, 66, 0.05);
+  color: var(--m3-navy);
+}
+
+.m3-subnav-link[data-active="true"] {
+  background: linear-gradient(135deg, #0a2142 0%, #163869 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px -2px rgba(10, 33, 66, 0.28);
+}
+
+.m3-subnav-link[data-active="true"] .m3-subnav-icon {
+  color: #f3d284;
+}
+
+/* Glass Cards */
+.m3-glass {
+  background: var(--m3-surface);
+  border: 1px solid var(--m3-border);
+  border-radius: 1.125rem;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--m3-shadow-sm);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.m3-glass-interactive:hover {
+  border-color: var(--m3-border-strong);
+  box-shadow: var(--m3-shadow-md);
+}
+
+.m3-kpi {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  padding: 1.05rem 1.15rem;
+  background: var(--m3-surface-strong);
+  border: 1px solid var(--m3-border);
+  box-shadow: var(--m3-shadow-sm);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.m3-kpi:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--m3-shadow-md);
+}
+
+.m3-kpi-accent {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  border-radius: 3px 0 0 3px;
+}
+
+/* Buttons */
+.m3-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 0.68rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  padding: 0.52rem 0.95rem;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+  cursor: pointer;
+}
+
+.m3-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.m3-btn-primary {
+  background: linear-gradient(135deg, #0a2142 0%, #143666 100%);
+  color: #ffffff;
+  border: 1px solid rgba(10, 33, 66, 0.9);
+  box-shadow: 0 4px 12px -3px rgba(10, 33, 66, 0.34);
+}
+
+.m3-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0f2c57 0%, #1a4480 100%);
+  transform: translateY(-0.5px);
+}
+
+.m3-btn-gold {
+  background: linear-gradient(135deg, #d49b27 0%, #b88218 100%);
+  color: #0a2142;
+  border: 1px solid rgba(184, 130, 24, 0.45);
+  box-shadow: 0 4px 12px -3px rgba(212, 155, 39, 0.4);
+}
+
+.m3-btn-gold:hover:not(:disabled) {
+  background: linear-gradient(135deg, #dfb03e 0%, #c68e1f 100%);
+}
+
+.m3-btn-ghost {
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--m3-navy);
+  border: 1px solid var(--m3-border-strong);
+}
+
+.m3-btn-ghost:hover:not(:disabled) {
+  background: #f5f7fb;
+  border-color: rgba(10, 33, 66, 0.28);
+}
+
+.m3-btn-danger {
+  background: #fff5f5;
+  color: #b91c1c;
+  border: 1px solid rgba(185, 28, 28, 0.25);
+}
+
+.m3-btn-danger:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+/* Inputs */
+.m3-input {
+  width: 100%;
+  border-radius: 0.65rem;
+  border: 1px solid var(--m3-border-strong);
+  background: rgba(255, 255, 255, 0.94);
+  padding: 0.52rem 0.78rem;
+  font-size: 0.85rem;
+  color: var(--m3-ink);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.m3-input:focus {
+  outline: none;
+  border-color: var(--m3-navy);
+  box-shadow: 0 0 0 3px rgba(10, 33, 66, 0.12);
+}
+
+.m3-input:disabled {
+  background: #f1f5f9;
+  color: var(--m3-muted);
+}
+
+/* Tables */
+.m3-table-wrap {
+  overflow-x: auto;
+  border-radius: 1rem;
+  border: 1px solid var(--m3-border);
+  background: var(--m3-surface-strong);
+}
+
+.m3-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.835rem;
+}
+
+.m3-table thead th {
+  text-align: left;
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--m3-muted);
+  background: rgba(10, 33, 66, 0.03);
+  border-bottom: 1px solid var(--m3-border);
+  padding: 0.75rem 0.9rem;
+  white-space: nowrap;
+}
+
+.m3-table tbody td {
+  padding: 0.78rem 0.9rem;
+  border-bottom: 1px solid rgba(10, 33, 66, 0.06);
+  vertical-align: middle;
+}
+
+.m3-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.m3-table tbody tr:hover {
+  background: rgba(212, 155, 39, 0.045);
+}
+
+/* Slide-over Drawer */
+.m3-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(6, 21, 43, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.m3-drawer-panel {
+  width: 100%;
+  max-width: 44rem;
+  height: 100%;
+  background: #f8fafd;
+  border-left: 1px solid var(--m3-border-strong);
+  box-shadow: var(--m3-shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Modal */
+.m3-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(6, 21, 43, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.m3-modal-panel {
+  width: 100%;
+  max-width: 42rem;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 1.25rem;
+  background: #ffffff;
+  border: 1px solid var(--m3-border-strong);
+  box-shadow: var(--m3-shadow-lg);
+}
+
+/* Avatar */
+.m3-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-weight: 700;
+  background: linear-gradient(135deg, rgba(10, 33, 66, 0.1), rgba(212, 155, 39, 0.22));
+  color: var(--m3-navy);
+  border: 1px solid rgba(10, 33, 66, 0.12);
+  flex-shrink: 0;
+}
+
+/* Responsive tweaks */
+@media (max-width: 640px) {
+  .m3-hero {
+    padding: 1.15rem 1.1rem;
+  }
+  .m3-subnav {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+}
