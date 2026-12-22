@@ -12,7 +12,7 @@ export function mapLibraryRpcError(error: LibraryRpcError): ApiError {
   const message = error.message ?? undefined;
   switch (error.code) {
     case "P0404": return new ApiError(404, "not_found", message);
-    case "P0409": return new ApiError(409, "conflict", message);
+    case "P0409": return message?.startsWith("campus_suspended") ? new ApiError(409, "campus_suspended", "This campus is suspended: its library can be read but not changed") : new ApiError(409, "conflict", message);
     case "42501": return new ApiError(403, "forbidden", message);
     case "P0503": return new ApiError(503, "dependency_unavailable", message);
     case "22023": return new ApiError(422, "invalid_value", message);
