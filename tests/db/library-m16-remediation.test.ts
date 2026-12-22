@@ -31,6 +31,7 @@ describe("Module 16 remediation (PGlite)", () => {
         from pg_proc p join pg_namespace n on n.oid = p.pronamespace where (n.nspname = 'public' and (p.proname like 'library\\_%' or p.proname in ('issue_library_book','return_library_book'))) or (n.nspname = 'private' and p.proname like 'library\\_%')`);
       expect(r.rows.length).toBeGreaterThanOrEqual(40);
       for (const p of r.rows as Row[]) {
+        if (p.proname === "library_campus_read_ok") { expect([p.a, p.u, p.pu]).toEqual([false, true, false]); expect(p.prosecdef).toBe(true); continue; }   // the campus read predicate used by the restrictive policies
         if (p.proname === "library_guardian_rls") { expect([p.a, p.u, p.pu]).toEqual([false, true, false]); expect(p.prosecdef).toBe(true); continue; }   // the one RLS predicate that authenticated must be able to call
         expect([p.proname, p.a, p.u, p.pu]).toEqual([p.proname, false, false, false]);
         if (p.prosecdef) expect(JSON.stringify(p.proconfig)).toContain("search_path=");
@@ -499,9 +500,12 @@ describe("Module 16 remediation (PGlite)", () => {
       const item = await f.one(`select id from public.library_acquisition_items where request_id = $1`, [req.id]);
       const g1 = await p.gl(3, 1);
       expect(await code(f.call("library_acquisition_receive_v1", f.A(U.admin, { p_item_id: item.id, p_grn_line_id: g1, p_copies: 4 })))).toBe("P0409"); // more than accepted
-      const rec = await f.call("library_acquisition_receive_v1", f.A(U.admin, { p_item_id: item.id, p_grn_line_id: g1, p_copies: 3 }));
+      const rec = await f.call("library_acquisition_receive_v1", f.A(U.admin, { p_item_id: item.id, p_grn_line_id: g1, p_copies: 3, p_idempotency_key: "recv-g1" }));
       expect(rec.replayed).toBe(false);
-      expect((await f.call("library_acquisition_receive_v1", f.A(U.admin, { p_item_id: item.id, p_grn_line_id: g1, p_copies: 3 }))).replayed).toBe(true);
+      expect((await f.call("library_acquisition_receive_v1", f.A(U.admin, { p_item_id: item.id, p_grn_line_id: g1, p_copies: 3, p_idempotency_key: "recv-g1" }))).replayed).toBe(true);
+      // the same key for a different receipt is refused, and the accepted quantity is now used up: a second receipt on the line is refused
+      expect(await code(f.call("library_acquisition_receive_v1", f.A(U.admin, { p_item_id: item.id, p_grn_line_id: g1, p_copies: 2, p_idempotency_key: "recv-g1" })))).toBe("P0409");
+      expect(await code(f.call("library_acquisition_receive_v1", f.A(U.admin, { p_item_id: item.id, p_grn_line_id: g1, p_copies: 1 })))).toBe("P0409");
       expect(await f.bookRow(b)).toMatchObject({ total_copies: 3, available_copies: 3 });
       expect((await f.one(`select status from public.library_acquisition_requests where id = $1`, [req.id])).status).toBe("partially_received");
       const g2 = await p.gl(5);
