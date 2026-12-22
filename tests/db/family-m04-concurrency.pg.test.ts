@@ -102,4 +102,21 @@ describe.runIf(pgEnabled)("Module 4 on real PostgreSQL", () => {
     await expect(c.query(`delete from public.fam_consents`)).rejects.toThrow(/permission denied/);
     await expect(c.query(`update public.fam_link_events set kind = 'verified'`)).rejects.toThrow(/permission denied/);
   });
+
+  it("two guardian updates racing for the same phone number: one wins, the other is a conflict", async () => {
+    const g1 = await a.guardian("Synthetic Race One"), g2 = await a.guardian("Synthetic Race Two");
+    const phone = "+919876500001";
+    const res = await settle([xs[1]!, xs[2]!].map((x, i) => x.R("update_fam_guardian", A(U.principal, { p_guardian_id: i ? g2 : g1, p_patch: JSON.stringify({ phone }), p_expected_updated_at: null }))));
+    expect(res.filter((r) => r.ok)).toHaveLength(1);
+    expect(res.filter((r) => !r.ok).map((r) => (r as { code: string }).code)).toEqual(["23505"]);
+    expect((await xs[0]!.q<{ n: number }>(`select count(*)::int n from public.guardians where tenant_id = $1 and phone = $2`, [TA, phone]))[0]!.n).toBe(1);
+  });
+
+  it("four edits that all start from the same version: one is applied, three see a conflict", async () => {
+    const g = await a.guardian("Synthetic Race Three");
+    const at = (await xs[0]!.q<{ t: string }>(`select updated_at::text t from public.guardians where id = $1`, [g]))[0]!.t;
+    const res = await settle([1, 2, 3, 4].map((i) => xs[i]!.R("update_fam_guardian", A(U.admin, { p_guardian_id: g, p_patch: JSON.stringify({ occupation: `Job ${i}` }), p_expected_updated_at: at }))));
+    expect(res.filter((r) => r.ok)).toHaveLength(1);
+    expect(res.filter((r) => !r.ok).map((r) => (r as { code: string }).code)).toEqual(["P0409", "P0409", "P0409"]);
+  });
 });

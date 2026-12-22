@@ -72,6 +72,11 @@ export const memberSchema = z.object({ student_id: uuid.nullable().optional(), g
 export const relationSchema = z.object({ student_b: uuid, kind: z.enum(["sibling", "half_sibling", "step_sibling", "twin", "cousin"]) });
 export const caseSchema = z.object({ kind: z.enum(["relationship_dispute", "custody_dispute", "safeguarding_concern", "identity_conflict"]), student_id: uuid, guardian_id: uuid.nullable().optional(), link_id: uuid.nullable().optional(),
   severity: z.enum(["low", "medium", "high", "critical"]).default("medium"), summary: z.string().trim().min(10).max(2000), protective_hold: z.boolean().default(false) });
+export const guardianPatchSchema = z.object({ full_name: z.string().trim().min(2).max(120).optional(), phone: z.string().regex(/^\+91[6-9][0-9]{9}$/).nullable().optional(), email: z.string().email().max(254).nullable().optional(),
+  occupation: z.string().trim().min(2).max(80).nullable().optional(), expected_updated_at: z.string().datetime({ offset: true }).optional() }).strict().refine((v) => Object.keys(v).some((k) => k !== "expected_updated_at"), "nothing to change");
+const pageNum = (max: number, def: number) => z.coerce.number().int().min(1).max(max).default(def);
+export const guardianListQuery = z.object({ q: z.string().trim().max(80).optional(), status: z.enum(["active", "inactive", "merged", "all"]).default("active"), limit: pageNum(100, 25), offset: z.coerce.number().int().min(0).max(100000).default(0) });
+export const caseNotesQuery = z.object({ kind: z.enum(["opened", "note", "escalated", "hold_changed", "resolved"]).optional(), limit: pageNum(200, 50), offset: z.coerce.number().int().min(0).max(100000).default(0) });
 export const noteSchema = z.object({ note: z.string().trim().min(2).max(1000) });
 export const holdSchema = z.object({ hold: z.boolean(), reason: note });
 export const resolveSchema = z.object({ outcome: z.enum(["restore_link", "revoke_link", "no_change"]), resolution: z.string().trim().min(5).max(1000) });
@@ -122,6 +127,8 @@ export function createFamilyService(db: FamilyDb) {
     },
     // ---- guardian identity and relationships
     createGuardian(a: FamilyActor, input: unknown) { need(a, "fam:guardian_manage"); const p = guardianSchema.parse(input); return r("create_fam_guardian", { ...A(a), p_full_name: p.full_name, p_phone: p.phone ?? null, p_email: p.email ?? null, p_occupation: p.occupation ?? null }); },
+    listGuardians(a: FamilyActor, query: Record<string, string | undefined> = {}) { need(a, "fam:guardian_manage"); const f = guardianListQuery.parse(query); return r("list_fam_guardians", { ...A(a), p_q: f.q ?? null, p_status: f.status, p_limit: f.limit, p_offset: f.offset }); },
+    updateGuardian(a: FamilyActor, guardianId: string, input: unknown) { need(a, "fam:guardian_manage"); const { expected_updated_at, ...patch } = guardianPatchSchema.parse(input); return r("update_fam_guardian", { ...A(a), p_guardian_id: uuid.parse(guardianId), p_patch: patch, p_expected_updated_at: expected_updated_at ?? null }); },
     bindUser(a: FamilyActor, guardianId: string, input: unknown) { need(a, "fam:link_revoke"); const p = bindSchema.parse(input); return r("bind_guardian_user", { ...A(a), p_guardian_id: guardianId, p_user_id: p.user_id, p_proof_note: p.proof_note }); },
     requestLink(a: FamilyActor, input: unknown) { need(a, "fam:link_request"); const p = linkSchema.parse(input); return r("request_guardian_link", { ...A(a), p_student_id: p.student_id, p_guardian_id: p.guardian_id, p_relationship: p.relationship }); },
     addEvidence(a: FamilyActor, linkId: string, input: unknown) { need(a, "fam:link_request"); const p = evidenceSchema.parse(input); return r("add_relationship_evidence", { ...A(a), p_link_id: linkId, p_kind: p.kind, p_document_ref: p.document_ref, p_sha256: p.sha256, p_size_bytes: p.size_bytes ?? null, p_mime_type: p.mime_type ?? null }); },
@@ -158,6 +165,7 @@ export function createFamilyService(db: FamilyDb) {
     // ---- disputes and safeguarding
     openCase(a: FamilyActor, input: unknown) { need(a, "fam:link_manage"); const p = caseSchema.parse(input); return r("open_fam_case", { ...A(a), p_kind: p.kind, p_student_id: p.student_id, p_guardian_id: p.guardian_id ?? null, p_link_id: p.link_id ?? null, p_severity: p.severity, p_summary: p.summary, p_protective_hold: p.protective_hold }); },
     listCases(a: FamilyActor, status?: string, limit = 50) { need(a, "fam:case_manage"); return r("list_fam_cases", { ...A(a), p_status: status ?? null, p_limit: limit }); },
+    listCaseNotes(a: FamilyActor, caseId: string, query: Record<string, string | undefined> = {}) { need(a, "fam:case_manage"); const f = caseNotesQuery.parse(query); return r("list_fam_case_notes", { ...A(a), p_case_id: uuid.parse(caseId), p_kind: f.kind ?? null, p_limit: f.limit, p_offset: f.offset }); },
     addCaseNote(a: FamilyActor, id: string, input: unknown) { need(a, "fam:case_manage"); return r("add_fam_case_note", { ...A(a), p_case_id: id, p_note: noteSchema.parse(input).note }); },
     setCaseHold(a: FamilyActor, id: string, input: unknown) { need(a, "fam:case_manage"); const p = holdSchema.parse(input); return r("set_fam_case_hold", { ...A(a), p_case_id: id, p_hold: p.hold, p_reason: p.reason }); },
     escalateCase(a: FamilyActor, id: string, input: unknown) { need(a, "fam:case_manage"); return r("escalate_fam_case", { ...A(a), p_case_id: id, p_note: noteSchema.parse(input).note }); },
@@ -170,6 +178,7 @@ export function createFamilyService(db: FamilyDb) {
     myItems(a: FamilyActor, what: string, studentId?: string, limit = 50) { need(a, "fam:own"); return r("list_my_family_items", { ...A(a), p_what: what, p_student_id: studentId ?? null, p_limit: limit }); },
     relationships(a: FamilyActor, studentId: string) { need(a, "fam:read"); return r("get_student_relationships", { p_tenant_id: a.tenantId, p_student_id: studentId }); },
     contactPlan(a: FamilyActor, studentId: string, cat: string) { need(a, "fam:read"); return r("guardian_contact_plan", { p_tenant_id: a.tenantId, p_student_id: studentId, p_category: category.parse(cat) }); },
+    getPrefs(a: FamilyActor, guardianId: string) { need(a, "fam:comm_prefs"); return r("get_fam_comm_prefs", { ...A(a), p_guardian_id: uuid.parse(guardianId) }); },
     setPrefs(a: FamilyActor, guardianId: string, input: unknown) { need(a, "fam:comm_prefs"); const p = prefsSchema.parse(input); return r("set_fam_comm_prefs", { ...A(a), p_guardian_id: guardianId, p_channels: p.channels, p_language: p.language, p_quiet_start: p.quiet_start ?? null, p_quiet_end: p.quiet_end ?? null, p_category_optouts: p.category_optouts }); },
     // ---- consent
     createNotice(a: FamilyActor, input: unknown) { need(a, "fam:consent_manage"); const p = noticeDraftSchema.parse(input); return r("create_fam_consent_notice", { ...A(a), p_purpose: p.purpose, p_title: p.title, p_summary: p.summary, p_text_sha256: p.text_sha256, p_scope_kind: p.scope_kind, p_validity_days: p.validity_days ?? null }); },

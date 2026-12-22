@@ -5,4 +5,6 @@ import { createFamilyService, type FamilyDb } from "@/lib/modules/family-guardia
 const svc = () => createFamilyService(createAdminClient() as unknown as FamilyDb);
 const who = (ctx: { tenantId: string; userId: string; role: string }) => ({ tenantId: ctx.tenantId, userId: ctx.userId, role: ctx.role });
 
+export const GET = tenantRoute<{ id: string }>("fam:comm_prefs", "core.sis", async ({ ctx, params }) => json(await svc().getPrefs(who(ctx), params.id), 200));
+
 export const PUT = tenantRoute<{ id: string }>("fam:comm_prefs", "core.sis", async ({ req, ctx, params }) => json(await svc().setPrefs(who(ctx), params.id, await readJson(req)), 200));

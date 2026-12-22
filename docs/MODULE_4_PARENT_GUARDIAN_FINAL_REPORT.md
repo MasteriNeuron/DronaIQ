@@ -105,3 +105,22 @@ Skipped: none in the final run. The concurrency suite is skipped automatically w
 - Protective holds block pickup and consent. Blocking a guardian's data access is done by suspending the link.
 - Pre-existing: the enrolment path and some legacy tests still insert `student_guardians` rows directly through the service role; those rows are `verified` by default.
 - `ops-intelligence` has no `family` domain yet (see section 6).
+
+## 9. Addendum: four backend contracts for the guardian screens (22 Dec 2026)
+
+Migration `20261221000074_guardian_directory_contracts.sql` (additive; four service-role-only functions, no existing function, table or policy changed) and four route handlers. Same authorization helpers as the rest of the module.
+
+| Contract | Route | Permission | Database function |
+|---|---|---|---|
+| Guardian directory, paged and searchable | `GET /api/v1/family/guardians?q=&status=&limit=&offset=` | `fam:guardian_manage` | `list_fam_guardians` |
+| Communication preferences, read | `GET /api/v1/family/guardians/[id]/preferences` | `fam:comm_prefs` | `get_fam_comm_prefs` |
+| Guardian profile update | `PATCH /api/v1/family/guardians/[id]` | `fam:guardian_manage` | `update_fam_guardian` |
+| Case notes, read | `GET /api/v1/family/guardians/cases/[id]/notes?kind=&limit=&offset=` | `fam:case_manage` | `list_fam_case_notes` |
+
+- Directory: search by name, email or phone digits (3+); `%` and `_` are literal; default status `active`; 1-100 per page with a total. Returns link counts and whether a login is bound, never the login user id.
+- Preferences read: allowed for staff and for the guardian's own login only, the same rule as the existing write; a guardian with no saved row gets the defaults (`is_default: true`, version 0).
+- Profile update: only name, phone, email and occupation (anything else is refused). It is not a way around the checked workflows: the login binding, status, merges, links, verification and custody are not touched. Front office or leadership only, never on their own record; merged or inactive records are not editable; a guardian under an open protective hold has contact details frozen; phone or email of a guardian who has a login changes only with a principal; phones stay unique in the school (database unique index, so a race is a conflict too); an optional `expected_updated_at` turns a lost update into a conflict. The audit row lists the changed field names, never the values.
+- Case notes read: principals only (the people who can write notes); the case header plus events in time order, without safeguarding hand-off events; every read is audited without the note text.
+- Not done on purpose: no maker-checker queue for profile edits, because the module has none for contact details today; the principal rule above and the audit trail stand in for it. Reviewers who want a second approver should say so.
+
+Tests: PGlite `tests/db/family-m04-directory-contracts.test.ts` 22 PASS (paging, search, privacy, role/tenant/self attempts, stale update, hold, binding, notes audit, route contract); real PostgreSQL 17 `tests/db/family-m04-concurrency.pg.test.ts` 10 PASS including migration replay and two new races (same phone, same version); `tests/security` and `tests/db/family*` 334 PASS; `tsc --noEmit` PASS; ESLint on the changed files PASS. Full-suite run and `next build` NOT RUN for this addendum. The frontend branch was not touched.
