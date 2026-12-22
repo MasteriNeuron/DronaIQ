@@ -1,29 +1,31 @@
 import { LIMITS } from "./config";
+import { checkEmail } from "@/lib/forms/email";
+import { checkPersonName } from "@/lib/forms/name";
+import { checkPhone, isCountryCode } from "@/lib/forms/phone";
 
 /** Pure input checks for Eklavya. Nothing here trusts the browser: every field is re-read, trimmed, length-capped and re-validated on the server. */
 export type Checked<T> = { ok: true; value: T } | { ok: false; error: string };
 
 const CONTROL = new RegExp("[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u2028-\u202E\u2066-\u2069]", "g");
 
+/** Eklavya uses the same checks as every DronaIQ form (lib/forms): real-looking names, emails that can receive mail, mobile numbers that fit the country. */
 export function cleanName(v: unknown): Checked<string> {
-  const s = typeof v === "string" ? v.replace(CONTROL, "").replace(/\s+/g, " ").trim() : "";
-  if (s.length < 2 || s.length > 60) return { ok: false, error: "Please enter your full name (2 to 60 letters)." };
-  if (!/^[\p{L}][\p{L}\p{M} .'-]*$/u.test(s)) return { ok: false, error: "Use letters only in your name." };
-  return { ok: true, value: s };
+  const s = typeof v === "string" ? v.replace(CONTROL, "") : "";
+  const r = checkPersonName(s);
+  if (!r.ok) return r;
+  if (r.value.length > 60) return { ok: false, error: "Please enter your name in 60 letters or fewer." };
+  return r;
 }
 
 export function cleanEmail(v: unknown): Checked<string> {
-  const s = typeof v === "string" ? v.replace(CONTROL, "").trim().toLowerCase() : "";
-  if (s.length < 5 || s.length > 254 || !/^[a-z0-9._%+-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$/.test(s) || s.includes("..")) return { ok: false, error: "Please enter a valid email address." };
-  return { ok: true, value: s };
+  const r = checkEmail(typeof v === "string" ? v.replace(CONTROL, "") : v);
+  return r.ok ? { ok: true, value: r.value } : { ok: false, error: r.error };
 }
 
-/** An Indian mobile number: 10 digits starting 6 to 9, with or without +91, 91 or 0. Stored as +91XXXXXXXXXX. */
-export function cleanPhone(v: unknown): Checked<string> {
-  const raw = typeof v === "string" ? v.replace(/[\s()-]/g, "") : "";
-  const m = /^(?:\+91|91|0)?([6-9]\d{9})$/.exec(raw);
-  if (!m) return { ok: false, error: "Please enter a valid 10-digit Indian mobile number." };
-  return { ok: true, value: `+91${m[1]}` };
+/** A mobile number for the chosen country (India by default). Stored as E.164, for example +919876543210. */
+export function cleanPhone(v: unknown, country: unknown = "IN"): Checked<string> {
+  const r = checkPhone(v, isCountryCode(country) ? country : "IN");
+  return r.ok ? { ok: true, value: r.value } : { ok: false, error: r.error };
 }
 
 /**

@@ -33,8 +33,9 @@ export function buildCsp(nonce: string, opts: { isDev?: boolean; supabaseUrl?: s
     "img-src": ["'self'", "data:", "blob:", "https://res.cloudinary.com", ...media],
     "font-src": ["'self'", "data:"],
     "connect-src": [...connect, ...media, "https://api.razorpay.com", "https://lumberjack.razorpay.com"],
-    // Razorpay Checkout runs in a frame from these two origins; nothing else may be framed
-    "frame-src": ["https://api.razorpay.com", "https://checkout.razorpay.com"],
+    // Razorpay Checkout runs in a frame from these two origins; the school website's contact section embeds a map from
+    // Google's keyless /maps path (exact path only). Nothing else may be framed.
+    "frame-src": ["https://api.razorpay.com", "https://checkout.razorpay.com", "https://www.google.com/maps"],
     // With strict-dynamic, script-src ignores 'self', so the push service worker (/sw.js) needs its own explicit allowance.
     "worker-src": ["'self'"],
     "base-uri": ["'self'"],

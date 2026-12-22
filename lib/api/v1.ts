@@ -1,8 +1,9 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAuthenticatedUser } from "@/lib/auth/session";
-import { supabaseTenantStore } from "@/lib/tenant/store";
-import { assertPermission, can, pickMembership, type Permission, type TenantContext } from "@/lib/auth/rbac";
+import { tenantById } from "@/lib/tenant/memo";
+import { assertPermission, pickMembership, type Permission, type TenantContext, canAs } from "@/lib/auth/rbac";
+import { readMemberships } from "@/lib/auth/memberships";
 import { assertPluginEnabled } from "@/lib/plugins/registry";
 import { createAcademicsService } from "@/lib/modules/academics/service";
 import { createStaffService } from "@/lib/modules/staff/service";
@@ -21,6 +22,7 @@ import { createFinanceIntelligenceService } from "@/lib/modules/finance/intellig
 import { createBulkImportService } from "@/lib/modules/bulk-import/service";
 import { createTransportOperationsService } from "@/lib/modules/transport-operations/service";
 import { createCommsService } from "@/lib/modules/comms/service";
+import { createStudentIntakeService } from "@/lib/modules/student-intake/service";
 import type { Rpc } from "@/lib/db/rpc";
 import { ApiError, errorResponse, isSameOriginWrite } from "./errors";
 
@@ -28,7 +30,7 @@ export function services() {
   const db = createAdminClient();
   const payments = createPaymentsService(db);
   const academics = createAcademicsService(db), staff = createStaffService(db), sis = createSisService(db);
-  return { academics, staff, sis, admissions: createAdmissionsService(db), attendance: createAttendanceService(db), payments, dues: createDuesService(db, { payments }), billing: createBillingService(db), messaging: createMessagingService(db), comms: createCommsService(db), mis: createMisService(db), portals: createPortalsService(db), academic: createAcademicIntelligenceService(db), finance: createFinanceService(db), intel: createFinanceIntelligenceService(db), bulk: createBulkImportService({ db, academics, sis, staff }), transport: createTransportOperationsService(db as unknown as Rpc) };
+  return { academics, staff, sis, admissions: createAdmissionsService(db), attendance: createAttendanceService(db), payments, dues: createDuesService(db, { payments }), billing: createBillingService(db), messaging: createMessagingService(db), comms: createCommsService(db), mis: createMisService(db), portals: createPortalsService(db), academic: createAcademicIntelligenceService(db), finance: createFinanceService(db), intel: createFinanceIntelligenceService(db), bulk: createBulkImportService({ db, academics, sis, staff }), transport: createTransportOperationsService(db as unknown as Rpc), intake: createStudentIntakeService(db, sis) };
 }
 export type Services = ReturnType<typeof services>;
 
@@ -42,17 +44,18 @@ export async function requireTenantPermission(req: Request, permission: Permissi
   if (WRITES.has(req.method) && !isSameOriginWrite(req.headers)) throw new ApiError(403, "forbidden");
   const user = await getAuthenticatedUser();
   if (!user) throw new ApiError(401, "unauthenticated");
-  const { data, error } = await createAdminClient().from("tenant_memberships").select("tenant_id, role, status").eq("user_id", user.id);
+  const { rows: mine, error } = await readMemberships(user.id);
   if (error) throw new ApiError(500, "server_error");
-  const mine = (data ?? []).map((m) => ({ tenantId: m.tenant_id as string, role: m.role as string, status: m.status as string }));
   const m = pickMembership(mine, req.headers.get("x-tenant-id"));
   if (!m) throw new ApiError(mine.some((x) => x.status === "active") ? 400 : 403, mine.some((x) => x.status === "active") ? "tenant_required" : "forbidden");
-  const tenant = await supabaseTenantStore.findTenantById(m.tenantId);
-  if (!tenant || tenant.status === "suspended") throw new ApiError(403, "forbidden");
-  const ctx: TenantContext = { userId: user.id, tenantId: m.tenantId, role: m.role as TenantContext["role"] };
+  const ctx: TenantContext = { userId: user.id, tenantId: m.tenantId, role: m.role as TenantContext["role"], designation: m.designation ?? null };
   const wanted = Array.isArray(permission) ? (permission as readonly Permission[]) : [permission as Permission];
-  if (!wanted.some((p) => can(ctx.role, p))) assertPermission(ctx, wanted[0]!);
-  await assertPluginEnabled(ctx.tenantId, plugin ?? "core.rbac");
+  if (!wanted.some((p) => canAs(ctx, p))) assertPermission(ctx, wanted[0]!);
+  // the school check and the plugin check are independent reads: run them together, then apply both
+  const [tenant, plugin_] = await Promise.allSettled([tenantById(m.tenantId), assertPluginEnabled(ctx.tenantId, plugin ?? "core.rbac")]);
+  if (tenant.status === "rejected") throw tenant.reason;
+  if (!tenant.value || tenant.value.status === "suspended") throw new ApiError(403, "forbidden");
+  if (plugin_.status === "rejected") throw plugin_.reason;
   return ctx;
 }
 

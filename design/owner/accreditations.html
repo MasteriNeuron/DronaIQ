@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Accreditations, 60 designs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.55 var(--bf,Outfit),system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;padding:10px 16px;background:#10121a;color:#fff;font-size:13px}
+button,select{font:inherit;color:inherit;cursor:pointer}
+.bar button,.bar select{background:#1d2130;border:1px solid #3a3f52;border-radius:8px;padding:6px 10px;color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+main{max-width:1120px;margin:auto;padding:48px 18px 70px;overflow:hidden}
+h2{font:800 clamp(1.9rem,4.5vw,2.9rem)/1.12 var(--hf,Syne),sans-serif;text-align:center;margin-bottom:34px}
+ul{list-style:none;padding:12px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+li{background:var(--surf);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:18px;padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+li b{font:700 1.05rem/1.3 var(--hf,Syne),sans-serif}li small{opacity:.75;font-size:.85rem}
+i{width:76px;height:76px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 1.3rem var(--hf,Syne),sans-serif;font-style:normal;background:var(--pri);color:#fff;box-shadow:0 0 0 4px var(--surf),0 0 0 7px var(--acc)}
+i img{width:100%;height:100%;object-fit:contain;background:#fff;border-radius:inherit}
+/* 1 marquee */
+[data-l="1"] ul{display:flex;width:max-content;animation:run 40s linear infinite}[data-l="1"] li{width:230px}[data-l="1"] ul:hover{animation-play-state:paused}@keyframes run{to{transform:translateX(-50%)}}
+li.copy{display:none}[data-l="1"] li.copy{display:flex}
+/* 2 shields */
+[data-l="2"] li{clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%);padding-bottom:56px;background:var(--pri);color:#fff}[data-l="2"] i{background:#fff;color:#14151a}
+/* 3 trophy shelf */
+[data-l="3"] ul{row-gap:34px}[data-l="3"] li{background:none;border:0;border-bottom:12px solid var(--pri);border-radius:0}
+/* 4 tickets */
+[data-l="4"] ul{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}[data-l="4"] li{display:grid;grid-template-columns:auto 1fr;text-align:left;column-gap:18px;align-items:center;border:2px dashed var(--pri)}[data-l="4"] i{grid-row:span 2}
+/* 5 honeycomb */
+[data-l="5"] ul{display:flex;flex-wrap:wrap;justify-content:center}[data-l="5"] li{width:220px;height:250px;justify-content:center;padding:34px 18px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--pop);color:#14151a;border:0}
+/* 6 certificate wall */
+[data-l="6"] li{border:10px double var(--pri);border-radius:2px;padding:28px 18px;background:#fffdf6;color:#1b1a17}
+/* 7 ribbons */
+[data-l="7"] li{border-radius:99px 99px 0 0;padding-bottom:50px;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);background:var(--acc);color:#14151a}
+/* 8 ledger */
+[data-l="8"] ul{grid-template-columns:1fr;gap:0;max-width:760px;margin:auto}[data-l="8"] li{flex-direction:row;text-align:left;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:none;gap:22px}[data-l="8"] small{margin-left:auto;text-align:right}
+/* 9 medallions */
+[data-l="9"] li{background:none;border:0}[data-l="9"] i{width:150px;height:150px;font-size:2.4rem;border:3px dashed #fff;margin-bottom:12px}
+/* 10 dark band */
+[data-l="10"] ul{background:var(--pri);color:#fff;padding:36px 24px;border-radius:30px;gap:0}[data-l="10"] li{background:none;border:0;border-left:1px solid #fff5;border-radius:0}[data-l="10"] i{background:var(--acc);color:#14151a}
+/* finishes */
+[data-f="1"]{background-image:radial-gradient(40% 45% at 8% 25%,color-mix(in srgb,var(--pri) 36%,transparent),transparent),radial-gradient(40% 50% at 92% 75%,color-mix(in srgb,var(--acc) 55%,transparent),transparent)}
+[data-f="1"] li{backdrop-filter:blur(16px);opacity:.92}
+[data-f="2"] i{box-shadow:0 0 0 3px var(--surf),0 0 0 5px var(--pri),0 0 0 8px var(--surf),0 0 0 10px var(--acc)}
+[data-f="3"] i{border-radius:8px;box-shadow:5px 5px 0 var(--ink);border:3px solid var(--ink)}[data-f="3"] li{border-width:3px}
+[data-f="4"] li{box-shadow:inset -7px -7px 14px #0002,inset 7px 7px 14px #fff5}[data-f="4"] i{box-shadow:inset -6px -6px 10px #0004,inset 6px 6px 10px #fff5}
+[data-f="5"] i{background:linear-gradient(135deg,var(--pri),var(--acc));box-shadow:none;border-radius:28px}
+@media(max-width:600px){[data-l="8"] li{flex-wrap:wrap}[data-l="10"] li{border-left:0}}
+@media(prefers-reduced-motion:reduce){[data-l="1"] ul{animation:none;flex-wrap:wrap;width:auto}[data-l="1"] li.copy{display:none}}
+</style></head><body>
+<div class="bar"><label>Design <button id="pv" aria-label="Previous design">‹</button> <select id="V"></select> <button id="nx" aria-label="Next design">›</button></label><label>Colours <select id="P"></select></label><label>Heading font <select id="H"></select></label><label>Text font <select id="BF"></select></label><button id="R">Shuffle</button></div>
+<main><h2>Recognition we are proud of</h2><ul id="U"></ul></main>
+<script>
+// short mark, title, detail, logo file (add only logos the school is allowed to show)
+var A=[["AF","Board affiliation","Affiliation number goes here",""],["QC","Quality certificate","Certifying body and year",""],["GS","Green school","Award name and year",""],["CC","Clean campus","Awarding body and year",""],["SP","Sports championship","Level and year",""],["SO","Science olympiad","Rank and year",""],["SA","Safety audit","Date of last audit",""],["TE","Teacher excellence","Award name and year",""]];
+// name,background,surface,text,primary,accent,soft
+var PL=`Cobalt and marigold,f3f5fb,ffffff,111a33,2340c8,ffc53d,dfe6ff
+Pine and apricot,f4f6f2,ffffff,13261d,17543b,ffb27a,d9eedd
+Aubergine and lime,f7f4f8,ffffff,24122b,4b1d5c,c8ee5a,eedcf5
+Oxblood and sand,f8f4ef,fffdfa,2b1414,7a1f2b,e9c48a,f6dfd8
+Teal and coral,f1f7f7,ffffff,0c2a2c,0b6169,ff9478,d2efee
+Navy and mint,f2f5f8,ffffff,0d1b2e,142f5c,6fe3b4,dbe8ff
+Indigo and pink,f6f5fd,ffffff,181540,3a30a8,ffa3c7,e5e1ff
+Forest and butter,f6f6ee,ffffff,1d2410,3d5216,ffe27a,e7efc8
+Slate and orange,f2f3f5,ffffff,171b22,2d3748,ff9f43,e2e8f0
+Royal and aqua,f1f6ff,ffffff,0a1c40,0f4aa8,5ce1e6,d6e6ff
+Plum and peach,fbf5f5,ffffff,33121f,6d2142,ffbe98,fbdfe6
+Charcoal and gold,f6f5f1,ffffff,1b1a17,26241f,e5b94e,efe8d4
+Violet and sun,f7f5ff,ffffff,1f1147,5b2bd6,ffd23f,e9e0ff
+Brick and sky,f7f6f4,ffffff,27130d,9c3a22,9fd3f2,f8e1d6
+Emerald and rose,f2f8f5,ffffff,082a20,046c4e,ffb3b8,d3f1e3
+Ink and tangerine,f4f4f6,ffffff,0e0f14,15171f,ff8a3d,ffe6d3
+Midnight blue,0b1020,151c33,e9edff,3550d4,ffc53d,c9d4ff
+Deep forest,0b1712,13241c,e5f3ea,1f6b49,d7f26b,c5ecd4
+Night plum,150d1c,22162d,f3e9fb,6b2fa0,ff9ec4,ead3ff
+Graphite teal,101417,1b2227,e6eef0,0f6e75,ffb26b,c4eaec`.split("\n").map(function(r){return r.split(",")});
+function hx(h,sa,li){sa/=100;li/=100;return [0,8,4].map(function(n){var k=(n+h/30)%12,v=li-sa*Math.min(li,1-li)*Math.max(-1,Math.min(k-3,9-k,1));return ("0"+Math.round(v*255).toString(16)).slice(-2)}).join("")}
+[["Sapphire",222,42],["Ocean",205,28],["Lagoon",188,12],["Teal",174,45],["Jade",158,350],["Emerald",145,48],["Fern",120,35],["Olive",80,28],["Mustard",45,220],["Amber",32,195],["Rust",18,170],["Vermilion",6,45],["Crimson",350,190],["Ruby",338,80],["Magenta",320,160],["Orchid",300,55],["Grape",280,95],["Violet",262,40],["Iris",248,330],["Denim",214,8]].forEach(function(q){var n=q[0],h=q[1],g=q[2];
+[["light",[h,30,97],[0,0,100],[h,45,12],[h,68,27],[g,92,70],[h,80,90]],["tinted",[g,55,95],[g,60,99],[h,45,13],[h,60,25],[g,90,68],[g,75,86]],["vivid",[h,60,96],[0,0,100],[h,50,10],[h,85,h>60&&h<200?22:30],[g,100,66],[g,100,88]],["pastel",[h,50,94],[h,60,98],[h,35,18],[h,40,34],[g,80,80],[h,65,87]],["dark",[h,32,7],[h,28,12],[h,30,93],[h,65,29],[g,88,68],[g,60,85]]].forEach(function(m){PL.push([n+" "+m[0]].concat(m.slice(1).map(function(c){return hx(c[0],c[1],c[2])})))})});
+var $=function(i){return document.getElementById(i)},B=document.body;
+function card(a,c){return '<li'+(c?' class="copy" aria-hidden="true"':'')+'><i>'+(a[3]?'<img src="'+a[3]+'" alt="">':a[0])+'</i><b>'+a[1]+'</b><small>'+a[2]+'</small></li>'}
+$("U").innerHTML=A.map(function(a){return card(a)}).join("")+A.map(function(a){return card(a,1)}).join("");
+var VS=["Moving strip","Shields","Trophy shelf","Tickets","Honeycomb","Certificate wall","Ribbons","Ledger","Medallions","Colour band"],FN=["As designed","Glass","Triple ring","Neo brutal","Soft clay","Gradient seal"];
+VS.forEach(function(v,i){FN.forEach(function(f,j){var n=i*6+j;$("V").add(new Option((n+1)+". "+v+", "+f.toLowerCase(),n))})});PL.forEach(function(x,i){$("P").add(new Option((i+1)+". "+x[0],i))});
+function design(){var n=+$("V").value;B.dataset.l=(n/6|0)+1;B.dataset.f=n%6}
+function paint(){var c=PL[$("P").value];["bg","surf","ink","pri","acc","pop"].forEach(function(n,i){document.documentElement.style.setProperty("--"+n,"#"+c[i+1])})}
+function step(d){$("V").value=(+$("V").value+d+60)%60;design()}
+$("V").onchange=design;$("P").onchange=paint;$("pv").onclick=function(){step(-1)};$("nx").onclick=function(){step(1)};$("R").onclick=function(){$("P").value=Math.random()*PL.length|0;paint();step(1+(Math.random()*59|0))};
+var FH=['Syne', 'Outfit', 'Fraunces', 'Playfair Display', 'Cormorant Garamond', 'Lora', 'Merriweather', 'Cinzel', 'Poppins', 'Montserrat', 'Sora', 'Raleway', 'Nunito', 'Quicksand', 'Fredoka', 'Baloo 2', 'Kalam', 'Bebas Neue', 'Oswald', 'DM Serif Display', 'Libre Baskerville', 'Space Grotesk'],FB=["Outfit","Lora","Merriweather","Poppins","Montserrat","Sora","Raleway","Nunito","Quicksand","Libre Baskerville","Space Grotesk","Fraunces"];
+function font(id,list,v){list.forEach(function(f){$(id).add(new Option(f,f))});$(id).onchange=function(){document.documentElement.style.setProperty(v,'"'+$(id).value+'"')}}
+font("H",FH,"--hf");font("BF",FB,"--bf");
+paint();design();
+</script></body></html>

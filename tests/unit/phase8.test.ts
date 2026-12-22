@@ -133,10 +133,11 @@ describe("flagship site renders demo-cbse", () => {
     expect(html).toContain("live demo school");
   });
   it("emits no inline style attributes (strict CSP)", () => expect(noImg).not.toMatch(/\sstyle=/));
-  it("the sticky mobile bar has Call, WhatsApp, Apply and Portal Login", () => {
-    const src = readFileSync("components/site/SiteFrame.tsx", "utf8");
-    for (const l of ["Call", "WhatsApp", "Apply", "Portal Login"]) expect(src).toContain(l);
-    expect(src).toMatch(/\/login/);
+  it("the phone dock has Home, Call, Apply, WhatsApp and Login", () => {
+    const src = readFileSync("components/site/PhoneDock.tsx", "utf8");
+    for (const l of ["Home", "Call", "WhatsApp", "Apply", "Login"]) expect(src).toContain(l);
+    // Login opens the school's own sign-in (/s/<slug>/login, tests/school-signin.test.ts)
+    expect(src).toContain("schoolLoginHref(");
   });
   it("the theme switcher offers all five themes and is gated to preview tenants", () => {
     const src = readFileSync("components/site/SiteFrame.tsx", "utf8");
@@ -175,7 +176,7 @@ describe("marketing and auth surfaces", () => {
     const s = readFileSync("components/marketing/MarketingChrome.tsx", "utf8");
     for (const l of ["Platform", "Solutions", "School Websites", "Our Philosophy", "Resources", "Pricing", 'href="/login"', 'href="/signup"', "Start Free Trial"]) expect(s, l).toContain(l);
   });
-  it("auth pages share one centred neumorphic shell", () => expect(readFileSync("components/auth/AuthShell.tsx", "utf8")).toMatch(/dq-neu-bg[\s\S]*dq-neu-tile/));
+  it("auth pages share one glass shell with a gold frame", () => expect(readFileSync("components/auth/AuthShell.tsx", "utf8")).toMatch(/dq-auth-bg[\s\S]*dq-auth-frame[\s\S]*dq-auth-card/));
 });
 
 describe("Supabase email templates match the auth flows", () => {
@@ -186,10 +187,12 @@ describe("Supabase email templates match the auth flows", () => {
       expect(t(n), n).toContain(`{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=${type}`);
       expect(t(n), n).not.toContain("{{ .ConfirmationURL }}");
     }
-    for (const n of ["otp", "reauth"]) expect(t(n), n).toContain("{{ .Token }}");
+    for (const n of ["otp", "reauth", "signup", "reset_pass"]) expect(t(n), n).toContain("{{ .Token }}");
   });
-  it("signup is link-based (no code step)", () => {
+  it("sign-up and reset are confirmed with the emailed code, and the link in the same email still works", () => {
     const a = readFileSync("app/(auth)/actions.ts", "utf8");
-    expect(a).not.toContain("verifySignupAction"); expect(a).toContain("/auth/callback?next=/onboarding");
+    expect(a).toContain("verifySignupAction"); expect(a).toContain('type: "signup"');
+    expect(a).toContain("verifyResetCodeAction"); expect(a).toContain('type: "recovery"');
+    expect(a).toContain("/auth/callback?next=/onboarding");
   });
 });

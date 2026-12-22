@@ -1,24 +1,35 @@
 import Image from "next/image";
-import { ArrowRight, BellRing, GraduationCap, Sparkles } from "lucide-react";
+import { ArrowRight, BellRing, GraduationCap, Pause, Play, Sparkles } from "lucide-react";
+import { iconFor } from "../icons";
 import { SiteCounter } from "../SiteCounter";
 import type { BlockContent } from "@/lib/site/blocks";
 import { tr } from "@/lib/site/blocks";
 import { safeHref } from "@/lib/security/safeHref";
-import { publicMediaUrl } from "@/lib/site/mediaUrl";
+import { publicMediaUrl, siteImageUrl } from "@/lib/site/mediaUrl";
 import { siteHref, type BlockEnv } from "../types";
+import { readyHero } from "@/lib/site/heroes/catalog";
+import { HeroDesign } from "../hero/HeroDesign";
+import { HeroStudio } from "../hero/HeroStudio";
+import { parseHx } from "@/lib/site/heroes/studio";
+
 
 /** Server-rendered. LCP element is either a priority <Image> (AVIF/WebP via next/image) or pure HTML/SVG. */
 export function HeroBlock({ c, variant, env }: { c: BlockContent<"hero">; variant: string | null; env: BlockEnv }) {
+  const chosenHero = readyHero(env.heroDesign);
+  if (chosenHero) return <HeroDesign design={chosenHero} c={c} env={env} />;
+  const studio = parseHx(env.heroDesign);
+  if (studio) return <HeroStudio choice={studio} c={c} env={env} />;
   const t = (v: Parameters<typeof tr>[0]) => tr(v, env.lang);
   const img = publicMediaUrl(env.tenantId, c.imageKey);
-  const v = variant === "full-bleed" || variant === "stat-card" ? variant : "split";
+  const chosen = env.layoutHero ?? variant;
+  const v = chosen === "full-bleed" || chosen === "stat-card" ? chosen : "split";
   const cta = c.ctaLabel && (
     <div className="flex flex-wrap gap-3">
       <a href={siteHref(env, safeHref(c.ctaHref, "#admissions"))} className="site-btn dq-press">{t(c.ctaLabel)}<ArrowRight className="h-4 w-4" /></a>
       <a href={siteHref(env, "/#academics")} className="site-btn-ghost dq-press">{env.lang === "hi" ? "शैक्षणिक देखें" : "Explore academics"}</a>
     </div>
   );
-  const trust = c.stats.length > 0 && v !== "stat-card" && (
+  const trust = c.stats.length > 0 && v !== "stat-card" && !env.sections?.nums && (
     <div className="border-y border-line bg-surface">
       <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-4 px-4 py-5 md:grid-cols-4" aria-label="School at a glance">
         {c.stats.map((s, i) => (
@@ -44,6 +55,72 @@ export function HeroBlock({ c, variant, env }: { c: BlockContent<"hero">; varian
   const pattern = (
     <div className="site-art h-full w-full" role="img" aria-label={c.imageAlt || "School artwork"} />
   );
+
+  const slides = c.slides.map((s) => ({ ...s, url: siteImageUrl(env.tenantId, s.key) })).filter((s): s is typeof s & { url: string } => Boolean(s.url));
+  if (slides.length > 0) {
+    const arrangement = env.layoutPhoto ?? "wash";
+    const n = slides.length;
+    const stack = (list: typeof slides, extra: string, sizes: string, lead: boolean) => (
+      <div className={`site-slides n${list.length} ${extra}`}>
+        {list.map((s, i) => (
+          <figure key={i} className="site-slide">
+            <Image src={s.url} alt={lead && i === 0 ? s.alt : ""} fill priority={lead && i === 0} fetchPriority={lead && i === 0 ? "high" : "low"} sizes={sizes} className="site-slide-img" />
+            {s.caption ? <figcaption className="site-slide-cap">{tr(s.caption, env.lang)}</figcaption> : null}
+          </figure>
+        ))}
+      </div>
+    );
+    /** Dots plus a pause switch (WCAG 2.2.2). A styled checkbox: no script needed. */
+    const dots = n > 1 ? (
+      <div className="site-slide-ctl">
+        <label className="site-pause">
+          <input type="checkbox" role="switch" aria-label={env.lang === "hi" ? "तस्वीरें रोकें" : "Pause moving photos"} />
+          <Pause className="site-pause-off" aria-hidden /><Play className="site-pause-on" aria-hidden />
+        </label>
+        <ol className={`site-slide-dots n${n}`} aria-hidden>{slides.map((_, i) => <li key={i} />)}</ol>
+      </div>
+    ) : null;
+    const copy = (
+      <div id="hero-h" className="site-photo-copy">
+        {c.announcement ? (
+          <a href={siteHref(env, safeHref(c.announcement.href, "#admissions"))} className="site-announce"><span className="site-announce-dot" aria-hidden />{t(c.announcement.label)}<ArrowRight aria-hidden /></a>
+        ) : null}
+        <p className="site-badge"><GraduationCap className="site-badge-icon" aria-hidden /><span><b>{env.tenantName}</b>{c.motto ? <small>{t(c.motto)}</small> : null}</span></p>
+        <h1 className="site-photo-title">{t(c.headline)}</h1>
+        <span className="site-photo-rule" aria-hidden />
+        {c.subheadline && <p className="site-photo-sub">{t(c.subheadline)}</p>}
+        <div className="mt-7">{cta}</div>
+        {c.highlights.length > 0 && (
+          <ul className="site-feature-row">
+            {c.highlights.slice(0, 4).map((h, i) => { const label = t(h); const Icon = iconFor(label); return <li key={i}><Icon aria-hidden />{label}</li>; })}
+          </ul>
+        )}
+      </div>
+    );
+    const stats = c.stats.length > 0 && (
+      <div className="site-stat-float">
+        <dl aria-label="School at a glance">
+          {c.stats.map((s, i) => (
+            <div key={i}><dt>{t(s.label)}</dt><dd><SiteCounter value={s.value} /></dd></div>
+          ))}
+        </dl>
+      </div>
+    );
+    /** One structure for every layout; the stylesheet places the photo (wash, curve, cover or split). */
+    const sizes = arrangement === "cover" ? "100vw" : arrangement === "split" ? "(min-width:768px) 48vw, 100vw" : arrangement === "curve" ? "(min-width:768px) 54vw, 100vw" : "(min-width:768px) 68vw, 100vw";
+    return (<>
+      <section className={`site-photo-hero is-${arrangement}`} aria-labelledby="hero-h">
+        <div className="site-photo-media">
+          {arrangement === "curve" ? <><span className="site-curve-band b2" aria-hidden /><span className="site-curve-band b1" aria-hidden /></> : null}
+          {stack(slides, "", sizes, true)}
+          {dots}
+        </div>
+        <div className="site-photo-wash" aria-hidden />
+        <div className="site-photo-inner">{copy}</div>
+      </section>
+      {stats}
+    </>);
+  }
 
   if (v === "full-bleed") {
     return (<>

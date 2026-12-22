@@ -1,0 +1,34 @@
+/* DronaIQ school website layout: bento */
+/* Bento: every section a tile, tiles of different sizes, like a well-packed tiffin. */
+.site-root[data-layout="bento"] main#main { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; max-width: 76rem; margin-inline: auto; padding: 1rem; }
+.site-root[data-layout="bento"] main#main > * { grid-column: 1 / -1; min-width: 0; }
+@media (min-width: 900px) {
+  .site-root[data-layout="bento"] main#main > :has(> [data-block="academics"]), .site-root[data-layout="bento"] main#main > :has(> [data-block="faculty"]) { grid-column: span 7; }
+  .site-root[data-layout="bento"] main#main > :has(> [data-block="notice_board"]), .site-root[data-layout="bento"] main#main > :has(> [data-block="gallery"]) { grid-column: span 5; }
+}
+.site-root[data-layout="bento"] main#main [data-block] { height: 100%; }
+.site-root[data-layout="bento"] main#main [data-block] > section:not(.hd) { height: 100%; max-width: none; border-radius: 1.75rem; background: var(--surface); border: 1px solid var(--line); padding: clamp(1.5rem, 3vw, 2.5rem); }
+.site-root[data-layout="bento"] main#main [data-block="notice_board"] > section { background: var(--tint); }
+.site-root[data-layout="bento"] main#main [data-block="gallery"] > section { background: color-mix(in srgb, var(--secondary) 10%, var(--surface)); }
+.site-root[data-layout="bento"] main#main [data-block="admissions"] > section { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.site-root[data-layout="bento"] [data-block="hero"]:not(:has(.hd)) > section { border-radius: 1.75rem; background: var(--surface); border: 1px solid var(--line); }
+.site-root[data-layout="bento"] [data-block="hero"]:not(:has(.hd)) > .border-y { border: 0; background: transparent; }
+.site-root[data-layout="bento"] [data-block="hero"]:not(:has(.hd)) > .border-y dl > div { background: var(--surface); border: 1px solid var(--line); border-radius: 1.25rem; padding: 1rem; }
+.site-root[data-layout="bento"] h1, .site-root[data-layout="bento"] h2 { font-weight: 800; letter-spacing: -0.03em; }
+.site-root[data-layout="bento"] [data-block="hero"]:not(:has(.hd)) h1 { font-size: clamp(2.4rem, 5.5vw, 4.2rem); line-height: 1.02; }
+.site-root[data-layout="bento"] [data-block] h2 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); }
+.site-root[data-layout="bento"] .site-btn, .site-root[data-layout="bento"] .site-btn-ghost { border-radius: 0.9rem; }
+.site-root[data-layout="bento"] .surface-paper, .site-root[data-layout="bento"] .surface-spotlight, .site-root[data-layout="bento"] .surface-recessed { border-radius: 1.25rem; background: var(--bg); border: 1px solid var(--line); box-shadow: none; }
+.site-root[data-layout="bento"] .surface-spotlight:hover { border-color: var(--accent); transform: translateY(-2px); }
+.site-root[data-layout="bento"] .site-hero-bg { background: transparent; }
+.site-root[data-layout="bento"] .site-orb { display: none; }
+.site-root[data-layout="bento"] .site-art { border-radius: 1.25rem; background-color: var(--tint); background-image: linear-gradient(var(--accent), var(--accent)), linear-gradient(var(--secondary), var(--secondary)), linear-gradient(var(--primary), var(--primary)); background-size: 46% 46%, 46% 30%, 46% 46%; background-position: 4% 4%, 96% 4%, 96% 96%; background-repeat: no-repeat; }
+.site-root[data-layout="bento"] > header { background: color-mix(in srgb, var(--bg) 92%, transparent); }
+.site-root[data-layout="bento"] > footer { margin: 1rem; border-radius: 1.75rem; }
+
+/* ── v2: bento tiles everywhere ── */
+.site-root[data-layout="bento"] .site-stat-float dl { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; padding: 0; gap: 0.8rem; }
+.site-root[data-layout="bento"] .site-stat-float dl > div { padding: 1.2rem 0.75rem; border: 1px solid var(--line) !important; border-radius: 1.25rem; background: color-mix(in srgb, var(--chip) 12%, var(--surface)); }
+.site-root[data-layout="bento"] .site-feature-row svg { border-radius: 0.8rem; }
+.site-root[data-layout="bento"] .site-portrait-frame { border-radius: 1.5rem; box-shadow: 0 0 0 1px var(--line); }
+.site-root[data-layout="bento"] main#main .hd { border-radius: 1.75rem; }

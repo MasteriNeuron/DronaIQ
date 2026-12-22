@@ -1,6 +1,6 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
-import { GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { createHash, randomUUID } from "node:crypto";
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 export type Visibility = "public" | "private";
@@ -102,12 +102,48 @@ export function createMediaProvider(config: MediaConfig, client?: S3Client) {
       return { key, url, method: "PUT" as const, headers: { "Content-Type": input.contentType, "Cache-Control": cache } };
     },
 
+    /** Like presignUpload, but for a key the server already chose (and recorded) for a private upload. The exact size and type are part of the signature. */
+    async presignUploadForKey(input: { tenantId: string; key: string; contentType: string; size: number; expiresIn?: number }) {
+      assertTenantKey(input.tenantId, input.key, "private");
+      const rule = UPLOAD_RULES[input.contentType];
+      if (!rule) throw new MediaPolicyError("unsupported content type");
+      if (!Number.isInteger(input.size) || input.size <= 0 || input.size > rule.maxBytes) throw new MediaPolicyError("file size is not allowed");
+      const url = await getSignedUrl(s3, new PutObjectCommand({ Bucket: config.bucket, Key: input.key, ContentType: input.contentType, ContentLength: input.size, CacheControl: "private, no-store" }), { expiresIn: Math.min(input.expiresIn ?? 300, 600) });
+      return { url, method: "PUT" as const, headers: { "Content-Type": input.contentType, "Cache-Control": "private, no-store" } };
+    },
+
     /** Short-lived read URL for private records (never longer than 15 minutes). */
-    async presignRead(input: { tenantId: string; key: string; expiresIn?: number }) {
+    async presignRead(input: { tenantId: string; key: string; expiresIn?: number; contentDisposition?: string; contentType?: string }) {
       assertTenantKey(input.tenantId, input.key);
-      return getSignedUrl(s3, new GetObjectCommand({ Bucket: config.bucket, Key: input.key }), {
+      return getSignedUrl(s3, new GetObjectCommand({ Bucket: config.bucket, Key: input.key, ResponseContentDisposition: input.contentDisposition, ResponseContentType: input.contentType }), {
         expiresIn: Math.min(Math.max(input.expiresIn ?? 300, 30), MAX_READ_URL_SECONDS),
       });
+    },
+
+    /**
+     * Server-side read-back of a stored object: streams it once to count bytes and compute SHA-256, and keeps the first bytes so the caller can
+     * check the file type. Stops reading past `maxBytes`. Used to confirm an upload really is what the client said it was.
+     */
+    async inspectObject(input: { tenantId: string; key: string; maxBytes: number }): Promise<{ exists: boolean; size: number; sha256: string; head: Uint8Array; tooLarge: boolean }> {
+      assertTenantKey(input.tenantId, input.key);
+      let res;
+      try { res = await s3.send(new GetObjectCommand({ Bucket: config.bucket, Key: input.key })); }
+      catch (e) { if ((e as { name?: string }).name === "NoSuchKey" || (e as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404) return { exists: false, size: 0, sha256: "", head: new Uint8Array(), tooLarge: false }; throw e; }
+      const hash = createHash("sha256"); let size = 0; let head = new Uint8Array(0);
+      const body = res.Body as AsyncIterable<Uint8Array> | undefined;
+      if (!body) return { exists: false, size: 0, sha256: "", head, tooLarge: false };
+      for await (const chunk of body) {
+        if (head.length < 16) head = new Uint8Array([...head, ...chunk.subarray(0, 16 - head.length)]);
+        size += chunk.length; if (size > input.maxBytes) return { exists: true, size, sha256: "", head, tooLarge: true };
+        hash.update(chunk);
+      }
+      return { exists: true, size, sha256: hash.digest("hex"), head, tooLarge: false };
+    },
+
+    /** Removes one object under the tenant's prefix (rejected or abandoned uploads). */
+    async deleteObject(input: { tenantId: string; key: string }): Promise<void> {
+      assertTenantKey(input.tenantId, input.key);
+      await s3.send(new DeleteObjectCommand({ Bucket: config.bucket, Key: input.key }));
     },
 
     /** Stable cacheable URL, only for objects under the tenant's public/ prefix. */

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { ArrowRight } from "lucide-react";
 import { INTEGRATIONS, INTEGRATION_FLOW, type Status } from "@/lib/marketing/catalog";
 import { buildMarketingMetadata } from "@/lib/seo/metadata";

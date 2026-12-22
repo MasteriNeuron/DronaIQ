@@ -1,4 +1,4 @@
-import { BookOpen, Bot, Brain, ClipboardList, Compass, FileCheck, Globe, GraduationCap, HelpCircle, Landmark, LayoutDashboard, LifeBuoy, Lock, Radar, Receipt, Route, Sparkles, UserCheck, UserPlus, Users, Wallet, type LucideIcon } from "lucide-react";
+import { BookOpen, Bot, Newspaper, Brain, ClipboardList, Compass, FileCheck, Globe, GraduationCap, HelpCircle, Landmark, LayoutDashboard, LifeBuoy, Lock, Radar, Receipt, Route, Sparkles, UserCheck, UserPlus, Users, Wallet, type LucideIcon } from "lucide-react";
 
 /**
  * The marketing menu content as plain data. It lives outside any "use client" file so the server-rendered header and the client
@@ -37,17 +37,18 @@ export const SOLUTIONS_NAV: NavItem[] = [
 ];
 
 export const WEBSITES_NAV: NavItem[] = [
-  { href: "/demo/school", label: "DronaIQ Aurora Demo", desc: "Flagship editorial campus & admissions site.", icon: Sparkles, badge: "Flagship" },
+  { href: "/demo", label: "Live Demo School", desc: "Try every layout and colour on a sample school.", icon: Sparkles, badge: "Flagship" },
   { href: "/websites/school-website-builder", label: "Website & Admissions CMS", desc: "Publish notices, galleries & forms in-house.", icon: Globe },
-  { href: "/websites/themes", label: "Classic 5 Themes", desc: "Compare Evergreen, Royal Ivory, Gurukul, Linear & Scholar.", icon: Landmark },
+  { href: "/websites/themes", label: "Website Designs", desc: "12 layouts and 147 colour palettes: 1,764 designs.", icon: Landmark },
   { href: "/websites/cbse-disclosure-websites", label: "CBSE Appendix IX", desc: "Mandatory disclosure with document expiry alerts.", icon: FileCheck },
+  { href: "/platform/school-magazine-studio", label: "Magazine & Social Studio", desc: "School magazine, newsletters and social pages.", icon: Newspaper, badge: "Add-on" },
 ];
 
 export const PHILOSOPHY_NAV: NavItem[] = [
-  { href: "/philosophy/indian-educational-heritage", label: "Indian Educational Heritage", desc: "Learning as a way of life.", icon: BookOpen },
+  { href: "/philosophy/indian-educational-heritage", label: "Indian Educational Heritage", desc: "Three thousand years of learning.", icon: BookOpen },
   { href: "/philosophy/guru-shishya-tradition", label: "Guru-Shishya Tradition", desc: "The teacher at the centre.", icon: Users },
   { href: "/company/our-approach", label: "Our Approach", desc: "How we build, and what we promise.", icon: Compass },
-  { href: "/philosophy/the-future-of-education", label: "The Future of Education", desc: "Well-run, well-connected schools.", icon: Sparkles },
+  { href: "/philosophy/the-future-of-education", label: "The Future of Education", desc: "AI that serves the teacher.", icon: Sparkles },
 ];
 
 export const RESOURCES_NAV: NavItem[] = [
@@ -55,6 +56,8 @@ export const RESOURCES_NAV: NavItem[] = [
   { href: "/resources/guides", label: "Guides", desc: "Practical guides for school leaders.", icon: BookOpen },
   { href: "/resources/cbse-disclosure-guide", label: "CBSE Disclosure Guide", desc: "Keep Appendix IX current.", icon: FileCheck },
   { href: "/resources/dpdp-privacy-guide", label: "Privacy Guide", desc: "Children's data and consent.", icon: Lock },
+  { href: "/resources/school-fee-collection-upi", label: "Fee Collection by UPI", desc: "Instalments, concessions, receipts.", icon: Wallet },
+  { href: "/resources/cbse-affiliation-checklist", label: "CBSE Affiliation Checklist", desc: "Certificates, staffing, website.", icon: ClipboardList },
   { href: "/faq", label: "FAQs", desc: "Answers to common questions.", icon: HelpCircle },
   { href: "/resources/help-centre", label: "Help Centre", desc: "How to reach us.", icon: LifeBuoy },
 ];

@@ -1,9 +1,12 @@
 "use client";
 import { useId, useState, type ComponentType, type FormEvent, type InputHTMLAttributes } from "react";
-import { ArrowRight, Building2, CheckCircle2, MapPin, MessageCircle, Phone, User, Users, type LucideProps } from "lucide-react";
+import { ArrowRight, Building2, CheckCircle2, MapPin, MessageCircle, User, Users, type LucideProps } from "lucide-react";
 import { waLink } from "@/lib/marketing/site";
+import { checkPersonName, checkSchoolName } from "@/lib/forms/name";
+import { checkPhone, isCountryCode } from "@/lib/forms/phone";
+import { PhoneField } from "@/components/forms/PhoneField";
 
-const PHONE = /^(\+91|91|0)?[6-9]\d{9}$/;
+const phoneStyles = { input: "block w-full rounded-lg border border-dq-line bg-white px-3 py-2.5 text-sm text-dq-navy placeholder:text-dq-navy/35 focus:border-dq-navy focus:outline-none focus:ring-2 focus:ring-dq-saffron/40", label: "mb-1.5 block text-sm font-medium text-dq-navy" };
 type Icon = ComponentType<LucideProps>;
 const cls = "block w-full rounded-lg border border-dq-line bg-white py-2.5 pl-10 pr-3 text-sm text-dq-navy placeholder:text-dq-navy/35 focus:border-dq-navy focus:outline-none focus:ring-2 focus:ring-dq-saffron/40";
 
@@ -29,13 +32,18 @@ export function InlineDemoForm() {
     const f = new FormData(e.currentTarget);
     if (String(f.get("website") ?? "")) return; // honeypot
     const g = (k: string) => String(f.get(k) ?? "").trim();
-    const phone = g("phone").replace(/[\s-]/g, "");
-    if (g("name").length < 2 || g("school").length < 2 || g("city").length < 2) return setErr("Please fill in your name, school and city.");
-    if (!PHONE.test(phone)) return setErr("Enter a valid 10-digit Indian mobile number.");
+    const name = checkPersonName(g("name")), school = checkSchoolName(g("school"));
+    if (!name.ok) return setErr(`Your name: ${name.error}`);
+    if (!school.ok) return setErr(school.error);
+    if (!/\p{L}{2}/u.test(g("city"))) return setErr("Enter your city.");
+    const c = g("phoneCountry");
+    const ph = checkPhone(g("phone"), isCountryCode(c) ? c : "IN");
+    if (!ph.ok) return setErr(ph.error);
+    const phone = ph.value;
     const n = Number(g("students"));
     if (!Number.isFinite(n) || n < 1) return setErr("Enter the approximate number of students.");
     setErr(null);
-    setWa(waLink(`Hello DronaIQ, I'd like a demo.\nName: ${g("name")}\nSchool: ${g("school")}, ${g("city")}\nStudents: ${n}\nPhone: ${phone}`));
+    setWa(waLink(`Hello DronaIQ, I'd like a demo.\nName: ${name.value}\nSchool: ${school.value}, ${g("city")}\nStudents: ${n}\nPhone: ${phone}`));
   };
   if (wa) {
     return (
@@ -55,7 +63,7 @@ export function InlineDemoForm() {
         <F label="Your name" icon={User} name="name" required autoComplete="name" />
         <F label="School name" icon={Building2} name="school" required />
         <F label="City" icon={MapPin} name="city" required autoComplete="address-level2" />
-        <F label="Phone / WhatsApp" icon={Phone} name="phone" type="tel" inputMode="tel" required autoComplete="tel" placeholder="98765 43210" />
+        <PhoneField label="Phone / WhatsApp" styles={phoneStyles} />
       </div>
       <F label="Number of students" icon={Users} name="students" type="number" min={1} max={20000} inputMode="numeric" required placeholder="500" />
       {err ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p> : null}

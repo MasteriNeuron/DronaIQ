@@ -1,0 +1,16 @@
+/* 20 Stacked Cards: photo cards stacked in depth; the front one large and named, the next ones peeking out behind it. */
+.site-root .hd-stacked-cards .hd-backdrop { background: radial-gradient(50% 60% at 85% 40%, color-mix(in srgb, var(--pop2) 14%, transparent), transparent 70%), linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, var(--bg)), var(--bg)); }
+.site-root .hd-stacked-cards .hd-slides { height: 19rem; perspective: none; }
+.site-root .hd.hd-stacked-cards .hd-slide[data-pos] { left: 0; width: 64%; border-radius: 1.3rem; transform-origin: left center; transform: translateX(var(--x, 120%)) scale(var(--s, 0.6)); opacity: var(--o, 0); filter: brightness(var(--b, 1)); z-index: var(--z, 1); box-shadow: 0 30px 50px -28px rgb(0 0 0 / 0.55); }
+.site-root .hd-stacked-cards .hd-slide[data-pos="0"] { --x: 0%; --s: 1; --o: 1; --z: 5; }
+.site-root .hd-stacked-cards .hd-slide[data-pos="1"] { --x: 44%; --s: 0.86; --o: 1; --z: 4; --b: 0.92; }
+.site-root .hd-stacked-cards .hd-slide[data-pos="2"] { --x: 80%; --s: 0.72; --o: 1; --z: 3; --b: 0.84; }
+.site-root .hd-stacked-cards .hd-slide[data-pos="-1"] { --x: -30%; --s: 0.9; --o: 0; --z: 6; }
+.site-root .hd-stacked-cards .hd-slide::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(0deg, rgb(10 10 25 / 0.75), transparent); }
+.site-root .hd-stacked-cards .hd-cap { left: 1.1rem; bottom: 1rem; padding: 0; font-family: var(--site-display); font-size: 1.15rem; font-weight: 700; background: none; }
+@media (min-width: 900px) {
+  .site-root .hd-stacked-cards .hd-inner { grid-template-columns: 0.9fr 1.1fr; align-items: center; min-height: clamp(34rem, 80svh, 46rem); }
+  .site-root .hd-stacked-cards .hd-slides { height: 30rem; }
+  .site-root .hd.hd-stacked-cards .hd-slide[data-pos] { width: 66%; }
+  .site-root .hd-stacked-cards .hd-cap { left: 1.6rem; bottom: 1.4rem; font-size: 1.6rem; }
+}

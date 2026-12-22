@@ -1,0 +1,24 @@
+/* 26 Arch Frame: the words inside a carved sandstone arch, the campus all around it. */
+.site-root .hd-arch-frame { --arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V30C0 20 9 15 19 13C30 11 41 7 50 0C59 7 70 11 81 13C91 15 100 20 100 30V100Z'/%3E%3C/svg%3E"); background: var(--bg); }
+.site-root .hd-arch-frame .hd-inner { position: static; padding-top: 0; }
+.site-root .hd-arch-frame .hd-media { order: -1; height: 15rem; margin: 0 -1rem; }
+.site-root .hd-arch-frame .hd-copy { isolation: isolate; display: flex; flex-direction: column; align-items: center; margin-top: -4.5rem; padding: 4.6rem 1.2rem 1.8rem; text-align: center; }
+.site-root .hd-arch-frame .hd-copy::before, .site-root .hd-arch-frame .hd-copy::after { content: ""; position: absolute; z-index: -1; -webkit-mask: var(--arch) center / 100% 100% no-repeat; mask: var(--arch) center / 100% 100% no-repeat; }
+.site-root .hd-arch-frame .hd-copy::before { inset: -0.9rem -0.9rem 0; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 55%, #e0b980), color-mix(in srgb, var(--accent) 35%, #c99556)); }
+.site-root .hd-arch-frame .hd-copy::after { inset: 0; background: radial-gradient(80% 60% at 50% 20%, color-mix(in srgb, var(--accent) 8%, #fffaf0), color-mix(in srgb, var(--accent) 16%, var(--bg))); }
+.site-root .hd-arch-frame .hd-title { font-weight: 600; font-size: clamp(2rem, 4vw, 3.3rem); }
+.site-root .hd-arch-frame .hd-rule { margin-inline: auto; width: 6rem; height: 2px; background: var(--accent); }
+.site-root .hd-arch-frame .hd-sub { margin-inline: auto; }
+.site-root .hd-arch-frame .hd-ctas { justify-content: center; }
+.site-root .hd-arch-frame .hd-cards { width: 100%; }
+.site-root .hd-arch-frame .hd-cards li { min-height: 4.8rem; background: color-mix(in srgb, var(--surface) 80%, transparent); }
+.site-root .hd-arch-frame .hd-cap { display: none; }
+.site-root .hd-arch-frame .hd-ctl { justify-content: flex-end; right: 1rem; left: auto; top: 1rem; bottom: auto; }
+@media (min-width: 900px) {
+  .site-root .hd-arch-frame { min-height: clamp(38rem, 90svh, 50rem); display: grid; }
+  .site-root .hd-arch-frame .hd-inner { align-content: end; padding: 3rem 1.5rem 0; }
+  .site-root .hd-arch-frame .hd-media { position: absolute; inset: 0; height: auto; margin: 0; }
+  .site-root .hd-arch-frame .hd-copy { width: min(46rem, 100%); margin: 0 auto; padding: 6.5rem 3rem 2.4rem; }
+  .site-root .hd-arch-frame .hd-copy::before { inset: -1.3rem -1.3rem 0; }
+  .site-root .hd-arch-frame .hd-ctl { top: 1.5rem; right: 2rem; }
+}

@@ -29,6 +29,11 @@ export const FAQ_GROUPS: FaqGroup[] = [
         a: "DronaIQ is an AI-native School Operating System and website platform for Indian K-12 schools. One account gives your school a website, a staff admin console, and four role portals (Principal, Teacher, Student and Parent), with modules for admissions, attendance, timetable, homework, exams and report cards, fees, accounting, HR and payroll, campus operations, compliance and AI. [See the platform](/platform)",
       },
       {
+        id: "name",
+        q: "Where does the name DronaIQ come from?",
+        a: "From Dronacharya, the great teacher of the Mahabharata. DronaIQ is school management software, a school ERP and website platform for Indian K-12 schools. It has nothing to do with drones.",
+      },
+      {
         id: "who-is-it-for",
         q: "Which schools is DronaIQ built for?",
         a: "Indian K-12 schools: CBSE, ICSE, State board and IB. CBSE schools also get the Appendix IX mandatory disclosure page set up automatically. DronaIQ is not built for colleges today. [See how it helps each team](/solutions/principals)",
@@ -36,7 +41,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         id: "start-trial",
         q: "How do I start the free trial?",
-        a: `Choose [Start free trial](/signup), sign up with Google or your work email, then set up your school in three short steps: your school (name, city, board, size and your web address), choose a look for your website, and launch. Your school gets its own website at your-school.dronaiq.in and a ${TRIAL_DAYS}-day free trial. No card is needed to start.`,
+        a: `Choose [Start free trial](/signup), sign up with Google or your work email, then set up your school in three short steps: your school (name, city, board, size and your web address), choose a look for your website, and launch. Your school gets its own website at dronaiq.in/s/your-school and a ${TRIAL_DAYS}-day free trial. No card is needed to start.`,
       },
       {
         id: "trial-includes",
@@ -74,6 +79,11 @@ export const FAQ_GROUPS: FaqGroup[] = [
         id: "base-includes",
         q: "What does each plan include?",
         a: `Each plan includes the one before it. ${priced.map((p) => `${p.name}: ${p.highlights.filter((h) => !h.startsWith("Everything in")).join("; ")}`).join(". ")}.`,
+      },
+      {
+        id: "magazine-studio",
+        q: "Can DronaIQ make our school magazine and handle our social media pages?",
+        a: "Yes, as an optional add-on priced separately from your plan. Our editors design your annual magazine and termly newsletters in one of 56 professional styles, and keep your school's LinkedIn, Facebook, Instagram, YouTube, X and Google Business Profile pages active on a planned calendar. Your school owns every account, nothing is posted without the principal's approval, and only photos with parental consent are used. You get a written quote before any work starts. [See the Magazine & Social Studio](/platform/school-magazine-studio)",
       },
       {
         id: "add-ons",
@@ -152,12 +162,12 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         id: "website-address",
         q: "What will my school website's address be?",
-        a: "You choose it during set-up: your-school.dronaiq.in. Your own domain (for example www.yourschool.edu.in) can be connected later; [contact us](/company/contact) and we will help you verify it.",
+        a: "You choose it during set-up: dronaiq.in/s/your-school. Your own domain (for example www.yourschool.edu.in) can be connected later; [contact us](/company/contact) and we will help you verify it.",
       },
       {
         id: "themes",
         q: "Can I choose how the website looks?",
-        a: "Yes. Pick one of five classic themes when you set up, or see the flagship Aurora design in the [demo](/demo/school). [Compare themes](/websites/themes)",
+        a: "Yes. Pick one of 12 layouts and a colour palette when you set up, and change it later without losing content. Foundation and above include all 147 palettes and 33 premium hero designs; Website + Admissions includes 120 palettes and three of the premium designs. Try them on the [demo school](/demo). [See all designs](/websites/themes)",
       },
       {
         id: "cbse-disclosure",

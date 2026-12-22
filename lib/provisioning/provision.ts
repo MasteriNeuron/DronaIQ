@@ -2,7 +2,7 @@ import { z } from "zod";
 import { PLUGIN_KEYS, type PluginKey } from "@/lib/plugins/keys";
 import { BLOCK_TYPES, blockSchemas, type BlockType } from "@/lib/site/blocks";
 import { APPENDIX_IX_SKELETON } from "@/lib/cbse/appendixIx";
-import { flagshipBlocks } from "./flagship";
+import { flagshipBlocks, preschoolExtra } from "./flagship";
 
 export const THEME_IDS = ["evergreen-heritage", "royal-oxford", "gurukul-terracotta", "linear-slate", "scholar-burgundy"] as const;
 
@@ -61,6 +61,7 @@ export function defaultSite(i: Parsed, plugins: Set<PluginKey>): { pages: Page[]
   const { homeBlocks, globalBlocks } = flagshipBlocks({
     name: i.name, board: i.board, city: i.city, state: i.state, principalName: i.principalName, contact: i.contact,
     hasCbse: plugins.has("cbse_disclosure"), hasCrm: plugins.has("admission_crm"),
+    ...((i.brandConfig as { schoolKind?: string }).schoolKind === "preschool" ? { extra: preschoolExtra({ name: i.name }) } : {}),
   });
   return {
     pages: [{ slug: "", title: "Home", seo: { description: `${i.name}, ${i.city ?? ""} ${i.state ?? ""}`.trim() }, status: "published", show_in_nav: false, sort_order: 0, blocks: homeBlocks }],

@@ -1,4 +1,6 @@
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
+import { COMPANY_FACTS } from "@/lib/legal/company";
+import { POLICIES, legalHref } from "@/lib/legal/policies";
 import { ArrowRight, MessageCircle, MonitorPlay } from "lucide-react";
 import { BrandWordmark } from "@/components/brand/BrandWordmark";
 import { MobileNav, type NavGroup } from "@/components/marketing/MobileNav";
@@ -63,7 +65,8 @@ const FOOT: { title: string; links: [string, string][] }[] = [
       ["Ops Early-Warning", "/platform/ops-intelligence"],
       ["ClearPay & Fees", "/platform/fee-management"],
       ["Admissions & CRM", "/platform/admission-management"],
-      ["Aurora Website Demo", "/demo/school"],
+      ["Magazine & Social Studio", "/platform/school-magazine-studio"],
+      ["Live Demo School", "/demo"],
       ["Integrations", "/integrations"],
     ],
   },
@@ -87,7 +90,10 @@ const FOOT: { title: string; links: [string, string][] }[] = [
       ["Guides", "/resources/guides"],
       ["CBSE Disclosure Guide", "/resources/cbse-disclosure-guide"],
       ["Privacy Guide", "/resources/dpdp-privacy-guide"],
+      ["Fee Collection by UPI", "/resources/school-fee-collection-upi"],
+      ["CBSE Affiliation Checklist", "/resources/cbse-affiliation-checklist"],
       ["FAQs", "/faq"],
+      ["Support", "/support"],
       ["Readiness check", "/dpdp-readiness-check"],
       ["Pricing", "/pricing"],
     ],
@@ -99,6 +105,7 @@ const FOOT: { title: string; links: [string, string][] }[] = [
       ["Our Philosophy", "/philosophy/indian-educational-heritage"],
       ["Our Approach", "/company/our-approach"],
       ["Security & Privacy", "/company/security"],
+      ["Why DronaIQ", "/company/why-dronaiq"],
       ["Partners", "/company/partners"],
       ["Contact", "/company/contact"],
       ["Sign In", "/login"],
@@ -154,7 +161,14 @@ export function MarketingFooter() {
             ))}
           </div>
         </div>
-        <div className="mt-14 space-y-1 border-t border-white/10 pt-6 text-xs text-white/55">
+        <nav aria-label="Legal" className="mt-14 border-t border-white/10 pt-6">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {POLICIES.map((p) => <li key={p.slug}><Link href={legalHref(p.slug)} className="text-white/75 hover:text-white">{p.short}</Link></li>)}
+            <li><Link href="/support" className="text-white/75 hover:text-white">Support</Link></li>
+            <li><Link href="/site-map" className="text-white/75 hover:text-white">Site map</Link></li>
+          </ul>
+        </nav>
+        <div className="mt-6 space-y-1 text-xs text-white/55">
           <p>
             Readiness tools are self-assessments, not legal advice. Dashboard figures on this site are sample data. Sanskrit verses are shown with traditional attributions.
           </p>
@@ -169,7 +183,7 @@ export function MarketingFooter() {
       </div>
       <div className="relative border-t border-white/10 bg-black/10">
         <div className="mx-auto flex max-w-[84rem] flex-wrap items-center justify-between gap-3 px-5 py-4 text-xs text-white/60">
-          <p>© DronaIQ. All rights reserved. · <Link href="/site-map" className="underline-offset-2 hover:underline">Site map</Link> · <Link href="/faq" className="underline-offset-2 hover:underline">FAQ</Link></p>
+          <p>© {new Date().getFullYear()} {COMPANY_FACTS.legalName}. All rights reserved. Made in {COMPANY_FACTS.city}, India.</p>
           <p className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-white/80">
             <span className="dq-pulse h-2 w-2 rounded-full bg-emerald-400" />
             All systems operational

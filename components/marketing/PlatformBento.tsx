@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -54,7 +54,7 @@ function Tile({
       <p className="mt-1.5 text-[15px] leading-relaxed text-dq-charcoal/75">{body}</p>
       <div className="mt-5 flex-1">{children}</div>
       <Link href={href} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-dq-navy">
-        Learn more
+        Learn more<span className="sr-only"> about {title}</span>
         <ArrowRight className="h-4 w-4 text-dq-saffron-hover transition-transform group-hover:translate-x-1" />
       </Link>
     </Reveal>
@@ -87,9 +87,9 @@ export function PlatformBento() {
     <div className="grid gap-5 lg:grid-cols-12">
       <Tile
         icon={Globe}
-        title="Aurora Microsite & 5 Website Themes"
-        body="Editorial DronaIQ Aurora campus websites alongside five classic presets — wired directly to admissions CRM, notice boards, events and CBSE Appendix IX."
-        href="/demo/school"
+        title="School Websites: 12 Layouts, 147 Colour Palettes"
+        body="Pick from 1,764 ready designs with a moving photo hero, wired directly to admissions enquiries, notice boards, events and CBSE Appendix IX."
+        href="/demo"
         className="lg:col-span-7"
         tag="Sample site"
       >
@@ -100,7 +100,7 @@ export function PlatformBento() {
               <span className="h-2 w-2 rounded-full bg-amber-300" />
               <span className="h-2 w-2 rounded-full bg-emerald-500/70" />
               <span className="ml-2 flex-1 truncate rounded-md bg-bg px-2.5 py-0.5 text-[10px] text-muted ring-1 ring-line">
-                dronaiq.in/demo/school
+                dronaiq.in/demo
               </span>
             </div>
             <div className="flex items-center justify-between bg-primary px-4 py-2 text-[11px] text-on-primary">
@@ -135,8 +135,7 @@ export function PlatformBento() {
                   src="/photos/school/students-campus.webp"
                   alt="Students on a school campus"
                   fill
-                  quality={92}
-                  sizes="(min-width:1024px) 22rem, 90vw"
+                  sizes="(min-width:1024px) 21rem, calc(100vw - 3rem)"
                   className="object-cover"
                 />
               </div>
@@ -201,7 +200,7 @@ export function PlatformBento() {
             </div>
           ))}
         </div>
-        <p className="mt-2.5 text-[10px] text-dq-charcoal/50">Sample role structure · Strict per-school isolation</p>
+        <p className="mt-2.5 text-[10px] text-dq-charcoal/70">Sample role structure · Strict per-school isolation</p>
       </Tile>
 
       <Tile
@@ -229,7 +228,7 @@ export function PlatformBento() {
             </div>
           </div>
         </div>
-        <p className="mt-2 text-[10px] text-dq-charcoal/50">Sample query · Grounds every answer in verified records</p>
+        <p className="mt-2 text-[10px] text-dq-charcoal/70">Sample query · Grounds every answer in verified records</p>
       </Tile>
 
       <Tile
@@ -261,7 +260,7 @@ export function PlatformBento() {
             ))}
           </ul>
         </div>
-        <p className="mt-2 text-[10px] text-dq-charcoal/50">Sample data · Missing history is marked waiting for records</p>
+        <p className="mt-2 text-[10px] text-dq-charcoal/70">Sample data · Missing history is marked waiting for records</p>
       </Tile>
 
       <Tile
@@ -273,7 +272,7 @@ export function PlatformBento() {
       >
         <div className="rounded-xl border border-dq-navy/10 bg-dq-ivory p-4">
           <div className="flex items-baseline justify-between">
-            <span className="text-xs text-dq-charcoal/65">Term II Fee Received</span>
+            <span className="text-xs text-dq-charcoal/70">Term II Fee Received</span>
             <span className="tabular font-brand font-bold text-dq-navy">₹12,500 of ₹25,000</span>
           </div>
           <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-dq-navy/10">
@@ -292,13 +291,13 @@ export function PlatformBento() {
             <li key={n} className="flex items-center justify-between gap-3 px-3 py-2">
               <span>
                 <span className="block font-semibold text-dq-navy">{n}</span>
-                <span className="text-dq-charcoal/60">{h}</span>
+                <span className="text-dq-charcoal/70">{h}</span>
               </span>
               <span className="tabular font-brand font-bold text-dq-navy">{a}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[10px] text-dq-charcoal/50">Sample data</p>
+        <p className="mt-2 text-[10px] text-dq-charcoal/70">Sample data</p>
       </Tile>
 
       <Tile
@@ -321,7 +320,7 @@ export function PlatformBento() {
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[10px] text-dq-charcoal/50">Sample institutional print suite</p>
+        <p className="mt-3 text-[10px] text-dq-charcoal/70">Sample institutional print suite</p>
       </Tile>
 
       <Tile
@@ -336,7 +335,7 @@ export function PlatformBento() {
             {PIPE.map(([s, n]) => (
               <li key={s} className="rounded-lg bg-white py-2 ring-1 ring-dq-navy/10">
                 <p className="tabular font-brand text-base font-bold text-dq-navy">{n}</p>
-                <p className="text-[10px] text-dq-charcoal/65">{s}</p>
+                <p className="text-[10px] text-dq-charcoal/70">{s}</p>
               </li>
             ))}
           </ul>
@@ -405,14 +404,14 @@ export function PlatformBento() {
               <Check className="h-4 w-4" />
             </span>
             <p className="mt-1.5 text-[10px] font-semibold text-dq-navy">Consent on file</p>
-            <p className="text-[10px] text-dq-charcoal/60">Can publish</p>
+            <p className="text-[10px] text-dq-charcoal/70">Can publish</p>
           </div>
           <div className="rounded-lg bg-dq-sand p-2.5 text-center">
             <span className="mx-auto grid h-8 w-8 place-items-center rounded-full bg-white text-dq-terracotta">
               <ImageOff className="h-4 w-4" />
             </span>
             <p className="mt-1.5 text-[10px] font-semibold text-dq-navy">No consent</p>
-            <p className="inline-flex items-center gap-1 text-[10px] text-dq-charcoal/60">
+            <p className="inline-flex items-center gap-1 text-[10px] text-dq-charcoal/70">
               <Lock className="h-2.5 w-2.5" />
               Blocked
             </p>

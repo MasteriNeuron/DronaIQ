@@ -4,6 +4,10 @@ import type { MediaRecord } from "@/lib/gallery/guard";
 
 export interface BlockEnv {
   tenantId: string;
+  /** Sent with forms posted from the platform host (/s/<slug>), where the host alone does not name the school. */
+  tenantSlug?: string;
+  /** The school's own logo (brand_config.logo, migration 058), or none: the header then shows the initial. */
+  logoUrl?: string | null;
   tenantName: string;
   lang: Lang;
   /** Raw query params, used for server-side tab/filter state (zero client JS). */
@@ -15,9 +19,19 @@ export interface BlockEnv {
   navPages: { slug: string; title: string }[];
   whatsappNumber?: string;
   enquiryStatus?: string;
-  /** "" on a school's own host; "/demo" when the sandbox is served from the platform host. */
+  /** "" on a school's own host; "/s/<slug>" for a school, or "/demo" for the sandbox, served from the platform host. */
   sitePrefix?: string;
   demo?: boolean;
+  /** The hero arrangement the chosen layout is drawn for; it wins over the block's stored variant. */
+  layoutHero?: "split" | "full-bleed" | "stat-card";
+  /** How this layout arranges school photos in the hero. */
+  layoutPhoto?: "wash" | "curve" | "cover" | "split";
+  /** A hero design from lib/site/heroes/catalog.ts; when set it replaces the layout's own hero. */
+  heroDesign?: string;
+  /** Nav bar, button and section designs the school picked (lib/site/sections/catalog.ts). */
+  sections?: import("@/lib/site/sections/catalog").SiteSections;
+  /** The header block, for sections that show its phone or admissions line. */
+  headerContent?: import("@/lib/site/blocks").BlockContent<"header">;
 }
 
 /** Site-internal href ("/#x", "/mandatory-public-disclosure") → correct for the current mount point. External and hash-only hrefs pass through. */
@@ -34,3 +48,8 @@ export const qs = (env: BlockEnv, patch: Record<string, string | undefined>) => 
   const s = p.toString();
   return `${env.basePath}${s ? `?${s}` : ""}`;
 };
+
+/** The school's own sign-in page. Always on the platform host, where the portal's session cookie lives. */
+export function schoolLoginHref(env: Pick<BlockEnv, "tenantSlug">, siteUrl: string): string {
+  return env.tenantSlug ? `${siteUrl}/s/${env.tenantSlug}/login` : `${siteUrl}/login`;
+}

@@ -1,3 +1,4 @@
+import { schoolSiteLabel } from "@/lib/seo/site";
 import type { Metadata } from "next";
 import { Badge, Card, PageHeader, inputCls, btnGhost } from "@/components/admin/ui";
 import { HqSchoolControls } from "@/components/admin/HqSchoolControls";
@@ -28,10 +29,11 @@ export default async function HqSchools({ searchParams }: { searchParams: Promis
               <details>
                 <summary className="flex cursor-pointer flex-wrap items-center gap-3">
                   <span className="font-medium text-adm-navy">{s.name}</span>
-                  <span className="text-xs text-adm-mute">{s.slug}.dronaiq.in · {[s.city, s.state].filter(Boolean).join(", ")} · {s.board}</span>
+                  <span className="text-xs text-adm-mute">{schoolSiteLabel({ slug: s.slug, customDomain: null })} · {[s.city, s.state].filter(Boolean).join(", ")} · {s.board}</span>
                   <span className="ml-auto flex items-center gap-2"><span className="text-xs text-adm-mute">{s.students} students · WA {s.wa_balance}</span><Badge tone={TONE[s.status as keyof typeof TONE] ?? "neutral"}>{s.status}</Badge></span>
                 </summary>
                 <p className="mt-2 text-xs text-adm-mute">{s.trial_ends ? `Entitlements run until ${s.trial_ends.slice(0, 10)}. ` : ""}Plan: {s.plan && isPlanId(s.plan) ? PLANS[s.plan].name : "none recorded"}. Enabled: {s.plugins.join(", ") || "none"}</p>
+                <p className="mt-2"><a href={`/hq/schools/${s.id}/website`} className="text-sm font-semibold text-adm-navy underline underline-offset-4">Website content: sections and photos</a></p>
                 <div className="mt-3"><HqSchoolControls id={s.id} status={s.status} plugins={s.plugins} plan={s.plan} board={s.board} /></div>
               </details>
             </Card>

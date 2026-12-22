@@ -37,7 +37,8 @@ async function visit(ctx, vname, p) {
       await page.waitForTimeout(500);
       if (p.endsWith("-more")) { await page.click('button[aria-controls="drona-dock-sheet"]', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(400); }
       const info = await page.evaluate(() => {
-        const sw = document.documentElement.scrollWidth, iw = window.innerWidth;
+        // on a phone the browser zooms out to fit a page that is too wide, so innerWidth grows with the page: measure against the screen
+        const sw = document.documentElement.scrollWidth, iw = Math.min(window.innerWidth, screen.width);
         const wide = [...document.querySelectorAll("body *")].filter((el) => { const r = el.getBoundingClientRect(); return r.right > iw + 2 && r.width > 0 && getComputedStyle(el).position !== "fixed"; }).slice(0, 5).map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(" ").slice(0, 3).join(".")} right=${Math.round(el.getBoundingClientRect().right)}`);
         const imgs = [...document.images].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.currentSrc || i.src).slice(0, 5);
         const links = [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")).filter((h) => h && h.startsWith("/") && !h.startsWith("//"));

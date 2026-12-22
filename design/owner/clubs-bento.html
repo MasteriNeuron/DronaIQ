@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Clubs and co-curriculars studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.bar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#10121a;color:#fff;font-size:13px}
+.bar select,.bar button{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid #3a3f52;background:#1d2130;color:#fff;cursor:pointer}
+.wrap{container-type:inline-size;max-width:1240px;margin:auto;padding:clamp(12px,3vw,32px)}
+.g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(176px,auto);gap:12px}
+.t{display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:22px;border-radius:20px;background:var(--surf);border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);position:relative;overflow:hidden}
+.p{background:var(--pri);color:#fff;border:0}.a{background:var(--acc);color:#14151a;border:0}.s{background:var(--pop);color:#14151a;border:0}
+h2,h3,.big{font-family:Sora,system-ui,sans-serif;line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(1.8rem,3.4cqi,2.7rem);font-weight:800}h3{font-size:1.15rem;font-weight:600;margin-bottom:6px}
+.t p{max-width:42ch;opacity:.84}
+.n{font:800 2.6rem/1 Sora,sans-serif;color:var(--pri)}.p .n,.a .n,.s .n{color:inherit}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,currentColor 12%,transparent);white-space:nowrap}
+ul{list-style:none;padding:0}li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);font-size:14px}
+li:first-child{border:0}li b{text-align:right}
+.btn{display:inline-block;padding:12px 18px;border-radius:12px;background:#fff;color:#14151a;font-weight:700;text-decoration:none}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.t>*{position:relative;z-index:1}
+.ic{position:absolute!important;z-index:0!important;right:-14px;bottom:-14px;width:104px;height:104px;fill:none;stroke:currentColor;stroke-width:1.2;opacity:.13;pointer-events:none}
+.bar button[data-m]{padding:7px 10px}
+body{min-height:100vh}.wrap{position:relative;z-index:1}
+.bg{position:fixed;inset:0;pointer-events:none;--x:color-mix(in srgb,var(--pri) 45%,transparent);--y:color-mix(in srgb,var(--acc) 65%,transparent)}
+[data-gfx="1"] .bg{background:radial-gradient(40% 45% at 12% 20%,var(--x),transparent),radial-gradient(40% 50% at 88% 35%,var(--y),transparent),radial-gradient(45% 40% at 45% 95%,var(--x),transparent)}
+[data-gfx="2"] .bg{background:radial-gradient(var(--x) 1.5px,transparent 2px) 0 0/22px 22px}
+[data-gfx="3"] .bg{background:repeating-radial-gradient(circle at 100% 0,transparent 0 46px,var(--x) 47px 48px)}
+[data-gfx="4"] .bg{background:linear-gradient(var(--x) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,var(--x) 1px,transparent 1px) 0 0/44px 44px;opacity:.4}
+[data-gfx="5"] .bg{background:conic-gradient(from 200deg at 60% 40%,var(--x),var(--y),transparent,var(--x))}
+[data-sty="2"] .t{background:color-mix(in srgb,var(--surf) 48%,transparent);color:var(--ink);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid color-mix(in srgb,#fff 55%,transparent);box-shadow:inset 0 1px 0 #fff8,0 18px 40px -24px #0007}
+[data-sty="2"] .p{background:color-mix(in srgb,var(--pri) 82%,transparent);color:#fff}
+[data-sty="2"] .a,[data-sty="2"] .s{color:#14151a}[data-sty="2"] .a{background:color-mix(in srgb,var(--acc) 80%,transparent)}[data-sty="2"] .s{background:color-mix(in srgb,var(--pop) 80%,transparent)}
+[data-sty="3"] .t{border:0;box-shadow:9px 9px 20px color-mix(in srgb,var(--bg) 72%,#000),-9px -9px 20px color-mix(in srgb,var(--bg) 88%,#fff)}
+[data-sty="3"] .t:not(.p,.a,.s){background:var(--bg)}
+[data-sty="4"] .t{border:0;border-radius:36px;box-shadow:inset -7px -7px 14px #0002,inset 7px 7px 14px #fff5,0 18px 30px -18px #0008}
+[data-sty="5"] .t{border:2.5px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 var(--ink)}
+[data-sty="6"] .t{border:0}[data-sty="6"] .p{background:linear-gradient(135deg,var(--pri),color-mix(in srgb,var(--pri) 62%,#000))}[data-sty="6"] .a{background:linear-gradient(135deg,var(--acc),var(--pop))}[data-sty="6"] .s{background:linear-gradient(135deg,var(--pop),#fff)}
+[data-sty="7"] .t{border:1.5px solid color-mix(in srgb,var(--ink) 40%,transparent);background:transparent;color:var(--ink);border-radius:14px}[data-sty="7"] .p{border:3px solid var(--pri)}[data-sty="7"] .a{border:3px solid var(--acc)}[data-sty="7"] .btn{background:var(--pri);color:#fff}
+[data-sty="8"] .t{border-radius:30px;border:0;box-shadow:0 1px 2px #0001,0 24px 48px -30px #0006}
+.date{display:grid;place-items:center;min-width:64px;padding:9px 10px 8px;border-radius:14px;background:#fff;color:#14151a;font-size:12px;font-weight:700;line-height:1.2;box-shadow:0 8px 18px -12px #0009}
+.date b{font:800 1.7rem/1 Sora,sans-serif}
+.add{font:700 13px inherit;font-family:inherit;margin-top:12px;padding:7px 12px;border-radius:99px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.add:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.btn{border:0;font:inherit;font-weight:700;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+.cal span{padding:3px 0;border-radius:7px}.cal .h2{font-weight:700;opacity:.55}.cal .on{background:var(--pri);color:#fff;font-weight:700}
+.bg{opacity:.7}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.f{font:700 13px "Plus Jakarta Sans",system-ui,sans-serif;padding:8px 14px;border-radius:99px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);background:transparent;color:inherit;cursor:pointer}
+.f[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}.f:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.t{transition:opacity .25s}.t.off{opacity:.28}
+@media(prefers-reduced-motion:reduce){.t{transition:none}}
+@container (max-width:900px){.g{grid-template-columns:1fr 1fr;grid-template-areas:none!important;grid-auto-flow:dense}.t{grid-area:auto!important}.h,.g1{grid-column:1/-1!important}}
+@container (max-width:560px){.g{grid-template-columns:1fr;grid-auto-rows:auto}.t{grid-column:auto!important}}
+</style></head><body>
+<div class="bg"></div><div class="bar"><label>Layout <button data-m="L,-1" aria-label="Previous Layout">‹</button> <select id="L"></select> <button data-m="L,1" aria-label="Next Layout">›</button></label><label>Colours <button data-m="P,-1" aria-label="Previous Colours">‹</button> <select id="P"></select> <button data-m="P,1" aria-label="Next Colours">›</button></label><label>Style <button data-m="S,-1" aria-label="Previous Style">‹</button> <select id="S"></select> <button data-m="S,1" aria-label="Next Style">›</button></label><label>Graphic <button data-m="X,-1" aria-label="Previous Graphic">‹</button> <select id="X"></select> <button data-m="X,1" aria-label="Next Graphic">›</button></label><button id="R">Shuffle</button><span id="C"></span></div>
+<main class="wrap"><div class="g" id="G">
+<header class="t h" style="grid-area:h"><div><h2>Clubs and co-curriculars</h2><p>Every child finds something to look forward to after lessons.</p></div><div class="chips" role="group" aria-label="Filter clubs"><button class="f" data-f="all" aria-pressed="true">All</button><button class="f" data-f="sport" aria-pressed="false">Sports</button><button class="f" data-f="arts" aria-pressed="false">Arts</button><button class="f" data-f="think" aria-pressed="false">Tech and talk</button></div></header>
+<article class="t p" style="grid-area:a" data-cat="sport"><div class="row"><span class="tag">Mon, Wed, Fri</span></div><div><h3>Sports academy</h3><p>Daily practice with coaches, and inter-school matches through the year.</p><div class="chips"><span class="tag">Football</span><span class="tag">Cricket</span><span class="tag">Basketball</span><span class="tag">Athletics</span></div></div></article>
+<article class="t " style="grid-area:b" data-cat="arts"><div class="row"><span class="tag">Tuesdays</span></div><div><h3>Music</h3><p>Learn an instrument or sing in the school choir.</p><div class="chips"><span class="tag">Choir</span><span class="tag">Tabla</span><span class="tag">Keyboard</span></div></div></article>
+<article class="t " style="grid-area:c" data-cat="think"><div class="row"><span class="tag">Thursdays</span></div><div><h3>Robotics</h3><p>Build, code and test simple machines.</p><div class="chips"><span class="tag">Sensors</span><span class="tag">Coding</span></div></div></article>
+<article class="t s" style="grid-area:d" data-cat="think"><div class="row"><span class="tag">Fridays</span></div><div><h3>Debate and quiz</h3><p>Speak with confidence and think on your feet.</p><div class="chips"><span class="tag">Debate</span><span class="tag">Quiz</span><span class="tag">MUN</span></div></div></article>
+<article class="t " style="grid-area:e" data-cat="arts"><div class="row"><span class="tag">Wednesdays</span></div><div><h3>Art and dance</h3><p>Paint, craft and perform on stage.</p><div class="chips"><span class="tag">Painting</span><span class="tag">Dance</span><span class="tag">Theatre</span></div></div></article>
+<article class="t " style="grid-area:k"><h3>Club timings</h3><ul><li>Classes 1–5<b>2:00 to 3:00</b></li><li>Classes 6–8<b>2:30 to 3:30</b></li><li>Classes 9–12<b>3:00 to 4:00</b></li></ul></article>
+<article class="t a g1" style="grid-area:f"><h3>How to join</h3><ul><li>Pick up to two clubs<b>Step 1</b></li><li>Parent signs consent<b>Step 2</b></li><li>Attend a trial week<b>Step 3</b></li></ul></article>
+<aside class="t p g1" style="grid-area:g"><div><h3>Not sure which club fits?</h3><p>Our activity coordinator can help your child choose.</p></div><div><a class="btn" href="#contact">Ask the coordinator</a></div></aside>
+</div></main>
+<script>
+var BASE=["h h e e|a b e e|c d k k|f f g g","h h h g|a b c d|e k f f","h h h h|a a b c|a a d d|e k f g","h a b e|h c d e|g k f f","h h a k|b c h2k","h a a e|k a a b|k c d b|f f g g","h h h h|a b c d|e e k k|f f g g","a a h h|a a b c|d d e k|f f g g","h h a b|h h c d|e k f g","e h h k|e a b k|f c d g","a b c d|h h h h|e k f g","h h k k|a e e b|c e e d|f f g g","h h h|a b e|c d e|k f g","h h a a|e k b b|e k c c|f g d d"];
+BASE[4]="h h a k|b c h h|e d d g|e f f g";BASE[4]="a a h k|b c h k|e d d g|e f f g";
+var NM=["Command","Timeline","Hero step","Side rails","Pinwheel","Magazine","Four across","Giant start","Quad","Bookends","Banner middle","Twin core","Three column","Staircase"],V=["","mirrored","swapped","mirrored swap"],LY=[];
+BASE.forEach(function(g,i){V.forEach(function(v,j){var r=g.split("|").map(function(x){var c=x.split(" ");if(j%2)c.reverse();if(j>1)c=c.map(function(z){return {e:"k",k:"e",f:"g",g:"f"}[z]||z});return c.join(" ")});LY.push([NM[i]+" "+v,r.join("|")])})});
+var STY=["Flat bento","Liquid glass","Neumorphic","Claymorphic","Neo brutal","Gradient","Outline","Soft Apple"],GFX=["Aurora","Dot grid","Rings","Blueprint","Prism","Plain"];
+// name,background,surface,text,primary,accent,soft
+var PL=`Cobalt and marigold,f3f5fb,ffffff,111a33,2340c8,ffc53d,dfe6ff
+Pine and apricot,f4f6f2,ffffff,13261d,17543b,ffb27a,d9eedd
+Aubergine and lime,f7f4f8,ffffff,24122b,4b1d5c,c8ee5a,eedcf5
+Oxblood and sand,f8f4ef,fffdfa,2b1414,7a1f2b,e9c48a,f6dfd8
+Teal and coral,f1f7f7,ffffff,0c2a2c,0b6169,ff9478,d2efee
+Navy and mint,f2f5f8,ffffff,0d1b2e,142f5c,6fe3b4,dbe8ff
+Indigo and pink,f6f5fd,ffffff,181540,3a30a8,ffa3c7,e5e1ff
+Forest and butter,f6f6ee,ffffff,1d2410,3d5216,ffe27a,e7efc8
+Slate and orange,f2f3f5,ffffff,171b22,2d3748,ff9f43,e2e8f0
+Royal and aqua,f1f6ff,ffffff,0a1c40,0f4aa8,5ce1e6,d6e6ff
+Plum and peach,fbf5f5,ffffff,33121f,6d2142,ffbe98,fbdfe6
+Charcoal and gold,f6f5f1,ffffff,1b1a17,26241f,e5b94e,efe8d4
+Violet and sun,f7f5ff,ffffff,1f1147,5b2bd6,ffd23f,e9e0ff
+Brick and sky,f7f6f4,ffffff,27130d,9c3a22,9fd3f2,f8e1d6
+Emerald and rose,f2f8f5,ffffff,082a20,046c4e,ffb3b8,d3f1e3
+Ink and tangerine,f4f4f6,ffffff,0e0f14,15171f,ff8a3d,ffe6d3
+Midnight blue,0b1020,151c33,e9edff,3550d4,ffc53d,c9d4ff
+Deep forest,0b1712,13241c,e5f3ea,1f6b49,d7f26b,c5ecd4
+Night plum,150d1c,22162d,f3e9fb,6b2fa0,ff9ec4,ead3ff
+Graphite teal,101417,1b2227,e6eef0,0f6e75,ffb26b,c4eaec`.split("\n").map(function(r){return r.split(",")});
+function hx(h,sa,li){sa/=100;li/=100;return [0,8,4].map(function(n){var k=(n+h/30)%12,v=li-sa*Math.min(li,1-li)*Math.max(-1,Math.min(k-3,9-k,1));return ("0"+Math.round(v*255).toString(16)).slice(-2)}).join("")}
+[["Sapphire",222,42],["Ocean",205,28],["Lagoon",188,12],["Teal",174,45],["Jade",158,350],["Emerald",145,48],["Fern",120,35],["Olive",80,28],["Mustard",45,220],["Amber",32,195],["Rust",18,170],["Vermilion",6,45],["Crimson",350,190],["Ruby",338,80],["Magenta",320,160],["Orchid",300,55],["Grape",280,95],["Violet",262,40],["Iris",248,330],["Denim",214,8]].forEach(function(q){var n=q[0],h=q[1],g=q[2];
+[["light",[h,30,97],[0,0,100],[h,45,12],[h,68,27],[g,92,70],[h,80,90]],["tinted",[g,55,95],[g,60,99],[h,45,13],[h,60,25],[g,90,68],[g,75,86]],["vivid",[h,60,96],[0,0,100],[h,50,10],[h,85,h>60&&h<200?22:30],[g,100,66],[g,100,88]],["pastel",[h,50,94],[h,60,98],[h,35,18],[h,40,34],[g,80,80],[h,65,87]],["dark",[h,32,7],[h,28,12],[h,30,93],[h,65,29],[g,88,68],[g,60,85]]].forEach(function(m){PL.push([n+" "+m[0]].concat(m.slice(1).map(function(c){return hx(c[0],c[1],c[2])})))})});
+var D=document,R=D.documentElement,G=D.getElementById("G"),$=function(i){return D.getElementById(i)};
+var AX={L:LY.map(function(x){return x[0]}),P:PL.map(function(x){return x[0]}),S:STY,X:GFX};
+Object.keys(AX).forEach(function(k){AX[k].forEach(function(t,i){$(k).add(new Option((i+1)+". "+t,i))});$(k).onchange=draw});
+var IC={a:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",b:"M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",c:"M5 8h14v11H5zM12 4v4M9 13h.01M15 13h.01M9 16h6M2 12v4M22 12v4",d:"M3 5h13v9H9l-4 3v-3H3zM16 9h5v8h-2v3l-3-3h-5v-3",e:"M12 3a9 9 0 1 0 0 18c2 0 2-2 1-3s0-3 2-3h3c2 0 3-1 3-3 0-5-4-9-9-9zM7 11h.01M10 7h.01M15 7h.01",g:"M4 5h16v11H9l-5 4zM9 9a3 3 0 0 1 6 0c0 2-3 2-3 3"};
+Object.keys(IC).forEach(function(k){G.querySelector('[style="grid-area:'+k+'"]').insertAdjacentHTML("beforeend",'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[k]+'"/></svg>')});
+function draw(){G.style.gridTemplateAreas=LY[$("L").value][1].split("|").map(function(r){return '"'+r+'"'}).join(" ");
+var c=PL[$("P").value];["bg","surf","ink","pri","acc","pop"].forEach(function(n,i){R.style.setProperty("--"+n,"#"+c[i+1])});
+R.dataset.sty=+$("S").value+1;R.dataset.gfx=+$("X").value+1;
+$("C").textContent="Code "+Object.keys(AX).map(function(k){return k+(+$(k).value+1)}).join("-")}
+D.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(e){e.preventDefault();var m=b.dataset.m.split(","),k=m[0],n=AX[k].length;$(k).value=(+$(k).value+ +m[1]+n)%n;draw()}});
+$("R").onclick=function(){Object.keys(AX).forEach(function(k){$(k).value=Math.random()*AX[k].length|0});draw()};
+var fs=[].slice.call(D.querySelectorAll(".f"));fs.forEach(function(x){x.onclick=function(){var v=x.dataset.f;fs.forEach(function(y){y.setAttribute("aria-pressed",y===x)});[].forEach.call(G.querySelectorAll("[data-cat]"),function(t){t.classList.toggle("off",v!="all"&&t.dataset.cat!=v)})}});
+$("S").value=7;draw();
+</script></body></html>

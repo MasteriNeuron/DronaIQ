@@ -57,3 +57,12 @@ export async function creditWalletAction(_: FormState, f: FormData): Promise<For
   const row = (Array.isArray(data) ? data[0] : data) as { balance_after?: number; replayed?: boolean } | null;
   return done(row?.replayed ? "That UTR was already credited. Nothing changed." : `Credited. New balance ${Number(row?.balance_after ?? 0).toLocaleString("en-IN")}.`);
 }
+
+/** Aira bought as an add-on: on the website only, or on the website and portals. Applying a plan without Aira leaves it on. */
+export async function setAiraAction(_: FormState, f: FormData): Promise<FormState> {
+  const admin = await requirePlatformAdmin();
+  const p = z.object({ tenantId: Id, scope: z.enum(["website", "complete", "off"]) }).safeParse({ tenantId: f.get("tenantId"), scope: f.get("scope") });
+  if (!p.success) return fail("Invalid choice.");
+  const { error } = await createAdminClient().rpc("hq_set_aira", { p_actor: admin.id, p_tenant_id: p.data.tenantId, p_scope: p.data.scope });
+  return clean(error) ? fail(clean(error)!) : done(p.data.scope === "off" ? "Aira switched off." : `Aira switched on (${p.data.scope === "website" ? "website only" : "website and portals"}).`);
+}

@@ -32,7 +32,7 @@ export default async function Page({ params }: P) {
       { name: "Home", path: "/" },
       { name: p.name, path },
     ]),
-    ...(p.embed === "faqs" ? [buildFaqPageSchema(path, faqs)] : []),
+    ...(p.embed === "faqs" ? [buildFaqPageSchema(path, faqs)] : p.faqs?.length ? [buildFaqPageSchema(path, p.faqs)] : []),
   ];
   return (
     <>

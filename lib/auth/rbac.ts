@@ -17,7 +17,8 @@ export const PERMISSIONS = [
   "staff_attendance:manage", "biometric:manage",
   "calendar:read", "calendar:manage",
   "announcements:read", "announcements:manage",
-  "certificates:manage", "certificates:approve",
+  "certificates:manage", "certificates:approve", "certificates:request", "certificates:clear_fees",
+  "documents:read", "documents:write", "documents:admin", "documents:audit",
   "timetable:read", "timetable:manage",
   "homework:read", "homework:manage", "homework:submit",
   "exams:read", "exams:manage", "exams:marks_read", "exams:marks_enter", "exams:publish",
@@ -32,17 +33,25 @@ export const PERMISSIONS = [
   "campus_ops:read", "campus_ops:write", "campus_ops:gate", "campus_ops:approve", "campus_ops:self_service", "hr:office", "hr:staff", "hr:approve", "payroll:manage",
   "campus_life:read", "campus_life:record", "campus_life:manage", "campus_life:approve", "chatbot:ask", "ai:orchestrate", "ai:mis_query", "ai:brief", "ai:proposals_review", "ai:knowledge_sync", "ai:governance", "billing:read", "billing:manage", "ops:read", "ops:scan", "ops:alerts_manage", "ops:rules_manage", "transport:read", "transport:manage", "transport:parent_read", "chatbot:admin",
   "desk:submit", "desk:manage", "lost_found:report", "lost_found:manage", "credentials:manage", "credentials:scan", "alumni:manage", "classroom:read", "classroom:manage", "push:subscribe",
+  // The school admin console (/admin). These were a second list ("capabilities") in lib/admin/roles.ts; one engine now.
+  "console:pulse.view", "console:attendance.view", "console:people.view", "console:fees.view", "console:fees.write", "console:crm.view", "console:crm.write",
+  "console:cbse.view", "console:cbse.write", "console:dpdp.view", "console:dpdp.write", "console:dpdp.breach",
+  "console:integrations.view", "console:integrations.manage", "console:transport.manage", "console:website.manage", "console:roles.manage", "console:support.use",
+  // Student details forms (migration 056): class teachers verify; approving needs admissions:enroll.
+  "student_intake:verify",
+  "comms:manage", "comms:emergency", "comms:emergency_approve",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
 /** Includes the purchasing desk (indents and goods received): admin staff raise and receive, but approve and pay nothing. */
 const ALL_MANAGEMENT: readonly Permission[] = [
+  "comms:manage", "comms:emergency",
   "desk:submit", "desk:manage", "lost_found:report", "lost_found:manage", "credentials:manage", "credentials:scan", "alumni:manage", "classroom:read", "classroom:manage", "push:subscribe",
   "campus_ops:read", "campus_ops:write", "campus_ops:gate", "campus_ops:self_service", "hr:office", "hr:staff", "campus_life:read", "campus_life:record", "campus_life:manage", "chatbot:ask", "ai:orchestrate", "ai:mis_query", "ai:brief", "ai:proposals_review", "ai:knowledge_sync", "ops:read", "ops:scan", "ops:alerts_manage", "ops:rules_manage", "transport:read", "transport:manage", "chatbot:admin",
   "procurement:indent_create", "procurement:grn_record",
   "academics:read", "academics:manage", "sis:read", "sis:write", "staff:read", "staff:manage", "invites:manage", "bulk_import:run",
   "admissions:manage", "admissions:enroll", "attendance:mark", "attendance:read", "attendance:override", "staff_attendance:manage", "biometric:manage",
-  "calendar:read", "calendar:manage", "announcements:read", "announcements:manage", "certificates:manage",
+  "calendar:read", "calendar:manage", "announcements:read", "announcements:manage", "certificates:manage", "certificates:request", "documents:read", "documents:write", "documents:admin",
   "timetable:read", "timetable:manage", "homework:read", "homework:manage", "exams:read", "exams:manage", "exams:marks_read", "exams:marks_enter",
   "report_cards:read", "promotion:read",
   "payments:gateway_manage", "payments:refund_request", "messaging:moderate", "notifications:read", "mis:read", "portal:read",
@@ -50,31 +59,38 @@ const ALL_MANAGEMENT: readonly Permission[] = [
 ];
 
 /** Decisions that cannot be undone (issuing a certificate, publishing report cards, promoting a section) are principal-only. */
-const PRINCIPAL_ONLY: readonly Permission[] = ["ai:governance", "billing:read", "billing:manage", "certificates:approve", "exams:publish", "promotion:execute", "payments:refund_approve", "finance:period_close", "finance:journal_reverse", "finance:budget_approve", "procurement:po_approve", "procurement:payment_release", "campus_ops:approve", "hr:approve", "campus_life:approve"];
+const PRINCIPAL_ONLY: readonly Permission[] = ["ai:governance", "billing:read", "billing:manage", "certificates:approve", "certificates:clear_fees", "documents:audit", "comms:emergency_approve", "exams:publish", "promotion:execute", "payments:refund_approve", "finance:period_close", "finance:journal_reverse", "finance:budget_approve", "procurement:po_approve", "procurement:payment_release", "campus_ops:approve", "hr:approve", "campus_life:approve"];
 /** Finance is for the principal and the accountant only; admin_staff, teachers, parents and students get none of it. */
 const FINANCE_DAILY: readonly Permission[] = ["finance:coa_manage", "finance:journal_post", "finance:statements_read", "finance:reconcile", "finance:revenue_read",
   "finance:budget_manage", "procurement:invoice_match", "finance:forecast_read", "finance:anomaly_review", "procurement:indent_create", "procurement:grn_record", "payroll:manage"];
 const ALL_MANAGEMENT_P: readonly Permission[] = [...ALL_MANAGEMENT, ...FINANCE_DAILY, ...PRINCIPAL_ONLY];
 
 
+/** Console grants, exactly as lib/admin/roles.ts had them before the merge (tests/rbac-catalog.test.ts pins them). */
+const CONSOLE_ALL = PERMISSIONS.filter((p) => p.startsWith("console:"));
+const CONSOLE_VIEW = CONSOLE_ALL.filter((p) => p.endsWith(".view"));
+const CONSOLE_ADMIN_STAFF: Permission[] = ["console:pulse.view", "console:attendance.view", "console:people.view", "console:fees.view", "console:fees.write", "console:crm.view", "console:crm.write",
+  "console:cbse.view", "console:cbse.write", "console:dpdp.view", "console:dpdp.write", "console:integrations.view", "console:transport.manage", "console:website.manage", "console:support.use"];
+const CONSOLE_ACCOUNTANT: Permission[] = ["console:pulse.view", "console:attendance.view", "console:fees.view", "console:fees.write", "console:integrations.view", "console:support.use"];
+
 export const RBAC_MATRIX: Readonly<Record<Role, readonly Permission[]>> = {
-  super_admin: ALL_MANAGEMENT_P,
-  principal: ALL_MANAGEMENT_P,
-  admin_staff: ALL_MANAGEMENT,
-  trustee: ["academics:read", "sis:read", "staff:read", "attendance:read", "calendar:read", "announcements:read", "timetable:read", "exams:read", "promotion:read", "notifications:read", "mis:read", "campus_ops:self_service", "chatbot:ask", "ai:orchestrate", "ops:read"],
-  accountant: ["academics:read", "sis:read", "calendar:read", "announcements:read", "payments:gateway_manage", "payments:refund_request", "notifications:read", "mis:read", ...FINANCE_DAILY,
+  super_admin: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify"],
+  principal: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify"],
+  admin_staff: [...ALL_MANAGEMENT, ...CONSOLE_ADMIN_STAFF, "student_intake:verify"],
+  trustee: [...CONSOLE_VIEW, "academics:read", "sis:read", "staff:read", "attendance:read", "calendar:read", "announcements:read", "timetable:read", "exams:read", "promotion:read", "notifications:read", "mis:read", "campus_ops:self_service", "chatbot:ask", "ai:orchestrate", "ops:read"],
+  accountant: [...CONSOLE_ACCOUNTANT, "academics:read", "sis:read", "calendar:read", "announcements:read", "payments:gateway_manage", "payments:refund_request", "notifications:read", "mis:read", "certificates:clear_fees", "certificates:request", "documents:read", "documents:write", ...FINANCE_DAILY,
     "campus_ops:read", "campus_ops:write", "campus_ops:self_service", "hr:staff", "campus_life:read", "campus_life:record", "chatbot:ask", "ai:orchestrate", "ai:mis_query",
     "desk:submit", "lost_found:report", "classroom:read", "push:subscribe"],
   teacher: [
-    "academics:read", "sis:read", "attendance:mark", "attendance:read", "calendar:read", "announcements:read", "timetable:read",
+    "console:attendance.view", "student_intake:verify", "academics:read", "sis:read", "attendance:mark", "attendance:read", "calendar:read", "announcements:read", "timetable:read",
     "homework:read", "homework:manage", "exams:read", "exams:marks_read", "exams:marks_enter", "report_cards:read",
     "messaging:participate", "notifications:read", "portal:read",
     "academic_intel:evidence_write", "academic_intel:read", "academic_intel:interventions_manage", "academic_intel:grading_approve",
     "campus_ops:read", "campus_ops:self_service", "hr:staff", "campus_life:read", "campus_life:record", "chatbot:ask", "ai:orchestrate",
-    "desk:submit", "lost_found:report", "credentials:scan", "classroom:read", "classroom:manage", "push:subscribe",
+    "desk:submit", "lost_found:report", "credentials:scan", "classroom:read", "classroom:manage", "push:subscribe", "certificates:request", "documents:read",
   ],
-  parent: ["sis:read_own_children", "attendance:read_own_children", "calendar:read", "announcements:read", "timetable:read", "homework:read", "exams:read", "report_cards:read", "payments:pay_own_children", "messaging:participate", "notifications:read", "portal:read", "academic_intel:read_own_children", "campus_ops:self_service", "campus_life:read", "transport:parent_read", "chatbot:ask", "ai:orchestrate", "desk:submit", "lost_found:report", "classroom:read", "push:subscribe"],
-  student: ["sis:read_self", "attendance:read_self", "calendar:read", "announcements:read", "timetable:read", "homework:read", "homework:submit", "exams:read", "report_cards:read", "notifications:read", "portal:read", "academic_intel:read_self", "campus_ops:self_service", "campus_life:read", "chatbot:ask", "ai:orchestrate", "lost_found:report", "classroom:read", "push:subscribe"],
+  parent: ["sis:read_own_children", "attendance:read_own_children", "calendar:read", "announcements:read", "timetable:read", "homework:read", "exams:read", "report_cards:read", "payments:pay_own_children", "messaging:participate", "notifications:read", "portal:read", "academic_intel:read_own_children", "campus_ops:self_service", "campus_life:read", "transport:parent_read", "chatbot:ask", "ai:orchestrate", "desk:submit", "lost_found:report", "classroom:read", "push:subscribe", "documents:read", "documents:write", "certificates:request"],
+  student: ["sis:read_self", "attendance:read_self", "calendar:read", "announcements:read", "timetable:read", "homework:read", "homework:submit", "exams:read", "report_cards:read", "notifications:read", "portal:read", "academic_intel:read_self", "campus_ops:self_service", "campus_life:read", "chatbot:ask", "ai:orchestrate", "lost_found:report", "classroom:read", "push:subscribe", "documents:read", "documents:write", "certificates:request"],
 };
 
 export const isRole = (v: string): v is Role => (ROLES as readonly string[]).includes(v);
@@ -88,7 +104,11 @@ export function can(role: string, permission: Permission): boolean {
 export const INVITABLE_ROLES = ["principal", "admin_staff", "accountant", "teacher", "parent", "student"] as const;
 export type InvitableRole = (typeof INVITABLE_ROLES)[number];
 
-export interface TenantContext { userId: string; tenantId: string; role: Role }
+export interface TenantContext {
+  userId: string; tenantId: string; role: Role;
+  /** Optional designation from lib/auth/roleCatalog.ts (vice_principal, librarian...): it can only narrow `role`. */
+  designation?: string | null;
+}
 
 export class PermissionError extends Error {
   readonly status = 403;
@@ -99,14 +119,23 @@ export class PermissionError extends Error {
 }
 
 /** Throws unless the caller's role holds the permission. The tenant always comes from the validated session, never the request body. */
-export function assertPermission(ctx: Pick<TenantContext, "role">, permission: Permission): void {
-  if (!can(ctx.role, permission)) throw new PermissionError(permission);
+export function assertPermission(ctx: Pick<TenantContext, "role" | "designation">, permission: Permission): void {
+  if (!canAs(ctx, permission)) throw new PermissionError(permission);
 }
+
+/** `can` for a membership: the base role's grant AND, when set, the designation's narrower set. */
+export function canAs(ctx: Pick<TenantContext, "role" | "designation">, permission: Permission): boolean {
+  if (!can(ctx.role, permission)) return false;
+  return ctx.designation ? designationHook.allows(ctx.role as Role, ctx.designation, permission) : true;
+}
+
+/** Filled by lib/auth/roleCatalog.ts (kept as a hook so the catalogue can import this file without a cycle). */
+export const designationHook: { allows(base: Role, designation: string, p: Permission): boolean } = { allows: () => true };
 
 /** True when the role may only see the students it teaches (RLS enforces the same rule for direct database reads). */
 export const isTeacherScoped = (role: Role) => role === "teacher";
 
-export interface MembershipRow { tenantId: string; role: string; status: string }
+export interface MembershipRow { tenantId: string; role: string; status: string; designation?: string | null }
 
 /** Picks the school a request acts on: the one active membership, or the one the caller names and is actually a member of. */
 export function pickMembership(memberships: MembershipRow[], requestedTenantId: string | null): MembershipRow | null {

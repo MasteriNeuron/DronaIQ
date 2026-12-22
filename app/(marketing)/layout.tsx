@@ -11,6 +11,15 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME} — School Operating System for Indian K-12 Schools`, template: `%s | ${SITE_NAME}` },
   description: "Bespoke school websites, CBSE Appendix IX disclosure, admissions, ClearPay fees, 4 role portals, and grounded bilingual AI for Indian schools.",
   robots: { index: true, follow: true },
+  // Search Console / Bing Webmaster ownership tokens, read from the server's env file (set GOOGLE_SITE_VERIFICATION and BING_SITE_VERIFICATION there)
+  ...(process.env.GOOGLE_SITE_VERIFICATION || process.env.BING_SITE_VERIFICATION
+    ? {
+        verification: {
+          ...(process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : {}),
+          ...(process.env.BING_SITE_VERIFICATION ? { other: { "msvalidate.01": process.env.BING_SITE_VERIFICATION } } : {}),
+        },
+      }
+    : {}),
   openGraph: {
     siteName: SITE_NAME,
     type: "website",
@@ -25,7 +34,7 @@ export const metadata: Metadata = {
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div data-theme="dronaiq" className="dq-surface min-h-dvh bg-dq-ivory text-dq-navy">
+    <div data-theme="dronaiq" className="dq-surface min-h-dvh overflow-x-clip bg-dq-ivory text-dq-navy">
       <ScrollProgressBar />
       <OfferBanner />
       <MarketingHeader />

@@ -7,7 +7,7 @@ const TABS = ["Admissions", "Exams", "Holidays"] as const;
 const NEW_DAYS = 7;
 const DAY = 86_400_000;
 
-/** Tabs are plain links (?category=…): server-rendered, no client JS. */
+/** Tabs are plain links (?category=…), server-rendered; with scripts, SoftSwap swaps only this section. */
 export function NoticeBoardBlock({ c, env, now = new Date() }: { c: BlockContent<"notice_board">; env: BlockEnv; now?: Date }) {
   const extra = [...new Set(c.notices.map((n) => n.category))].filter((x) => !TABS.some((t) => t.toLowerCase() === x.toLowerCase()));
   const cats = [...TABS, ...extra];
@@ -18,7 +18,7 @@ export function NoticeBoardBlock({ c, env, now = new Date() }: { c: BlockContent
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.date.localeCompare(a.date));
   const isNew = (d: string) => { const age = now.getTime() - Date.parse(`${d}T00:00:00Z`); return age >= -DAY && age <= NEW_DAYS * DAY; };
   const chip = (label: string, patch: Record<string, string | undefined>, on: boolean) => (
-    <a key={label} href={`${qs(env, patch)}#notices`} role="tab" aria-selected={on} aria-current={on || undefined}
+    <a key={label} data-soft={Object.keys(patch)[0]} href={`${qs(env, patch)}#notices`} role="tab" aria-selected={on} aria-current={on || undefined}
        className={`dq-press rounded-full border px-4 py-1.5 text-sm ${on ? "border-primary bg-primary text-on-primary" : "border-line"}`}>{label}</a>
   );
   return (

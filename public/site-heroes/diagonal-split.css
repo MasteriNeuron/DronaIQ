@@ -1,0 +1,20 @@
+/* 05 Diagonal Split: a strong colour panel cut on the diagonal, a bright accent stripe, the photo sliding in from the right. */
+.site-root .hd-diagonal-split { background: var(--primary); }
+.site-root .hd-diagonal-split .hd-backdrop { z-index: 0; background: linear-gradient(120deg, color-mix(in srgb, var(--primary) 85%, #000), var(--primary) 60%); }
+.site-root .hd-diagonal-split .hd-inner { padding-top: 0; }
+.site-root .hd-diagonal-split .hd-media { order: -1; height: 17rem; margin: 0 -1rem; }
+.site-root .hd-diagonal-split .hd-slides { overflow: hidden; clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%); }
+.site-root .hd-diagonal-split .hd-frame { display: block; position: absolute; left: 0; right: 0; bottom: -0.6rem; height: 2.2rem; z-index: 1; background: var(--pop1); clip-path: polygon(0 62%, 100% 0, 100% 30%, 0 92%); }
+.site-root .hd-diagonal-split .hd-title { color: var(--on-primary); }
+.site-root .hd-diagonal-split .hd-cap { display: none; }
+.site-root .hd-diagonal-split .hd-ctl { justify-content: flex-end; right: 1rem; left: auto; bottom: 1.6rem; }
+.site-root .hd-diagonal-split .hd-btn { color: #1a1300; background: var(--pop1); }
+@media (min-width: 900px) {
+  .site-root .hd-diagonal-split { min-height: clamp(34rem, 82svh, 46rem); display: grid; }
+  .site-root .hd-diagonal-split .hd-inner { position: static; align-content: center; padding: 4rem 1.5rem; }
+  .site-root .hd-diagonal-split .hd-copy { max-width: min(34rem, 44%); }
+  .site-root .hd-diagonal-split .hd-media { position: absolute; top: 0; bottom: 0; right: 0; width: 56%; height: auto; margin: 0; }
+  .site-root .hd-diagonal-split .hd-slides { clip-path: polygon(26% 0, 100% 0, 100% 100%, 6% 100%); }
+  .site-root .hd-diagonal-split .hd-frame { inset: 0; height: auto; z-index: 3; clip-path: polygon(19% 0, 24% 0, 4% 100%, -1% 100%); }
+  .site-root .hd-diagonal-split .hd-ctl { right: 2rem; bottom: 2rem; }
+}

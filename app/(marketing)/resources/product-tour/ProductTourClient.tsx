@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type KeyboardEvent } from "react";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import {
   ArrowRight,
   BookOpen,
@@ -245,10 +245,10 @@ export function ProductTourClient() {
   return (
     <>
       {/* 00 Split Hero */}
-      <section className="dq-hero-wash relative overflow-hidden border-b border-dq-navy/10">
+      <section className="dq-sec-ivory relative overflow-hidden border-b border-dq-navy/10">
         <div className="mx-auto grid max-w-[84rem] items-center gap-12 px-5 py-16 md:py-24 lg:grid-cols-[1.02fr_1.18fr]">
           <div>
-            <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-xs font-medium text-dq-charcoal/65">
+            <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-xs font-medium text-dq-charcoal/70">
               <Link href="/" className="hover:text-dq-navy hover:underline">Home</Link>
               <span aria-hidden>/</span>
               <Link href="/resources/guides" className="hover:text-dq-navy hover:underline">Resources</Link>
@@ -256,7 +256,7 @@ export function ProductTourClient() {
               <span className="font-semibold text-dq-navy">Product Tour</span>
             </nav>
             <p className="dq-eyebrow text-dq-saffron-hover">DronaIQ Product Tour</p>
-            <h1 className="dq-h1 mt-3 text-dq-navy">
+            <h1 className="dq-display mt-3 text-dq-navy">
               The AI-Native Operating System Built for Indian K-12 Schools.
             </h1>
             <p className="dq-lead mt-5 text-dq-charcoal/80">
@@ -356,7 +356,7 @@ export function ProductTourClient() {
                   <p className="mt-1.5 text-xs font-semibold leading-snug">
                     “PTM starts Saturday 9:30 AM for Classes I–VIII.”
                   </p>
-                  <p className="mt-1 text-[10px] text-dq-charcoal/65">Source: Term Calendar · Circular #14</p>
+                  <p className="mt-1 text-[10px] text-dq-charcoal/70">Source: Term Calendar · Circular #14</p>
                 </div>
                 <div className="rounded-2xl bg-white p-3.5 text-dq-navy shadow-md">
                   <p className="flex items-center gap-1.5 text-[11px] font-bold text-dq-green">
@@ -366,7 +366,7 @@ export function ProductTourClient() {
                   <p className="mt-1.5 text-xs font-semibold leading-snug">
                     UPI ₹12,500 posted to TallyPrime &amp; A4 Receipt
                   </p>
-                  <p className="mt-1 text-[10px] text-dq-charcoal/65">Official A4 Receipt · Verified</p>
+                  <p className="mt-1 text-[10px] text-dq-charcoal/70">Official A4 Receipt · Verified</p>
                 </div>
               </div>
             </div>
@@ -499,14 +499,14 @@ export function ProductTourClient() {
             <div className="rounded-2xl border border-dq-navy/10 bg-dq-ivory p-5">
               <div className="flex items-center justify-between border-b border-dq-navy/10 pb-3">
                 <span className="text-xs font-bold text-dq-navy">{currentRole.feedTitle}</span>
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-dq-charcoal/65 ring-1 ring-dq-navy/10">
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-semibold text-dq-charcoal/70 ring-1 ring-dq-navy/10">
                   Sample role preview
                 </span>
               </div>
               <div className="mt-4 grid grid-cols-3 gap-2.5">
                 {currentRole.metrics.map((m) => (
                   <div key={m.label} className="rounded-xl bg-white p-3 ring-1 ring-dq-navy/10">
-                    <p className="text-[11px] text-dq-charcoal/65">{m.label}</p>
+                    <p className="text-[11px] text-dq-charcoal/70">{m.label}</p>
                     <p className="tabular font-brand mt-1 text-base font-bold text-dq-navy">{m.value}</p>
                     <p className="text-[10px] text-dq-saffron-hover">{m.note}</p>
                   </div>
@@ -520,7 +520,7 @@ export function ProductTourClient() {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-xs font-semibold text-dq-navy">{row.primary}</p>
-                      <p className="text-[11px] text-dq-charcoal/65">{row.secondary}</p>
+                      <p className="text-[11px] text-dq-charcoal/70">{row.secondary}</p>
                     </div>
                     <span className="shrink-0 rounded-full bg-dq-sand px-2.5 py-0.5 text-[10px] font-bold text-dq-navy">
                       {row.badge}
@@ -561,7 +561,7 @@ export function ProductTourClient() {
       </section>
 
       {/* 04 Intelligence Built Into the School */}
-      <section id="intelligence" className="dq-sec-navy text-white">
+      <section id="intelligence" className="dq-sec-teal text-white">
         <div className="mx-auto max-w-[84rem] px-5 py-20 md:py-24">
           <div className="grid items-start gap-10 lg:grid-cols-[1.05fr_1.15fr]">
             <div>

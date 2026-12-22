@@ -14,6 +14,7 @@ const tables = [...code.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?publ
 describe("migration source guard", () => {
   it("finds every table", () => {
     const expected = [
+      "school_assistant_settings", "school_assistant_facts", "school_assistant_daily_stats", "chatbot_moderation_events", "chatbot_restrictions", "chatbot_handover_requests",
       "academic_sessions", "academic_wings", "bulk_import_jobs", "class_subjects", "classes", "guardians", "sections", "staff_profiles", "student_enrollments",
       "student_guardians", "subjects", "teacher_assignments", "tenant_invitations",
       "school_calendar_policies", "school_calendar_events", "school_announcements", "announcement_receipts", "certificate_sequences", "certificate_templates",
@@ -42,6 +43,13 @@ describe("migration source guard", () => {
       "webhook_events", "whatsapp_accounts", "whatsapp_templates",
       "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist",
       "campus_credentials", "credential_scans", "alumni_profiles", "feedback_tickets", "feedback_ticket_events", "lost_found_items", "lost_found_claims", "classroom_links", "push_subscriptions",
+      "inventory_locations", "inventory_stock_levels", "inventory_transfers", "inventory_adjustment_requests", "procurement_settings", "quotation_evaluations", "procurement_quotation_exceptions", "procurement_document_links", "asset_capitalizations",
+      "membership_scopes", "campuses", "campus_code_aliases", "tenant_campus_settings", "student_campus_placements", "campus_change_requests", "multicampus_audit_events", "trusts", "trust_memberships", "trust_schools", "trust_access_grants", "trust_change_requests", "student_intake_links", "student_intake_submissions", "school_support_tickets", "school_support_messages",
+      "certificate_type_configs", "certificate_template_versions", "certificate_serial_policies", "certificate_requests", "certificate_request_history",
+      "certificate_no_dues_clearances", "certificate_serial_ledger", "certificate_approvals", "certificate_vault_artifacts", "certificate_download_logs",
+      "certificate_signature_records", "certificate_issued_snapshots", "certificate_verification_tokens", "certificate_cancellations",
+      "documents", "document_versions", "document_shares", "document_attachment_grants", "document_reminders", "document_requirements", "document_access_log",
+      "comms_audit_events", "comms_template_versions", "comms_contact_points", "comms_preferences", "comms_quiet_hours", "comms_quotas", "comms_usage_daily", "comms_emergencies", "comms_outbox", "comms_campaigns", "comms_system_templates",
       ...["library_copies","library_borrowing_policies","library_adapters","library_circulation_history","library_renewal_requests","library_fine_history","library_fine_disputes","library_fine_collections","library_digital_licenses","library_digital_access_logs","library_stocktakes","library_stock_discrepancies","library_event_outbox","library_acquisition_requests","library_acquisition_items","library_acquisition_receipts"],
     ];
     expect(tables.map((t) => t.name).sort()).toEqual([...expected].sort());
@@ -53,10 +61,13 @@ describe("migration source guard", () => {
   });
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
-    const scoped = tables.filter((t) => !["tenants", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(206);
+    const scoped = tables.filter((t) => !["tenants", "trusts", "trust_memberships", "trust_change_requests", "multicampus_audit_events", "comms_system_templates", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
+    expect(scoped.length).toBe(264);
     for (const t of scoped) {
-      expect(t.body, t.name).toMatch(/tenant_id\s+uuid\s+not\s+null\s+references\s+public\.tenants\s*\(id\)/i);
+      // the tenant reference is in the table, or added by a later migration (school_support_messages, migration 060)
+      const laterFk = new RegExp(`alter\\s+table\\s+public\\.${t.name}\\s+add\\s+constraint\\s+\\w+\\s+foreign\\s+key\\s*\\(\\s*tenant_id\\s*\\)\\s+references\\s+public\\.tenants\\s*\\(\\s*id\\s*\\)`, "i");
+      if (!laterFk.test(code)) expect(t.body, t.name).toMatch(/tenant_id\s+uuid\s+not\s+null\s+references\s+public\.tenants\s*\(id\)/i);
+      else expect(t.body, t.name).toMatch(/tenant_id\s+uuid\s+not\s+null/i);
       const leadingIndex = new RegExp(`create\\s+(?:unique\\s+)?index\\s+\\w+\\s+on\\s+public\\.${t.name}\\s*\\(\\s*tenant_id\\b`, "i");
       const leadingPk = /primary\s+key\s*\(\s*tenant_id\b/i;
       const leadingUnique = /unique\s*\(\s*tenant_id\b/i;
@@ -108,11 +119,26 @@ describe("migration source guard", () => {
   });
 
   it("auth.uid() is always wrapped as (select auth.uid())", () => {
-    const bad = [...code.matchAll(/auth\.uid\(\)/gi)].filter((m) => {
-      const before = code.slice(Math.max(0, m.index! - 8), m.index!);
-      return !/\(\s*select\s+$/i.test(before);
+    // Applied migrations are never edited, so a function written with a bare auth.uid() and then redefined, wrapped,
+    // by a later migration is fine: only its latest definition runs. Listed by file, function and the fixing file.
+    const REDEFINED_LATER: Record<string, { fn: string; by: string }> = {
+      "20261217000055_membership_designations.sql": { fn: "private.audit_membership_designation", by: "20261217000060_migration_guard_fixes.sql" },
+    };
+    for (const [file, { fn, by }] of Object.entries(REDEFINED_LATER)) {
+      const fixed = readFileSync(join(DIR, by), "utf8").replace(/--.*$/gm, "");
+      expect(fixed, by).toContain(`create or replace function ${fn}()`);
+      expect(fixed, by).toContain("(select auth.uid())");
+      expect(fixed.match(/auth\.uid\(\)/g)?.length, by).toBe((fixed.match(/\(select auth\.uid\(\)\)/g) ?? []).length);
+      expect(files, file).toContain(file);
+    }
+    const bad = files.filter((f) => !(f in REDEFINED_LATER)).flatMap((f) => {
+      const c = readFileSync(join(DIR, f), "utf8").replace(/--.*$/gm, "");
+      return [...c.matchAll(/auth\.uid\(\)/gi)].filter((m) => !/\(\s*select\s+$/i.test(c.slice(Math.max(0, m.index! - 8), m.index!))).map(() => f);
     });
-    expect(bad).toHaveLength(0);
+    expect(bad).toEqual([]);
+    // the listed file has exactly one bare call, the one the later migration replaces
+    const d055 = readFileSync(join(DIR, "20261217000055_membership_designations.sql"), "utf8").replace(/--.*$/gm, "");
+    expect([...d055.matchAll(/auth\.uid\(\)/g)].filter((m) => !/\(\s*select\s+$/i.test(d055.slice(Math.max(0, m.index! - 8), m.index!)))).toHaveLength(1);
   });
 
   it("Phase 2 tables are never writable or truncatable by anon/authenticated", () => {

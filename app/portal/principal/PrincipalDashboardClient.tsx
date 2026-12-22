@@ -21,7 +21,6 @@ import { CircularItem } from "@/components/portal/CircularItem";
 import { PortalEmptyState } from "@/components/portal/PortalEmptyState";
 import { PortalErrorState } from "@/components/portal/PortalErrorState";
 import { WorkspaceSwitcher } from "@/components/portal-nav/WorkspaceSwitcher";
-import { SchoolChatbotCompanion } from "@/components/chatbot/SchoolChatbotCompanion";
 import { PortalShell } from "@/components/portal/PortalShell";
 import { PRINCIPAL_NAV } from "@/components/portal-nav/principalNav";
 import { PortalSkeleton } from "@/components/portal/PortalSkeleton";
@@ -107,12 +106,12 @@ export function PrincipalDashboardClient({ identity }: PrincipalDashboardClientP
 
   const activeAbortRef = useRef<AbortController | null>(null);
 
-  const applyLoadedData = useCallback(
-    (primaryData: PrincipalPortalResponse, secondaryData: PrincipalSecondaryData) => {
-      setPrimary(primaryData);
+  // the main figures and the side panels (notices, approvals, terms...) load side by side; the page shows the main figures
+  // as soon as they arrive instead of waiting for the slowest side panel, and each side panel fills in when its data lands
+  const [secondaryPending, setSecondaryPending] = useState(true);
+
+  const applySecondary = useCallback((secondaryData: PrincipalSecondaryData) => {
       setSecondary(secondaryData);
-      setError(null);
-      setLastSyncedIso(new Date().toISOString());
 
       const terms = secondaryData.examTerms;
       const defaultTerm =
@@ -122,6 +121,16 @@ export function PrincipalDashboardClient({ identity }: PrincipalDashboardClientP
       setAcademicsError(secondaryData.academicsUnavailableReason);
     },
     [],
+  );
+
+  const applyLoadedData = useCallback(
+    (primaryData: PrincipalPortalResponse, secondaryData: PrincipalSecondaryData) => {
+      setPrimary(primaryData);
+      setError(null);
+      setLastSyncedIso(new Date().toISOString());
+      applySecondary(secondaryData);
+    },
+    [applySecondary],
   );
 
   const toPortalApiError = useCallback((err: unknown): PortalApiError => {
@@ -172,14 +181,15 @@ export function PrincipalDashboardClient({ identity }: PrincipalDashboardClientP
     const controller = new AbortController();
     activeAbortRef.current = controller;
 
+    // both requests start together; neither waits for the other
+    const secondaryRequest = fetchPrincipalSecondaryData(controller.signal);
     void (async () => {
       try {
-        const [primaryData, secondaryData] = await Promise.all([
-          fetchPrincipalDashboard(controller.signal),
-          fetchPrincipalSecondaryData(controller.signal),
-        ]);
+        const primaryData = await fetchPrincipalDashboard(controller.signal);
         if (controller.signal.aborted) return;
-        applyLoadedData(primaryData, secondaryData);
+        setPrimary(primaryData);
+        setError(null);
+        setLastSyncedIso(new Date().toISOString());
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
         setError(toPortalApiError(err));
@@ -189,9 +199,20 @@ export function PrincipalDashboardClient({ identity }: PrincipalDashboardClientP
         }
       }
     })();
+    void (async () => {
+      try {
+        const secondaryData = await secondaryRequest;
+        if (controller.signal.aborted) return;
+        applySecondary(secondaryData);
+      } catch {
+        // the side panels show their own empty or unavailable state; the main figures are unaffected
+      } finally {
+        if (!controller.signal.aborted) setSecondaryPending(false);
+      }
+    })();
 
     return () => controller.abort();
-  }, [applyLoadedData, toPortalApiError]);
+  }, [applySecondary, toPortalApiError]);
 
   const handleTermChange = async (termId: string) => {
     setSelectedTermId(termId);
@@ -510,9 +531,7 @@ export function PrincipalDashboardClient({ identity }: PrincipalDashboardClientP
   return (
     <PortalShell
       {...shellProps}
-      companion={
-        <SchoolChatbotCompanion schoolName={identity.schoolName} role={identity.role}  />
-      }
+      assistant
     >
       <div className="space-y-6">
         {/* Page Header */}
@@ -984,7 +1003,7 @@ export function PrincipalDashboardClient({ identity }: PrincipalDashboardClientP
               content: (
                 <PortalEmptyState
                   icon={<CalendarDays className="h-5 w-5" />}
-                  message="No published notices yet."
+                  message={secondaryPending && !secondary ? "Loading notices…" : "No published notices yet."}
                 />
               ),
             }}

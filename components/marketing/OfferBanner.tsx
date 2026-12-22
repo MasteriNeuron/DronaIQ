@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { Sparkles } from "lucide-react";
 import { OFFER_ENDS, OFFER_LOCK_YEARS, PLANS, offerActive, offerPercent } from "@/lib/plans/catalog";
 

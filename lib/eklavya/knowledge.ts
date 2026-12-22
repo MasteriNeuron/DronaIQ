@@ -3,6 +3,8 @@ import { METERED_NOTICE, SWITCH_CREDIT_NOTICE } from "@/lib/pricing/config";
 import { EXTRAS, OFFER_ENDS, OFFER_LOCK_YEARS, PLAN_IDS, PLANS, TRIAL_PLAN, offerPercent } from "@/lib/plans/catalog";
 import { CATEGORIES, CONTEXT_LABEL, EKLAVYA_NAME, LIMITS, SUPPORT_EMAIL, ROLE_LABEL, type EklavyaCategory, type EklavyaContext, type VisitorRole } from "./config";
 import { ALL_FAQS } from "./faq";
+import { POLICIES, legalHref } from "@/lib/legal/policies";
+import { COMPANY_FACTS } from "@/lib/legal/company";
 
 /**
  * Eklavya's knowledge base and retrieval (RAG). The documents are built from the same typed content the website
@@ -53,6 +55,11 @@ function buildDocs(): KnowledgeDoc[] {
       METERED_NOTICE, SWITCH_CREDIT_NOTICE,
     ]),
   });
+  for (const pol of POLICIES) {
+    const text = pol.sections.map((sec) => `${sec.h}: ${sec.blocks.map((b) => (typeof b === "string" ? b : "list" in b ? b.list.join("; ") : b.table.rows.map((r) => r.join(" - ")).join("; "))).join(" ")}`).join(" ");
+    docs.push({ id: `legal:${pol.slug}`, title: pol.title, url: legalHref(pol.slug), text: join([pol.intro, text]) });
+  }
+  docs.push({ id: "support", title: "Support", url: "/support", text: `Support hours: ${COMPANY_FACTS.supportHours}. Eklavya answers at any hour. Tickets get an EK reference number and are acknowledged within 24 hours. Targets: urgent (cannot sign in, fees or website down, data concern) within 4 working hours; high within 1 working day; normal within 2 working days. Email ${COMPANY_FACTS.supportEmail}; WhatsApp during support hours.` });
   for (const f of ALL_FAQS) docs.push({ id: `faq:${f.id}`, title: f.q, url: `/faq#${f.id}`, text: `${f.q} ${f.a}` });
   HOME_FAQS.forEach((f, n) => docs.push({ id: `home-faq:${n}`, title: f.q, url: "/faq", text: `${f.q} ${f.a}` }));
   return docs;
@@ -116,7 +123,7 @@ export function buildSystemPrompt(o: { context: EklavyaContext; firstName: strin
   const chosen = [...docs.filter((d) => d.id !== "pricing"), ...(/(price|pricing|cost|plan|fee|₹|rupee|charge|trial|quote|budget|kitna|paisa)/i.test(o.question) || o.context === "pricing" ? [pricing] : [])];
   const core = [
     `DronaIQ in short: a School Operating System for Indian K-12 schools (CBSE, ICSE, State, IB) with a school website, a staff admin console at /dashboard, and four role portals (Principal, Teacher, Student, Parent).`,
-    `Start: [Start free trial](/signup) (Google or email) → set up the school in three steps → ${TRIAL_DAYS}-day free trial with the school website at your-school.dronaiq.in. Live demo: [/demo](/demo). Book a demo: [contact](/company/contact). Full FAQ: [/faq](/faq).`,
+    `Start: [Start free trial](/signup) (Google or email) → set up the school in three steps → ${TRIAL_DAYS}-day free trial with the school website at dronaiq.in/s/your-school. Live demo: [/demo](/demo). Book a demo: [contact](/company/contact). Full FAQ: [/faq](/faq).`,
     `Price summary: annual plans from ₹${PLANS.website.offerYearly!.toLocaleString("en-IN")} (website) and ₹${PLANS.foundation.offerYearly!.toLocaleString("en-IN")} (full ERP, up to 400 students) a year; Growth ₹${PLANS.growth.offerYearly!.toLocaleString("en-IN")}; Scholar Pro ₹${PLANS.scholar_pro.offerYearly!.toLocaleString("en-IN")}. Upgrades from Plan & Billing in the dashboard.`,
     `Support: ${SUPPORT_EMAIL}.`,
   ];

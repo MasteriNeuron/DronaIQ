@@ -16,6 +16,8 @@ export const PLUGIN_KEYS = [
   "ops_intelligence",
   "finance_intelligence",
   "academic_intelligence",
+  // Aira, the school assistant: in Scholar Pro and Enterprise, or an add-on (migrations 048 and 050)
+  "aira_assistant",
 ] as const;
 
 export type PluginKey = (typeof PLUGIN_KEYS)[number];

@@ -1,8 +1,8 @@
 "use client";
 import { ActionForm } from "./ActionForm";
 import { btnGhost, btnPrimary, Field, inputCls } from "./ui";
-import { applyPlanAction, creditWalletAction, extendTrialAction, setPluginAction, setStatusAction } from "@/app/hq/actions";
-import { ADDON_LABEL, PLAN_IDS, PLANS, SELLABLE_ADDONS, rupees, type PlanId } from "@/lib/plans/catalog";
+import { applyPlanAction, creditWalletAction, extendTrialAction, setAiraAction, setPluginAction, setStatusAction } from "@/app/hq/actions";
+import { ADDON_LABEL, AIRA_PRICING, PLAN_IDS, PLANS, SELLABLE_ADDONS, rupees, type PlanId } from "@/lib/plans/catalog";
 
 export function HqSchoolControls({ id, status, plugins, plan, board }: { id: string; status: string; plugins: string[]; plan?: string | null; board?: string }) {
   return (
@@ -26,7 +26,7 @@ export function HqSchoolControls({ id, status, plugins, plan, board }: { id: str
       <div className="md:col-span-2">
         <p className="mb-2 text-xs font-medium uppercase tracking-wide text-adm-mute">Add-ons (one at a time)</p>
         <ul className="flex flex-wrap gap-2">
-          {SELLABLE_ADDONS.map((key) => { const label = ADDON_LABEL[key];
+          {SELLABLE_ADDONS.filter((k) => k !== "aira_assistant").map((key) => { const label = ADDON_LABEL[key];
             const on = plugins.includes(key);
             return (
               <li key={key}>
@@ -36,6 +36,18 @@ export function HqSchoolControls({ id, status, plugins, plan, board }: { id: str
               </li>
             );
           })}
+        </ul>
+      </div>
+      <div className="md:col-span-2">
+        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-adm-mute">Aira, the school assistant: {plugins.includes("aira_assistant") ? "on" : "off"} (included in Scholar Pro; add-on {rupees(AIRA_PRICING.website)} website, {rupees(AIRA_PRICING.complete)} / {rupees(AIRA_PRICING.completeLarge)} website and portals)</p>
+        <ul className="flex flex-wrap items-center gap-2">
+          {([["website", "Website only"], ["complete", "Website and portals"], ["off", "Switch off"]] as const).map(([scope, label]) => (
+            <li key={scope}>
+              <ActionForm action={setAiraAction} submitLabel={`Aira: ${label}`} resetOnSuccess={false} className="" buttonClassName={btnGhost}>
+                <input type="hidden" name="tenantId" value={id} /><input type="hidden" name="scope" value={scope} />
+              </ActionForm>
+            </li>
+          ))}
         </ul>
       </div>
       <ActionForm action={creditWalletAction} submitLabel="Credit WhatsApp wallet" className="space-y-2 md:col-span-2" buttonClassName={btnPrimary}>

@@ -34,6 +34,41 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     description: "Answers about DronaIQ school ERP: pricing, the free trial, modules and portals, school websites, CBSE disclosure, DPDP, integrations, sign-in and support.",
     keywords: ["school ERP FAQ", "school management software questions", "DronaIQ help", "school ERP support"],
   },
+  "/support": {
+    title: "DronaIQ Support: Help for Schools in English & Hindi",
+    description: "DronaIQ support for schools: Eklavya AI help at any hour, tickets acknowledged within a day, WhatsApp and email in English and Hindi, and onboarding help.",
+    keywords: ["school ERP support", "DronaIQ help", "school software customer support India"],
+  },
+  "/legal/privacy-policy": {
+    title: "Privacy Policy | DronaIQ",
+    description: "How DronaIQ collects, uses, protects and shares personal data, including children's data, under India's Digital Personal Data Protection Act, 2023.",
+    keywords: ["DronaIQ privacy policy", "school ERP data privacy", "DPDP school software"],
+  },
+  "/legal/terms": {
+    title: "Terms of Service | DronaIQ",
+    description: "The agreement between DronaIQ and the schools and people who use it: accounts, plans and billing, data ownership, acceptable use and liability.",
+    keywords: ["DronaIQ terms of service", "school software terms"],
+  },
+  "/legal/refund-policy": {
+    title: "Refund & Cancellation Policy | DronaIQ",
+    description: "How cancelling a DronaIQ plan works, when payments are refunded in full or in part, how unused wallet credit is returned, and how long refunds take.",
+    keywords: ["DronaIQ refund policy", "school software cancellation"],
+  },
+  "/legal/service-delivery": {
+    title: "Service Delivery Policy | DronaIQ",
+    description: "How and when DronaIQ is delivered: an online school platform ready within minutes of sign-up, paid plans active within a day, and no physical shipping.",
+    keywords: ["DronaIQ service delivery", "school software delivery"],
+  },
+  "/legal/grievance-redressal": {
+    title: "Grievance Redressal | DronaIQ",
+    description: "How to raise a complaint or a data-protection grievance with DronaIQ, who the grievance officer is, and how quickly we acknowledge and resolve it.",
+    keywords: ["DronaIQ grievance officer", "DPDP grievance redressal school"],
+  },
+  "/legal/cookie-policy": {
+    title: "Cookie Policy | DronaIQ",
+    description: "The few cookies and browser storage items DronaIQ uses, why we use them and how long they last. Essential only, with no advertising or tracking cookies.",
+    keywords: ["DronaIQ cookie policy"],
+  },
   "/site-map": { title: "DronaIQ Site Map", keywords: ["DronaIQ site map", "school ERP pages"] },
   "/integrations": {
     title: "School ERP Integrations: WhatsApp, UPI, Tally, Biometric",
@@ -52,6 +87,7 @@ export const PAGE_SEO: Record<string, PageSeo> = {
 
   // modules
   "/platform/admission-management": { title: "Admission Management Software for Schools", keywords: ["admission management software", "school admission CRM", "online admission system for schools", "enquiry management school"] },
+  "/platform/school-magazine-studio": { title: "School Magazine Design & Social Media Management for Schools", keywords: ["school magazine design", "school newsletter", "school social media management", "school LinkedIn page", "school annual magazine India"] },
   "/platform/role-portals": { title: "Principal, Teacher, Student & Parent Portals", keywords: ["parent portal for schools", "teacher portal", "student portal", "school parent app India"] },
   "/platform/student-management": { title: "Student Information System for Schools", keywords: ["student information system", "student records software", "school student database", "SIS India"] },
   "/platform/attendance-management": { title: "School Attendance Management Software", keywords: ["school attendance software", "student attendance system", "staff attendance app", "biometric attendance school"] },
@@ -107,8 +143,10 @@ export const PAGE_SEO: Record<string, PageSeo> = {
 
   // resources, company, philosophy
   "/resources/guides": { title: "Guides for School Leaders", keywords: ["school management guide", "school leadership resources"] },
-  "/resources/cbse-disclosure-guide": { title: "CBSE Mandatory Public Disclosure Guide (Appendix IX)", keywords: ["CBSE mandatory public disclosure guide", "CBSE Appendix IX documents list", "CBSE disclosure checklist"] },
-  "/resources/dpdp-privacy-guide": { title: "DPDP Act Guide for Schools: Children's Data", keywords: ["DPDP Act guide schools", "children's data privacy India", "school data protection"] },
+  "/resources/cbse-disclosure-guide": { title: "CBSE Mandatory Public Disclosure: Appendix IX 2026", description: "The revised CBSE Appendix IX format: all five parts, the eight self-attested documents, the 15 February 2026 deadline and a routine that keeps it current.", keywords: ["CBSE mandatory public disclosure", "CBSE Appendix IX format 2026", "CBSE Appendix IX documents list", "CBSE circular 1/2026 mandatory disclosure", "CBSE disclosure checklist"] },
+  "/resources/dpdp-privacy-guide": { title: "DPDP Act for Schools: Rules 2025 and Student Data", description: "What the DPDP Act and DPDP Rules 2025 mean for schools: verifiable parental consent, the school exemption and its limits, the May 2027 date and penalties.", keywords: ["DPDP Act for schools", "DPDP Rules 2025 schools", "verifiable parental consent DPDP", "student data privacy India", "school data protection"] },
+  "/resources/school-fee-collection-upi": { title: "School Fee Collection by UPI: Guide for Schools", description: "How Indian schools move fee collection to UPI without losing track of instalments, concessions, partial payments, receipts or refunds.", keywords: ["school fee collection UPI", "online school fee payment India", "school fee collection system", "school fee receipt", "fee management for schools"] },
+  "/resources/cbse-affiliation-checklist": { title: "CBSE Affiliation Checklist: Documents and Norms", description: "The certificates, staffing norms and website items a CBSE school is checked against for affiliation, upgradation and extension, from the Bye-Laws.", keywords: ["CBSE affiliation checklist", "CBSE affiliation documents", "CBSE affiliation renewal documents", "CBSE pupil teacher ratio", "CBSE affiliation bye-laws"] },
   "/resources/help-centre": { title: "Help Centre", keywords: ["DronaIQ help centre", "school ERP support"] },
   "/company/about": { title: "About DronaIQ", keywords: ["about DronaIQ", "Indian school software company"] },
   "/company/why-dronaiq": { title: "Why Choose DronaIQ School ERP", keywords: ["best school ERP India", "why DronaIQ", "school ERP comparison"] },

@@ -22,7 +22,7 @@ export interface ToolDeps {
   finance: { receivables(c: never, q: unknown): Promise<{ data: Row }> };
   intel: { insights(c: never, q: unknown): Promise<Row> };
   leave: { listRequests(a: never, f: Record<string, unknown>): Promise<unknown> };
-  inventory: { listLowStock(tenantId: string): Promise<unknown> };
+  inventory: { listLowStock(v: { tenantId: string; userId: string }): Promise<unknown> };
   gate: { listActiveVisitors(a: never, maxHours?: number): Promise<unknown> };
   library: { listLoans(a: never, f: Record<string, unknown>): Promise<unknown> };
   messaging: { list(c: never, page: { limit: number; offset: number }): Promise<unknown> };
@@ -205,7 +205,7 @@ export function buildTools(): AnyTool[] {
   add({
     id: "ops.low_stock", title: "Low stock", description: "Inventory items at or below their reorder level.",
     input: z.object({}).strict(), output: listOut, requiredPermissions: ["campus_ops:read"], allowedRoles: [...OFFICE, "accountant"], mode: "read", sensitivity: "internal", timeoutMs: 8_000,
-    run: async (_i, e) => asList(await e.deps.inventory.listLowStock(e.ctx.tenantId)),
+    run: async (_i, e) => asList(e.ctx.userId ? await e.deps.inventory.listLowStock({ tenantId: e.ctx.tenantId, userId: e.ctx.userId }) : []),
     summarise: (o, l) => t(l, `${o.count} inventory item(s) are low on stock.`, `${o.count} सामग्री का स्टॉक कम है।`),
     citations: (o) => [src("inventory_items", "Low stock", `${o.count} item(s)`, "")],
   });

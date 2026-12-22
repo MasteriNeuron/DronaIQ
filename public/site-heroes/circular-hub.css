@@ -1,0 +1,22 @@
+/* 33 Circular Hub: the campus in a ringed circle at the centre, school life orbiting around it. */
+.site-root .hd-circular-hub .hd-backdrop { background: radial-gradient(40% 55% at 70% 50%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%), var(--bg); }
+.site-root .hd-circular-hub .hd-media { display: grid; justify-items: center; }
+.site-root .hd-circular-hub .hd-slides { width: min(70vw, 16rem); height: auto; aspect-ratio: 1; margin: 1.6rem 0; overflow: hidden; border-radius: 50%; border: 6px solid var(--surface); box-shadow: 0 0 0 2px var(--accent), 0 30px 60px -30px color-mix(in srgb, var(--primary) 80%, transparent); }
+.site-root .hd-circular-hub .hd-frame { display: block; position: absolute; top: 0; left: 50%; width: calc(min(70vw, 16rem) + 3.2rem); aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; border: 2px dashed color-mix(in srgb, var(--accent) 60%, transparent); }
+.site-root .hd-circular-hub .hd-cap { left: 50%; bottom: 1rem; transform: translateX(-50%); white-space: nowrap; }
+.site-root .hd-circular-hub .hd-orbit { width: 100%; }
+.site-root .hd-circular-hub .hd-ctl { margin-top: 0.8rem; }
+@media (min-width: 900px) {
+  .site-root .hd-circular-hub .hd-inner { grid-template-columns: 0.8fr 1.2fr; align-items: center; min-height: clamp(36rem, 84svh, 48rem); }
+  .site-root .hd-circular-hub .hd-media { position: relative; height: 32rem; align-content: center; }
+  .site-root .hd-circular-hub .hd-slides { width: 20rem; margin: 0; }
+  .site-root .hd-circular-hub .hd-frame { top: 50%; width: 26rem; transform: translate(-50%, -50%); }
+  .site-root .hd-circular-hub .hd-orbit { position: absolute; inset: 0; margin: 0; display: block; }
+  .site-root .hd-circular-hub .hd-orbit li { position: absolute; flex-direction: column; width: 8rem; text-align: center; }
+  .site-root .hd-circular-hub .hd-orbit svg { width: 3.6rem; height: 3.6rem; padding: 0.95rem; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 50%, transparent), 0 14px 26px -14px color-mix(in srgb, var(--primary) 80%, transparent); }
+  .site-root .hd-circular-hub .hd-orbit [data-i="0"] { left: 2%; top: 14%; }
+  .site-root .hd-circular-hub .hd-orbit [data-i="1"] { left: 0; top: 60%; }
+  .site-root .hd-circular-hub .hd-orbit [data-i="2"] { right: 2%; top: 14%; }
+  .site-root .hd-circular-hub .hd-orbit [data-i="3"] { right: 0; top: 60%; }
+  .site-root .hd.hd-circular-hub .hd-ctl { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; }
+}

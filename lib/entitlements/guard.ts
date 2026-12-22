@@ -28,16 +28,24 @@ export function createEntitlementGuard(opts: GuardOptions) {
   const ttl = opts.ttlMs ?? 5_000;
   const nowDate = opts.now ?? (() => new Date());
   const cache = new Map<string, { at: number; tenantStatus: string | null; rows: EntitlementRecord[] }>();
+  // requests that arrive together for the same school share one lookup instead of each starting their own
+  const inflight = new Map<string, Promise<{ at: number; tenantStatus: string | null; rows: EntitlementRecord[] }>>();
 
   async function snapshot(tenantId: string) {
     const t = nowDate().getTime();
     const hit = cache.get(tenantId);
     if (hit && t - hit.at < ttl) return hit;
-    const tenant = await opts.store.findTenantById(tenantId);
-    const rows = tenant ? await opts.store.listEntitlements(tenantId) : [];
-    const entry = { at: t, tenantStatus: tenant?.status ?? null, rows };
-    cache.set(tenantId, entry);
-    return entry;
+    const pending = inflight.get(tenantId);
+    if (pending) return pending;
+    const load = (async () => {
+      // the school and its entitlements are independent reads, so they run together
+      const [tenant, rows] = await Promise.all([opts.store.findTenantById(tenantId), opts.store.listEntitlements(tenantId)]);
+      const entry = { at: t, tenantStatus: tenant?.status ?? null, rows: tenant ? rows : [] };
+      cache.set(tenantId, entry);
+      return entry;
+    })();
+    inflight.set(tenantId, load);
+    try { return await load; } finally { inflight.delete(tenantId); }
   }
 
   return {
@@ -51,8 +59,8 @@ export function createEntitlementGuard(opts: GuardOptions) {
       return row;
     },
     invalidate(tenantId?: string) {
-      if (tenantId) cache.delete(tenantId);
-      else cache.clear();
+      if (tenantId) { cache.delete(tenantId); inflight.delete(tenantId); }
+      else { cache.clear(); inflight.clear(); }
     },
   };
 }

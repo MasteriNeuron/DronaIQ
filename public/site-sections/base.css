@@ -1,0 +1,12 @@
+/* Shared by the numbers strip, why-choose-us and facilities sections (components/site/sections): the owner's design
+   variables mapped onto the school's own palette and fonts, so every school keeps its colours. */
+.dqn,.dqw,.dqf{--surf:color-mix(in srgb,var(--surface) 90%,transparent);--ink:var(--fg);--mute:var(--muted);--num:var(--primary);--a:var(--accent);--s:var(--secondary);--pop:var(--pop1);--band:var(--primary);--hero:linear-gradient(160deg,var(--primary),color-mix(in srgb,var(--primary) 55%,var(--accent)));--head:var(--site-display);--body:var(--site-body);--ov:0px;--r:18px;--bw:1px;--sh:0 18px 36px -26px rgba(0,0,0,.45);--hw:800;color:var(--fg);font-family:var(--site-body);background:var(--bg)}
+.dqn *,.dqw *,.dqf *{box-sizing:border-box}
+.dqn :is(h2,h3,p),.dqw :is(h2,h3,p),.dqf :is(h2,h3,p){margin:0}
+.dqn{padding-bottom:28px}.dqn .nums{z-index:2}
+.dqf .grid,.dqw .grid{padding:0;list-style:none}
+@media (prefers-reduced-motion:reduce){.dqn *,.dqw *,.dqf *{transition:none!important;animation:none!important}}
+.dqf .g0{--g1:var(--a);--g2:var(--s)}.dqf .g1{--g1:var(--band);--g2:var(--a)}.dqf .g2{--g1:var(--s);--g2:var(--band)}.dqf .g3{--g1:var(--a);--g2:var(--band)}
+.dqf .g4{--g1:var(--s);--g2:var(--a)}.dqf .g5{--g1:var(--band);--g2:var(--s)}.dqf .g6{--g1:var(--a);--g2:var(--s)}.dqf .g7{--g1:var(--band);--g2:var(--pop)}
+.dqn .on .rule--wide{width:140px}
+.dqn .n.t{font-size:clamp(1.5rem,2.4vw,2.2rem);overflow-wrap:anywhere}

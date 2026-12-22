@@ -132,7 +132,8 @@ export const publicEnquiryInput = z.object({
 export function canServePublicSite(tenant: { id: string; status: string; brandConfig: Record<string, unknown> }, hostTenantId: string | null): boolean {
   if (tenant.status === "suspended") return false;
   if (hostTenantId) return hostTenantId === tenant.id;
-  return (tenant.brandConfig as { demo?: boolean }).demo === true;
+  // Platform host: every live school's website is public at dronaiq.in/s/<slug>, so its public data is too.
+  return true;
 }
 
 export const PUBLIC_SLUG = /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/;

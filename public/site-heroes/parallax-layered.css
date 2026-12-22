@@ -1,0 +1,27 @@
+/* 09 Parallax Layered: the campus in depth as the page scrolls; centred words; a frosted strip of what the school offers. */
+.site-root .hd-parallax-layered { min-height: clamp(36rem, 92svh, 54rem); background: #0b1020; display: grid; grid-template-rows: 1fr auto; }
+.site-root .hd-parallax-layered .hd-inner { position: static; align-content: start; justify-items: center; padding-top: 3rem; text-align: center; }
+.site-root .hd-parallax-layered .hd-copy { display: flex; flex-direction: column; align-items: center; max-width: 46rem; }
+.site-root .hd-parallax-layered .hd-media { position: absolute; inset: 0; }
+.site-root .hd-parallax-layered .hd-backdrop { z-index: 1; background: radial-gradient(55% 45% at 50% 32%, rgb(8 14 30 / 0.55), transparent 75%), linear-gradient(180deg, rgb(8 14 30 / 0.82) 0, rgb(8 14 30 / 0.5) 40%, rgb(8 14 30 / 0.15) 62%, rgb(8 14 30 / 0.78) 100%); }
+.site-root .hd-parallax-layered .hd-title { font-size: clamp(2.2rem, 5.2vw, 4.2rem); }
+.site-root .hd-parallax-layered .hd-rule { margin-inline: auto; }
+.site-root .hd-parallax-layered .hd-sub { margin-inline: auto; }
+.site-root .hd-parallax-layered .hd-ctas { justify-content: center; }
+.site-root .hd-parallax-layered .hd-icons { z-index: 2; margin: 0 1rem 1.25rem; padding: 0.9rem; border: 1px solid rgb(255 255 255 / 0.28); border-radius: 1.25rem; background: rgb(12 20 40 / 0.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.site-root .hd-parallax-layered .hd-icons li { flex-direction: column; text-align: center; font-size: 0.78rem; }
+.site-root .hd-parallax-layered .hd-cap { display: none; }
+.site-root .hd-parallax-layered .hd-ctl { bottom: auto; top: 50%; justify-content: space-between; padding: 0 0.75rem; }
+.site-root .hd-parallax-layered .hd-dots, .site-root .hd-parallax-layered .hd-pause { display: none; }
+.site-root .hd-parallax-layered .hd-arrow { color: #fff; background: rgb(255 255 255 / 0.16); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35); }
+@supports (animation-timeline: view()) {
+  .site-root .hd-parallax-layered .hd-img { animation: hd-parallax linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+  @keyframes hd-parallax { to { transform: translateY(18%) scale(1.06); } }
+}
+@media (min-width: 768px) {
+  .site-root .hd-parallax-layered .hd-inner { padding-top: 5rem; }
+  .site-root .hd-parallax-layered .hd-icons { width: min(64rem, calc(100% - 3rem)); margin: 0 auto 2rem; padding: 1.1rem 1.5rem; }
+  .site-root .hd-parallax-layered .hd-icons li { flex-direction: row; text-align: left; font-size: 0.9rem; }
+  .site-root .hd-parallax-layered .hd-ctl { padding: 0 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .site-root .hd-parallax-layered .hd-img { animation: none; } }

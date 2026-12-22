@@ -56,7 +56,7 @@ describe("Razorpay signatures and events (pure)", () => {
   });
   it("lets Razorpay Checkout in, and nothing else, in the content security policy", () => {
     const csp = buildCsp("abc");
-    expect(csp).toMatch(/frame-src https:\/\/api\.razorpay\.com https:\/\/checkout\.razorpay\.com(;|$)/);
+    expect(csp).toMatch(/frame-src https:\/\/api\.razorpay\.com https:\/\/checkout\.razorpay\.com https:\/\/www\.google\.com\/maps(;|$)/);
     expect(csp).toMatch(/connect-src [^;]*https:\/\/api\.razorpay\.com/);
     expect(csp).toMatch(/frame-ancestors 'none'/);
   });

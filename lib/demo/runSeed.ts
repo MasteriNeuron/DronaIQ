@@ -97,6 +97,8 @@ export async function runDemoSeed(o: SeedOptions): Promise<SeedResult> {
     const pos = (await intel.purchaseOrders.list(ctx)) as { items?: unknown[] } | unknown[];
     const hasPo = (Array.isArray(pos) ? pos : (pos.items ?? [])).length > 0;
     if (vendorId) await tolerate(() => intel.vendors.update(ctx, vendorId, { is_approved: true }));
+    // The demo school buys one direct order; it has not adopted the three-quotation rule, so the demo starts with it off.
+    if (vendorId && !hasPo) await intel.procurementControls.setMinQuotations(ctx, { min_quotations: 0 });
     if (vendorId && !hasPo) await intel.purchaseOrders.create(ctx, { financial_year_id: fy, vendor_id: vendorId, lines: [{ item_name: "A4 paper (500 sheets)", ordered_qty: 100, unit: "ream", unit_price_paise: 32_000 }, { item_name: "Whiteboard markers", ordered_qty: 200, unit: "pcs", unit_price_paise: 3_500 }] });
     counts.purchase_orders = 1;
   }

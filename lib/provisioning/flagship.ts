@@ -17,6 +17,34 @@ export function admissionSession(now = Date.now()): string {
   return `${start}–${String((start + 1) % 100).padStart(2, "0")}`;
 }
 
+/** Starter content for a pre-school or play school: programmes by age and pre-school spaces in place of school stages. */
+export function preschoolExtra(o: { name: string }): NonNullable<FlagshipOpts["extra"]> {
+  return {
+    hero: {
+      headline: en(`A happy first school at ${o.name}`, `${o.name}: बच्चों का पहला खुशहाल विद्यालय`),
+      subheadline: en("Play-based learning for little ones, with caring teachers and a safe campus.", "छोटे बच्चों के लिए खेल-आधारित शिक्षा।"),
+      ctaLabel: en("Book a campus visit", "परिसर देखने आएँ"),
+      stats: [{ value: "4", label: en("Age-based programmes", "आयु-आधारित कार्यक्रम") }, { value: "2–6", label: en("Years of age", "वर्ष की आयु") }],
+      highlights: [],
+    },
+    academics: {
+      stages: [
+        { id: "playgroup", label: en("Playgroup", "प्लेग्रुप"), grades: "2 to 3 years", summary: en("A gentle first step away from home: songs, play and new friends.", "घर से बाहर पहला कदम: गीत, खेल और नए दोस्त।"), subjects: [en("Rhymes", "कविताएँ"), en("Sensory play", "संवेदी खेल"), en("Settling in", "घुलना-मिलना")] },
+        { id: "nursery", label: en("Nursery", "नर्सरी"), grades: "3 to 4 years", summary: en("Early language, numbers and creativity through stories and art.", "कहानियों और कला से भाषा और अंक।"), subjects: [en("Phonics", "ध्वनि-ज्ञान"), en("Numbers", "संख्याएँ"), en("Art", "कला")] },
+        { id: "lkg", label: en("LKG", "एलकेजी"), grades: "4 to 5 years", summary: en("Reading readiness and early independence.", "पढ़ने की तैयारी और आत्मनिर्भरता।"), subjects: [en("Reading", "पढ़ना"), en("Writing", "लिखना"), en("Projects", "परियोजनाएँ")] },
+        { id: "ukg", label: en("UKG", "यूकेजी"), grades: "5 to 6 years", summary: en("Confident and ready for Class 1.", "कक्षा 1 के लिए तैयार।"), subjects: [en("Reading", "पढ़ना"), en("Number work", "गणना"), en("Show and tell", "दिखाओ और बताओ")] }],
+      highlights: [en("Play-based learning", "खेल-आधारित शिक्षा"), en("Small groups", "छोटे समूह")],
+    },
+    gallery: {
+      heading: en("Our campus", "हमारा परिसर"),
+      facilities: [
+        { id: "play-area", label: "Play area", summary: en("Space to run, climb and play.", "दौड़ने, चढ़ने और खेलने की जगह।") },
+        { id: "reading-corner", label: "Reading corner", summary: en("Picture books and quiet story time.", "चित्र पुस्तकें और कहानी का समय।") },
+        { id: "activity-room", label: "Activity room", summary: en("Art, music and movement.", "कला, संगीत और गतिविधियाँ।") }],
+    },
+  };
+}
+
 /** The universal flagship site: header (utility strip), 10 home blocks, footer. Pure data, so every school gets the same quality. */
 export function flagshipBlocks(o: FlagshipOpts): { homeBlocks: Blk[]; globalBlocks: Blk[] } {
   const session = admissionSession(o.now);
@@ -44,25 +72,25 @@ export function flagshipBlocks(o: FlagshipOpts): { homeBlocks: Blk[]; globalBloc
       leadership: [], ...o.extra?.principal } },
     { block_type: "academics", variant: null, position: 30, enabled: true, content: {
       stages: [
-        { id: "foundational", label: en("Foundational (3–8 yrs)", "आधारभूत (3–8 वर्ष)"), grades: "Nursery – Class II", summary: en("Play-based, activity-led learning with early literacy and numeracy.", "खेल-आधारित, गतिविधि-केंद्रित शिक्षा।"), subjects: ["Language", "Numeracy", "Art & Craft", "Music", "Play"] },
-        { id: "preparatory", label: en("Preparatory (8–11 yrs)", "प्रारम्भिक (8–11 वर्ष)"), grades: "Classes III – V", summary: en("Building core skills through discovery and projects.", "खोज और परियोजनाओं से मूल कौशल।"), subjects: ["English", "Hindi", "Mathematics", "EVS", "Computer Basics"] },
-        { id: "middle", label: en("Middle (11–14 yrs)", "माध्यमिक पूर्व (11–14 वर्ष)"), grades: "Classes VI – VIII", summary: en("Concept depth, labs and experiential learning.", "अवधारणाओं की गहराई और प्रयोगशाला शिक्षा।"), subjects: ["English", "Hindi", "Mathematics", "Science", "Social Science", "Skills"] },
-        { id: "senior-secondary", label: en("Secondary & Senior Secondary (14–18 yrs)", "माध्यमिक एवं उच्च माध्यमिक (14–18 वर्ष)"), grades: "Classes IX – XII", summary: en("Board preparation, streams and career guidance.", "बोर्ड तैयारी, विषय-धाराएँ और करियर मार्गदर्शन।"), subjects: ["Science", "Commerce", "Humanities", "Career counselling"] }],
+        { id: "foundational", label: en("Foundational (3–8 yrs)", "आधारभूत (3–8 वर्ष)"), grades: "Nursery – Class II", summary: en("Play-based, activity-led learning with early literacy and numeracy.", "खेल-आधारित, गतिविधि-केंद्रित शिक्षा।"), subjects: [en("Language", "भाषा"), en("Numeracy", "संख्या-ज्ञान"), en("Art & Craft", "कला एवं शिल्प"), en("Music", "संगीत"), en("Play", "खेल")] },
+        { id: "preparatory", label: en("Preparatory (8–11 yrs)", "प्रारम्भिक (8–11 वर्ष)"), grades: "Classes III – V", summary: en("Building core skills through discovery and projects.", "खोज और परियोजनाओं से मूल कौशल।"), subjects: [en("English", "अंग्रेज़ी"), en("Hindi", "हिन्दी"), en("Mathematics", "गणित"), en("EVS", "पर्यावरण अध्ययन"), en("Computer Basics", "कंप्यूटर की मूल बातें")] },
+        { id: "middle", label: en("Middle (11–14 yrs)", "माध्यमिक पूर्व (11–14 वर्ष)"), grades: "Classes VI – VIII", summary: en("Concept depth, labs and experiential learning.", "अवधारणाओं की गहराई और प्रयोगशाला शिक्षा।"), subjects: [en("English", "अंग्रेज़ी"), en("Hindi", "हिन्दी"), en("Mathematics", "गणित"), en("Science", "विज्ञान"), en("Social Science", "सामाजिक विज्ञान"), en("Skills", "कौशल")] },
+        { id: "senior-secondary", label: en("Secondary & Senior Secondary (14–18 yrs)", "माध्यमिक एवं उच्च माध्यमिक (14–18 वर्ष)"), grades: "Classes IX – XII", summary: en("Board preparation, streams and career guidance.", "बोर्ड तैयारी, विषय-धाराएँ और करियर मार्गदर्शन।"), subjects: [en("Science", "विज्ञान"), en("Commerce", "वाणिज्य"), en("Humanities", "मानविकी"), en("Career counselling", "करियर परामर्श")] }],
       highlights: [en("NEP 2020 aligned 5+3+3+4 structure", "NEP 2020 के अनुरूप 5+3+3+4 संरचना"), en("Competency-based assessment", "योग्यता-आधारित मूल्यांकन")], ...o.extra?.academics } },
     { block_type: "notice_board", variant: null, position: 40, enabled: true, content: { notices: o.extra?.notices ?? [
       { id: "welcome", title: en(`Admissions open for ${session}`, `सत्र ${session} के लिए प्रवेश प्रारम्भ`), date: today, category: "Admissions", classes: [], pinned: true }] } },
-    ...(o.hasCbse ? [{ block_type: "cbse_disclosure" as const, variant: null, position: 50, enabled: true, content: {} }] : []),
+    ...(o.hasCbse ? [{ block_type: "cbse_disclosure" as const, variant: null, position: 65, enabled: true, content: {} }] : []),
     { block_type: "admissions", variant: null, position: 60, enabled: true, content: {
       eligibility: en(`Admissions for ${session} are open as per the school's age criteria and seat availability.`, `सत्र ${session} के प्रवेश आयु मानदंड और उपलब्ध सीटों के अनुसार खुले हैं।`),
       ageCriteria: [], steps: [en("Submit the enquiry form", "पूछताछ फ़ॉर्म भरें"), en("Campus visit and counselling", "परिसर भ्रमण और परामर्श"), en("Student interaction", "विद्यार्थी से बातचीत"), en("Document verification and fee payment", "दस्तावेज़ सत्यापन और शुल्क")], feeOverview: [], classesOpen: [] } },
-    { block_type: "faculty", variant: null, position: 70, enabled: true, content: { members: [], achievements: [], toppers: [], testimonials: [], ...o.extra?.faculty } },
-    { block_type: "gallery", variant: null, position: 80, enabled: true, content: {
+    { block_type: "faculty", variant: null, position: 38, enabled: true, content: { members: [], achievements: [], toppers: [], testimonials: [], ...o.extra?.faculty } },
+    { block_type: "gallery", variant: null, position: 35, enabled: true, content: {
       heading: en("Campus Life & Facilities", "कैंपस जीवन एवं सुविधाएँ"),
       facilities: [
-        { id: "labs", label: "Labs", summary: en("Science, computer and language labs for hands-on learning.", "प्रयोग-आधारित शिक्षा के लिए विज्ञान, कंप्यूटर और भाषा प्रयोगशालाएँ।") },
-        { id: "library", label: "Library", summary: en("A quiet, well-stocked reading space.", "शांत और समृद्ध पुस्तकालय।") },
-        { id: "sports", label: "Sports", summary: en("Playgrounds and coached sport for every age.", "हर आयु के लिए मैदान और प्रशिक्षित खेल।") },
-        { id: "smart-classrooms", label: "Smart Classrooms", summary: en("Digital boards and blended learning.", "डिजिटल बोर्ड और मिश्रित शिक्षण।") }],
+        { id: "labs", label: en("Labs", "प्रयोगशालाएँ"), summary: en("Science, computer and language labs for hands-on learning.", "प्रयोग-आधारित शिक्षा के लिए विज्ञान, कंप्यूटर और भाषा प्रयोगशालाएँ।") },
+        { id: "library", label: en("Library", "पुस्तकालय"), summary: en("A quiet, well-stocked reading space.", "शांत और समृद्ध पुस्तकालय।") },
+        { id: "sports", label: en("Sports", "खेलकूद"), summary: en("Playgrounds and coached sport for every age.", "हर आयु के लिए मैदान और प्रशिक्षित खेल।") },
+        { id: "smart-classrooms", label: en("Smart Classrooms", "स्मार्ट कक्षाएँ"), summary: en("Digital boards and blended learning.", "डिजिटल बोर्ड और मिश्रित शिक्षण।") }],
       ...o.extra?.gallery } },
   ];
   const globalBlocks: Blk[] = [

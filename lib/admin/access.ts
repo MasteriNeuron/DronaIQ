@@ -6,13 +6,15 @@ export interface AdminContext {
   userId: string; email: string | null;
   tenantId: string; tenantName: string; tenantSlug: string;
   role: AdminRole;
+  /** Narrows `role` (lib/auth/roleCatalog.ts); null keeps the base role's rights. */
+  designation?: string | null;
   /** Plugin keys that are enabled AND unexpired right now. Used only for navigation; every action re-checks on the server. */
   active: ReadonlySet<PluginKey>;
 }
 
 export interface AccessDeps {
   getUser(): Promise<{ id: string; email?: string | null } | null>;
-  listMemberships(userId: string): Promise<{ tenantId: string; role: string; status: string }[]>;
+  listMemberships(userId: string): Promise<{ tenantId: string; role: string; status: string; designation?: string | null }[]>;
   getTenant(tenantId: string): Promise<{ id: string; name: string; slug: string; status: string } | null>;
   activePlugins(tenantId: string): Promise<PluginKey[]>;
   preferredTenantId?: string | null;
@@ -57,10 +59,11 @@ export async function resolveAdminAccess(deps: AccessDeps, path: string): Promis
     return { kind: "redirect", to: loginUrl(undefined, "no_access") };
   }
   const pick = mine.find((m) => m.tenantId === deps.preferredTenantId) ?? mine[0]!;
-  const tenant = await deps.getTenant(pick.tenantId);
+  // the school and its plugins are independent reads: ask for both at once (one database round trip instead of two)
+  const [tenant, pluginKeys] = await Promise.all([deps.getTenant(pick.tenantId), deps.activePlugins(pick.tenantId)]);
   if (!tenant || tenant.status === "suspended") return { kind: "redirect", to: loginUrl(undefined, "no_access") };
-  const plugins = new Set(await deps.activePlugins(tenant.id));
-  return { kind: "ok", ctx: { userId: user.id, email: user.email ?? null, tenantId: tenant.id, tenantName: tenant.name, tenantSlug: tenant.slug, role: pick.role as AdminRole, active: plugins } };
+  const plugins = new Set(pluginKeys);
+  return { kind: "ok", ctx: { userId: user.id, email: user.email ?? null, tenantId: tenant.id, tenantName: tenant.name, tenantSlug: tenant.slug, role: pick.role as AdminRole, designation: pick.designation ?? null, active: plugins } };
 }
 
 export type ActionDenial = "forbidden_role" | "plugin_locked";
@@ -68,7 +71,7 @@ export type ActionAuth = { ok: true } | { ok: false; reason: ActionDenial };
 
 /** Pure authorisation for one action: role capability first, then the plugin (the server re-checks the plugin again against the database). */
 export function authorizeAction(ctx: AdminContext, cap: Capability, plugin?: PluginKey): ActionAuth {
-  if (!can(ctx.role, cap)) return { ok: false, reason: "forbidden_role" };
+  if (!can(ctx.role, cap, ctx.designation)) return { ok: false, reason: "forbidden_role" };
   if (plugin && !ctx.active.has(plugin)) return { ok: false, reason: "plugin_locked" };
   return { ok: true };
 }

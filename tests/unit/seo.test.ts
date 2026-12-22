@@ -57,6 +57,13 @@ import { generateMetadata as companySlugMetadata } from "@/app/(marketing)/compa
 import { metadata as dpdpMetadata } from "@/app/(marketing)/dpdp-readiness-check/page";
 import { metadata as faqMetadata } from "@/app/(marketing)/faq/page";
 import { metadata as siteMapMetadata } from "@/app/(marketing)/site-map/page";
+import { metadata as supportMetadata } from "@/app/(marketing)/support/page";
+import { metadata as privacyMetadata } from "@/app/(marketing)/legal/privacy-policy/page";
+import { metadata as termsMetadata } from "@/app/(marketing)/legal/terms/page";
+import { metadata as refundMetadata } from "@/app/(marketing)/legal/refund-policy/page";
+import { metadata as deliveryMetadata } from "@/app/(marketing)/legal/service-delivery/page";
+import { metadata as grievanceMetadata } from "@/app/(marketing)/legal/grievance-redressal/page";
+import { metadata as cookieMetadata } from "@/app/(marketing)/legal/cookie-policy/page";
 import { metadata as collegesMetadata } from "@/app/(marketing)/colleges/page";
 import { metadata as demoLayoutMetadata } from "@/app/demo/layout";
 import { metadata as demoMetadata } from "@/app/demo/page";
@@ -117,7 +124,7 @@ describe("6.2 & 6.4 route indexability registry and sitemap integrity", () => {
     const registryEntries = getSitemapEntries();
     expect(entries).toEqual(registryEntries);
     expect(entries.length).toBe(INDEXABLE_ROUTES.length);
-    expect(entries.length).toBe(68);
+    expect(entries.length).toBe(78);
 
     const seen = new Set<string>();
     for (const item of entries) {
@@ -210,6 +217,8 @@ describe("8.1 & 8.2 page-specific metadata, canonicals, and social images", () =
     collected.push({ path: "/dpdp-readiness-check", meta: dpdpMetadata });
     collected.push({ path: "/faq", meta: faqMetadata });
     collected.push({ path: "/site-map", meta: siteMapMetadata });
+    collected.push({ path: "/support", meta: supportMetadata });
+    for (const [path, meta] of [["/legal/privacy-policy", privacyMetadata], ["/legal/terms", termsMetadata], ["/legal/refund-policy", refundMetadata], ["/legal/service-delivery", deliveryMetadata], ["/legal/grievance-redressal", grievanceMetadata], ["/legal/cookie-policy", cookieMetadata]] as const) collected.push({ path, meta });
 
     // Import pricing page metadata statically from file source/module (avoid Next dynamic bailout if DB unconfigured)
     const pricingSrc = readFileSync(join(ROOT, "app/(marketing)/pricing/page.tsx"), "utf8");
@@ -245,7 +254,7 @@ describe("8.1 & 8.2 page-specific metadata, canonicals, and social images", () =
       expect(statSync(localFile).size).toBeGreaterThan(5000);
     }
 
-    // Include pricing page so all 68 sitemap routes are accounted for
+    // Include pricing page so all 77 sitemap routes are accounted for
     expect(collected.length + 1).toBe(sitemap().length);
   });
 

@@ -20,6 +20,9 @@ const PUBLIC = new Set([
   "payments/webhooks/[provider]/route.ts", // gateway callback: authenticated by HMAC signature, never by a cookie
   "comms/webhooks/[provider]/route.ts", // provider callback: raw-body HMAC verified before tenant-scoped updates
   "chatbot/public/ask/route.ts", // the public website assistant: no login by design, so it is rate limited and can only ever read public-audience material
+  // Aira on school websites: no login by design. The school comes from the site slug (Parent AI add-on only), writes must
+  // be same-origin, and every call is rate limited per IP, per visitor and per school; only public-audience material is read.
+  "aira/public/ask/route.ts", "aira/public/report/route.ts", "aira/public/appeal/route.ts", "aira/public/handover/route.ts",
 ]);
 
 /** Platform-admin API routes: no school membership, so no tenantRoute. Each must open with the platform-admin check. */
@@ -30,6 +33,7 @@ const PLATFORM = new Set([
   "hq/billing/plans/[planKey]/route.ts",
   "hq/billing/trials/route.ts",
   "hq/seo/indexnow/route.ts",
+  "hq/media/upload-url/route.ts", // the DronaIQ team uploading a school's website photos while setting it up
 ]);
 
 describe("every /api/v1 route is behind the canonical wrapper", () => {
@@ -65,6 +69,10 @@ describe("every /api/v1 route is behind the canonical wrapper", () => {
         if (m[2] === "transport_compliance") {
           expect(r.rel, m[2]).toMatch(/^transport\//);
           expect(plugin!.tier, m[2]).toBe("addon");
+        } else if (m[2] === "aira_assistant") {
+          // Aira is a separately billed service (migration 048): its own routes check the add-on itself.
+          expect(r.rel, m[2]).toMatch(/^aira\//);
+          expect(plugin!.tier, m[2]).toBe("addon");
         } else {
           expect(plugin!.tier, m[2]).toBe("core");
         }
@@ -75,7 +83,7 @@ describe("every /api/v1 route is behind the canonical wrapper", () => {
 
   it("keeps the public routes safe: rate limited, hashed token, no tenant input", () => {
     const verify = routes.find((r) => r.rel === "verify/certificate/[code]/route.ts")!.src;
-    expect(verify).toMatch(/createRateLimiter/);
+    expect(verify).toMatch(/create(?:CertificateVerify)?RateLimiter/);
     expect(verify).not.toMatch(/dronaiq-public-verify-fallback/);
     const ics = routes.find((r) => r.rel === "calendar/export.ics/route.ts")!.src;
     expect(ics).toMatch(/createRateLimiter/);

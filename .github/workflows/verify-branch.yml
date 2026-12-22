@@ -56,14 +56,16 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
         run: |
-          # the runner image already has Google Chrome: install only the Playwright library, no browser download
+          # the runner image already has Google Chrome: install only the Playwright library, no browser download.
+          # It goes into .github/smoke/node_modules (next to smoke.mjs), never into the app's node_modules: an install there without the
+          # lockfile re-resolved the whole tree and swapped Next.js under the built app (16.4.6 built, 16.5.0 served: every page 500).
           # the registry sometimes answers 404 for a moment: try three times
           for n in 1 2 3; do
-            PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --no-save --no-package-lock --legacy-peer-deps playwright@1.56.1 2>&1 | tail -3
-            node -e "require.resolve('playwright')" 2>/dev/null && break
+            PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --prefix .github/smoke --no-save --no-package-lock playwright@1.56.1 2>&1 | tail -3
+            test -d .github/smoke/node_modules/playwright && break
             sleep 15
           done
-          node -e "require.resolve('playwright')"
+          test -d .github/smoke/node_modules/playwright
           google-chrome --version
       - name: Smoke and visual audit (public pages, desktop and phone)
         id: smoke
@@ -100,11 +102,14 @@ jobs:
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-smoke-shots
       - name: Upload smoke report
         if: always() && steps.smoke.outcome != 'skipped'
+        # The report is a convenience copy (screenshots are also pushed to ci-smoke-shots): a full artifact store must not
+        # fail a run whose checks passed. One day is enough to look at a failure.
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: smoke-report
           path: smoke-out
-          retention-days: 7
+          retention-days: 1
       - name: Summary
         run: |
           echo "typecheck=${{ steps.typecheck.outcome }} lint=${{ steps.lint.outcome }} test=${{ steps.test.outcome }} build=${{ steps.build.outcome }}"

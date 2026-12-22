@@ -1,3 +1,4 @@
+import { invalidateSchool } from "@/lib/aira/server";
 import { tenantRoute } from "@/lib/api/v1";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { json, readJson } from "@/lib/api/errors";
@@ -24,6 +25,7 @@ export const GET = tenantRoute("announcements:read", "core.announcements", async
 });
 
 export const POST = tenantRoute("announcements:manage", "core.announcements", async ({ req, ctx }) => {
+  invalidateSchool(ctx.tenantId);
     const svc = createAnnouncementsService(createAdminClient());
     const created = await svc.create(
       { tenantId: ctx.tenantId, userId: ctx.userId, role: ctx.role },

@@ -1,0 +1,53 @@
+/* Soft accent colours ("Accent colours" option). Loaded only when a school has not switched them off. The tones
+   (--sf-p pink, --sf-g green, --sf-y yellow, --sf-b blue, --sf-l lilac, --sf-o gold, each with a -line) come from the
+   school's palette (lib/site/design.ts softTones) and always sit behind the palette's own text colour. */
+.site-root[data-acc] [data-tone="p"]{--tn:var(--sf-p);--tl:var(--sf-p-line);--tp:var(--sf-p-paper)}
+.site-root[data-acc] [data-tone="g"]{--tn:var(--sf-g);--tl:var(--sf-g-line);--tp:var(--sf-g-paper)}
+.site-root[data-acc] [data-tone="y"]{--tn:var(--sf-y);--tl:var(--sf-y-line);--tp:var(--sf-y-paper)}
+.site-root[data-acc] [data-tone="b"]{--tn:var(--sf-b);--tl:var(--sf-b-line);--tp:var(--sf-b-paper)}
+.site-root[data-acc] [data-tone="l"]{--tn:var(--sf-l);--tl:var(--sf-l-line);--tp:var(--sf-l-paper)}
+.site-root[data-acc] [data-tone="o"]{--tn:var(--sf-o);--tl:var(--sf-o-line);--tp:var(--sf-o-paper)}
+
+/* Notice board: each category keeps one colour (tag, date box, left edge). Red stays for NEW only. */
+.site-root[data-acc] .dq-notice .tag[data-tone]{background:var(--tn);color:var(--fg);box-shadow:inset 0 0 0 1px var(--tl)}
+.site-root[data-acc] .dq-notice:not([data-l="3"],[data-l="4"],[data-l="6"],[data-l="9"],[data-l="10"]) .nt[data-tone]:not(.pin) .d{background:var(--tn);color:var(--fg);box-shadow:inset 0 0 0 1px var(--tl)}
+.site-root[data-acc] .dq-notice:is([data-l="1"],[data-l="3"],[data-l="5"],[data-l="7"]) .nt[data-tone]:not(.pin){box-shadow:inset 4px 0 0 var(--tl)}
+.site-root[data-acc] .dq-notice:is([data-l="2"],[data-l="8"]) .nt[data-tone]:not(.pin){border-top:5px solid var(--tl)}
+.site-root[data-acc] .dq-notice[data-l="4"] .nt[data-tone]:not(.pin) .c{box-shadow:inset 4px 0 0 var(--tl),0 20px 34px -30px var(--pri)}
+.site-root[data-acc] .dq-notice[data-l="9"] .nt[data-tone]:not(.pin){background:var(--tp);color:#10131c;--mut:#3b4150}
+.site-root[data-acc] .dq-notice[data-l="9"] .nt[data-tone]:not(.pin) .tag[data-tone]{background:#fff8;color:#10131c}
+.site-root[data-acc] .dq-notice .chip[data-tone]:not([aria-pressed=true]){background:var(--tn);border-color:var(--tl);color:var(--fg)}
+.site-root[data-acc="lively"] .dq-notice:is([data-l="1"],[data-l="3"],[data-l="5"],[data-l="7"]) .nt[data-tone]:not(.pin){background:color-mix(in srgb,var(--tn) 45%,var(--surf))}
+
+/* Academics: each stage its own colour (unselected tabs, the stage panel). */
+.site-root[data-acc] .dq-acad .tabs button[data-tone]:not([aria-selected=true]){background:var(--tn);border-color:var(--tl);color:var(--fg)}
+.site-root[data-acc] .dq-acad .panel[data-tone]{background:linear-gradient(160deg,var(--tn),var(--surf) 70%);box-shadow:inset 0 4px 0 var(--tl)}
+.site-root[data-acc="lively"] .dq-acad .panel[data-tone]{background:var(--tn)}
+
+/* Admissions: each step number a different soft colour. */
+.site-root[data-acc] .dq-admf .steps li:nth-child(5n+1):before{background:var(--sf-y);color:var(--fg);box-shadow:inset 0 0 0 2px var(--sf-y-line)}
+.site-root[data-acc] .dq-admf .steps li:nth-child(5n+2):before{background:var(--sf-g);color:var(--fg);box-shadow:inset 0 0 0 2px var(--sf-g-line)}
+.site-root[data-acc] .dq-admf .steps li:nth-child(5n+3):before{background:var(--sf-b);color:var(--fg);box-shadow:inset 0 0 0 2px var(--sf-b-line)}
+.site-root[data-acc] .dq-admf .steps li:nth-child(5n+4):before{background:var(--sf-p);color:var(--fg);box-shadow:inset 0 0 0 2px var(--sf-p-line)}
+.site-root[data-acc] .dq-admf .steps li:nth-child(5n):before{background:var(--sf-l);color:var(--fg);box-shadow:inset 0 0 0 2px var(--sf-l-line)}
+.site-root[data-acc] .dq-admf:not([data-l="4"]) .card.age{background:linear-gradient(160deg,var(--sf-g),var(--surf) 75%)}
+.site-root[data-acc] .dq-admf:not([data-l="4"],[data-l="8"],[data-l="10"]) .card.fee{background:linear-gradient(160deg,var(--sf-y),var(--surf) 75%)}
+
+/* Principal's desk: vision and mission as two different ideas. */
+.site-root[data-acc] .dq-desk .vm>div:nth-child(1){background:var(--sf-g);border-color:var(--sf-g-line);color:var(--fg)}
+.site-root[data-acc] .dq-desk .vm>div:nth-child(2){background:var(--sf-y);border-color:var(--sf-y-line);color:var(--fg)}
+
+/* Faculty: soft gold behind toppers on the plain layouts, a soft colour per teacher initial. */
+.site-root[data-acc] .dq-facu:is([data-l="1"],[data-l="2"],[data-l="7"],[data-l="10"]) .top .c{background:linear-gradient(170deg,var(--sf-o),var(--surf) 80%)}
+.site-root[data-acc] .dq-facu .fac li:nth-child(4n+1) .av{background:var(--sf-b);color:var(--fg)}
+.site-root[data-acc] .dq-facu .fac li:nth-child(4n+2) .av{background:var(--sf-g);color:var(--fg)}
+.site-root[data-acc] .dq-facu .fac li:nth-child(4n+3) .av{background:var(--sf-p);color:var(--fg)}
+.site-root[data-acc] .dq-facu .fac li:nth-child(4n) .av{background:var(--sf-y);color:var(--fg)}
+
+/* Gallery: album chips in their colours. */
+.site-root[data-acc] .dq-gal .chip[data-tone]:not([aria-pressed=true]){background:var(--tn);border-color:var(--tl);color:var(--fg)}
+
+/* Lively: faint bands behind every other section (not with a Look page background). */
+.site-root[data-acc="lively"]:not(:has(.lk-bgl)) main>:nth-child(4n+2){--bg:var(--sf-band1);background-color:var(--sf-band1)}
+.site-root[data-acc="lively"]:not(:has(.lk-bgl)) main>:nth-child(4n){--bg:var(--sf-band2);background-color:var(--sf-band2)}
+.site-root[data-acc] .dq-notice[data-l="9"] .nt[data-tone]:not(.pin) .tag.cl{color:#10131c;border-color:#10131c55}

@@ -5,7 +5,9 @@ import { LOCKED_REPLY } from "@/lib/eklavya/abuse";
 import { clearSessionCookie, clientIp, guardPost, isSecure, json, limit, openConversation, readJson, setSessionCookie, tooMany, unavailable } from "@/lib/eklavya/http";
 import { contactHash, newSession } from "@/lib/eklavya/session";
 import { getStore, type Conversation } from "@/lib/eklavya/store";
-import { cleanEmail, cleanName, cleanPhone, firstName, maskEmail } from "@/lib/eklavya/validate";
+import { cleanName, cleanPhone, firstName, maskEmail } from "@/lib/eklavya/validate";
+import { checkEmailServer } from "@/lib/forms/email-domain.server";
+import { checkSchoolName } from "@/lib/forms/name";
 
 /**
  * Eklavya's session. GET resumes the conversation the cookie opens (contact details come back masked). POST starts one
@@ -39,11 +41,13 @@ export async function POST(request: Request) {
   if (!b) return json({ error: "Please check the details and try again." }, 400);
   const name = cleanName(b.name);
   if (!name.ok) return json({ error: name.error, field: "name" }, 400);
-  const email = cleanEmail(b.email);
+  const email = await checkEmailServer(b.email);
   if (!email.ok) return json({ error: email.error, field: "email" }, 400);
-  const phone = cleanPhone(b.phone);
+  const phone = cleanPhone(b.phone, b.phoneCountry);
   if (!phone.ok) return json({ error: phone.error, field: "phone" }, 400);
-  const school = typeof b.school === "string" ? b.school.replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120) || null : null;
+  const schoolCheck = checkSchoolName(b.school, { optional: true });
+  if (!schoolCheck.ok) return json({ error: schoolCheck.error, field: "school" }, 400);
+  const school = schoolCheck.value || null;
   const role = isRole(b.role) ? b.role : "other";
   const topic = isCategory(b.topic) ? b.topic : null;
   const context = contextForPath(b.path);

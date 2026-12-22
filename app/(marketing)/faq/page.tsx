@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/marketing/MLink";
 import { ArrowRight, ChevronRight, MessageCircle } from "lucide-react";
 import { FAQ_GROUPS, plainAnswer } from "@/lib/eklavya/faq";
-import { parseBlocks } from "@/lib/eklavya/validate";
+import { FaqAnswer } from "@/components/marketing/FaqAnswer";
 import { EKLAVYA_NAME } from "@/lib/eklavya/config";
 import { buildMarketingMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbListSchema, buildFaqPageSchema } from "@/lib/seo/schema";
@@ -16,18 +16,7 @@ export const metadata: Metadata = buildMarketingMetadata({
   description: "Answers about DronaIQ: what it does, pricing, the free trial, modules and portals, school websites, CBSE disclosure, DPDP, integrations, sign-in and support.",
 });
 
-/** Answer text with its [label](/path) links rendered as real links (the same safe parser the chat uses). */
-function Answer({ text }: { text: string }) {
-  return (
-    <>
-      {parseBlocks(text).map((b, i) => (
-        <p key={i} className="mt-3 text-[15px] leading-relaxed text-dq-navy/75">
-          {b.pieces.map((p, j) => p.t === "link" ? <Link key={j} href={p.href} className="font-medium text-dq-saffron-hover underline decoration-dq-saffron/40 underline-offset-2 hover:decoration-dq-saffron">{p.v}</Link> : p.t === "bold" ? <strong key={j}>{p.v}</strong> : <span key={j}>{p.v}</span>)}
-        </p>
-      ))}
-    </>
-  );
-}
+const Answer = FaqAnswer;
 
 export default function FaqPage() {
   const all = FAQ_GROUPS.flatMap((g) => g.items).map((f) => ({ q: f.q, a: plainAnswer(f.a) }));

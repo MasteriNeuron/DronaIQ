@@ -101,9 +101,9 @@ describe("marketing guards", () => {
 describe("marketing catalog", () => {
   const status = (slug: string) => MODULES.find((m) => m.slug === slug)?.status;
   it("has the agreed shape and statuses", () => {
-    expect(MODULES).toHaveLength(29); expect(SOLUTIONS).toHaveLength(7); expect(INTEGRATIONS).toHaveLength(7);
-    expect([WEBSITES.length, RESOURCES.length, COMPANY.length]).toEqual([4, 6, 6]);
-    expect(status("admission-management")).toBe("available"); expect(status("accounting")).toBe("addon");
+    expect(MODULES).toHaveLength(30); expect(SOLUTIONS).toHaveLength(7); expect(INTEGRATIONS).toHaveLength(7);
+    expect([WEBSITES.length, RESOURCES.length, COMPANY.length]).toEqual([4, 8, 6]);
+    expect(status("admission-management")).toBe("available"); expect(status("accounting")).toBe("addon"); expect(status("school-magazine-studio")).toBe("addon");
     expect(status("student-management")).toBe("available"); expect(status("multi-campus")).toBe("planned");
   });
   it("every module has a valid category, status, related slugs and non-empty content", () => {

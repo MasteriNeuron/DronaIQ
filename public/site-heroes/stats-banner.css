@@ -1,0 +1,22 @@
+/* 25 Stats Banner: a wide photo banner with the words over a soft shade and a bold bar of the school's numbers. */
+.site-root .hd-stats-banner { background: color-mix(in srgb, var(--primary) 85%, #000); }
+.site-root .hd-stats-banner .hd-backdrop { z-index: 1; background: linear-gradient(0deg, color-mix(in srgb, var(--primary) 88%, #000) 0 45%, transparent 70%); }
+.site-root .hd-stats-banner .hd-inner { position: static; padding-top: 0; }
+.site-root .hd-stats-banner .hd-media { order: -1; height: 18rem; margin: 0 -1rem; }
+.site-root .hd-stats-banner .hd-copy { margin-top: -1.2rem; }
+.site-root .hd-stats-banner .hd-btn { color: var(--on-pop1); background: var(--pop1); }
+.site-root .hd-stats-banner .hd-stats { gap: 0; margin-top: 1.8rem; padding: 0.4rem 0; border: 1px solid rgb(255 255 255 / 0.22); border-radius: 1rem; background: rgb(8 12 28 / 0.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.site-root .hd-stats-banner .hd-stats div { padding: 0.7rem 1rem; }
+.site-root .hd-stats-banner .hd-stats dd { color: color-mix(in srgb, var(--pop1) 75%, #fff); }
+.site-root .hd-stats-banner .hd-cap { display: none; }
+.site-root .hd-stats-banner .hd-ctl { justify-content: flex-end; right: 1rem; left: auto; top: 1rem; bottom: auto; }
+@media (min-width: 900px) {
+  .site-root .hd-stats-banner { min-height: clamp(36rem, 86svh, 48rem); display: grid; }
+  .site-root .hd-stats-banner .hd-backdrop { background: linear-gradient(90deg, rgb(8 12 28 / 0.8) 0 30%, transparent 72%), linear-gradient(0deg, rgb(8 12 28 / 0.6), transparent 40%); }
+  .site-root .hd-stats-banner .hd-inner { align-content: center; padding: 4rem 1.5rem; }
+  .site-root .hd-stats-banner .hd-media { position: absolute; inset: 0; height: auto; margin: 0; }
+  .site-root .hd-stats-banner .hd-copy { max-width: 46rem; margin-top: 0; }
+  .site-root .hd-stats-banner .hd-title { max-width: 16ch; }
+  .site-root .hd-stats-banner .hd-stats div + div { border-left: 1px solid rgb(255 255 255 / 0.18); }
+  .site-root .hd-stats-banner .hd-ctl { top: auto; bottom: 2rem; right: 2rem; }
+}

@@ -1,3 +1,4 @@
+import { invalidateSchool } from "@/lib/aira/server";
 import { tenantRoute } from "@/lib/api/v1";
 import { extractAndHashClientIp } from "@/lib/modules/campus-ops/shared";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -17,6 +18,7 @@ export const GET = tenantRoute("chatbot:admin", "core.chatbot", async ({ req, ct
 });
 
 export const POST = tenantRoute("chatbot:admin", "core.chatbot", async ({ req, ctx }) => {
+  invalidateSchool(ctx.tenantId);
   const svc = createChatbotService(createAdminClient());
   const created = await svc.createKnowledgeDoc(
     { tenantId: ctx.tenantId, userId: ctx.userId, role: ctx.role },

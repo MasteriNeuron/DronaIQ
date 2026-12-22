@@ -1,8 +1,22 @@
 import type { TenantRecord } from "@/lib/tenant/types";
 
+/**
+ * Where a school's website lives. MilesWeb shared hosting cannot take a wildcard subdomain, so by default a school is
+ * served from the platform host at /s/<slug> (dronaiq.in/s/dps-agra). Set SCHOOL_SUBDOMAINS=1 on hosting that can, to
+ * go back to <slug>.dronaiq.in. A school's own verified domain always wins.
+ */
+export const SCHOOL_MOUNT = "/s";
+export const schoolSubdomains = () => process.env.SCHOOL_SUBDOMAINS === "1";
+export const schoolMountPath = (slug: string) => `${SCHOOL_MOUNT}/${slug}`;
+
 export function canonicalOrigin(t: Pick<TenantRecord, "slug" | "customDomain">, platformRoot = "dronaiq.in", customDomainVerified = true): string {
-  return t.customDomain && customDomainVerified ? `https://${t.customDomain}` : `https://${t.slug}.${platformRoot}`;
+  if (t.customDomain && customDomainVerified) return `https://${t.customDomain}`;
+  return schoolSubdomains() ? `https://${t.slug}.${platformRoot}` : `https://${platformRoot}${schoolMountPath(t.slug)}`;
 }
+
+/** The address to show people for a school's website, without the scheme (dronaiq.in/s/dps-agra). */
+export const schoolSiteLabel = (t: Pick<TenantRecord, "slug" | "customDomain">, platformRoot = process.env.PLATFORM_ROOT_DOMAIN ?? "dronaiq.in") =>
+  canonicalOrigin(t, platformRoot).replace(/^https:\/\//, "");
 
 const xmlEscape = (s: string) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]!);
 
