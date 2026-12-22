@@ -1,19 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  BookOpen,
-  Building2,
-  CalendarDays,
-  ClipboardList,
-  LayoutDashboard,
-  Megaphone,
-  MessageSquare,
-} from "lucide-react";
 import { AccessDeniedState } from "@/components/portal/AccessDeniedState";
 import { PortalErrorState } from "@/components/portal/PortalErrorState";
 import { WorkspaceSwitcher } from "@/components/portal-nav/WorkspaceSwitcher";
-import { PortalShell, type PortalNavGroup } from "@/components/portal/PortalShell";
+import { PortalShell } from "@/components/portal/PortalShell";
 import { PortalSkeleton } from "@/components/portal/PortalSkeleton";
 import {
   PortalApiError,
@@ -41,32 +32,7 @@ import type {
   TeacherPortalResponse,
   TeacherSecondaryData,
 } from "./types";
-
-const TEACHER_NAV: readonly PortalNavGroup[] = [
-  {
-    group: "Daily Companion",
-    items: [
-      { label: "Teacher Workspace", href: "/portal/teacher", icon: <LayoutDashboard className="h-4 w-4" /> },
-      { label: "Today's Schedule", href: "/portal/teacher#schedule", icon: <CalendarDays className="h-4 w-4" /> },
-      { label: "Assigned Sections", href: "/portal/teacher#sections", icon: <BookOpen className="h-4 w-4" /> },
-    ],
-  },
-  {
-    group: "Classroom & Parents",
-    items: [
-      { label: "Homework Snapshot", href: "/portal/teacher#homework", icon: <ClipboardList className="h-4 w-4" /> },
-      { label: "Parent Messages", href: "/portal/teacher#messages", icon: <MessageSquare className="h-4 w-4" /> },
-      { label: "Student leave", href: "/portal/teacher/student-leave", icon: <ClipboardList className="h-4 w-4" /> },
-      { label: "School Notices", href: "/portal/teacher#notices", icon: <Megaphone className="h-4 w-4" /> },
-    ],
-  },
-  {
-    group: "School Console",
-    items: [
-      { label: "Attendance Exceptions", href: "/dashboard", icon: <Building2 className="h-4 w-4" /> },
-    ],
-  },
-];
+import { TEACHER_NAV } from "@/components/portal-nav/teacherNav";
 
 export interface TeacherDashboardClientProps {
   identity: TeacherPortalIdentity;
