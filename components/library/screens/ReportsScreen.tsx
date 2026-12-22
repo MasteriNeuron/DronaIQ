@@ -23,7 +23,7 @@ export function ReportsScreen({ caps }: { caps: Caps }) {
   const [kind, setKind] = useState("circulation"); const [from, setFrom] = useState(addDays(todayIst(), -30)); const [to, setTo] = useState(todayIst()); const [campus, setCampus] = useState("");
   const bad = !from || !to || to < from;
   const r = useResource((signal) => (bad ? Promise.resolve(null) : api.report({ kind, from, to, campus_id: campus || undefined }, { signal })), [kind, from, to, campus, bad]);
-  const rows = r.data?.rows ?? [];
+  const rows = useMemo(() => r.data?.rows ?? [], [r.data]);
   const keys = useMemo(() => [...new Set(rows.flatMap((x) => Object.keys(x)))].filter((k) => !/(^|_)id$/.test(k)), [rows]);
   function exportCsv() {
     const csv = toCsv(keys.map(humanise), rows.map((x) => keys.map((k) => (isMoney(k) && x[k] != null ? Number(x[k]) / 100 : (x[k] as string | number | null | undefined)))));

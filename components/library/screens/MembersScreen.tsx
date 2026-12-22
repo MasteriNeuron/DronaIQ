@@ -14,6 +14,7 @@ export function MembersScreen({ caps }: { caps: Caps }) {
   const campuses = useCampuses();
   const [type, setType] = useState<"student" | "staff">("student"); const [q, setQ] = useState(""); const dq = useDebounced(q);
   const [campus, setCampus] = useState(""); const [offset, setOffset] = useState(0);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- a new filter starts again at the first page
   useEffect(() => { setOffset(0); }, [type, dq, campus]);
   const r = useResource((signal) => api.members({ type, q: dq.trim() || undefined, campus_id: campus || undefined, limit: PAGE, offset }, { signal }), [type, dq, campus, offset]);
   const [open, setOpen] = useState<Member | null>(null);

@@ -4,7 +4,13 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 21 Dec 2026 (M17 x M28 campus integration)._
+_Last updated: 22 Dec 2026 (Module 16 Library completed)._
+
+## Branch `feat/m16-library-complete-claude`: Module 16 Library, completed (22 Dec 2026, pushed, NO PR, NOT merged, migrations NOT applied anywhere real)
+- Built on `fix/m16-final-remediation-claude` (`3613386`) plus `integration/m17-m28-campus-claude` (`ce2953d`). New migration `20261219028910` (campus, partial deliveries, M25 links, `library_me_v1`, digital access follows the campus rule).
+- Screens: `/portal/principal/library/*` (overview, catalogue, issue and return, reservations, members, fines, acquisitions, digital, reports, audit) and `/portal/library` for students, parents and teachers. API under `app/api/v1/library/`.
+- Tests: 7 end-to-end workflows (PGlite, 35), real PG17 concurrency/lock-order/campus (23), real M4 contract (4), UI contract and render (74), tsc, ESLint, `next build` all PASS. Full suite has 6 baseline failures that also fail on the base. Browser click-through NOT RUN. Report: `docs/MODULE_16_FINAL_REMEDIATION_REPORT.md`.
+- Open: M11 fee worker and live storage signing are EXTERNALLY UNVERIFIED; M4 `library` category; merge order with M28 must reconcile `tests/security/migrations-guard.test.ts` (counts changed here: 265 scoped tables, `library_document_links`).
 
 ## Branch `integration/m17-m28-campus-claude`: M17 x M28 campus scope, with M25 and M18 merged in (21 Dec 2026, pushed, NO PR, NOT merged, migrations NOT applied anywhere real)
 - Contains: M17, M25 (`9d85efe`), M18 (`cf26665`) and the parts of M28 that M17 needs (three migrations, helpers, DB tests). The four source branches are unchanged. M28's RBAC, routes and manifest are NOT carried: merging M28 itself is a separate decision.

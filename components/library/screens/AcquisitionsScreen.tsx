@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { PortalErrorState } from "@/components/portal/PortalErrorState";
 import { checkProposeDraft, checkReceiveDraft, receivableNow, rupees, type ProposeItemDraft } from "@/lib/modules/library/ui-logic";
@@ -18,6 +18,7 @@ const PAGE = 15;
 export function AcquisitionsScreen({ caps }: { caps: Caps }) {
   const campuses = useCampuses();
   const [status, setStatus] = useState(""); const [offset, setOffset] = useState(0);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- a new filter starts again at the first page
   useEffect(() => { setOffset(0); }, [status]);
   const r = useResource((signal) => api.acquisitions({ status: status || undefined, limit: PAGE, offset }, { signal }), [status, offset]);
   const [adding, setAdding] = useState(false); const [open, setOpen] = useState<string | null>(null);
@@ -117,15 +118,15 @@ function Detail({ req, caps, campuses, onClose, onChanged }: { req: Acquisition;
 function Receive({ item, onClose, onDone }: { item: AcquisitionItem; onClose: () => void; onDone: (m: string) => void }) {
   const r = useResource((signal) => api.receivable(item.id, { signal }), [item.id]);
   const [copies, setCopies] = useState<Record<string, string>>({}); const [errs, setErrs] = useState<Record<string, string>>({});
-  const [keys] = useState<Record<string, string>>({}); const a = useAction();
+  const keysRef = useRef<Record<string, string>>({}); const a = useAction();
   const lines = r.data?.lines ?? [];
-  const keyFor = (id: string) => (keys[id] ??= newIdempotencyKey("recv"));
+  const keyFor = (id: string) => (keysRef.current[id] ??= newIdempotencyKey("recv"));
   async function save(l: ReceivableLine) {
     const c = checkReceiveDraft(copies[l.goods_receipt_line_id] ?? "", l);
     if (!c.ok) { setErrs((s) => ({ ...s, [l.goods_receipt_line_id]: c.error })); return; }
     setErrs((s) => ({ ...s, [l.goods_receipt_line_id]: "" }));
     const res = await a.run(() => api.receive(item.id, { goods_receipt_line_id: l.goods_receipt_line_id, copies: c.copies, idempotency_key: keyFor(l.goods_receipt_line_id) }));
-    if (res) { delete keys[l.goods_receipt_line_id]; setCopies((s) => ({ ...s, [l.goods_receipt_line_id]: "" })); onDone(`${c.copies} cop${c.copies === 1 ? "y" : "ies"} of “${item.title}” ${c.copies === 1 ? "was" : "were"} added to the shelves.`); }
+    if (res) { delete keysRef.current[l.goods_receipt_line_id]; setCopies((s) => ({ ...s, [l.goods_receipt_line_id]: "" })); onDone(`${c.copies} cop${c.copies === 1 ? "y" : "ies"} of “${item.title}” ${c.copies === 1 ? "was" : "were"} added to the shelves.`); }
   }
   return (
     <Modal title={`Add “${item.title}” to the shelves`} description="Only goods that procurement accepted can be added. Rejected goods never become library stock." size="lg" onClose={onClose}>

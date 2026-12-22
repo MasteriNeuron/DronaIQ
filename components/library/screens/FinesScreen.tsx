@@ -25,6 +25,7 @@ export function fineProgress(f: Fine): { label: string; value: string } {
 export function FinesScreen({ caps }: { caps: Caps }) {
   const campuses = useCampuses();
   const [status, setStatus] = useState("pending"); const [campus, setCampus] = useState(""); const [offset, setOffset] = useState(0);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- a new filter starts again at the first page
   useEffect(() => { setOffset(0); }, [status, campus]);
   const r = useResource((signal) => api.fines({ status, campus_id: campus || undefined, limit: PAGE, offset }, { signal }), [status, campus, offset]);
   const [open, setOpen] = useState<Fine | null>(null);

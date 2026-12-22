@@ -65,8 +65,11 @@ describe.skipIf(!hasM16)("Workflow 6: library acquisition through procurement (n
     const g1 = (await intel.recordGrn(desk, { po_id: po.id, received_on: "2026-12-10", idempotency_key: "lib-1", lines: [{ po_line_id: pol, received_qty: 4, accepted_qty: 3, rejected_qty: 1, rejection_reason: "torn cover" }] })) as Any;
     const gl1 = await grnLineFor(g1);
     expect(await failCode(lib("library_acquisition_receive_v1", U.desk, { p_item_id: item.id, p_grn_line_id: gl1, p_copies: 4 }))).toBe("P0409"); // only 3 were accepted
-    expect((await lib("library_acquisition_receive_v1", U.desk, { p_item_id: item.id, p_grn_line_id: gl1, p_copies: 3 })).replayed).toBe(false);
-    expect((await lib("library_acquisition_receive_v1", U.desk, { p_item_id: item.id, p_grn_line_id: gl1, p_copies: 3 })).replayed).toBe(true);
+    // A receipt carries an idempotency key: the same key is a replay, never a second set of copies.
+    expect((await lib("library_acquisition_receive_v1", U.desk, { p_item_id: item.id, p_grn_line_id: gl1, p_copies: 3, p_idempotency_key: "recv-1" })).replayed).toBe(false);
+    expect((await lib("library_acquisition_receive_v1", U.desk, { p_item_id: item.id, p_grn_line_id: gl1, p_copies: 3, p_idempotency_key: "recv-1" })).replayed).toBe(true);
+    // Without a key, a repeat is a new receipt and is bounded by what procurement accepted: nothing is left on this line.
+    expect(await failCode(lib("library_acquisition_receive_v1", U.desk, { p_item_id: item.id, p_grn_line_id: gl1, p_copies: 3 }))).toBe("P0409");
     expect(await one(`select total_copies, available_copies from public.library_books where id=$1`, [book])).toMatchObject({ total_copies: 3, available_copies: 3 });
     expect((await one<{ status: string }>(`select status from public.library_acquisition_requests where id=$1`, [req.id])).status).toBe("partially_received");
 

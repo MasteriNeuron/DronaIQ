@@ -18,6 +18,7 @@ export function CirculationScreen({ caps }: { caps: Caps }) {
   const policy = useResource((signal) => api.policy({ signal }), []);
   const [q, setQ] = useState(""); const dq = useDebounced(q);
   const [status, setStatus] = useState("issued"); const [overdue, setOverdue] = useState(false); const [campus, setCampus] = useState(""); const [offset, setOffset] = useState(0);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- a new filter starts again at the first page
   useEffect(() => { setOffset(0); }, [dq, status, overdue, campus]);
   const loans = useResource((signal) => api.loans({ status: status || undefined, overdue, q: dq.trim() || undefined, campus_id: campus || undefined, limit: PAGE, offset }, { signal }), [dq, status, overdue, campus, offset]);
   const [returning, setReturning] = useState<Loan | null>(null);

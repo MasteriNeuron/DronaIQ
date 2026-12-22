@@ -15,6 +15,7 @@ const PAGE = 20;
 export function ReservationsScreen({ caps }: { caps: Caps }) {
   const campuses = useCampuses();
   const [status, setStatus] = useState("active"); const [campus, setCampus] = useState(""); const [offset, setOffset] = useState(0);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- a new filter starts again at the first page
   useEffect(() => { setOffset(0); }, [status, campus]);
   const r = useResource((signal) => api.reservations({ status: status === "active" ? undefined : status || undefined, campus_id: campus || undefined, limit: status === "active" ? 100 : PAGE, offset: status === "active" ? 0 : offset }, { signal }), [status, campus, offset]);
   const [adding, setAdding] = useState(false); const [collecting, setCollecting] = useState<Reservation | null>(null);
@@ -77,6 +78,7 @@ function ReserveFor({ onClose, onDone }: { onClose: () => void; onDone: (m: stri
 function Collect({ res, onClose, onDone }: { res: Reservation; onClose: () => void; onDone: (m: string) => void }) {
   const policy = useResource((signal) => api.policy({ signal }), []);
   const [due, setDue] = useState(addDays(todayIst(), 14)); const [touched, setTouched] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- a new filter starts again at the first page
   useEffect(() => { if (policy.data && !touched) setDue(addDays(todayIst(), policy.data.loan_period_days)); }, [policy.data, touched]);
   const [key] = useState(() => newIdempotencyKey("collect")); const a = useAction();
   async function issue() {

@@ -351,6 +351,14 @@ describe("6. guardian and student access, permissions, documents", () => {
     const stranger = (await desk.loans(ctx(U.legacy, "parent"), {}).catch(() => ({ items: [] }))) as Any;
     expect(stranger.items).toHaveLength(0);
   });
+  it("/me tells each person who they may borrow for: themself, the verified child, or no one", async () => {
+    const s = (await desk.me(student1)) as Any;
+    expect(s.role).toBe("student"); expect(s.students.map((x: Any) => x.id)).toEqual([ST.main1]);
+    const p = (await desk.me(parent)) as Any;
+    expect(p.students.map((x: Any) => x.id)).toContain(ST.main1); expect(p.students.map((x: Any) => x.id)).not.toContain(ST.main2);
+    const nobody = (await desk.me(ctx(U.legacy, "parent")).catch(() => ({ students: [] }))) as Any;
+    expect(nobody.students).toHaveLength(0);
+  });
   it("a parent cannot reserve or renew for a child they are not linked to, and cannot use the office screens", async () => {
     const b = await book(cpMain, C.main, { total_copies: 1 });
     expect(await code(lib("library_reservation_create_v1", parent, { p_book_id: b, p_borrower_type: "student", p_student_id: ST.main2, p_staff_id: null, p_expires_on: dayIn(3), p_idempotency_key: key("res") }))).toBe("42501");

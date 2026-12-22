@@ -46,6 +46,7 @@ function Discrepancies({ caps }: { caps: Caps }) {
 function Trail() {
   const campuses = useCampuses(); void campuses;
   const [action, setAction] = useState(""); const da = useDebounced(action); const [from, setFrom] = useState(""); const [to, setTo] = useState(""); const [offset, setOffset] = useState(0);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- a new filter starts again at the first page
   useEffect(() => { setOffset(0); }, [da, from, to]);
   const r = useResource((signal) => api.audit({ action: da.trim() || undefined, from: from || undefined, to: to || undefined, limit: PAGE, offset }, { signal }), [da, from, to, offset]);
   return (

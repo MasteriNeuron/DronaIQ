@@ -18,6 +18,7 @@ export function CatalogueScreen({ caps }: { caps: Caps }) {
   const campuses = useCampuses();
   const [q, setQ] = useState(""); const dq = useDebounced(q);
   const [category, setCategory] = useState(""); const [campus, setCampus] = useState(""); const [offset, setOffset] = useState(0);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- a new filter starts again at the first page
   useEffect(() => { setOffset(0); }, [dq, category, campus]);
   const r = useResource((signal) => api.books({ q: dq.trim() || undefined, category: category || undefined, campus_id: campus || undefined, limit: PAGE + 1, offset }, { signal }), [dq, category, campus, offset]);
   const [open, setOpen] = useState<string | null>(null); const [adding, setAdding] = useState(false);
@@ -56,6 +57,7 @@ export function CatalogueScreen({ caps }: { caps: Caps }) {
 export function useCampusPick(campuses: Campuses) {
   const c = campuses.choices;
   const [value, setValue] = useState("");
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- preselect the person's campus once the list has loaded
   useEffect(() => { if (c?.default_campus_id) setValue(c.default_campus_id); }, [c?.default_campus_id]);
   const must = c?.mode === "scoped" && (c?.items.length ?? 0) > 1;
   const fixed = c?.mode === "scoped" && (c?.items.length ?? 0) === 1;

@@ -70,3 +70,47 @@ Module 11 still owns ledgers; Module 17 still owns procurement; no integration i
 5. Hosted Supabase: private bucket, signed-URL behaviour, `LIBRARY_STORAGE_BUCKET`.
 6. Module 18: delivery of library notifications.
 7. Fusion's `m16-copilot` branch should not be merged alongside this one without renumbering.
+
+---
+
+# Module 16 completion (22 Dec 2026): screens, campus scope, M17, M18, M25
+
+Branch `feat/m16-library-complete-claude`, built on `fix/m16-final-remediation-claude` (`3613386`) merged with `integration/m17-m28-campus-claude` (`ce2953d`, which carries M17, M25 `9d85efe`, M18 `cf26665` and the M28 campus rules). The existing backend was kept; nothing was rebuilt.
+
+## What was added
+
+**Database** (one migration, `20261219028910_library_campus_m17_m18_m25.sql`): campus on libraries, copies, loans and reservations with the M28 rule (school-wide sees all, scoped sees own campuses only, a suspended campus is read-only); loan/reservation/book read models; partial deliveries (several receipts per goods-receipt line, bounded by the accepted quantity, idempotent by key); M25 document links (`library_document_links`, only `m25:doc:<uuid>` is stored); `library_me_v1`; digital access now also obeys the campus rule (a gap found by the end-to-end test: a north-campus student could open a main-campus resource).
+
+**Server**: `lib/modules/library/desk.ts` (campus gate, dashboard, members, fines, digital, reports, audit, acquisitions, documents, notifications) and routes under `app/api/v1/library/`. A suspended campus returns 409 `campus_suspended`.
+
+**Screens** (principal portal `/portal/principal/library`, and `/portal/library` for students, parents and teachers): overview, catalogue (books, journals, digital; copies, barcodes, stock count), issue/return/renew, reservations, members and policy, fines and payments (waive, dispute, hand-off to fee collection), acquisitions (request, receive accepted copies, close), digital and licences, reports with CSV, audit and stock discrepancies. Every screen has loading, empty and error states, validation, search, filters, paging and a phone layout; none uses inline styles. The admin console was not touched (`app/admin/CLAUDE.md`).
+
+**Integrations**: M17 (indent, PO, GRN to library stock; accepted copies only, rejected goods never become copies; composite keys kept); M18 (reservation-ready, reservation-expired, overdue, due-soon and licence notices go through the event pipeline; `notifications/run` triggers them); M25 (documents attached by reference; the viewer's permissions decide; no storage key reaches the browser); M28 (campus on every list, action and report); M3/M4/M27 through the existing guardian and identity contracts.
+
+## Verification (this branch)
+
+| Check | Result |
+|---|---|
+| Seven end-to-end workflows + isolation, PGlite (`tests/db/library-m16-campus-e2e.test.ts`) | PASS 35/35 |
+| M16 remediation DB suite | PASS |
+| M17 acquisition workflow (`module17-library-acquisition`) | PASS (test updated: a receipt now needs an idempotency key to replay; a repeat without one is refused) |
+| Real PostgreSQL 17: concurrency, lock order, M17 x M28 campus concurrency | PASS 23/23 |
+| Real M4 guardian contract (`library-m16-module4.pg`, read-only M4 branch migrations) | PASS 4/4 |
+| Migration replay on PostgreSQL 17 (the real-PG suites apply every migration to an empty database) and `scripts/check-migration-versions.mjs` | PASS (80 versions, 0 problems) |
+| Security/migration guard suite | PASS (324) |
+| UI contract and render tests (`tests/library-ui.test.ts`: 50 route contracts, logic, every section) | PASS 74/74 |
+| `tsc --noEmit` | PASS |
+| ESLint on every changed folder | PASS (0 problems) |
+| `next build` (needed two scratch edits for the worktree, reverted) | PASS; `/portal/library` and `/portal/principal/library` built |
+| Full vitest | 2,611 passed, 6 failed, 4 skipped; all 6 fail the same way on the integration base and are unrelated (complaints SLA, nalanda seed, hero studio, site header x3) |
+| Fee payment worker (M11), live storage signing, any hosted Supabase | EXTERNALLY UNVERIFIED (synthetic `fee_collect_requests`, fake signer) |
+| Browser click-through of the screens | NOT RUN (render tests only; no browser session) |
+
+## Limits
+
+1. M11 must create the fee request with `reference = correlation_ref` and report paid/cancelled/expired; until then collection stays `requested`.
+2. Guardian reads need Module 4's `authorize_guardian_access` (tested against the M4 branch, not merged here) and its `library` category.
+3. Digital opening needs the private storage bucket and signer; without them it fails closed.
+4. Scoped lists post-filter at most a few thousand rows.
+5. Migrations are not applied to any hosted database.
+
