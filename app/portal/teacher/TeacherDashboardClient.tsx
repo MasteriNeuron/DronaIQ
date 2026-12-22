@@ -56,6 +56,7 @@ const TEACHER_NAV: readonly PortalNavGroup[] = [
     items: [
       { label: "Homework Snapshot", href: "/portal/teacher#homework", icon: <ClipboardList className="h-4 w-4" /> },
       { label: "Parent Messages", href: "/portal/teacher#messages", icon: <MessageSquare className="h-4 w-4" /> },
+      { label: "Student leave", href: "/portal/teacher/student-leave", icon: <ClipboardList className="h-4 w-4" /> },
       { label: "School Notices", href: "/portal/teacher#notices", icon: <Megaphone className="h-4 w-4" /> },
     ],
   },

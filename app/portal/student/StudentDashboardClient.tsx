@@ -1,19 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  BookOpen,
-  CalendarDays,
-  CheckSquare,
-  GraduationCap,
-  LayoutDashboard,
-  Megaphone,
-  Trophy,
-} from "lucide-react";
 import { AccessDeniedState } from "@/components/portal/AccessDeniedState";
 import { PortalErrorState } from "@/components/portal/PortalErrorState";
 import { WorkspaceSwitcher } from "@/components/portal-nav/WorkspaceSwitcher";
-import { PortalShell, type PortalNavGroup } from "@/components/portal/PortalShell";
+import { PortalShell } from "@/components/portal/PortalShell";
 import { PortalSkeleton } from "@/components/portal/PortalSkeleton";
 import {
   PortalApiError,
@@ -31,26 +22,7 @@ import type {
   StudentPortalResponse,
   StudentSecondaryData,
 } from "./types";
-
-const STUDENT_NAV: readonly PortalNavGroup[] = [
-  {
-    group: "Study Space",
-    items: [
-      { label: "Learning Home", href: "/portal/student", icon: <LayoutDashboard className="h-4 w-4" /> },
-      { label: "Today's Timetable", href: "/portal/student#timetable", icon: <BookOpen className="h-4 w-4" /> },
-      { label: "Upcoming Homework", href: "/portal/student#homework", icon: <CheckSquare className="h-4 w-4" /> },
-    ],
-  },
-  {
-    group: "Progress & School",
-    items: [
-      { label: "Exams & Results", href: "/portal/student#results", icon: <GraduationCap className="h-4 w-4" /> },
-      { label: "House Standings", href: "/portal/student#recognition", icon: <Trophy className="h-4 w-4" /> },
-      { label: "School Notices", href: "/portal/student#notices", icon: <Megaphone className="h-4 w-4" /> },
-      { label: "Calendar & Holidays", href: "/portal/student#calendar", icon: <CalendarDays className="h-4 w-4" /> },
-    ],
-  },
-];
+import { STUDENT_NAV } from "@/components/portal-nav/studentNav";
 
 export interface StudentDashboardClientProps {
   identity: StudentPortalIdentity;

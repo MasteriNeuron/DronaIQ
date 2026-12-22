@@ -22,6 +22,7 @@ export const PRINCIPAL_NAV: readonly PortalNavGroup[] = [
       { label: "AI Knowledge Base", href: "/portal/principal/knowledge", icon: <BookOpen className="h-4 w-4" /> },
       { label: "Campus Operations", href: "/portal/principal/operations", icon: <Activity className="h-4 w-4" /> },
       { label: "Inventory", href: "/portal/principal/inventory", icon: <Boxes className="h-4 w-4" /> },
+      { label: "Student leave", href: "/portal/principal/student-leave", icon: <ClipboardCheck className="h-4 w-4" /> },
       { label: "Library", href: "/portal/principal/library", icon: <BookOpen className="h-4 w-4" /> },
       { label: "Procurement", href: "/portal/principal/procurement", icon: <Briefcase className="h-4 w-4" /> },
       { label: "Fixed assets", href: "/portal/principal/assets", icon: <Package className="h-4 w-4" /> },

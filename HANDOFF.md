@@ -4,7 +4,13 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 22 Dec 2026 (Module 16 Library completed)._
+_Last updated: 22 Dec 2026 (Module 19 Parent and Student Portals completed)._
+
+## Branch `feat/m19-parent-student-portals-claude`: Module 19 Parent and Student Portals (22 Dec 2026, pushed, NO PR, NOT merged, migrations NOT applied anywhere real)
+- Built on `feat/m16-library-complete-claude` (`a8a83fe9`). Migration `20261222000080_family_portals_m19.sql`: one database rule `private.family_access` (student self; parent needs membership plus guardian link; M4 verdict decides per category when installed, fails closed), family RPCs, and the `student_leave_requests` leave workflow.
+- Existing parent reads (attendance, dashboard, transport, homework, results, report cards, fees, classroom links, complaints) now follow the rule. New API `/api/v1/family/*`; screens `/portal/{parent,student}/[section]`, staff review `/portal/{principal,teacher}/student-leave`.
+- Tests: PGlite 21, real PG17 + real M4 4, UI/service 48, security 343, tsc, ESLint, migration check, `next build` PASS. Full suite: 6 baseline failures only. Browser click-through NOT RUN (no Auth stack). Report: `docs/MODULE_19_PARENT_STUDENT_PORTALS_REPORT.md`.
+- Open: M4 and M28 must be merged for custody and campus rules to apply in production; merge must reconcile `tests/security/migrations-guard.test.ts` counts (266 scoped tables here); live delivery of leave notices EXTERNALLY UNVERIFIED.
 
 ## Branch `feat/m16-library-complete-claude`: Module 16 Library, completed (22 Dec 2026, pushed, NO PR, NOT merged, migrations NOT applied anywhere real)
 - Built on `fix/m16-final-remediation-claude` (`3613386`) plus `integration/m17-m28-campus-claude` (`ce2953d`). New migration `20261219028910` (campus, partial deliveries, M25 links, `library_me_v1`, digital access follows the campus rule).
