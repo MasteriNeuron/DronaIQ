@@ -28,7 +28,7 @@ export const acquisitionsQuery = z.object({ status: z.enum(ACQUISITION_STATUSES)
 
 /** Raise a purchase indent for books (Module 17 creates and approves it); campus is chosen by the person when they work at several campuses. */
 export const acquisitionProposeSchema = z.object({
-  campus_id: uuid.nullable().optional(), financial_year_id: uuid, purpose: text(3, 500), budget_line_id: uuid.nullable().optional(),
+  campus_id: uuid.nullable().optional(), financial_year_id: uuid.optional(), purpose: text(3, 500), budget_line_id: uuid.nullable().optional(),
   items: z.array(z.object({ book_id: uuid, copies: z.number().int().min(1).max(10_000), unit_price_paise: z.number().int().min(0).max(100_000_000) }).strict()).min(1).max(100),
 }).strict().refine((v) => new Set(v.items.map((i) => i.book_id)).size === v.items.length, { message: "each book can appear once", path: ["items"] });
 export const acquisitionReceiveInput = z.object({

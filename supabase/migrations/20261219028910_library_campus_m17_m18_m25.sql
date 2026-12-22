@@ -1202,3 +1202,19 @@ begin
   if v_seen then raise exception 'daily access limit reached' using errcode = 'P0409'; end if;
   raise exception 'no valid licence for this resource' using errcode = 'P0409';
 end $$;
+
+-- Who the signed-in person may borrow for: themself (a student or a teacher) or the children the guardian-access contract verifies (a parent). Names are
+-- only for the borrower picker; the verification itself is library_my_borrowers_v1's.
+create function public.library_me_v1(p_tenant_id uuid, p_actor_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare v_role text; v_mine jsonb;
+begin
+  v_role := private.library_require_actor(p_tenant_id, p_actor_id, null);
+  v_mine := public.library_my_borrowers_v1(p_tenant_id, p_actor_id);
+  return jsonb_build_object('role', v_role,
+    'students', coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'name', s.full_name, 'class_label', s.class_label, 'admission_no', s.admission_no) order by s.full_name)
+                            from public.students s where s.tenant_id = p_tenant_id and s.id in (select x::uuid from jsonb_array_elements_text(coalesce(v_mine->'student_ids', '[]'::jsonb)) x)), '[]'::jsonb),
+    'staff', (select jsonb_build_object('id', sp.id, 'name', sp.full_name) from public.staff_profiles sp where sp.tenant_id = p_tenant_id and sp.id = nullif(v_mine->>'staff_id', '')::uuid));
+end $$;
+revoke all on function public.library_me_v1(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.library_me_v1(uuid, uuid) to service_role;

@@ -19,6 +19,12 @@ const FRIENDLY: Record<string, string> = {
   server_error: "Something went wrong on our side. Nothing was changed. Try again in a moment.",
   network_error: "Could not reach the server. Check your connection and try again.",
   payload_too_large: "That request was too large.",
+  campus_suspended: "That campus is suspended. You can look at its records but not change them until it is reopened.",
+  campus_required: "You work at more than one campus. Choose which campus this is for.",
+  dependency_unavailable: "That part of the school system is not switched on yet, so nothing was changed. Ask your administrator.",
+  concurrent_update: "Someone else changed this at the same moment. Reload and try again.",
+  invalid_reference: "That refers to a record that does not exist or is not available to you.",
+  document_unavailable: "That document does not exist or you may not use it.",
 };
 
 export function friendlyError(f: Partial<ApiFailure> | null | undefined, fallback = "That did not work. Nothing was changed."): string {
@@ -100,6 +106,9 @@ const TONES: Record<string, Tone> = {
   pending: "warning", pending_approval: "warning", partially_received: "info", partial_reject: "warning", approved_for_payment: "info", unpaid: "warning", discrepancy: "danger", disputed: "danger",
   rejected: "danger", cancelled: "neutral", draft: "neutral", converted_to_po: "info", suspended: "warning", blacklisted: "danger", not_stocked: "neutral", disposed: "neutral",
   under_maintenance: "warning", disposal_pending: "warning", missing: "danger",
+  issued: "info", returned: "success", lost: "danger", damaged: "danger", overdue: "danger", queued: "warning", ready_for_pickup: "info", fulfilled: "success", expired: "neutral", waived: "neutral",
+  available: "success", valid: "success", inactive: "neutral", not_started: "neutral", requested: "info", claimed: "info", received: "success", open: "warning", resolved: "success", acknowledged: "neutral",
+  reserved: "info", retired: "neutral", accepted: "success",
 };
 export const toneFor = (status: string | null | undefined): Tone => TONES[status ?? ""] ?? "neutral";
 export const labelFor = (s: string | null | undefined): string => (s ? s.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "—");

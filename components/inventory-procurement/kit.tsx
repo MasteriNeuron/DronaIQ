@@ -110,14 +110,19 @@ export function SelectField({ label, value, onChange, options, hint, error, requ
   );
 }
 
+/** Open dialogs, innermost last: only the top one answers Escape and the Tab trap, so a dialog opened from a dialog behaves. */
+const MODAL_STACK: symbol[] = [];
 export function Modal({ title, onClose, children, footer, size = "md", description }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; size?: "sm" | "md" | "lg" | "xl"; description?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const [me] = useState(() => Symbol("modal"));
+  useEffect(() => { MODAL_STACK.push(me); return () => { const i = MODAL_STACK.indexOf(me); if (i >= 0) MODAL_STACK.splice(i, 1); }; }, [me]);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     const first = ref.current?.querySelector<HTMLElement>("input,select,textarea,button:not([data-close])");
     first?.focus();
     const onKey = (e: KeyboardEvent) => {
+      if (MODAL_STACK[MODAL_STACK.length - 1] !== me) return;
       if (e.key === "Escape") { e.stopPropagation(); onClose(); }
       if (e.key === "Tab" && ref.current) {
         const f = [...ref.current.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])")];
@@ -129,7 +134,7 @@ export function Modal({ title, onClose, children, footer, size = "md", descripti
     document.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow; document.body.style.overflow = "hidden";
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = overflow; prev?.focus?.(); };
-  }, [onClose]);
+  }, [onClose, me]);
   const w = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl", xl: "max-w-5xl" }[size];
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#14283F]/50 p-0 sm:items-center sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>

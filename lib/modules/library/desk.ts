@@ -51,8 +51,18 @@ export function createLibraryDesk(db: Rpc, opts: LibraryDeskOptions = {}) {
     catch { console.error("library companion audit row was not written", action); }
   }
 
+  async function currentFinancialYear(c: Ctx): Promise<string> {
+    const years = await call<Any[]>("fin_years_list", { p_tenant_id: c.tenantId });
+    const today = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+    const y = (years ?? []).find((x: Any) => x.starts_on <= today && today <= x.ends_on) ?? (years ?? [])[0];
+    if (!y) throw new ApiError(404, "not_found", "no financial year has been set up");
+    return y.id as string;
+  }
+
   return {
     campuses: (c: Ctx) => gate.choices(c),
+    /** The people this person may borrow for (themself, or the children verified for a guardian). */
+    me: (c: Ctx) => call("library_me_v1", A(c)),
 
     // ---- read models --------------------------------------------------------------------------------------------------------------------------------
     dashboard: (c: Ctx, raw: unknown) => { const q = dashboardQuery.parse(raw ?? {}); return call("library_dashboard_v1", A(c, { p_campus: q.campus_id ?? null })); },
@@ -109,7 +119,9 @@ export function createLibraryDesk(db: Rpc, opts: LibraryDeskOptions = {}) {
         const input = acquisitionProposeSchema.parse(raw);
         const campus = await gate.chooseCampus(c, input.campus_id ?? null);
         const { campus_id: _ignored, ...data } = input; void _ignored;
-        const r = await call("library_acquisition_propose_v1", A(c, { p_campus: campus, p_data: data }));
+        // Like Module 17's own indent form, the school's current financial year is used unless one is chosen.
+        const fy = data.financial_year_id ?? await currentFinancialYear(c);
+        const r = await call("library_acquisition_propose_v1", A(c, { p_campus: campus, p_data: { ...data, financial_year_id: fy } }));
         await companion(c, "library.acquisition.proposed", "library_acquisition_requests", r?.id);
         return r;
       },
