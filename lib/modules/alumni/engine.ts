@@ -71,12 +71,15 @@ export function validPassingYear(y: number, now = new Date()): boolean {
 }
 
 /** Only alumni who agreed show in the shared directory, and phone/email are never part of it. */
-export function directoryView<T extends AlumniProfileLike & { directory_consent: boolean; status: string }>(rows: T[]) {
+export function directoryView<T extends AlumniProfileLike & { directory_consent: boolean; status: string; show_graduation?: boolean | null; show_employment?: boolean | null; show_city?: boolean | null }>(rows: T[]) {
+  // Module 33 added per-field choices. A row without them (older data) keeps the previous behaviour; a field the person switched off is never shown.
+  const on = (flag: boolean | null | undefined) => flag !== false;
   return rows
     .filter((r) => r.directory_consent && r.status === "verified")
     .map((r) => ({
-      full_name: r.full_name, passing_year: r.passing_year ?? null, city: r.city ?? null, country: r.country ?? null, occupation: r.occupation ?? null,
-      organisation: r.organisation ?? null, designation: r.designation ?? null, institution: r.institution ?? null, field_or_course: r.field_or_course ?? null,
+      full_name: r.full_name, passing_year: on(r.show_graduation) ? (r.passing_year ?? null) : null, city: on(r.show_city) ? (r.city ?? null) : null, country: on(r.show_city) ? (r.country ?? null) : null,
+      occupation: on(r.show_employment) ? (r.occupation ?? null) : null, organisation: on(r.show_employment) ? (r.organisation ?? null) : null, designation: on(r.show_employment) ? (r.designation ?? null) : null,
+      institution: r.institution ?? null, field_or_course: r.field_or_course ?? null,
       achievements: r.achievements ?? null, linkedin_url: r.linkedin_url ?? null, instagram_url: r.instagram_url ?? null, scholar_url: r.scholar_url ?? null, website_url: r.website_url ?? null,
     }));
 }

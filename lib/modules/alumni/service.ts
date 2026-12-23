@@ -105,8 +105,8 @@ export function createAlumniService(db: SupabaseClient, opts: { now?: () => Date
 
     /** What the school may show on its website: verified and consenting alumni only, no phone or email. */
     async directory(tenantId: string, f: { passing_year?: number; q?: string; limit?: number } = {}) {
-      let q = db.from("alumni_profiles").select("full_name, passing_year, city, country, occupation, organisation, designation, institution, field_or_course, achievements, linkedin_url, instagram_url, scholar_url, website_url, directory_consent, status")
-        .eq("tenant_id", tenantId).eq("status", "verified").eq("directory_consent", true).order("passing_year", { ascending: false }).order("full_name");
+      let q = db.from("alumni_profiles").select("full_name, passing_year, city, country, occupation, organisation, designation, institution, field_or_course, achievements, linkedin_url, instagram_url, scholar_url, website_url, directory_consent, status, show_graduation, show_employment, show_city")
+        .eq("tenant_id", tenantId).eq("status", "verified").eq("directory_consent", true).neq("membership_status", "merged").neq("membership_status", "archived").order("passing_year", { ascending: false }).order("full_name");
       if (f.passing_year) q = q.eq("passing_year", f.passing_year);
       if (f.q) q = q.ilike("full_name", `%${f.q.replace(/[%_,()]/g, " ").slice(0, 60)}%`);
       const { data, error } = await q.limit(Math.min(Math.max(f.limit ?? 100, 1), 300));

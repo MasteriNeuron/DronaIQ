@@ -1,0 +1,5 @@
+import { tenantRoute } from "@/lib/api/v1";
+import { json } from "@/lib/api/errors";
+import { ALUMNI_PERM, PLUGIN, actorOf, alumniFor, queryOf } from "@/lib/modules/alumni/advancement/http";
+
+export const GET = tenantRoute(ALUMNI_PERM, PLUGIN, async ({ req, ctx }) => json(await alumniFor().directory(actorOf(ctx), queryOf(req))));
