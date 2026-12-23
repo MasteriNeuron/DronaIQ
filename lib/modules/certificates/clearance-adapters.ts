@@ -230,9 +230,8 @@ export function createTransportClearanceAdapter(db: SupabaseClient): ClearanceAd
 }
 
 /**
- * Module 31 — Hostel clearance adapter contract.
- * Hostel Management is NOT implemented in this repository yet (roadmap only).
- * Never fabricates an approval: always returns `pending` with `externalStatus: "pending_integration"`.
+ * Fallback hostel adapter for a school or environment where Module 31 is not wired in.
+ * Never fabricates an approval: always returns `pending` with `externalStatus: "pending_integration"`. The default set uses `createHostelClearanceAdapter`.
  */
 export function createPendingHostelClearanceAdapter(): ClearanceAdapter {
   return {
@@ -253,12 +252,37 @@ export function createPendingHostelClearanceAdapter(): ClearanceAdapter {
   };
 }
 
+/**
+ * Module 31 — Hostel clearance adapter (reads the hostel's own records through its service-only function).
+ *  - Never boarded                      -> `not_applicable`.
+ *  - Boarded and nothing is outstanding -> `cleared`.
+ *  - A live place, an unreturned leave, a blocked charge or an unpaid hostel invoice -> `pending` with the counts, never the details.
+ *  - The hostel cannot be reached       -> `pending` (manual), never an invented approval.
+ */
+export function createHostelClearanceAdapter(db: SupabaseClient): ClearanceAdapter {
+  const base = { department: "hostel" as const, departmentLabel: "Hostel & Boarding", sourceModule: "module_31_hostel" };
+  return {
+    department: "hostel",
+    sourceModule: "module_31_hostel",
+    async check({ tenantId, studentId }) {
+      if (!studentId) return { ...base, status: "pending", externalStatus: "manual", reason: "No linked student record; manual hostel clearance required.", supportingReference: null, metadata: {} };
+      const { data, error } = await db.rpc("hst_clearance_v1", { p_tenant_id: tenantId, p_student_id: studentId });
+      if (error || !data || typeof data !== "object") return { ...base, status: "pending", externalStatus: "manual", reason: "Hostel check unavailable; retry or verify manually.", supportingReference: null, metadata: { error: "hostel_read_failed" } };
+      const d = data as { cleared?: boolean; ever_boarded?: boolean; live_places?: number; open_leaves?: number; billing_blocked?: number; unpaid_invoices?: number };
+      const counts = { live_places: Number(d.live_places ?? 0), open_leaves: Number(d.open_leaves ?? 0), billing_blocked: Number(d.billing_blocked ?? 0), unpaid_invoices: Number(d.unpaid_invoices ?? 0) };
+      if (d.cleared === true && d.ever_boarded !== true) return { ...base, status: "not_applicable", externalStatus: "verified", reason: "The student has no hostel record.", supportingReference: null, metadata: counts };
+      if (d.cleared === true) return { ...base, status: "cleared", externalStatus: "verified", reason: null, supportingReference: null, metadata: counts };
+      return { ...base, status: "pending", externalStatus: "verified", reason: "The student still has a hostel place, an open leave or an unpaid hostel charge.", supportingReference: null, metadata: counts };
+    },
+  };
+}
+
 export function createDefaultClearanceAdapters(db: SupabaseClient): Record<ClearanceDepartment, ClearanceAdapter> {
   return {
     fees: createFeesClearanceAdapter(db),
     library: createLibraryClearanceAdapter(db),
     transport: createTransportClearanceAdapter(db),
-    hostel: createPendingHostelClearanceAdapter(),
+    hostel: createHostelClearanceAdapter(db),
     other: {
       department: "other",
       sourceModule: "manual_department",

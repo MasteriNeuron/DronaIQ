@@ -4,7 +4,17 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 23 Dec 2026 (Module 30 Integrations and External Services completed)._
+_Last updated: 23 Dec 2026 (Module 31 Hostel & Boarding completed)._
+
+## Branch `feat/m31-hostel-boarding-claude`: Module 31 Hostel & Boarding (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
+- Built on the M30 branch (`884ce24c`, which carries M26 to M30). Backend only; Gemini Neon builds the screens. Full contract, roles, lifecycle rules and limits: `docs/MODULE_31_FINAL_REPORT.md`.
+- Migration `20261227000180_hostel_boarding_m31.sql`: 17 `hst_*` tables (RLS forced, service role only, audit log append-only), 63 public `hst_*_v1` functions. Hostel, building, room type, room, bed; applications, waitlist, offers, check-in, transfer (maker-checker), check-out, renewal; leave and pass with guardian consent and overdue/missing tracking; roll-call; restricted incidents; visitors; complaints; notices; dashboards and reports. No double-booked bed (partial unique indexes plus row locks).
+- Reuses, does not replace: M4 `family_ok` for every family check, M5 sessions, M11 `fee_issue_invoice` for the hostel charge (no ledger here), M18 notify and events, M22 (soft links only, no medical data), M23 and M21 links, M25 documents and No-Dues, M27 roles, M28 campus. M30 is not used (no external provider).
+- API `/api/v1/hostel/**` (50 route files, 61 handlers), all behind `["notifications:read","portal:read"]` as the door; the database decides by role, hostel duty, campus and family link. Cron `/api/cron/hostel` every 10 minutes (row added to `docs/DEPLOY_MILESWEB.md`).
+- Frontend contract: a `403` carrying `self_decision` means another person must decide; incident detail is audited as read; visitor phones are masked; family view is `GET /students/{id}/overview`; roster for M32 is `GET /hostels/{id}/mess-roster`. Capabilities per role are in section 4 of the report; `GET /hostels` returns `my_access` per hostel so the UI can show only what the person may do.
+- M25 hostel clearance is now real (`createHostelClearanceAdapter`); a student who never boarded is `not_applicable`.
+- Tests: PGlite 33, unit 10, real PG17 9 (three runs), guards at 374 tables (433 security tests), tsc, ESLint, 90 migration versions, `next build` PASS; full suite shows only the base's 5 known failures. The hosted database, browsers and real message delivery are EXTERNALLY UNVERIFIED.
+- Open: the hosted database needs the migration and the cron row; hostel has no plugin key of its own; waitlist promotion is manual; `desk_ticket_id` is an unchecked soft link. Next module: M32 Cafeteria / Mess & POS (not started).
 
 ## Branch `feat/m30-integrations-claude`: Module 30 Integrations and External Services (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
 - Built on the M29 branch (`1678ea70`, which carries M26 to M29). Backend only; Gemini Neon builds the screens. Full contract, rules, provider catalogue and limits: `docs/MODULE_30_FINAL_REPORT.md`.
