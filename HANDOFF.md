@@ -4,7 +4,16 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 23 Dec 2026 (Module 31 Hostel & Boarding completed)._
+_Last updated: 23 Dec 2026 (Module 32 Cafeteria / Mess & POS completed)._
+
+## Branch `feat/m32-cafeteria-mess-pos-claude`: Module 32 Cafeteria / Mess & POS (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
+- Built on the M31 branch (`639eb8ab`, which carries M26 to M31). Backend only; Gemini Neon builds the screens (not yet assigned). Full contract, roles, lifecycle rules, report list and limits: `docs/MODULE_32_FINAL_REPORT.md`.
+- Migration `20261227000190_cafeteria_mess_pos_m32.sql`: 24 `caf_*` tables (RLS forced, service role only, audit log and item price history append-only), 71 public `caf_*_v1` functions. Facilities, counters, windows, closures, staff; items, variants, price history, menus, recipes; production with M17 stock moves, waste; plans, enrolments, live meal eligibility with M31; POS shifts, orders, tax breakdown, discounts, void, refund request/approve/complete, reconciliation; reports, announcements, documents.
+- Reuses, does not replace: M4 `family_ok`, M11 `fee_issue_invoice`, M17 `inventory_record_movement_at` (the only stock writer), M18 notify and events, M25 documents, M27 roles, M28 campus scope, M31 boarders (read live, same conditions as `hst_mess_roster_v1`; `hostel_unavailable` if M31 fails).
+- **No payment is taken.** Methods are cash, a typed UPI reference (stored unverified) and a student charge (receivable, finance links an M11 invoice with `caf_charge_settle_v1`). M11 has no POS payment contract, M12 has no cafeteria source type (nothing posted), M17 has no food category, M22 has no safe dietary contract (nothing read). All documented as missing, not worked around.
+- API `/api/v1/cafeteria/**` (63 route files, 70 handlers), all behind `["notifications:read","portal:read"]` as the door; the database decides by role, facility assignment, campus and family link. Cron `/api/cron/cafeteria` daily (row added to `docs/DEPLOY_MILESWEB.md`). A `403` with `discount_over_limit`, `self_approval` or similar means an approver or another person must act; a `409` `not_eligible:<reason>` is a meal refusal.
+- Tests: PGlite 33, unit 10, real PG17 6, guards at 398 tables (457 security tests), tsc, ESLint, 91 migration versions, `next build` PASS; full suite shows only the base's 5 known failures. The hosted database, browsers, real payments and real message delivery are EXTERNALLY UNVERIFIED.
+- Open: the hosted database needs the migration and the cron row; cafeteria has no plugin key of its own (gated by `core.rbac` and the database, a product decision); no payment gateway; no ledger posting. Next module: to be assigned.
 
 ## Branch `feat/m31-hostel-boarding-claude`: Module 31 Hostel & Boarding (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
 - Built on the M30 branch (`884ce24c`, which carries M26 to M30). Backend only; Gemini Neon builds the screens. Full contract, roles, lifecycle rules and limits: `docs/MODULE_31_FINAL_REPORT.md`.
@@ -14,7 +23,7 @@ _Last updated: 23 Dec 2026 (Module 31 Hostel & Boarding completed)._
 - Frontend contract: a `403` carrying `self_decision` means another person must decide; incident detail is audited as read; visitor phones are masked; family view is `GET /students/{id}/overview`; roster for M32 is `GET /hostels/{id}/mess-roster`. Capabilities per role are in section 4 of the report; `GET /hostels` returns `my_access` per hostel so the UI can show only what the person may do.
 - M25 hostel clearance is now real (`createHostelClearanceAdapter`); a student who never boarded is `not_applicable`.
 - Tests: PGlite 33, unit 10, real PG17 9 (three runs), guards at 374 tables (433 security tests), tsc, ESLint, 90 migration versions, `next build` PASS; full suite shows only the base's 5 known failures. The hosted database, browsers and real message delivery are EXTERNALLY UNVERIFIED.
-- Open: the hosted database needs the migration and the cron row; hostel has no plugin key of its own; waitlist promotion is manual; `desk_ticket_id` is an unchecked soft link. Next module: M32 Cafeteria / Mess & POS (not started).
+- Open: the hosted database needs the migration and the cron row; hostel has no plugin key of its own; waitlist promotion is manual; `desk_ticket_id` is an unchecked soft link. Next module: M32 Cafeteria / Mess & POS (done, see below).
 
 ## Branch `feat/m30-integrations-claude`: Module 30 Integrations and External Services (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
 - Built on the M29 branch (`1678ea70`, which carries M26 to M29). Backend only; Gemini Neon builds the screens. Full contract, rules, provider catalogue and limits: `docs/MODULE_30_FINAL_REPORT.md`.
