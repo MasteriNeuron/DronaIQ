@@ -1,0 +1,644 @@
+/* ============================================================================
+   DronaIQ M22 — Medical & Student Welfare Scoped Design System
+   Calm, reassuring, private healthcare surfaces aligned with DronaIQ Navy/Gold
+   ============================================================================ */
+
+.med-shell {
+  --med-navy: #10243d;
+  --med-navy-deep: #0a2142;
+  --med-navy-soft: #1a3558;
+  --med-gold: #d2a64a;
+  --med-gold-soft: rgba(210, 166, 74, 0.14);
+  --med-canvas: #f2f5f9;
+  --med-surface: #ffffff;
+  --med-surface-warm: #fafbfd;
+  --med-glass: rgba(255, 255, 255, 0.78);
+  --med-glass-border: rgba(16, 36, 61, 0.08);
+  --med-border: rgba(16, 36, 61, 0.1);
+  --med-ink: #0f172a;
+  --med-muted: #64748b;
+  --med-teal: #0f766e;
+  --med-teal-bg: rgba(15, 118, 110, 0.09);
+  --med-amber: #b45309;
+  --med-amber-bg: rgba(180, 83, 9, 0.1);
+  --med-coral: #be123c;
+  --med-coral-bg: rgba(190, 18, 60, 0.09);
+  --med-blue: #1d4ed8;
+  --med-blue-bg: rgba(29, 78, 216, 0.09);
+
+  font-family: var(--font-inter, "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif);
+  color: var(--med-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+  position: relative;
+}
+
+.med-shell * {
+  box-sizing: border-box;
+}
+
+.med-display {
+  font-family: var(--font-manrope, "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif);
+  letter-spacing: -0.02em;
+}
+
+.med-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sub-navigation bar (Frosted Clinical Glass) */
+.med-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem;
+  border-radius: 1rem;
+  background: var(--med-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--med-glass-border);
+  box-shadow: 0 6px 24px -10px rgba(10, 33, 66, 0.12);
+}
+
+.med-subnav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 0.7rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--med-muted);
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+  white-space: nowrap;
+}
+
+.med-subnav-link:hover {
+  color: var(--med-navy);
+  background: rgba(16, 36, 61, 0.05);
+}
+
+.med-subnav-link[data-active="true"] {
+  background: linear-gradient(135deg, var(--med-navy) 0%, var(--med-navy-deep) 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -6px rgba(10, 33, 66, 0.42);
+}
+
+.med-subnav-link[data-active="true"] svg {
+  color: var(--med-gold);
+}
+
+/* Command Hero */
+.med-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  padding: 1.75rem 2rem;
+  background:
+    radial-gradient(110% 130% at 92% -10%, rgba(210, 166, 74, 0.24) 0%, rgba(210, 166, 74, 0) 56%),
+    radial-gradient(90% 110% at 8% 115%, rgba(15, 118, 110, 0.24) 0%, rgba(15, 118, 110, 0) 58%),
+    linear-gradient(135deg, var(--med-navy) 0%, var(--med-navy-deep) 100%);
+  color: #ffffff;
+  box-shadow: 0 18px 40px -18px rgba(10, 33, 66, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.med-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.med-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(210, 166, 74, 0.35);
+  color: #f6e4b8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.med-hero-title {
+  margin: 0.65rem 0 0;
+  font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.med-hero-subtitle {
+  margin: 0.45rem 0 0;
+  max-width: 46rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: rgba(241, 245, 249, 0.84);
+}
+
+.med-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* KPI Grid & Frosted Stat Cards */
+.med-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+}
+
+.med-kpi-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 1rem;
+  background: var(--med-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--med-glass-border);
+  box-shadow: 0 8px 24px -14px rgba(10, 33, 66, 0.16);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.med-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -14px rgba(10, 33, 66, 0.22);
+}
+
+.med-kpi-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--med-muted);
+}
+
+.med-kpi-value {
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--med-navy);
+}
+
+.med-kpi-hint {
+  font-size: 0.76rem;
+  color: var(--med-muted);
+}
+
+/* Clinical Surface Cards (Crisp Solid White for Forms/Tables) */
+.med-card {
+  background: var(--med-surface);
+  border: 1px solid var(--med-border);
+  border-radius: 1.1rem;
+  padding: 1.35rem 1.5rem;
+  box-shadow: 0 10px 30px -20px rgba(10, 33, 66, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.med-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(16, 36, 61, 0.07);
+}
+
+.med-card-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--med-navy);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.med-card-desc {
+  margin: 0.25rem 0 0;
+  font-size: 0.84rem;
+  color: var(--med-muted);
+  line-height: 1.45;
+}
+
+/* Layouts */
+.med-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.med-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 960px) {
+  .med-grid-2,
+  .med-grid-3 {
+    grid-template-columns: 1fr;
+  }
+  .med-hero {
+    padding: 1.35rem 1.25rem;
+  }
+  .med-card {
+    padding: 1.1rem 1.15rem;
+  }
+}
+
+/* Badges & Severity Indicators */
+.med-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.med-badge-neutral {
+  background: rgba(100, 116, 139, 0.12);
+  color: #334155;
+}
+
+.med-badge-navy {
+  background: rgba(16, 36, 61, 0.1);
+  color: var(--med-navy);
+}
+
+.med-badge-gold {
+  background: var(--med-gold-soft);
+  color: #8b6514;
+}
+
+.med-badge-teal {
+  background: var(--med-teal-bg);
+  color: var(--med-teal);
+}
+
+.med-badge-amber {
+  background: var(--med-amber-bg);
+  color: var(--med-amber);
+}
+
+.med-badge-coral {
+  background: var(--med-coral-bg);
+  color: var(--med-coral);
+}
+
+.med-badge-blue {
+  background: var(--med-blue-bg);
+  color: var(--med-blue);
+}
+
+/* Buttons */
+.med-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.56rem 1.05rem;
+  border-radius: 0.72rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+  text-decoration: none;
+}
+
+.med-btn:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.med-btn-primary {
+  background: linear-gradient(135deg, var(--med-navy) 0%, var(--med-navy-deep) 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -8px rgba(10, 33, 66, 0.5);
+}
+
+.med-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--med-navy-soft) 0%, var(--med-navy) 100%);
+}
+
+.med-btn-gold {
+  background: linear-gradient(135deg, #d7ae56 0%, #bf9034 100%);
+  color: #0a2142;
+}
+
+.med-btn-gold:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.med-btn-secondary {
+  background: #ffffff;
+  color: var(--med-navy);
+  border-color: rgba(16, 36, 61, 0.16);
+}
+
+.med-btn-secondary:hover:not(:disabled) {
+  background: var(--med-surface-warm);
+  border-color: rgba(16, 36, 61, 0.28);
+}
+
+.med-btn-ghost {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.med-btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.med-btn-danger {
+  background: var(--med-coral);
+  color: #ffffff;
+}
+
+.med-btn-danger:hover:not(:disabled) {
+  background: #9f1239;
+}
+
+.med-btn-sm {
+  padding: 0.38rem 0.72rem;
+  font-size: 0.78rem;
+  border-radius: 0.58rem;
+}
+
+/* Forms */
+.med-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+}
+
+.med-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.med-field-full {
+  grid-column: 1 / -1;
+}
+
+.med-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--med-navy);
+}
+
+.med-input,
+.med-select,
+.med-textarea {
+  width: 100%;
+  padding: 0.56rem 0.78rem;
+  border-radius: 0.68rem;
+  border: 1px solid rgba(16, 36, 61, 0.18);
+  background: #ffffff;
+  color: var(--med-ink);
+  font-size: 0.86rem;
+  line-height: 1.4;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.med-input:focus,
+.med-select:focus,
+.med-textarea:focus {
+  outline: none;
+  border-color: var(--med-navy);
+  box-shadow: 0 0 0 3px rgba(16, 36, 61, 0.1);
+}
+
+.med-textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+
+.med-checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  color: var(--med-ink);
+  cursor: pointer;
+}
+
+/* Tabs */
+.med-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border-bottom: 1px solid rgba(16, 36, 61, 0.09);
+  padding-bottom: 0.65rem;
+}
+
+.med-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.46rem 0.88rem;
+  border-radius: 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--med-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.med-tab:hover {
+  color: var(--med-navy);
+  background: rgba(16, 36, 61, 0.04);
+}
+
+.med-tab[data-active="true"] {
+  color: var(--med-navy);
+  background: var(--med-gold-soft);
+  border-color: rgba(210, 166, 74, 0.45);
+}
+
+/* Tables */
+.med-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(16, 36, 61, 0.08);
+}
+
+.med-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  text-align: left;
+}
+
+.med-table th {
+  padding: 0.72rem 0.9rem;
+  background: #f8fafc;
+  color: var(--med-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid rgba(16, 36, 61, 0.08);
+  white-space: nowrap;
+}
+
+.med-table td {
+  padding: 0.78rem 0.9rem;
+  border-bottom: 1px solid rgba(16, 36, 61, 0.06);
+  vertical-align: top;
+  color: var(--med-ink);
+}
+
+.med-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.med-table tbody tr:hover td {
+  background: rgba(242, 245, 249, 0.65);
+}
+
+/* Notices & Banners */
+.med-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.9rem 1.05rem;
+  border-radius: 0.88rem;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  border: 1px solid transparent;
+}
+
+.med-banner-info {
+  background: var(--med-blue-bg);
+  border-color: rgba(29, 78, 216, 0.2);
+  color: #1e3a8a;
+}
+
+.med-banner-success {
+  background: var(--med-teal-bg);
+  border-color: rgba(15, 118, 110, 0.22);
+  color: #115e59;
+}
+
+.med-banner-warn {
+  background: var(--med-amber-bg);
+  border-color: rgba(180, 83, 9, 0.24);
+  color: #92400e;
+}
+
+.med-banner-danger {
+  background: var(--med-coral-bg);
+  border-color: rgba(190, 18, 60, 0.25);
+  color: #881337;
+}
+
+/* Emergency Alert Card Highlight */
+.med-alert-card {
+  border-radius: 1rem;
+  padding: 1.25rem 1.4rem;
+  background: linear-gradient(180deg, #fff8f8 0%, #ffffff 100%);
+  border: 1.5px solid rgba(190, 18, 60, 0.28);
+  box-shadow: 0 12px 28px -18px rgba(190, 18, 60, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+/* Privacy / Confidential Shield */
+.med-privacy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(15, 118, 110, 0.1);
+  color: var(--med-teal);
+  border: 1px solid rgba(15, 118, 110, 0.22);
+}
+
+/* Empty & Skeleton States */
+.med-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.5rem;
+  padding: 2.25rem 1.5rem;
+  border-radius: 0.95rem;
+  background: var(--med-surface-warm);
+  border: 1px dashed rgba(16, 36, 61, 0.18);
+  color: var(--med-muted);
+}
+
+.med-skeleton {
+  border-radius: 0.75rem;
+  background: linear-gradient(90deg, #e9eef5 25%, #f4f7fb 50%, #e9eef5 75%);
+  background-size: 200% 100%;
+  animation: medShimmer 1.4s infinite linear;
+}
+
+@keyframes medShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .med-kpi-card,
+  .med-btn,
+  .med-subnav-link,
+  .med-skeleton {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media print {
+  .med-subnav,
+  .med-hero-actions,
+  .med-no-print {
+    display: none !important;
+  }
+  .med-shell {
+    gap: 0.85rem;
+  }
+  .med-card,
+  .med-alert-card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
