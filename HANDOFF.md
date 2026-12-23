@@ -4,7 +4,17 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 23 Dec 2026 (Module 36 IT Assets & Classroom Devices completed)._
+_Last updated: 23 Dec 2026 (Module 37 Accreditation & Compliance completed)._
+
+## Branch `feat/m37-accreditation-compliance-claude`: Module 37 Accreditation & Compliance (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
+- Built on the M36 branch (`5eed2b2b`). Backend only; Gemini Neon builds the screens (handover in section 12 of `docs/MODULE_37_FINAL_REPORT.md`, with every route, who gets through, schemas and states).
+- Migration `20261230000230_accreditation_compliance_m37.sql` (sorts after M36 and Neon's M35 file): 31 `cmp_*` tables (RLS forced, service role only; audit, reviews and histories append-only; published framework versions frozen), 152 functions, 80 route files with 95 handlers under `/api/v1/compliance/**`, cron `/api/cron/compliance` (`30 1 * * *`, row added to `docs/DEPLOY_MILESWEB.md`).
+- **An internal self-assessment system only.** Every output says `internal_self_assessed`, `regulator_certified: false`. There is no regulator integration: submissions and external outcomes are recorded by a person and never verified by the system. An uploaded document is never auto-verified; a reviewer who is not the submitter decides each evidence version.
+- **Roles are M37 duties** (compliance admin, accreditation coordinator, campus coordinator, evidence owner, reviewer, internal auditor, signatory, external assessor with expiry, trust admin), given only by a principal or super admin; no principal, admin or teacher access by default; no self-grant of powerful duties. Maker-checker throughout (publisher is not author or submitter; approver is not creator or completer; verifier is not owner; risk decider is not owner).
+- Reuses M25 documents (student, staff and sensitive categories refused), M13, M28, M18 (in-app, queued is not delivered). M29 event-based only (no contract for approvals); M26 not integrated; M17, M23, M36 are reference and aggregate only; M34 excluded.
+- Shared test edit: `tests/db/rpcAdapter.ts` `JSON_ARGS` gained `p_levels` and `p_scopes`; guard count 463 to 494.
+- Tests: PGlite 42, unit 10, real PG17 concurrency 7, guard, versions (95), tsc, ESLint, `next build` PASS; full suite 6 failures, all the known baseline (identical on M36); no M37 test fails.
+- Needs the owner: apply the migration to staging, add the cron line, give the first two compliance admin duties to people other than the principal (publication needs a different admin from the author), decide the school's evidence policy.
 
 ## Branch `feat/m36-it-assets-classroom-devices-claude`: Module 36 IT Assets & Classroom Devices (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
 - Built on the M34 branch (`bd80a4c9`). Neon's M35 branch was not used. Backend only; Gemini Neon builds the screens (handover in section 12 of `docs/MODULE_36_FINAL_REPORT.md`, which lists every route, who gets through, and the screens and states to cover).
