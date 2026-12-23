@@ -1,0 +1,5 @@
+import { tenantRoute } from "@/lib/api/v1";
+import { json } from "@/lib/api/errors";
+import { PLUGIN, SUPPORT_PERM, actorOf, queryOf, supportFor } from "@/lib/modules/student-support/http";
+
+export const GET = tenantRoute(SUPPORT_PERM, PLUGIN, async ({ req, ctx }) => json(await supportFor().cases(actorOf(ctx), queryOf(req))));

@@ -4,7 +4,18 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 23 Dec 2026 (Module 33 Alumni & Advancement completed)._
+_Last updated: 23 Dec 2026 (Module 34 Special Education & Safeguarding completed)._
+
+## Branch `feat/m34-special-education-safeguarding-claude`: Module 34 Special Education & Safeguarding (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
+- Built on the M33 branch (`607ed8b9`, which carries M32 `57b7f5b8` and M26 to M33). Backend only; Gemini Neon builds the screens (handover in section 12 of `docs/MODULE_34_FINAL_REPORT.md`, which also holds the role matrix, lifecycles and limits).
+- Migration `20261229000210_special_education_safeguarding_m34.sql`: 23 tables (`sp_*` shared, `sup_*` support, `sg_*` safeguarding; RLS forced, service role only; audit, progress, consent, case entries, decisions and acknowledgements append-only), 64 public functions. Support profiles, versioned plans, accommodations, referrals, consent, consented guardian view, documents; confidential concern intake and case management, break-glass, aggregates, audit, daily sweep.
+- **No diagnosis exists anywhere** (no column, no field; needs are school-configured categories). **No access comes from a school role:** principals, admins and teachers see nothing by role. Access comes from a duty the school gives (`/student-support/duties`, principal only, never to oneself for safeguarding) plus being on a student's team or holding the case. The person a concern is about is excluded everywhere; the reporter gets only a receipt.
+- Separation of duties in the database: plan and accommodation approvers are not their authors; referral deciders are not their referrers; break-glass reviewers are not requesters. Urgent or high-risk cases close only by a lead with a reason code and note. Break-glass is one case, read-only, at most 4 hours, justified and reviewed.
+- Guardian consent is purpose-specific, attributable, revocable and append-only; a guardian relationship is never treated as consent. Notices and events carry no content (generic text; event payload is `{case_id}`).
+- API `/api/v1/student-support/**` and `/api/v1/safeguarding/**` (52 route files, 64 handlers) behind `["notifications:read","portal:read"]` as the door; the database decides. Cron `/api/cron/student-support` daily (row added to `docs/DEPLOY_MILESWEB.md`).
+- Tests: PGlite 55, unit 10, real PG17 10 (found and fixed a concurrent idempotency race), guards at 440 tables (468 tests), tsc, ESLint, 93 migration versions, `next build` PASS; full suite shows only the base's 5 known failures. The hosted database, browsers, real email/SMS, the M27 role assignment and the M25 file download path are EXTERNALLY UNVERIFIED.
+- Gaps (documented, not worked around): no M29 safeguarding adapter, no safe M22 interface (one opaque pointer only), no M5/M9/M10 accommodation contract, no teacher-of-student contract (explicit team rows instead), no M37 retention contract, no student-participation write path.
+- Open: add the cron row on the host; give duties and create categories and risk levels (rank 70+ means high priority); **M25's download must honour M34 links**; stop using M22's `wel_cases` safeguarding route; a policy-driven emergency access model is an M27 enhancement. Next module: to be assigned.
 
 ## Branch `feat/m33-alumni-advancement-claude`: Module 33 Alumni & Advancement (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
 - Built on the M32 branch (`57b7f5b8`, which carries M31 `639eb8ab` and M26 to M31). Backend only; Gemini Neon builds the screens (handover in section 11 of `docs/MODULE_33_FINAL_REPORT.md`, which also holds the full contract, roles, lifecycles and limits).
