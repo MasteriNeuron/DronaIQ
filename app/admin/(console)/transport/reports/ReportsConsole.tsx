@@ -11,7 +11,15 @@ import {
   type TransportZoneRow,
 } from "../_lib/api";
 import { summarizeRoutes } from "../_lib/directory";
-import { TrnBadge, TrnBanner, TrnCard, TrnEmpty, TrnKpi } from "../_components/TransportUI";
+import {
+  TrnBadge,
+  TrnBanner,
+  TrnCard,
+  TrnComplianceMeter,
+  TrnEmpty,
+  TrnKpi,
+  TrnUtilizationMeter,
+} from "../_components/TransportUI";
 
 export function ReportsConsole() {
   const [snapshot, setSnapshot] = useState<TransportOperationsSnapshot | null>(null);
@@ -123,12 +131,12 @@ export function ReportsConsole() {
         <div>
           <h1 className="trn-title">Fleet Analytics, Conflicts &amp; Registers</h1>
           <p className="trn-subtitle">
-            Utilization metrics, compliance expiry overview, route schedule conflicts, and printable / CSV-exportable transport registers.
+            Utilization metrics, statutory compliance health, route schedule conflicts, and printable / CSV-exportable registers.
           </p>
         </div>
         <div className="trn-actions">
-          <button type="button" className="trn-btn trn-btn-secondary" onClick={() => window.print()}>
-            Print Report
+          <button type="button" className="trn-btn trn-btn-primary" onClick={() => window.print()}>
+            Print Executive Report
           </button>
         </div>
       </div>
@@ -180,6 +188,28 @@ export function ReportsConsole() {
         />
       </div>
 
+      {analytics ? (
+        <div style={{ marginBottom: "1.25rem" }}>
+          <TrnCard
+            title="Capacity & Compliance Visual Breakdown"
+            subtitle="Computed live from active assignments, configured bus seating, and statutory documents"
+          >
+            <div className="trn-grid-2">
+              <TrnUtilizationMeter
+                assigned={analytics.active_assigned_students}
+                capacity={analytics.total_capacity_seats}
+                utilizationPct={analytics.utilization_pct}
+              />
+              <TrnComplianceMeter
+                compliant={analytics.compliance.compliant}
+                expiringSoon={analytics.compliance.expiring_soon}
+                expired={analytics.compliance.expired}
+              />
+            </div>
+          </TrnCard>
+        </div>
+      ) : null}
+
       <div className="trn-grid-2">
         <TrnCard
           title="Route Schedule Conflicts"
@@ -219,10 +249,10 @@ export function ReportsConsole() {
           title="Exportable Registers (CSV)"
           subtitle="Formula-safe CSV exports for school administration, compliance audits, and transport offices"
         >
-          <div style={{ display: "grid", gap: "0.75rem" }}>
+          <div style={{ display: "grid", gap: "0.85rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <div style={{ fontWeight: 600 }}>Route Roster &amp; Capacity</div>
+                <div style={{ fontWeight: 650 }}>Route Roster &amp; Capacity</div>
                 <div className="trn-help">{snapshot?.routes.length ?? 0} routes with crew and stop counts</div>
               </div>
               <button
@@ -236,7 +266,7 @@ export function ReportsConsole() {
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <div style={{ fontWeight: 600 }}>Student Transport Allocations</div>
+                <div style={{ fontWeight: 650 }}>Student Transport Allocations</div>
                 <div className="trn-help">{snapshot?.assignments.length ?? 0} pickup/drop assignments</div>
               </div>
               <button
@@ -250,7 +280,7 @@ export function ReportsConsole() {
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <div style={{ fontWeight: 600 }}>Trip Execution Register</div>
+                <div style={{ fontWeight: 650 }}>Trip Execution Register</div>
                 <div className="trn-help">{snapshot?.trips.length ?? 0} logged pickup/drop trips</div>
               </div>
               <button
@@ -264,7 +294,7 @@ export function ReportsConsole() {
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <div style={{ fontWeight: 600 }}>Distance &amp; Fee Zones</div>
+                <div style={{ fontWeight: 650 }}>Distance &amp; Fee Zones</div>
                 <div className="trn-help">{zones.length} configured distance slabs</div>
               </div>
               <button

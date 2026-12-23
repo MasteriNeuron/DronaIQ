@@ -14,9 +14,11 @@ import {
   TrnBadge,
   TrnBanner,
   TrnCard,
+  TrnComplianceMeter,
   TrnEmpty,
   TrnGpsStatusBadge,
   TrnKpi,
+  TrnUtilizationMeter,
 } from "./_components/TransportUI";
 
 export function TransportOverviewConsole() {
@@ -59,31 +61,34 @@ export function TransportOverviewConsole() {
 
   return (
     <div>
-      <div className="trn-header">
-        <div>
-          <h1 className="trn-title">Transport &amp; Fleet Operations</h1>
-          <p className="trn-subtitle">
-            Live fleet overview, route capacity, compliance alerts, active trips, and fail-safe GPS status.
-          </p>
+      <section className="trn-hero">
+        <div className="trn-hero-row">
+          <div>
+            <div className="trn-hero-eyebrow">DronaIQ Fleet Command · Safety &amp; Operations</div>
+            <h1 className="trn-hero-title">Transport &amp; Fleet Operations</h1>
+            <p className="trn-hero-subtitle">
+              Real-time trip supervision, route capacity utilization, statutory compliance health, and fail-safe GPS status.
+            </p>
+          </div>
+          <div className="trn-actions">
+            <TrnGpsStatusBadge status={gpsStatus} />
+            <button
+              type="button"
+              className="trn-btn trn-btn-ghost-dark"
+              onClick={() => {
+                setLoading(true);
+                setRefreshTick((n) => n + 1);
+              }}
+              disabled={loading}
+            >
+              {loading ? "Refreshing…" : "Refresh"}
+            </button>
+            <Link href="/admin/transport/operations" className="trn-btn trn-btn-gold">
+              Live Dispatch →
+            </Link>
+          </div>
         </div>
-        <div className="trn-actions">
-          <TrnGpsStatusBadge status={gpsStatus} />
-          <button
-            type="button"
-            className="trn-btn trn-btn-secondary"
-            onClick={() => {
-              setLoading(true);
-              setRefreshTick((n) => n + 1);
-            }}
-            disabled={loading}
-          >
-            {loading ? "Refreshing…" : "Refresh"}
-          </button>
-          <Link href="/admin/transport/operations" className="trn-btn trn-btn-primary">
-            Live Operations
-          </Link>
-        </div>
-      </div>
+      </section>
 
       {error ? (
         <TrnBanner tone="danger" onDismiss={() => setError(null)}>
@@ -115,8 +120,8 @@ export function TransportOverviewConsole() {
           <span>
             <strong>Route Conflict Detected:</strong> {analytics.route_conflicts_count} active vehicle or driver
             schedule overlap(s) need attention.{" "}
-            <Link href="/admin/transport/reports" style={{ textDecoration: "underline", fontWeight: 600 }}>
-              View conflict report
+            <Link href="/admin/transport/reports" style={{ textDecoration: "underline", fontWeight: 650 }}>
+              Inspect conflict report
             </Link>
           </span>
         </TrnBanner>
@@ -152,17 +157,13 @@ export function TransportOverviewConsole() {
           tone={analytics && analytics.open_incidents_count > 0 ? "danger" : "success"}
         />
         <TrnKpi
-          label="Fleet Spend (Maint + Fuel)"
+          label="Fleet Spend"
           value={
             analytics
               ? formatInrFromPaise(analytics.total_maintenance_cost_paise + analytics.total_fuel_cost_paise)
               : "—"
           }
-          note={
-            analytics
-              ? `Fuel ${formatInrFromPaise(analytics.total_fuel_cost_paise)}`
-              : "Loading…"
-          }
+          note={analytics ? `Fuel ${formatInrFromPaise(analytics.total_fuel_cost_paise)}` : "Loading…"}
         />
       </div>
 
@@ -194,7 +195,7 @@ export function TransportOverviewConsole() {
                   {snapshot.trips.slice(0, 8).map((trip) => (
                     <tr key={trip.id}>
                       <td>
-                        <div style={{ fontWeight: 600 }}>{trip.route_code}</div>
+                        <div style={{ fontWeight: 650 }}>{trip.route_code}</div>
                         <div className="trn-help">{trip.trip_date}</div>
                       </td>
                       <td style={{ textTransform: "capitalize" }}>{trip.direction}</td>
@@ -220,6 +221,44 @@ export function TransportOverviewConsole() {
                 </tbody>
               </table>
             </div>
+          )}
+        </TrnCard>
+
+        <TrnCard
+          title="Fleet Capacity & Statutory Compliance"
+          subtitle="Live seat allocation ratio and vehicle/crew document health"
+          action={
+            <Link href="/admin/transport/reports" className="trn-btn trn-btn-secondary trn-btn-sm">
+              Full Analytics
+            </Link>
+          }
+        >
+          {analytics ? (
+            <div style={{ display: "grid", gap: "1.25rem" }}>
+              <TrnUtilizationMeter
+                assigned={analytics.active_assigned_students}
+                capacity={analytics.total_capacity_seats}
+                utilizationPct={analytics.utilization_pct}
+              />
+              <div>
+                <div style={{ fontSize: "0.82rem", fontWeight: 650, color: "var(--trn-deep-navy)", marginBottom: "0.45rem" }}>
+                  Document Compliance Health
+                </div>
+                <TrnComplianceMeter
+                  compliant={analytics.compliance.compliant}
+                  expiringSoon={analytics.compliance.expiring_soon}
+                  expired={analytics.compliance.expired}
+                />
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "0.4rem", borderTop: "1px solid var(--trn-border)" }}>
+                <span style={{ fontSize: "0.84rem", color: "var(--trn-ink-muted)" }}>Active route schedule conflicts</span>
+                <TrnBadge tone={analytics.route_conflicts_count > 0 ? "warning" : "success"}>
+                  {analytics.route_conflicts_count}
+                </TrnBadge>
+              </div>
+            </div>
+          ) : (
+            <TrnEmpty title="Loading fleet analytics…" />
           )}
         </TrnCard>
 
@@ -250,7 +289,7 @@ export function TransportOverviewConsole() {
                   {routeSummaries.slice(0, 8).map((item) => (
                     <tr key={item.route.id}>
                       <td>
-                        <div style={{ fontWeight: 600 }}>
+                        <div style={{ fontWeight: 650 }}>
                           {item.route.route_code} — {item.route.name}
                         </div>
                         <TrnBadge tone={item.route.status === "active" ? "success" : "neutral"}>
@@ -276,45 +315,6 @@ export function TransportOverviewConsole() {
         </TrnCard>
 
         <TrnCard
-          title="Compliance & Safety Summary"
-          subtitle="Document validity across vehicles and crew"
-          action={
-            <Link href="/admin/transport/fleet" className="trn-btn trn-btn-secondary trn-btn-sm">
-              Fleet Directory
-            </Link>
-          }
-        >
-          {analytics ? (
-            <div style={{ display: "grid", gap: "0.75rem" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span>Compliant documents</span>
-                <TrnBadge tone="success">{analytics.compliance.compliant}</TrnBadge>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span>Expiring within 30 days</span>
-                <TrnBadge tone={analytics.compliance.expiring_soon > 0 ? "warning" : "neutral"}>
-                  {analytics.compliance.expiring_soon}
-                </TrnBadge>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span>Expired documents (blocks allocation)</span>
-                <TrnBadge tone={analytics.compliance.expired > 0 ? "danger" : "success"}>
-                  {analytics.compliance.expired}
-                </TrnBadge>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span>Route schedule conflicts</span>
-                <TrnBadge tone={analytics.route_conflicts_count > 0 ? "warning" : "success"}>
-                  {analytics.route_conflicts_count}
-                </TrnBadge>
-              </div>
-            </div>
-          ) : (
-            <TrnEmpty title="Loading compliance summary…" />
-          )}
-        </TrnCard>
-
-        <TrnCard
           title="Active Transport Notices"
           subtitle="Delay alerts and announcements visible to authorized guardians"
           action={
@@ -332,12 +332,13 @@ export function TransportOverviewConsole() {
                   key={notice.id}
                   style={{
                     border: "1px solid var(--trn-border)",
-                    borderRadius: "0.6rem",
-                    padding: "0.75rem",
+                    borderRadius: "0.75rem",
+                    padding: "0.85rem",
+                    background: "var(--trn-warm-white)",
                   }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
-                    <strong style={{ fontSize: "0.875rem" }}>{notice.title}</strong>
+                    <strong style={{ fontSize: "0.875rem", color: "var(--trn-deep-navy)" }}>{notice.title}</strong>
                     <TrnBadge
                       tone={
                         notice.severity === "urgent"

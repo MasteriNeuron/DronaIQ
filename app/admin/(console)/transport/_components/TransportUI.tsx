@@ -89,8 +89,8 @@ export function TrnBanner({
 export function TrnEmpty({ title, detail }: { title: string; detail?: string }) {
   return (
     <div className="trn-empty">
-      <div style={{ fontWeight: 600, color: "var(--trn-ink)" }}>{title}</div>
-      {detail ? <div style={{ marginTop: "0.25rem" }}>{detail}</div> : null}
+      <div style={{ fontWeight: 650, color: "var(--trn-deep-navy)" }}>{title}</div>
+      {detail ? <div style={{ marginTop: "0.3rem" }}>{detail}</div> : null}
     </div>
   );
 }
@@ -133,4 +133,73 @@ export function TrnGpsStatusBadge({ status }: { status: GpsProviderStatus | null
     return <TrnBadge tone="success">GPS Live ({status.provider})</TrnBadge>;
   }
   return <TrnBadge tone="warning">GPS Unconfigured (Fail-Safe)</TrnBadge>;
+}
+
+/** Data-driven segmented compliance bar — renders real API counts only. */
+export function TrnComplianceMeter({
+  compliant,
+  expiringSoon,
+  expired,
+}: {
+  compliant: number;
+  expiringSoon: number;
+  expired: number;
+}) {
+  const total = compliant + expiringSoon + expired;
+  if (total === 0) {
+    return <TrnEmpty title="No compliance documents logged" detail="Add vehicle or crew compliance documents to monitor expiry." />;
+  }
+  const okPct = (compliant / total) * 100;
+  const warnPct = (expiringSoon / total) * 100;
+  const expPct = (expired / total) * 100;
+  return (
+    <div>
+      <div className="trn-meter-track" role="img" aria-label={`${compliant} compliant, ${expiringSoon} expiring soon, ${expired} expired`}>
+        <div className="trn-meter-fill" style={{ width: `${okPct}%`, background: "#0f766e" }} />
+        <div className="trn-meter-fill" style={{ width: `${warnPct}%`, background: "#d2a64a" }} />
+        <div className="trn-meter-fill" style={{ width: `${expPct}%`, background: "#be123c" }} />
+      </div>
+      <div className="trn-meter-legend">
+        <span>
+          <span className="trn-meter-dot" style={{ background: "#0f766e" }} />
+          Compliant ({compliant})
+        </span>
+        <span>
+          <span className="trn-meter-dot" style={{ background: "#d2a64a" }} />
+          Expiring Soon ({expiringSoon})
+        </span>
+        <span>
+          <span className="trn-meter-dot" style={{ background: "#be123c" }} />
+          Expired ({expired})
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Data-driven fleet utilization progress bar. */
+export function TrnUtilizationMeter({
+  assigned,
+  capacity,
+  utilizationPct,
+}: {
+  assigned: number;
+  capacity: number;
+  utilizationPct: number;
+}) {
+  const clamped = Math.max(0, Math.min(100, utilizationPct));
+  const fillColor = clamped >= 95 ? "#be123c" : clamped >= 80 ? "#d2a64a" : "#10243d";
+  return (
+    <div>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem", marginBottom: "0.4rem" }}>
+        <span style={{ fontWeight: 650, color: "var(--trn-deep-navy)" }}>Seat Utilization</span>
+        <span className="trn-mono" style={{ fontWeight: 700 }}>
+          {assigned} / {capacity} seats ({utilizationPct}%)
+        </span>
+      </div>
+      <div className="trn-meter-track" role="progressbar" aria-valuenow={clamped} aria-valuemin={0} aria-valuemax={100}>
+        <div className="trn-meter-fill" style={{ width: `${clamped}%`, background: fillColor }} />
+      </div>
+    </div>
+  );
 }
