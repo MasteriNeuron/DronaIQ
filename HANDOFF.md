@@ -4,7 +4,16 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 23 Dec 2026 (Module 27 Identity and Access Management completed)._
+_Last updated: 23 Dec 2026 (Module 29 Workflow Automation and Governance completed)._
+
+## Branch `feat/m29-workflow-governance-claude`: Module 29 Workflow Automation and Governance (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
+- Built on the M27 branch (`eb5e72c8`, which carries M26, M27, M28, M23). Backend only; Gemini Neon builds the screens. Full contract, rules, action catalogue and limits: `docs/MODULE_29_FINAL_REPORT.md`.
+- Migration `20261225000160_workflow_governance_m29.sql`: 14 `wf_*` tables (RLS forced, service role only, event log append-only, published versions and decisions immutable), 80 functions (39 public `wf_*_v1`, engine entry points `wf_ingest_v1`, `wf_work_v1`, `wf_tick_v1`).
+- A definition is data run by one fixed SQL interpreter (events, record status, schedules, manual; conditions, sequential and parallel steps, approvals with chains, tasks, waits, reusable components). Actions are an allowlist; M18 notify and outbox, M23 facility decisions (proven end to end), and M4, M17, M21 decision adapters (built, not exercised against seeded records).
+- Reuses `domain_events` (read only with its own cursor), M18, M27 roles and M28 campus scope. No second engine, queue or permission system. `/api/v1/workflow/**` (29 route files), `/api/cron/workflow` (every minute, row added to `docs/DEPLOY_MILESWEB.md`).
+- Maker-checker and change approval are in the database; a refused decision comes back as `{denied}` and the service turns it into HTTP 403.
+- Tests: PGlite 34, real PG17 8 (three runs), unit 7, guards at 344 tables, tsc, ESLint, 88 migration versions, `next build` PASS; full suite shows only the base's known failures. Hosted database and real providers: not touched.
+- Open: the hosted database needs the migration and the cron row; domain-record adapters for the other modules are added module by module. Next module: M30 Integrations and External Services.
 
 ## Branch `feat/m27-identity-access-claude`: Module 27 Identity and Access Management (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
 - Built on the M26 branch (`b8b72062`). Backend only; Gemini Neon builds the screens. Full contract, rules and limits: `docs/MODULE_27_FINAL_REPORT.md`.
