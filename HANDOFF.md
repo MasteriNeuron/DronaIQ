@@ -4,7 +4,14 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 23 Dec 2026 (Module 26 Analytics and Reporting completed)._
+_Last updated: 23 Dec 2026 (Module 27 Identity and Access Management completed)._
+
+## Branch `feat/m27-identity-access-claude`: Module 27 Identity and Access Management (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
+- Built on the M26 branch (`b8b72062`). Backend only; Gemini Neon builds the screens. Full contract, rules and limits: `docs/MODULE_27_FINAL_REPORT.md`.
+- Migration `20261224000150_identity_access_m27.sql`: 9 `iam_*` tables (RLS forced, service role only, event log append-only), 31 `iam_*_v1` functions, replaced `accept_tenant_invitation` and the RLS helpers `is_tenant_member` / `member_role_in` (they now honour active extra roles). API `/api/v1/iam/*`, cron `/api/cron/iam`, `requireTenantPermission` now also honours extra roles and live grants (only when the base role denies) and enforces the school's MFA policy.
+- Reuses Supabase Auth, `tenant_memberships`, the RBAC catalogue and M28 campus scope; no new permission was added, no auth system replaced. `origin/feat/authz-v2` (PR #47) is unmerged and overlaps M28; M27 uses the `iam_` prefix so a later reconciliation is possible. Owner decision.
+- Limits: sessions cannot be listed or ended (only refused per request); extra roles are not honoured by older definer functions that check the base role inline; notifications are in-app only.
+- Tests: PGlite 35, real PG17 7 (three runs), unit 9, guards (330 scoped tables), tsc, ESLint, migration check, `next build` PASS. Full suite: 5 failures, all on the untouched base too. Hosted database and real MFA enrolment are EXTERNALLY UNVERIFIED.
 
 ## Branch `feat/m26-analytics-reporting-claude`: Module 26 Analytics and Reporting (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
 - Built on the M23 branch (`ffff4db6`), so it has M21, M22, M23 and M28 but not M24. Backend only; the screens are built separately. Migration `20261223000140_analytics_reporting_m26.sql` adds 5 `rpt_*` tables (RLS forced, service role only), 17 `report_*_v1` functions and 34 `private.rpt_*` helpers. API `/api/v1/reports/*` (catalog, dashboard, run, export, saved, schedules, subscriptions, runs, audit; permission `mis:read`, plugin `core.mis_reports`) and `GET /api/cron/reports` (hourly; cron line added to `docs/DEPLOY_MILESWEB.md`).

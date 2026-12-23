@@ -19,7 +19,7 @@ describe("migration source guard", () => {
       "student_guardians", "subjects", "teacher_assignments", "tenant_invitations",
       "school_calendar_policies", "school_calendar_events", "school_announcements", "announcement_receipts", "certificate_sequences", "certificate_templates",
       "issued_certificates", "certificate_verification_logs", "bell_schedules", "timetable_slots", "teacher_substitutions", "homework_assignments",
-      "homework_submissions", "grading_scales", "exam_terms", "exam_schedules", "exam_marks", "report_cards", "rpt_saved", "rpt_schedules", "rpt_subscriptions", "rpt_runs", "rpt_cache", "promotion_batches",
+      "homework_submissions", "grading_scales", "exam_terms", "exam_schedules", "exam_marks", "report_cards", "rpt_saved", "rpt_schedules", "rpt_subscriptions", "rpt_runs", "rpt_cache", "iam_events", "iam_member_state", "iam_extra_roles", "iam_access_grants", "iam_access_requests", "iam_policy", "iam_reviews", "iam_review_items", "iam_invite_campuses", "promotion_batches",
       "payment_gateway_orders", "payment_refunds", "pt_conversations", "pt_messages", "in_app_notifications",
       "curriculum_frameworks", "curriculum_chapters", "curriculum_topics", "competencies", "assessment_competency_mappings", "student_competency_evidence",
       "competency_progress_snapshots", "holistic_observations", "learning_gap_detections", "academic_interventions", "ai_grading_jobs", "ai_grading_suggestions", "teacher_approval_records",
@@ -64,7 +64,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "trusts", "trust_memberships", "trust_change_requests", "multicampus_audit_events", "comms_system_templates", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(321);
+    expect(scoped.length).toBe(330);
     for (const t of scoped) {
       // the tenant reference is in the table, or added by a later migration (school_support_messages, migration 060)
       const laterFk = new RegExp(`alter\\s+table\\s+public\\.${t.name}\\s+add\\s+constraint\\s+\\w+\\s+foreign\\s+key\\s*\\(\\s*tenant_id\\s*\\)\\s+references\\s+public\\.tenants\\s*\\(\\s*id\\s*\\)`, "i");
