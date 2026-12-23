@@ -4,7 +4,15 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 23 Dec 2026 (Module 29 Workflow Automation and Governance completed)._
+_Last updated: 23 Dec 2026 (Module 30 Integrations and External Services completed)._
+
+## Branch `feat/m30-integrations-claude`: Module 30 Integrations and External Services (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
+- Built on the M29 branch (`1678ea70`, which carries M26 to M29). Backend only; Gemini Neon builds the screens. Full contract, rules, provider catalogue and limits: `docs/MODULE_30_FINAL_REPORT.md`.
+- Migration `20261226000170_integrations_m30.sql`: 13 `int_*` tables (RLS forced, service role only, audit log append-only), 44 public `int_*_v1` functions. Provider connections per school or campus, sandbox and production kept separate (production activation needs a second administrator), credentials encrypted on the server (`INTEGRATION_CREDENTIAL_KEY`, never returned), rotation and revocation, per-minute rate and daily quota, health and incidents, inbound webhooks (signature plus replay protection), outbound subscriptions with signed deliveries, retry, back-off and dead letters, versioned mappings, sync job scheduling, usage report, audit history.
+- Reuses, does not replace: M18 (owns delivery; its providers stay in `comms_channel_configs`), M29 (M30 only emits `integration.*` events), M11 (verifiers reused), M25 (implements its `SignatureProvider`), M27 roles, M28 campus scope. `/api/v1/integrations/**` (29 route files), public receiver `/api/integrations/hooks/[endpointId]`, `/api/cron/integrations` (every minute, row in `docs/DEPLOY_MILESWEB.md`).
+- M1 (malware, domain, TLS) and M14 (background verification) have **no real vendor**: documented contracts plus mocks only.
+- Tests: PGlite 23 + service 24, unit 17, real PG17 8 (three runs), guards at 357 tables, tsc, ESLint, 89 migration versions, `next build` PASS; full suite shows only the base's 5 known failures. All provider traffic was mocked: real providers and the hosted database are EXTERNALLY UNVERIFIED.
+- Open: the hosted database needs the migration, `INTEGRATION_CREDENTIAL_KEY` and the cron row; a vendor for M1 and M14; owner modules register sync handlers; accountant payment-connection view needs a finance-facing route. Next module: to be assigned.
 
 ## Branch `feat/m29-workflow-governance-claude`: Module 29 Workflow Automation and Governance (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
 - Built on the M27 branch (`eb5e72c8`, which carries M26, M27, M28, M23). Backend only; Gemini Neon builds the screens. Full contract, rules, action catalogue and limits: `docs/MODULE_29_FINAL_REPORT.md`.

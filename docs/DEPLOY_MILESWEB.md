@@ -19,6 +19,8 @@ Work top to bottom. Every step has a check; do not continue past a failed check.
 
 `AI_KEY_ENCRYPTION_KEY` (required only if a school adds its own AI provider key) is 32 random bytes, base64 encoded (generate with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`). It encrypts the schools' saved API keys, so keep a copy somewhere safe: if it is lost or changed, those keys must be entered again. Set it in the MilesWeb app environment, never in the repository.
 
+`INTEGRATION_CREDENTIAL_KEY` (required before any school stores a provider credential in Integrations) is 32 random bytes, base64 encoded, generated the same way, with `INTEGRATION_CREDENTIAL_KEY_ID` (default `k1`). It encrypts provider keys, tokens and webhook secrets; a copy kept offline is essential because credentials cannot be recovered without it. To change it, move the old one to `INTEGRATION_CREDENTIAL_KEY_PREV` / `INTEGRATION_CREDENTIAL_KEY_PREV_ID`, set the new one as current, re-enter each credential, then remove the previous key. Set it in the MilesWeb app environment, never in the repo. Also block outbound connections to private address ranges at the firewall (second layer behind the app's own address guard).
+
 `DEMO_SEED_PASSWORD` (optional, local only) sets one password for the four users the demo-school seeder creates (`npm run seed:demo:school -- --confirm-demo-seed`). Without it each new user gets a random password, printed once at the end of the run. Never put it in the MilesWeb app.
 
 ## 1. Pre-flight on your PC
@@ -178,6 +180,7 @@ date    # note the server time zone: cron times below are server time
 | Scheduled reports (runs every due schedule, expires old snapshots) | `5 * * * *` | `curl -fsS -m 120 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/reports >/dev/null` |
 | Identity: expire access requests, temporary grants and extra roles | `10 * * * *` | `curl -fsS -m 120 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/iam >/dev/null` |
 | Workflow automation (starts workflows from events, runs due steps, fires schedules, sends approval reminders, escalates and expires approvals, tracks task SLAs, purges old run history) | `* * * * *` | `curl -fsS -m 120 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/workflow >/dev/null` |
+| Integrations (reads new school events for outbound webhook subscriptions, delivers them signed with back-off, runs due sync jobs, expires old credentials, purges old counters) | `* * * * *` | `curl -fsS -m 120 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/integrations >/dev/null` |
 | Communication outbox (sends queued email, SMS, WhatsApp, push and in-app messages; raises alerts for undelivered critical messages) | `* * * * *` | `curl -fsS -m 120 -H "Authorization: Bearer $(cat $HOME/.dronaiq_cron)" https://dronaiq.in/api/cron/comms-outbox >/dev/null` |
 
 If the server time zone is IST, use `0 6 * * *` and `15 6 * * *` instead. `-f` makes `curl` fail on 4xx/5xx so cPanel can email you the error. All three jobs are idempotent; a missed run is caught up by the next one. **Check**: run each command once by hand and expect JSON, not `Unauthorized`.
