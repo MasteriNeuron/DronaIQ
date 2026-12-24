@@ -29,6 +29,7 @@ export const PERMISSIONS = [
   "exams:malpractice_manage", "exams:malpractice_decide", "exams:rubric_manage", "exams:rubric_evaluate", "exams:rubric_approve", "exams:reevaluation_manage", "exams:reevaluation_approve", "exams:reevaluation_request_self",
   "exams:supplementary_manage", "exams:supplementary_approve", "exams:omr_manage", "exams:omr_apply", "exams:board_export_manage", "exams:board_export_approve", "exams:adapter_manage", "exams:events_process",
   "report_cards:read",
+  "results:configure", "results:process", "results:submit", "results:moderate", "results:approve", "results:publish",
   "promotion:read", "promotion:execute",
   "payments:gateway_manage", "payments:pay_own_children", "payments:refund_request", "payments:refund_approve",
   "messaging:participate", "messaging:moderate", "notifications:read", "mis:read", "portal:read",
@@ -63,13 +64,14 @@ const ALL_MANAGEMENT: readonly Permission[] = [
   "admissions:manage", "admissions:enroll", "attendance:mark", "attendance:read", "attendance:override", "staff_attendance:manage", "biometric:manage",
   "calendar:read", "calendar:manage", "announcements:read", "announcements:manage", "certificates:manage", "certificates:request", "documents:read", "documents:write", "documents:admin",
   "timetable:read", "timetable:manage", "homework:read", "homework:manage", "exams:read", "exams:manage", "exams:marks_read", "exams:marks_enter",
-  "report_cards:read", "promotion:read",
+  "report_cards:read",
+  "results:process", "results:submit", "results:moderate", "promotion:read",
   "payments:gateway_manage", "payments:refund_request", "messaging:moderate", "notifications:read", "mis:read", "portal:read",
   "academic_intel:curriculum_manage", "academic_intel:evidence_write", "academic_intel:read", "academic_intel:interventions_manage",
 ];
 
 /** Decisions that cannot be undone (issuing a certificate, publishing report cards, promoting a section) are principal-only. */
-const PRINCIPAL_ONLY: readonly Permission[] = ["ai:governance", "billing:read", "billing:manage", "certificates:approve", "certificates:clear_fees", "documents:audit", "comms:emergency_approve", "exams:publish", "promotion:execute", "payments:refund_approve", "finance:period_close", "finance:journal_reverse", "finance:budget_approve", "procurement:po_approve", "procurement:payment_release", "campus_ops:approve", "hr:approve", "campus_life:approve", "fam:adapter_manage", "fam:case_manage", "fam:custody_manage", "fam:link_revoke", "fam:merge_approve", "fam:notice_publish", "fam:settings_manage", "campus:manage", "campus:approve"];
+const PRINCIPAL_ONLY: readonly Permission[] = ["ai:governance", "billing:read", "billing:manage", "certificates:approve", "certificates:clear_fees", "documents:audit", "comms:emergency_approve", "exams:publish", "promotion:execute", "payments:refund_approve", "finance:period_close", "finance:journal_reverse", "finance:budget_approve", "procurement:po_approve", "procurement:payment_release", "campus_ops:approve", "hr:approve", "campus_life:approve", "fam:adapter_manage", "fam:case_manage", "fam:custody_manage", "fam:link_revoke", "fam:merge_approve", "fam:notice_publish", "fam:settings_manage", "campus:manage", "campus:approve", "results:configure", "results:approve", "results:publish"];
 /** Module 9. Locking, reopening, moderation, paper approval, marks exceptions and the results handoff are principal-only; verification is held by staff who are not the original entrant (the database enforces that). */
 const EXAM_PRINCIPAL: readonly Permission[] = ["exams:moderate", "exams:lock", "exams:reopen", "exams:results_handoff", "exams:paper_approve", "exams:marks_exception", "exams:eligibility_verify", "exams:eligibility_approve_exception", "exams:question_approve", "exams:answer_key_read", "exams:malpractice_decide", "exams:rubric_approve", "exams:reevaluation_approve", "exams:supplementary_approve", "exams:omr_apply", "exams:board_export_approve", "exams:adapter_manage", "exams:events_process"];
 const EXAM_MANAGEMENT: readonly Permission[] = ["exams:marks_verify", "exams:question_bank_read", "exams:question_bank_manage", "exams:invigilation_manage", "exams:registration_manage", "exams:eligibility_configure", "exams:eligibility_request_exception", "exams:admit_card_manage", "exams:admit_card_release", "exams:question_review", "exams:blueprint_manage", "exams:paper_generate", "exams:malpractice_manage", "exams:rubric_manage", "exams:rubric_evaluate", "exams:reevaluation_manage", "exams:supplementary_manage", "exams:omr_manage", "exams:board_export_manage"];
@@ -98,7 +100,7 @@ export const RBAC_MATRIX: Readonly<Record<Role, readonly Permission[]>> = {
   teacher: [
     ...EXAM_TEACHER,
     "console:attendance.view", "student_intake:verify", "academics:read", "sis:read", "attendance:mark", "attendance:read", "calendar:read", "announcements:read", "timetable:read",
-    "homework:read", "homework:manage", "exams:read", "exams:marks_read", "exams:marks_enter", "report_cards:read",
+    "homework:read", "homework:manage", "exams:read", "exams:marks_read", "exams:marks_enter", "report_cards:read", "results:submit", "results:moderate",
     "messaging:participate", "notifications:read", "portal:read",
     "academic_intel:evidence_write", "academic_intel:read", "academic_intel:interventions_manage", "academic_intel:grading_approve",
     "campus_ops:read", "campus_ops:self_service", "hr:staff", "campus_life:read", "campus_life:record", "chatbot:ask", "ai:orchestrate",

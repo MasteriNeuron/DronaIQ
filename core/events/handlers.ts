@@ -95,6 +95,36 @@ export function buildHandlers(deps: { db: Rpc; notify: Notify; captureLead: (ten
       await notify({ tenantId: ev.tenant_id, eventType: "dpdp.breach.opened", audience: "principal", variables: ["72h Board report clock started"], idempotencyKey: `event:${ev.id}` });
     },
 
+    // Module 10 (Results & Report Cards) outbox consumers — idempotent, routed via core/notifications.
+    "result.calculated": async (ev) => {
+      await notify({ tenantId: ev.tenant_id, eventType: "result.calculated", audience: "principal",
+        variables: [str(ev.payload.batch_id), String(ev.payload.student_count ?? "")], idempotencyKey: `event:${ev.id}` });
+    },
+    "result.submitted_for_moderation": async (ev) => {
+      await notify({ tenantId: ev.tenant_id, eventType: "result.submitted_for_moderation", audience: "principal",
+        variables: [str(ev.payload.batch_id)], idempotencyKey: `event:${ev.id}` });
+    },
+    "result.approved": async (ev) => {
+      await notify({ tenantId: ev.tenant_id, eventType: "result.approved", audience: "principal",
+        variables: [str(ev.payload.batch_id)], idempotencyKey: `event:${ev.id}` });
+    },
+    "result.published": async (ev) => {
+      await notify({ tenantId: ev.tenant_id, eventType: "result.published", audience: "principal",
+        variables: [str(ev.payload.batch_id), String(ev.payload.count ?? "")], idempotencyKey: `event:${ev.id}` });
+    },
+    "result.amended": async (ev) => {
+      await notify({ tenantId: ev.tenant_id, eventType: "result.amended", audience: "principal",
+        variables: [str(ev.payload.batch_id), String(ev.payload.count ?? "")], idempotencyKey: `event:${ev.id}` });
+    },
+    "report_card.generated": async (ev) => {
+      await notify({ tenantId: ev.tenant_id, eventType: "report_card.generated", audience: "principal",
+        variables: [str(ev.payload.report_card_version_id), String(ev.payload.version_number ?? "")], idempotencyKey: `event:${ev.id}` });
+    },
+    "report_card.reissued": async (ev) => {
+      await notify({ tenantId: ev.tenant_id, eventType: "report_card.reissued", audience: "principal",
+        variables: [str(ev.payload.report_card_version_id), String(ev.payload.version_number ?? "")], idempotencyKey: `event:${ev.id}` });
+    },
+
     // The 48-hour notice only counts once it was actually delivered; otherwise the erasure stays "scheduled" for the school to handle.
     "dpdp.erasure.notice": async (ev) => {
       const out = await notify({ tenantId: ev.tenant_id, eventType: "dpdp.erasure.notice", audience: "parent", recipientPhone: str(ev.payload.guardian_phone),

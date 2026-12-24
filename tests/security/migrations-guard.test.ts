@@ -65,6 +65,7 @@ describe("migration source guard", () => {
       "site_assets", "site_asset_references", "site_asset_history", "site_circular_publications", "site_disclosure_publications", "site_publication_settings", "site_page_revisions", "site_publication_history", "site_redirects", "site_form_submissions",
       "site_forms", "site_form_versions", "site_campaigns", "site_form_submission_data", "site_form_consents", "site_legacy_cutovers", "site_domains", "site_domain_events", "site_analytics_settings", "site_analytics_daily", "site_analytics_daily_totals", "site_analytics_visitors",
       "admission_applicant_access", "admission_application_counters", "admission_application_documents", "admission_application_guardians", "admission_application_history", "admission_application_submissions", "admission_approval_consumption", "admission_approvals", "admission_assessment_bookings", "admission_assessments", "admission_call_logs", "admission_comms_outbox", "admission_counsellors", "admission_document_requirements", "admission_fee_charges", "admission_followups", "admission_form_versions", "admission_handoffs", "admission_lead_assignments", "admission_lead_duplicates", "admission_lead_sources", "admission_merit_entries", "admission_merit_lists", "admission_merit_policies", "admission_offers", "admission_score_log", "admission_seat_matrix", "admission_settings", "admission_waitlist",
+      "result_policy_versions", "result_handoff_ingestions", "result_batches", "result_student_records", "result_moderation_proposals", "result_approvals", "result_batch_history", "result_published_snapshots", "report_card_versions",
     ];
     expect(tables.map((t) => t.name).sort()).toEqual([...expected].sort());
   });
@@ -76,7 +77,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "trusts", "trust_memberships", "trust_change_requests", "multicampus_audit_events", "comms_system_templates", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(673);
+    expect(scoped.length).toBe(682);
     for (const t of scoped) {
       // the tenant reference is in the table, or added by a later migration (school_support_messages, migration 060)
       const laterFk = new RegExp(`alter\\s+table\\s+public\\.${t.name}\\s+add\\s+constraint\\s+\\w+\\s+foreign\\s+key\\s*\\(\\s*tenant_id\\s*\\)\\s+references\\s+public\\.tenants\\s*\\(\\s*id\\s*\\)`, "i");

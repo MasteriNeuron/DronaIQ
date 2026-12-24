@@ -64,6 +64,43 @@ export async function loadPrintDocument(type: PrintType, id: string, s: ServerPo
   }
 
   if (type === "report-card") {
+    // Prefer canonical Module 10 immutable report_card_versions first; fall back read-only to legacy 026 report_cards.
+    const cv = (await db.from("report_card_versions")
+      .select("id, student_id, section_id, exam_term_id, academic_session_id, status, verification_code, published_at, academic_snapshot_json, report_card_json")
+      .eq("tenant_id", T).eq("id", id).maybeSingle()).data as Row | null;
+    if (cv) {
+      if (!mayPrint(type, s.role, await relationFor(cv.student_id, cv.section_id), { status: cv.status })) return null;
+      const rcJson = (cv.report_card_json ?? {}) as Row;
+      const acad = (cv.academic_snapshot_json ?? {}) as Row;
+      const subjectIds = ((rcJson.subjects ?? []) as Row[]).map((x) => x.subject_id as string);
+      const [stu, subs] = await Promise.all([
+        db.from("students").select("full_name, admission_no").eq("tenant_id", T).eq("id", cv.student_id).maybeSingle(),
+        subjectIds.length ? db.from("subjects").select("id, name").eq("tenant_id", T).in("id", subjectIds) : Promise.resolve({ data: [] }),
+      ]);
+      if (!stu.data) return null;
+      return {
+        type,
+        data: mapReportCard(t, {
+          card: {
+            id: String(cv.id),
+            status: String(cv.status),
+            verification_code: (cv.verification_code as string | null) ?? null,
+            published_at: (cv.published_at as string | null) ?? null,
+            overall_pct: rcJson.overall_pct === null || rcJson.overall_pct === undefined ? null : Number(rcJson.overall_pct),
+            overall_grade: (rcJson.overall_grade as string | null) ?? null,
+            result_status: (rcJson.result_status as string | null) ?? null,
+            snapshot_json: rcJson,
+          },
+          student: stu.data as never,
+          className: (acad.class_name as string | null) ?? null,
+          sectionName: (acad.section_name as string | null) ?? null,
+          termName: (acad.term_name as string) || "Examination",
+          academicSession: (acad.academic_session as string | null) ?? null,
+          subjectNames: Object.fromEntries(((subs.data ?? []) as Row[]).map((x) => [x.id as string, x.name as string])),
+        }),
+      };
+    }
+
     const c = (await db.from("report_cards").select("id, student_id, section_id, exam_term_id, academic_session_id, status, verification_code, published_at, overall_pct, overall_grade, result_status, snapshot_json").eq("tenant_id", T).eq("id", id).maybeSingle()).data as Row | null;
     if (!c) return null;
     if (!mayPrint(type, s.role, await relationFor(c.student_id, c.section_id), { status: c.status })) return null;
