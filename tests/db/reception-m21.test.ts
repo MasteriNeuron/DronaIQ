@@ -195,7 +195,7 @@ describe("journey 4: student pickup, authorised person, handover record", () => 
     const r = await t("reception_pickup_request_v1", GUARD_MAIN, { p: { student_id: stu(1), guardian_id: G1, reason: "Family event", verification_method: "otp_verified" } });
     expect(r.authorized).toBe(true); expect(r.otp_sent).toBe(true); pass = r.pass;
     expect(JSON.stringify(r)).not.toMatch(/\b\d{6}\b/);
-    expect(pass.person_name).toBe("Synthetic Father One"); expect(pass.verified_basis).toBe("guardian_link"); expect(pass.campus_id).toBe(C.main);
+    expect(pass.person_name).toBe("Synthetic Father One"); expect(pass.verified_basis).toBe("guardian_verified"); // M4 is installed on the integration line, so M21 records M4-verified access (the pre-M4 fallback is "guardian_link") expect(pass.campus_id).toBe(C.main);
     const note = await q<{ body: string }>(`select body from public.in_app_notifications where user_id = '${PG1}' order by created_at desc`);
     expect(note[0]!.body).toMatch(/pickup code is \d{6}/);
   });
