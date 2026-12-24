@@ -183,8 +183,8 @@ export function createBulkImportService(deps: { db: Rpc; academics: AcademicsSer
       entity === "students" ? [...REQUIRED.students, "dob", "gender", "category", "blood_group", "rte_beneficiary", "pen_number", "apaar_status", "roll_no", "academic_session", "guardian_email", "guardian_relationship", "admission_date"]
       : entity === "staff" ? [...REQUIRED.staff, "email", "phone", "designation", "department", "staff_category", "joining_date"]
       : [...REQUIRED.classes_sections, "wing", "section_name", "capacity", "sort_order"],
-    async exportStudents(tenantId: string, filters: unknown, scope: { assignedToUser?: string } = {}): Promise<string> {
-      const items = await exportAll((offset) => sis.listStudents(tenantId, filters, { limit: 200, offset }, scope));
+    async exportStudents(tenantId: string, actorUserId: string, filters: unknown, scope: { assignedToUser?: string } = {}): Promise<string> {
+      const items = await exportAll((offset) => sis.listStudentsFor(tenantId, actorUserId, filters, { limit: 200, offset }, scope));
       return toCsv(STUDENT_EXPORT, items.map((s) => {
         const e = (s.enrollment ?? {}) as Record<string, unknown>;
         return [s.admission_no, s.full_name, s.class_label, s.section, e.roll_no, s.dob, s.gender, s.category, s.rte_beneficiary ? "yes" : "no", s.pen_number, s.apaar_status, s.status, s.admission_date];

@@ -59,4 +59,32 @@ describe.skipIf(!pgEnabled)("migration construction paths (real PostgreSQL)", ()
     expect(up).toEqual(cf);
     expect(Number(up.gate)).toBe(1); expect(Number(up.pickup)).toBe(1);
   }, 900_000);
+
+  it("S13: the campus-aware student list works on real PostgreSQL: a campus-limited principal sees only their campus, a school-wide one all, a stranger nothing", async () => {
+    const c = await fresh(); await apply(c, files);
+    const T = "00000000-0000-4000-8000-0000000000a1", T2 = "00000000-0000-4000-8000-0000000000a2";
+    const u = (n: number) => `10000000-0000-4000-8000-00000000000${n}`, cm = "30000000-0000-4000-8000-000000000001", cn = "30000000-0000-4000-8000-000000000002", cb = "30000000-0000-4000-8000-000000000003";
+    await c.query(`insert into auth.users (id) values ('${u(1)}'), ('${u(2)}'), ('${u(3)}'), ('${u(4)}');
+      insert into public.tenants (id, slug, board, name) values ('${T}', 'school-a', 'CBSE', 'School A'), ('${T2}', 'school-b', 'CBSE', 'School B');
+      insert into public.tenant_memberships (id, tenant_id, user_id, role, status) values
+        ('40000000-0000-4000-8000-000000000001', '${T}', '${u(1)}', 'principal', 'active'), ('40000000-0000-4000-8000-000000000002', '${T}', '${u(2)}', 'principal', 'active'),
+        ('40000000-0000-4000-8000-000000000003', '${T}', '${u(3)}', 'principal', 'active');
+      insert into public.campuses (id, tenant_id, code, name, status, is_primary) values ('${cm}', '${T}', 'main', 'Main', 'active', true), ('${cn}', '${T}', 'north', 'North', 'active', false), ('${cb}', '${T2}', 'main', 'B Main', 'active', true);
+      insert into public.membership_scopes (tenant_id, membership_id, kind, ref_id, ref_label) values
+        ('${T}', '40000000-0000-4000-8000-000000000001', 'campus', null, '*'), ('${T}', '40000000-0000-4000-8000-000000000002', 'campus', '${cm}', null), ('${T}', '40000000-0000-4000-8000-000000000003', 'campus', '${cn}', null);
+      insert into public.students (id, tenant_id, admission_no, full_name, class_label, status) values
+        ('50000000-0000-4000-8000-000000000001', '${T}', 'M-1', 'Synthetic Main One', '5', 'active'), ('50000000-0000-4000-8000-000000000002', '${T}', 'M-2', 'Synthetic Main Two', '5', 'active'),
+        ('50000000-0000-4000-8000-000000000003', '${T}', 'N-1', 'Synthetic North One', '5', 'active'), ('50000000-0000-4000-8000-000000000004', '${T2}', 'B-1', 'Synthetic B One', '5', 'active');
+      insert into public.student_campus_placements (tenant_id, student_id, campus_id, valid_from) values
+        ('${T}', '50000000-0000-4000-8000-000000000001', '${cm}', '2026-04-01'), ('${T}', '50000000-0000-4000-8000-000000000002', '${cm}', '2026-04-01'),
+        ('${T}', '50000000-0000-4000-8000-000000000003', '${cn}', '2026-04-01'), ('${T2}', '50000000-0000-4000-8000-000000000004', '${cb}', '2026-04-01');`);
+    const list = async (actor: string, filters = "{}") => (await c.query(`select public.sis_list_students_scoped_v1('${T}', '${actor}', '${filters}'::jsonb, 50, 0) r`)).rows[0].r as { total: number; items: { admission_no: string }[] };
+    const main = await list(u(2)); expect(main.total).toBe(2); expect(main.items.map((i) => i.admission_no).sort()).toEqual(["M-1", "M-2"]);
+    expect((await list(u(3))).items.map((i) => i.admission_no)).toEqual(["N-1"]);
+    expect((await list(u(1))).total).toBe(3);
+    expect((await list(u(2), `{"campus_id":"${cn}"}`))).toEqual({ total: 0, items: [] });
+    expect((await list(u(2), `{"q":"N-1"}`)).total).toBe(0);
+    expect((await list(u(4)))).toEqual({ total: 0, items: [] });
+    await c.end();
+  }, 600_000);
 });

@@ -451,6 +451,7 @@ a dedicated IP or answers for any host. Domain sales: ResellerClub API (sandbox 
 
 | Date | Work |
 |---|---|
+| 24 Dec 2026 | S13: student list and CSV export are campus-scoped in SQL (`sis_list_students_scoped_v1`, migration 20261231000360); routes `/students` and `/exports/students` call `listStudentsFor`; unscoped `sis_list_students` only for the import duplicate check; student detail and guardian reads still school-level |
 | 11 Dec 2026 | Seven section studios, Look layer, accent colours, HQ website editor (#32, migrations 052–053); Hindi demo form |
 | 11 Dec 2026 | Assistant name faces (295 names and faces, default Vidya, migration 049) |
 | 11 Dec 2026 | Aira as a super-admin-granted paid service (048); security review; demo hero; merged #24–#27; guides |
