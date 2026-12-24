@@ -28,3 +28,6 @@ demo
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Playwright QA artifacts
+qa-artifacts/
