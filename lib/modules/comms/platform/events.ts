@@ -21,8 +21,13 @@ const transportEmergency = z.object({
 // the student, or the staff member). Module 16 is not changed.
 const libraryReservation = z.object({ reservation_id: z.string().uuid(), book_id: z.string().uuid().optional() }).passthrough();
 
+/** Priority events whose recipients and wording are decided in the database (platform_m18_event_notice_v1). In-app only. */
+export const NOTICE_EVENTS = ["admission.application.submitted", "examination.schedule.published", "examination.schedule.changed", "examination.results.handoff_completed", "transport.seat.allocated"] as const;
+
 export function buildCommsEventHandlers(db: Rpc): Record<string, EventHandler> {
+  const notice: EventHandler = async (ev) => { await call(db, "platform_m18_event_notice_v1", { p_tenant_id: ev.tenant_id, p_event_id: ev.id }); };
   return {
+    ...Object.fromEntries(NOTICE_EVENTS.map((type) => [type, notice])),
     // Any module can ask for a notification without importing a channel: emit this event with the recipients and the template.
     "comms.notify.requested": async (ev: DomainEventRow) => {
       const p = notifyRequested.parse(ev.payload);
