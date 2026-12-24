@@ -114,12 +114,12 @@ export default function ReportsConsole() {
         actions={
           <>
             <select
-              className="wf-select"
-              style={{ width: "135px" }}
+              className="wf-select wf-u-67"
+
               value={days}
               onChange={(e) => setDays(Number(e.target.value))}
               aria-label="Reporting window"
-            >
+>
               <option value={7}>Last 7 days</option>
               <option value={30}>Last 30 days</option>
               <option value={90}>Last 90 days</option>
@@ -210,17 +210,17 @@ export default function ReportsConsole() {
                   <tbody>
                     {metrics.by_workflow.map((w) => (
                       <tr key={w.definition_id}>
-                        <td className="wf-mono" style={{ fontWeight: 700, color: "var(--wf-navy)" }}>
+                        <td className="wf-mono wf-u-43">
                           {w.key}
                         </td>
                         <td className="wf-tabular">{w.runs}</td>
-                        <td className="wf-tabular" style={{ color: "var(--wf-ok)" }}>
+                        <td className="wf-tabular wf-u-68">
                           {w.completed}
                         </td>
-                        <td className="wf-tabular" style={{ color: w.failed > 0 ? "var(--wf-danger)" : undefined }}>
+                        <td className={`wf-tabular${w.failed > 0 ? " text-[var(--wf-danger)]" : ""}`}>
                           {w.failed}
                         </td>
-                        <td className="wf-tabular" style={{ color: w.dead > 0 ? "var(--wf-danger)" : undefined }}>
+                        <td className={`wf-tabular${w.dead > 0 ? " text-[var(--wf-danger)]" : ""}`}>
                           {w.dead}
                         </td>
                         <td className="wf-tabular">{w.avg_seconds !== null ? `${w.avg_seconds}s` : "—"}</td>
@@ -242,12 +242,12 @@ export default function ReportsConsole() {
             subtitle="Append-only wf_events records. Update, delete, and truncate are blocked at the database level."
             actions={
               <select
-                className="wf-select wf-no-print"
-                style={{ width: "170px" }}
+                className="wf-select wf-no-print wf-u-1"
+
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 aria-label="Filter audit category"
-              >
+>
                 <option value="">All categories</option>
                 <option value="definition">definition</option>
                 <option value="version">version</option>
@@ -279,7 +279,7 @@ export default function ReportsConsole() {
                   <tbody>
                     {events.map((ev) => (
                       <tr key={ev.id}>
-                        <td className="wf-tabular" style={{ whiteSpace: "nowrap", fontSize: "0.78rem" }}>
+                        <td className="wf-tabular wf-u-52">
                           {formatIstDateTime(ev.at ?? ev.occurred_at)}
                         </td>
                         <td>
@@ -287,14 +287,14 @@ export default function ReportsConsole() {
                             {ev.category}
                           </WfBadge>
                         </td>
-                        <td className="wf-mono" style={{ fontWeight: 600 }}>
+                        <td className="wf-mono wf-u-69">
                           {ev.action}
                         </td>
-                        <td style={{ fontSize: "0.78rem" }}>
+                        <td className="wf-u-66">
                           <span className="wf-mono">{shortId(ev.actor_user_id)}</span>
                           {ev.actor_role ? ` (${ev.actor_role})` : ""}
                         </td>
-                        <td className="wf-mono" style={{ fontSize: "0.74rem", color: "var(--wf-muted)" }}>
+                        <td className="wf-mono wf-u-70">
                           {ev.definition_id ? `def:${shortId(ev.definition_id)} ` : ""}
                           {ev.run_id ? `run:${shortId(ev.run_id)}` : ""}
                         </td>

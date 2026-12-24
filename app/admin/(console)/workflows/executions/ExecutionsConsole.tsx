@@ -168,12 +168,12 @@ export default function ExecutionsConsole() {
 
       <div className="wf-toolbar">
         <select
-          className="wf-select"
-          style={{ width: "210px" }}
+          className="wf-select wf-u-50"
+
           value={defFilter}
           onChange={(e) => setDefFilter(e.target.value)}
           aria-label="Filter by workflow"
-        >
+>
           <option value="">All workflows</option>
           {definitions.map((d) => (
             <option key={d.id} value={d.id}>
@@ -182,12 +182,12 @@ export default function ExecutionsConsole() {
           ))}
         </select>
         <select
-          className="wf-select"
-          style={{ width: "150px" }}
+          className="wf-select wf-u-51"
+
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as "" | RunStatus)}
           aria-label="Filter by run status"
-        >
+>
           <option value="">All statuses</option>
           <option value="pending">Pending</option>
           <option value="waiting">Waiting</option>
@@ -197,12 +197,12 @@ export default function ExecutionsConsole() {
           <option value="cancelled">Cancelled</option>
         </select>
         <select
-          className="wf-select"
-          style={{ width: "170px" }}
+          className="wf-select wf-u-1"
+
           value={campusFilter}
           onChange={(e) => setCampusFilter(e.target.value)}
           aria-label="Filter by campus"
-        >
+>
           <option value="">All visible campuses</option>
           <option value="__school_wide__">School-wide</option>
           {campusOptions.map((c) => (
@@ -213,20 +213,20 @@ export default function ExecutionsConsole() {
         </select>
         <input
           type="date"
-          className="wf-input"
-          style={{ width: "150px" }}
+          className="wf-input wf-u-51"
+
           value={fromDate}
           onChange={(e) => setFromDate(e.target.value)}
           aria-label="From date"
-        />
+ />
         <input
           type="date"
-          className="wf-input"
-          style={{ width: "150px" }}
+          className="wf-input wf-u-51"
+
           value={toDate}
           onChange={(e) => setToDate(e.target.value)}
           aria-label="To date"
-        />
+ />
       </div>
 
       {loading ? (
@@ -255,14 +255,14 @@ export default function ExecutionsConsole() {
                       <tr
                         key={r.id}
                         data-selected={selectedRunId === r.id}
-                        style={{ cursor: "pointer" }}
+                        className="wf-u-42"
                         onClick={() => setSelectedRunId(r.id)}
                       >
                         <td>
-                          <div style={{ fontWeight: 700, color: "var(--wf-navy)" }}>
+                          <div className="wf-u-43">
                             {r.definition} {r.version ? `v${r.version}` : ""}
                           </div>
-                          <div className="wf-mono" style={{ color: "var(--wf-muted)" }}>
+                          <div className="wf-mono wf-u-44">
                             {shortId(r.id)} {r.requeues > 0 ? `· ${r.requeues} requeue(s)` : ""}
                           </div>
                         </td>
@@ -272,7 +272,7 @@ export default function ExecutionsConsole() {
                         <td>
                           <WfBadge tone={statusTone(r.status)}>{r.status}</WfBadge>
                         </td>
-                        <td className="wf-tabular" style={{ whiteSpace: "nowrap", fontSize: "0.78rem" }}>
+                        <td className="wf-tabular wf-u-52">
                           {formatIstDateTime(r.started_at)}
                         </td>
                       </tr>
@@ -332,33 +332,33 @@ export default function ExecutionsConsole() {
                   </WfAlert>
                 ) : null}
 
-                <div style={{ fontSize: "0.78rem", color: "var(--wf-ink-2)", marginBottom: "0.9rem" }}>
+                <div className="wf-u-53">
                   Started: <strong className="wf-tabular">{formatIstDateTime(runDetail.started_at)}</strong> · Finished:{" "}
                   <strong className="wf-tabular">{formatIstDateTime(runDetail.finished_at)}</strong> · Outcome:{" "}
                   <WfBadge tone={statusTone(runDetail.outcome ?? runDetail.status)}>{runDetail.outcome ?? runDetail.status}</WfBadge>
                 </div>
 
-                <h3 style={{ fontSize: "0.86rem", margin: "0 0 0.5rem", color: "var(--wf-navy)" }}>
+                <h3 className="wf-u-54">
                   Execution Steps ({runDetail.steps.length})
                 </h3>
-                <div className="wf-timeline" style={{ marginBottom: "1rem" }}>
+                <div className="wf-timeline wf-u-40">
                   {runDetail.steps.map((st) => (
                     <div key={st.id} className="wf-timeline-item" data-status={st.status}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+                      <div className="wf-u-37">
                         <div>
-                          <span className="wf-mono" style={{ fontWeight: 700 }}>
+                          <span className="wf-mono wf-u-46">
                             {st.step}
                           </span>{" "}
                           <WfBadge tone="neutral">{st.kind}</WfBadge>
                         </div>
                         <WfBadge tone={statusTone(st.status)}>{st.status}</WfBadge>
                       </div>
-                      <div className="wf-tabular" style={{ fontSize: "0.74rem", color: "var(--wf-muted)", marginTop: "0.25rem" }}>
+                      <div className="wf-tabular wf-u-55">
                         Attempt {st.attempt} / {st.max_attempts} · Started {formatIstDateTime(st.created_at)}
                         {st.next_attempt_at ? ` · Next retry: ${formatIstDateTime(st.next_attempt_at)}` : ""}
                       </div>
                       {st.error ? (
-                        <div style={{ fontSize: "0.77rem", color: "var(--wf-danger)", marginTop: "0.25rem" }}>{st.error}</div>
+                        <div className="wf-u-56">{st.error}</div>
                       ) : null}
                     </div>
                   ))}
@@ -366,20 +366,20 @@ export default function ExecutionsConsole() {
 
                 {runDetail.approvals.length > 0 ? (
                   <>
-                    <h3 style={{ fontSize: "0.86rem", margin: "0 0 0.5rem", color: "var(--wf-navy)" }}>
+                    <h3 className="wf-u-54">
                       Linked Approvals ({runDetail.approvals.length})
                     </h3>
-                    <div className="wf-timeline" style={{ marginBottom: "1rem" }}>
+                    <div className="wf-timeline wf-u-40">
                       {runDetail.approvals.map((ap) => (
                         <div key={ap.id} className="wf-timeline-item" data-status={ap.status}>
-                          <div style={{ display: "flex", justifyContent: "space-between" }}>
+                          <div className="wf-u-57">
                             <strong>
                               Step {ap.step} (L{ap.level}/{ap.of})
                             </strong>
                             <WfBadge tone={statusTone(ap.status)}>{ap.status}</WfBadge>
                           </div>
                           {ap.decision_reason ? (
-                            <div style={{ fontSize: "0.76rem", color: "var(--wf-ink-2)", marginTop: "0.2rem" }}>
+                            <div className="wf-u-58">
                               {ap.decision_reason}
                             </div>
                           ) : null}
@@ -391,17 +391,17 @@ export default function ExecutionsConsole() {
 
                 {runDetail.events.length > 0 ? (
                   <>
-                    <h3 style={{ fontSize: "0.86rem", margin: "0 0 0.5rem", color: "var(--wf-navy)" }}>
+                    <h3 className="wf-u-54">
                       Run Audit Events ({runDetail.events.length})
                     </h3>
                     <div className="wf-timeline">
                       {runDetail.events.map((ev, idx) => (
                         <div key={`${ev.at}-${idx}`} className="wf-timeline-item">
-                          <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.76rem" }}>
-                            <span className="wf-mono" style={{ fontWeight: 700 }}>
+                          <div className="wf-u-59">
+                            <span className="wf-mono wf-u-46">
                               {ev.action}
                             </span>
-                            <span className="wf-tabular" style={{ color: "var(--wf-muted)" }}>
+                            <span className="wf-tabular wf-u-44">
                               {formatIstDateTime(ev.at)}
                             </span>
                           </div>
@@ -436,7 +436,7 @@ export default function ExecutionsConsole() {
           </>
         }
       >
-        <p style={{ marginTop: 0, fontSize: "0.83rem", color: "var(--wf-ink-2)" }}>
+        <p className="wf-u-60">
           {actionModal?.kind === "retry"
             ? "Finished steps are never repeated; only failed steps are requeued. Retry is confirmed only after the backend responds."
             : "Cancelling closes any pending approvals and open workflow tasks for this run."}

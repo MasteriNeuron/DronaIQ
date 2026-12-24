@@ -189,12 +189,12 @@ export default function ApprovalsConsole() {
           </button>
         </div>
         <select
-          className="wf-select"
-          style={{ width: "170px" }}
+          className="wf-select wf-u-1"
+
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as "" | ApprovalStatus)}
           aria-label="Filter approval status"
-        >
+>
           <option value="pending">Pending only</option>
           <option value="">All statuses</option>
           <option value="approved">Approved</option>
@@ -221,10 +221,10 @@ export default function ApprovalsConsole() {
               <div className="wf-timeline">
                 {approvals.map((ap) => (
                   <div key={ap.id} className="wf-timeline-item" data-status={ap.status}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "0.5rem" }}>
+                    <div className="wf-u-2">
                       <div>
-                        <strong style={{ color: "var(--wf-navy)" }}>{ap.title || `Step ${ap.step}`}</strong>
-                        <div style={{ fontSize: "0.75rem", color: "var(--wf-muted)", marginTop: "0.15rem" }}>
+                        <strong className="wf-u-3">{ap.title || `Step ${ap.step}`}</strong>
+                        <div className="wf-u-4">
                           Level {ap.level} of {ap.of} ({ap.mode}) · Run{" "}
                           <Link href={`/admin/workflows/executions?runId=${encodeURIComponent(ap.run_id)}`} className="wf-mono">
                             {shortId(ap.run_id)}
@@ -232,7 +232,7 @@ export default function ApprovalsConsole() {
                           · Maker: <span className="wf-mono">{shortId(ap.maker_user_id)}</span>
                         </div>
                       </div>
-                      <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+                      <div className="wf-u-5">
                         <WfBadge tone={statusTone(ap.status)}>{ap.status}</WfBadge>
                         {ap.overdue ? <WfBadge tone="danger">Overdue</WfBadge> : null}
                         {ap.escalation_level > 0 ? <WfBadge tone="warn">Escalated L{ap.escalation_level}</WfBadge> : null}
@@ -240,7 +240,7 @@ export default function ApprovalsConsole() {
                     </div>
 
                     {ap.subject && Object.keys(ap.subject).length > 0 ? (
-                      <div style={{ marginTop: "0.45rem", fontSize: "0.78rem", color: "var(--wf-ink-2)" }}>
+                      <div className="wf-u-6">
                         Context:{" "}
                         {Object.entries(ap.subject)
                           .map(([k, v]) => `${k}: ${String(v)}`)
@@ -249,17 +249,17 @@ export default function ApprovalsConsole() {
                     ) : null}
 
                     <div
-                      className="wf-tabular"
-                      style={{ fontSize: "0.74rem", color: "var(--wf-muted)", marginTop: "0.35rem" }}
-                    >
+                      className="wf-tabular wf-u-7"
+
+>
                       Submitted: {formatIstDateTime(ap.created_at)} · Due: {formatIstDateTime(ap.due_at)}
                     </div>
 
                     {ap.assignees && ap.assignees.length > 0 ? (
-                      <div style={{ marginTop: "0.45rem", fontSize: "0.74rem", color: "var(--wf-ink-2)" }}>
+                      <div className="wf-u-8">
                         Assignees:{" "}
                         {ap.assignees.map((asg, i) => (
-                          <span key={`${asg.user_id}-${i}`} style={{ marginRight: "0.5rem" }}>
+                          <span key={`${asg.user_id}-${i}`} className="wf-u-9">
                             <span className="wf-mono">{shortId(asg.user_id)}</span> ({asg.status}
                             {asg.on_behalf_of ? `, delegated for ${shortId(asg.on_behalf_of)}` : ""})
                           </span>
@@ -268,12 +268,12 @@ export default function ApprovalsConsole() {
                     ) : null}
 
                     {ap.decision_reason ? (
-                      <div style={{ marginTop: "0.35rem", fontSize: "0.78rem", color: "var(--wf-ink-2)" }}>
+                      <div className="wf-u-10">
                         Decision note: &ldquo;{ap.decision_reason}&rdquo;
                       </div>
                     ) : null}
 
-                    <div style={{ marginTop: "0.6rem", display: "flex", alignItems: "center", gap: "0.45rem", flexWrap: "wrap" }}>
+                    <div className="wf-u-11">
                       {ap.can_decide ? (
                         <>
                           <button
@@ -300,7 +300,7 @@ export default function ApprovalsConsole() {
                           </button>
                         </>
                       ) : ap.status === "pending" ? (
-                        <span style={{ fontSize: "0.76rem", color: "var(--wf-warn)" }}>
+                        <span className="wf-u-12">
                           Read-only: you are either the maker of this request, not an assigned/delegated approver, or excluded from this level.
                         </span>
                       ) : null}
@@ -324,8 +324,8 @@ export default function ApprovalsConsole() {
               <div className="wf-timeline">
                 {delegations.map((dl) => (
                   <div key={dl.id} className="wf-timeline-item" data-status={dl.active ? "approved" : "cancelled"}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <span style={{ fontSize: "0.8rem", fontWeight: 700 }}>
+                    <div className="wf-u-13">
+                      <span className="wf-u-14">
                         <span className="wf-mono">{shortId(dl.delegator_user_id)}</span> →{" "}
                         <span className="wf-mono">{shortId(dl.delegate_user_id)}</span>
                       </span>
@@ -333,12 +333,12 @@ export default function ApprovalsConsole() {
                         {dl.revoked_at ? "Revoked" : dl.active ? "Active" : "Ended"}
                       </WfBadge>
                     </div>
-                    <div style={{ fontSize: "0.76rem", color: "var(--wf-ink-2)", marginTop: "0.25rem" }}>{dl.reason}</div>
-                    <div className="wf-tabular" style={{ fontSize: "0.73rem", color: "var(--wf-muted)", marginTop: "0.2rem" }}>
+                    <div className="wf-u-15">{dl.reason}</div>
+                    <div className="wf-tabular wf-u-16">
                       Ends: {formatIstDateTime(dl.ends_at)} {dl.campus_id ? `· Campus ${shortId(dl.campus_id)}` : "· All campuses"}
                     </div>
                     {dl.active ? (
-                      <div style={{ marginTop: "0.45rem" }}>
+                      <div className="wf-u-17">
                         <button
                           type="button"
                           className="wf-btn wf-btn-outline wf-btn-sm"
@@ -378,7 +378,7 @@ export default function ApprovalsConsole() {
           </>
         }
       >
-        <p style={{ marginTop: 0, fontSize: "0.84rem" }}>
+        <p className="wf-u-18">
           <strong>{target?.approval.title || target?.approval.step}</strong> (Level {target?.approval.level} of {target?.approval.of})
         </p>
         <div className="wf-field">

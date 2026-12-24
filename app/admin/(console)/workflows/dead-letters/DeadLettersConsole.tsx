@@ -182,23 +182,23 @@ export default function DeadLettersConsole() {
                       <tr
                         key={r.id}
                         data-selected={selectedId === r.id}
-                        style={{ cursor: "pointer" }}
+                        className="wf-u-42"
                         onClick={() => setSelectedId(r.id)}
                       >
                         <td>
-                          <div style={{ fontWeight: 700, color: "var(--wf-navy)" }}>{r.definition}</div>
-                          <div className="wf-mono" style={{ color: "var(--wf-muted)" }}>
+                          <div className="wf-u-43">{r.definition}</div>
+                          <div className="wf-mono wf-u-44">
                             {shortId(r.id)} · {formatIstDateTime(r.finished_at ?? r.started_at)}
                           </div>
                         </td>
-                        <td style={{ fontSize: "0.78rem", color: "var(--wf-danger)", maxWidth: "240px" }}>
+                        <td className="wf-u-45">
                           {r.error || "Exhausted step retries"}
                         </td>
                         <td className="wf-tabular">
                           <WfBadge tone={r.requeues >= 5 ? "danger" : "warn"}>{r.requeues} / 5</WfBadge>
                         </td>
                         <td>
-                          <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+                          <div className="wf-u-5">
                             <button
                               type="button"
                               className="wf-btn wf-btn-primary wf-btn-sm"
@@ -245,17 +245,17 @@ export default function DeadLettersConsole() {
               <div className="wf-timeline">
                 {detail.steps.map((st) => (
                   <div key={st.id} className="wf-timeline-item" data-status={st.status}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <span className="wf-mono" style={{ fontWeight: 700 }}>
+                    <div className="wf-u-13">
+                      <span className="wf-mono wf-u-46">
                         {st.step} ({st.kind})
                       </span>
                       <WfBadge tone={statusTone(st.status)}>{st.status}</WfBadge>
                     </div>
-                    <div className="wf-tabular" style={{ fontSize: "0.74rem", color: "var(--wf-muted)", marginTop: "0.2rem" }}>
+                    <div className="wf-tabular wf-u-47">
                       Attempts: {st.attempt} / {st.max_attempts} · Finished: {formatIstDateTime(st.finished_at)}
                     </div>
                     {st.error ? (
-                      <div style={{ fontSize: "0.78rem", color: "var(--wf-danger)", marginTop: "0.25rem" }}>{st.error}</div>
+                      <div className="wf-u-48">{st.error}</div>
                     ) : null}
                   </div>
                 ))}
@@ -289,7 +289,7 @@ export default function DeadLettersConsole() {
           </>
         }
       >
-        <p style={{ marginTop: 0, fontSize: "0.84rem", color: "var(--wf-ink-2)" }}>
+        <p className="wf-u-49">
           {confirmModal?.action === "discard"
             ? "This destructive action closes the dead-lettered run permanently as cancelled and writes an immutable dead_letter audit event."
             : "Requeuing resets only failed steps (finished steps are not repeated) and increments the run's requeue counter."}

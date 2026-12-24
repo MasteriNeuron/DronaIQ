@@ -227,19 +227,19 @@ export default function TasksConsole() {
           </button>
         </div>
         <select
-          className="wf-select"
-          style={{ width: "160px" }}
+          className="wf-select wf-u-71"
+
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as "" | TaskStatus)}
           aria-label="Filter task status"
-        >
+>
           <option value="">All statuses</option>
           <option value="open">Open</option>
           <option value="in_progress">In Progress</option>
           <option value="done">Completed</option>
           <option value="cancelled">Cancelled</option>
         </select>
-        <label style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", fontSize: "0.82rem", fontWeight: 600 }}>
+        <label className="wf-u-72">
           <input type="checkbox" checked={overdueOnly} onChange={(e) => setOverdueOnly(e.target.checked)} />
           Overdue only
         </label>
@@ -270,13 +270,13 @@ export default function TasksConsole() {
                     return (
                       <tr key={t.id}>
                         <td>
-                          <div style={{ fontWeight: 700, color: "var(--wf-navy)" }}>{t.title}</div>
+                          <div className="wf-u-43">{t.title}</div>
                           {t.description ? (
-                            <div style={{ fontSize: "0.78rem", color: "var(--wf-ink-2)", marginTop: "0.15rem" }}>
+                            <div className="wf-u-73">
                               {t.description}
                             </div>
                           ) : null}
-                          <div style={{ fontSize: "0.73rem", color: "var(--wf-muted)", marginTop: "0.2rem" }}>
+                          <div className="wf-u-16">
                             {t.run_id ? (
                               <>
                                 Workflow Run:{" "}
@@ -290,7 +290,7 @@ export default function TasksConsole() {
                             {t.completion_note ? ` · Note: "${t.completion_note}"` : ""}
                           </div>
                         </td>
-                        <td style={{ fontSize: "0.78rem" }}>
+                        <td className="wf-u-66">
                           {t.assignee_user_id ? <span className="wf-mono">{shortId(t.assignee_user_id)}</span> : null}
                           {t.assignee_role ? (
                             <div>
@@ -302,19 +302,19 @@ export default function TasksConsole() {
                           <WfBadge tone={statusTone(t.priority)}>{t.priority}</WfBadge>
                         </td>
                         <td>
-                          <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap" }}>
+                          <div className="wf-u-74">
                             <WfBadge tone={statusTone(t.status)}>{t.status.replace("_", " ")}</WfBadge>
                             {t.sla_state ? <WfBadge tone={statusTone(t.sla_state)}>SLA: {t.sla_state.replace("_", " ")}</WfBadge> : null}
                             {t.overdue ? <WfBadge tone="danger">Overdue</WfBadge> : null}
                             {(t.escalation_level ?? 0) > 0 ? <WfBadge tone="warn">Escalated L{t.escalation_level}</WfBadge> : null}
                           </div>
                         </td>
-                        <td className="wf-tabular" style={{ whiteSpace: "nowrap", fontSize: "0.78rem" }}>
+                        <td className="wf-tabular wf-u-52">
                           {formatIstDateTime(t.due_at)}
                         </td>
                         <td>
                           {isOpen ? (
-                            <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+                            <div className="wf-u-5">
                               {t.status === "open" ? (
                                 <button
                                   type="button"
@@ -357,7 +357,7 @@ export default function TasksConsole() {
                               </button>
                             </div>
                           ) : (
-                            <span style={{ fontSize: "0.74rem", color: "var(--wf-muted)" }}>Closed</span>
+                            <span className="wf-u-70">Closed</span>
                           )}
                         </td>
                       </tr>
@@ -391,7 +391,7 @@ export default function TasksConsole() {
           </>
         }
       >
-        <p style={{ marginTop: 0, fontSize: "0.84rem" }}>
+        <p className="wf-u-18">
           <strong>{actionModal?.task.title}</strong>
         </p>
         <div className="wf-field">

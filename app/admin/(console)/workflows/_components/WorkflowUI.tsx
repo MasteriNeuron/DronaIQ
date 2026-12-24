@@ -107,7 +107,7 @@ export function WfPanel({
           <h2 className="wf-panel-title">{title}</h2>
           {subtitle ? <p className="wf-panel-subtitle">{subtitle}</p> : null}
         </div>
-        {actions ? <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>{actions}</div> : null}
+        {actions ? <div className="wf-u-84">{actions}</div> : null}
       </div>
       <div className="wf-panel-body">{children}</div>
     </section>
@@ -144,7 +144,7 @@ export function WfEmptyState({
     <div className="wf-empty">
       <h3>{title}</h3>
       <p>{description}</p>
-      {action ? <div style={{ marginTop: "0.85rem" }}>{action}</div> : null}
+      {action ? <div className="wf-u-85">{action}</div> : null}
     </div>
   );
 }

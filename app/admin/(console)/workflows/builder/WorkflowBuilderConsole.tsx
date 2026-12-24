@@ -418,7 +418,7 @@ export default function WorkflowBuilderConsole() {
             title="Definition & Version Control"
             subtitle="Drafts are editable only by their author; published versions are immutable and require a new draft for edits."
             actions={
-              <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+              <div className="wf-u-19">
                 {activeVersion ? (
                   <WfBadge tone={statusTone(activeVersion.state)}>
                     v{activeVersion.version} · {activeVersion.state}
@@ -602,7 +602,7 @@ export default function WorkflowBuilderConsole() {
             {/* Left column: Step palette & Validation */}
             <div>
               <WfPanel title="Add Step" subtitle={`Up to ${catalog?.limits.steps ?? 60} declarative steps.`}>
-                <div className="wf-field" style={{ marginBottom: "0.65rem" }}>
+                <div className="wf-field wf-u-20">
                   <label className="wf-label" htmlFor="wf-new-step-key">
                     Step Key
                   </label>
@@ -615,7 +615,7 @@ export default function WorkflowBuilderConsole() {
                     onChange={(e) => setNewStepKey(e.target.value)}
                   />
                 </div>
-                <div className="wf-field" style={{ marginBottom: "0.75rem" }}>
+                <div className="wf-field wf-u-21">
                   <label className="wf-label" htmlFor="wf-new-step-type">
                     Step Type
                   </label>
@@ -635,11 +635,11 @@ export default function WorkflowBuilderConsole() {
                 </div>
                 <button
                   type="button"
-                  className="wf-btn wf-btn-primary"
-                  style={{ width: "100%" }}
+                  className="wf-btn wf-btn-primary wf-u-22"
+
                   onClick={addStep}
                   disabled={isReadOnly}
-                >
+>
                   + Add Step to Flow
                 </button>
               </WfPanel>
@@ -656,13 +656,13 @@ export default function WorkflowBuilderConsole() {
                 }
               >
                 {validationIssues.length === 0 ? (
-                  <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--wf-ok)" }}>
+                  <p className="wf-u-23">
                     All trigger fields, step references, approval chains, and allowlisted action parameters pass validation.
                   </p>
                 ) : (
-                  <ul style={{ margin: 0, paddingLeft: "1.1rem", fontSize: "0.8rem", color: "var(--wf-danger)" }}>
+                  <ul className="wf-u-24">
                     {validationIssues.map((iss, idx) => (
-                      <li key={idx} style={{ marginBottom: "0.35rem" }}>
+                      <li key={idx} className="wf-u-25">
                         <span className="wf-mono">{iss.path}</span>: {iss.message}
                       </li>
                     ))}
@@ -676,18 +676,18 @@ export default function WorkflowBuilderConsole() {
               title="Visual Workflow Graph"
               subtitle="Click the trigger or any step card to configure parameters and branch paths."
               actions={
-                <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+                <div className="wf-u-26">
                   <label className="wf-label" htmlFor="wf-start-step">
                     Start:
                   </label>
                   <select
                     id="wf-start-step"
-                    className="wf-select"
-                    style={{ width: "130px", padding: "0.3rem 0.5rem" }}
+                    className="wf-select wf-u-27"
+
                     value={spec.start}
                     disabled={isReadOnly}
                     onChange={(e) => setSpec((prev) => ({ ...prev, start: e.target.value }))}
-                  >
+>
                     {stepKeys.map((k) => (
                       <option key={k} value={k}>
                         {k}
@@ -707,7 +707,7 @@ export default function WorkflowBuilderConsole() {
                     <strong>Trigger · {spec.trigger.type.replace("_", " ")}</strong>
                     <WfBadge tone="info">ENTRY</WfBadge>
                   </div>
-                  <div style={{ fontSize: "0.8rem", color: "var(--wf-muted)" }}>
+                  <div className="wf-u-28">
                     {spec.trigger.type === "event" && `Event: ${spec.trigger.event_type || "(unset)"}`}
                     {spec.trigger.type === "record_status" &&
                       `${spec.trigger.event_type || "(unset)"} where ${spec.trigger.status_field || "?"} = ${spec.trigger.to || "?"}`}
@@ -732,12 +732,12 @@ export default function WorkflowBuilderConsole() {
                     >
                       <div className="wf-node-head">
                         <div>
-                          <span className="wf-mono" style={{ fontWeight: 800, color: "var(--wf-navy)" }}>
+                          <span className="wf-mono wf-u-29">
                             {key}
                           </span>{" "}
                           {spec.start === key ? <WfBadge tone="gold">START</WfBadge> : null}
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                        <div className="wf-u-30">
                           <WfBadge tone="neutral">{st.type}</WfBadge>
                           {!isReadOnly ? (
                             <button
@@ -755,7 +755,7 @@ export default function WorkflowBuilderConsole() {
                         </div>
                       </div>
 
-                      <div style={{ fontSize: "0.8rem", color: "var(--wf-ink-2)" }}>
+                      <div className="wf-u-31">
                         {st.type === "action" && (
                           <>
                             Action: <span className="wf-mono">{st.action || "(select action)"}</span>
@@ -1009,7 +1009,7 @@ export default function WorkflowBuilderConsole() {
                               <div key={paramKey} className="wf-field wf-field-full">
                                 <label className="wf-label" htmlFor={`wf-param-${paramKey}`}>
                                   {paramKey} {reqFlag ? "*" : "(optional)"}{" "}
-                                  <span style={{ fontWeight: 400, color: "var(--wf-muted)" }}>({paramSpec})</span>
+                                  <span className="wf-u-32">({paramSpec})</span>
                                 </label>
                                 <input
                                   id={`wf-param-${paramKey}`}
@@ -1536,8 +1536,8 @@ export default function WorkflowBuilderConsole() {
                 <WfEmptyState title="Select a node" description="Choose the trigger or a step on the canvas." />
               )}
 
-              <div style={{ marginTop: "1rem", paddingTop: "0.85rem", borderTop: "1px solid var(--wf-border)" }}>
-                <div className="wf-label" style={{ marginBottom: "0.4rem" }}>
+              <div className="wf-u-33">
+                <div className="wf-label wf-u-34">
                   Declarative Spec Preview (Read-Only Data)
                 </div>
                 <pre className="wf-code-box">{JSON.stringify(spec, null, 2)}</pre>
@@ -1546,7 +1546,7 @@ export default function WorkflowBuilderConsole() {
           </div>
 
           {selectedDefId ? (
-            <div style={{ textAlign: "right" }}>
+            <div className="wf-u-35">
               <Link
                 href={`/admin/workflows/governance?definitionId=${encodeURIComponent(selectedDefId)}`}
                 className="wf-btn wf-btn-outline"
@@ -1560,20 +1560,20 @@ export default function WorkflowBuilderConsole() {
 
       {/* Templates Modal */}
       <WfModal open={showTemplates} title="Verified Workflow Templates" onClose={() => setShowTemplates(false)}>
-        <p style={{ marginTop: 0, fontSize: "0.82rem", color: "var(--wf-muted)" }}>
+        <p className="wf-u-36">
           Templates are static starting points using allowlisted actions. Copying a template creates a new draft that still goes through change approval.
         </p>
         <div className="wf-timeline">
           {templates.map((t) => (
             <div key={t.key} className="wf-timeline-item">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+              <div className="wf-u-37">
                 <strong>{t.name}</strong>
-                <div style={{ display: "flex", gap: "0.35rem" }}>
+                <div className="wf-u-38">
                   <WfBadge tone="info">{t.module}</WfBadge>
                   <WfBadge tone="neutral">{t.kind}</WfBadge>
                 </div>
               </div>
-              <p style={{ margin: "0.35rem 0 0.6rem", fontSize: "0.8rem", color: "var(--wf-ink-2)" }}>{t.description}</p>
+              <p className="wf-u-39">{t.description}</p>
               <button type="button" className="wf-btn wf-btn-primary wf-btn-sm" onClick={() => applyTemplate(t)}>
                 Load into Builder
               </button>
@@ -1584,14 +1584,14 @@ export default function WorkflowBuilderConsole() {
 
       {/* Reusable Components Modal */}
       <WfModal open={showComponents} title="Reusable Workflow Components" onClose={() => setShowComponents(false)}>
-        <p style={{ marginTop: 0, fontSize: "0.82rem", color: "var(--wf-muted)" }}>
+        <p className="wf-u-36">
           Components are copied into a workflow version when saved so published versions never mutate underneath.
         </p>
         {components.length > 0 ? (
-          <div className="wf-timeline" style={{ marginBottom: "1rem" }}>
+          <div className="wf-timeline wf-u-40">
             {components.map((c) => (
               <div key={c.key} className="wf-timeline-item">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div className="wf-u-13">
                   <div>
                     <strong>{c.name}</strong> <span className="wf-mono">({c.key})</span>
                   </div>
@@ -1603,7 +1603,7 @@ export default function WorkflowBuilderConsole() {
                     Delete
                   </button>
                 </div>
-                <div style={{ fontSize: "0.75rem", color: "var(--wf-muted)", marginTop: "0.25rem" }}>
+                <div className="wf-u-41">
                   Entry: <span className="wf-mono">{c.entry}</span> · {Object.keys(c.steps ?? {}).length} step(s)
                 </div>
               </div>

@@ -235,7 +235,7 @@ export default function WorkflowDashboardConsole() {
             title="Operational Quick Actions"
             subtitle="Direct links to governance queues, visual builder, execution monitoring, and audit reports."
           >
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem" }}>
+            <div className="wf-u-75">
               <Link href="/admin/workflows/builder" className="wf-btn wf-btn-primary">
                 Open Visual Builder
               </Link>
@@ -264,45 +264,45 @@ export default function WorkflowDashboardConsole() {
             title="Workflow & Rule Definitions"
             subtitle="Campus-scoped and school-wide definitions visible under your M27 role and M28 campus scope."
             actions={
-              <div className="wf-toolbar" style={{ marginBottom: 0 }}>
+              <div className="wf-toolbar wf-u-76">
                 <input
                   type="search"
-                  className="wf-input"
-                  style={{ width: "190px" }}
+                  className="wf-input wf-u-77"
+
                   placeholder="Search key or name..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                />
+ />
                 <select
-                  className="wf-select"
-                  style={{ width: "135px" }}
+                  className="wf-select wf-u-67"
+
                   value={kindFilter}
                   onChange={(e) => setKindFilter(e.target.value as "" | WorkflowKind)}
                   aria-label="Filter by kind"
-                >
+>
                   <option value="">All kinds</option>
                   <option value="workflow">Workflow</option>
                   <option value="rule">Rule</option>
                 </select>
                 <select
-                  className="wf-select"
-                  style={{ width: "145px" }}
+                  className="wf-select wf-u-78"
+
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as "" | DefinitionStatus)}
                   aria-label="Filter by status"
-                >
+>
                   <option value="">All statuses</option>
                   <option value="active">Active</option>
                   <option value="suspended">Paused / Suspended</option>
                   <option value="archived">Archived</option>
                 </select>
                 <select
-                  className="wf-select"
-                  style={{ width: "170px" }}
+                  className="wf-select wf-u-1"
+
                   value={campusFilter}
                   onChange={(e) => setCampusFilter(e.target.value)}
                   aria-label="Filter by campus scope"
-                >
+>
                   <option value="">All visible scopes</option>
                   <option value="__school_wide__">School-wide only</option>
                   {campusOptions.map((cid) => (
@@ -342,15 +342,15 @@ export default function WorkflowDashboardConsole() {
                     {filteredDefinitions.map((def) => (
                       <tr key={def.id}>
                         <td>
-                          <div style={{ fontWeight: 700, color: "var(--wf-navy)" }}>{def.name}</div>
-                          <div className="wf-mono" style={{ color: "var(--wf-muted)" }}>
+                          <div className="wf-u-43">{def.name}</div>
+                          <div className="wf-mono wf-u-44">
                             {def.key} · <WfBadge tone={statusTone(def.kind)}>{def.kind}</WfBadge>
                           </div>
                         </td>
                         <td>
                           <WfBadge tone="info">{def.trigger?.type ?? "unconfigured"}</WfBadge>
                           {def.trigger?.event_type ? (
-                            <div className="wf-mono" style={{ marginTop: "0.2rem", color: "var(--wf-muted)" }}>
+                            <div className="wf-mono wf-u-79">
                               {def.trigger.event_type}
                             </div>
                           ) : null}
@@ -369,7 +369,7 @@ export default function WorkflowDashboardConsole() {
                             <WfBadge tone="neutral">Unpublished</WfBadge>
                           )}
                           {def.open_version ? (
-                            <div style={{ marginTop: "0.25rem" }}>
+                            <div className="wf-u-80">
                               <WfBadge tone={statusTone(def.open_version.state)}>
                                 Open v{def.open_version.version} ({def.open_version.state})
                               </WfBadge>
@@ -383,12 +383,12 @@ export default function WorkflowDashboardConsole() {
                         </td>
                         <td className="wf-tabular">
                           <strong>{def.runs_30d ?? 0}</strong> /{" "}
-                          <span style={{ color: (def.failed_30d ?? 0) > 0 ? "var(--wf-danger)" : "var(--wf-muted)" }}>
+                          <span className={(def.failed_30d ?? 0) > 0 ? "text-[var(--wf-danger)]" : "text-[var(--wf-muted)]"}>
                             {def.failed_30d ?? 0}
                           </span>
                         </td>
                         <td>
-                          <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+                          <div className="wf-u-5">
                             <Link
                               href={`/admin/workflows/builder?definitionId=${encodeURIComponent(def.id)}`}
                               className="wf-btn wf-btn-outline wf-btn-sm"
@@ -439,23 +439,17 @@ export default function WorkflowDashboardConsole() {
                 <div className="wf-timeline">
                   {dashboard?.recent_failures.map((r) => (
                     <div key={r.id} className="wf-timeline-item" data-status={r.status}>
-                      <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
+                      <div className="wf-u-81">
                         <strong>{r.definition}</strong>
                         <WfBadge tone={statusTone(r.status)}>{r.status}</WfBadge>
                       </div>
-                      <div style={{ fontSize: "0.78rem", color: "var(--wf-danger)", marginTop: "0.25rem" }}>
+                      <div className="wf-u-48">
                         {r.error || "Execution error recorded"}
                       </div>
                       <div
-                        className="wf-tabular"
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          marginTop: "0.35rem",
-                          fontSize: "0.74rem",
-                          color: "var(--wf-muted)",
-                        }}
-                      >
+                        className="wf-tabular wf-u-82"
+
+>
                         <span>
                           Run {shortId(r.id)} · Requeues: {r.requeues}
                         </span>
@@ -486,22 +480,16 @@ export default function WorkflowDashboardConsole() {
                 <div className="wf-timeline">
                   {events.map((ev) => (
                     <div key={ev.id} className="wf-timeline-item">
-                      <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
-                        <span className="wf-mono" style={{ fontWeight: 700, color: "var(--wf-navy)" }}>
+                      <div className="wf-u-81">
+                        <span className="wf-mono wf-u-43">
                           {ev.action}
                         </span>
                         <WfBadge tone="neutral">{ev.category}</WfBadge>
                       </div>
                       <div
-                        className="wf-tabular"
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          marginTop: "0.3rem",
-                          fontSize: "0.74rem",
-                          color: "var(--wf-muted)",
-                        }}
-                      >
+                        className="wf-tabular wf-u-83"
+
+>
                         <span>
                           Actor: {shortId(ev.actor_user_id)} {ev.actor_role ? `(${ev.actor_role})` : ""}
                         </span>

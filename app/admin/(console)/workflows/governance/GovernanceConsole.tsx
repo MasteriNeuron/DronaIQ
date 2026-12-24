@@ -356,12 +356,12 @@ export default function GovernanceConsole() {
                         <tr
                           key={d.id}
                           data-selected={selectedId === d.id}
-                          style={{ cursor: "pointer" }}
+                          className="wf-u-42"
                           onClick={() => setSelectedId(d.id)}
                         >
                           <td>
-                            <div style={{ fontWeight: 700, color: "var(--wf-navy)" }}>{d.name}</div>
-                            <div className="wf-mono" style={{ color: "var(--wf-muted)" }}>
+                            <div className="wf-u-43">{d.name}</div>
+                            <div className="wf-mono wf-u-44">
                               {d.key}
                             </div>
                           </td>
@@ -378,7 +378,7 @@ export default function GovernanceConsole() {
                                 v{d.open_version.version} · {d.open_version.state}
                               </WfBadge>
                             ) : (
-                              <span style={{ color: "var(--wf-muted)", fontSize: "0.78rem" }}>—</span>
+                              <span className="wf-u-61">—</span>
                             )}
                           </td>
                           <td>
@@ -436,22 +436,22 @@ export default function GovernanceConsole() {
                   <div className="wf-timeline">
                     {detail.versions.map((v) => (
                       <div key={v.id} className="wf-timeline-item" data-status={v.state}>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+                        <div className="wf-u-37">
                           <strong>Version v{v.version}</strong>
                           <WfBadge tone={statusTone(v.state)}>{v.state}</WfBadge>
                         </div>
-                        <div style={{ fontSize: "0.76rem", color: "var(--wf-muted)", marginTop: "0.3rem" }}>
+                        <div className="wf-u-62">
                           Author (Requester): <span className="wf-mono">{shortId(v.author)}</span> · Run-As:{" "}
                           <span className="wf-mono">{shortId(v.run_as_user)}</span>
                         </div>
                         {v.decided_by ? (
-                          <div style={{ fontSize: "0.76rem", color: "var(--wf-ink-2)", marginTop: "0.2rem" }}>
+                          <div className="wf-u-58">
                             Decided by: <span className="wf-mono">{shortId(v.decided_by)}</span> on{" "}
                             <span className="wf-tabular">{formatIstDateTime(v.decided_at)}</span>
                             {v.decision_note ? ` — "${v.decision_note}"` : ""}
                           </div>
                         ) : null}
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", marginTop: "0.55rem" }}>
+                        <div className="wf-u-63">
                           <button
                             type="button"
                             className="wf-btn wf-btn-outline wf-btn-sm"
@@ -511,8 +511,8 @@ export default function GovernanceConsole() {
                   </div>
 
                   {inspectedVersion ? (
-                    <div style={{ marginTop: "1rem" }}>
-                      <div className="wf-label" style={{ marginBottom: "0.35rem" }}>
+                    <div className="wf-u-64">
+                      <div className="wf-label wf-u-25">
                         Immutable Spec Snapshot · v{inspectedVersion.version} ({inspectedVersion.state})
                       </div>
                       <pre className="wf-code-box">{JSON.stringify(inspectedVersion.spec, null, 2)}</pre>
@@ -530,7 +530,7 @@ export default function GovernanceConsole() {
         >
           <div className="wf-form-grid">
             <div className="wf-field wf-field-full">
-              <label style={{ display: "flex", alignItems: "center", gap: "0.55rem", fontWeight: 600, fontSize: "0.86rem" }}>
+              <label className="wf-u-65">
                 <input
                   type="checkbox"
                   checked={polRequireApproval}
@@ -599,7 +599,7 @@ export default function GovernanceConsole() {
                       <tr key={s.key}>
                         <td>
                           <strong>{s.name}</strong>
-                          <div className="wf-mono" style={{ color: "var(--wf-muted)" }}>
+                          <div className="wf-mono wf-u-44">
                             {s.key}
                           </div>
                         </td>
@@ -609,7 +609,7 @@ export default function GovernanceConsole() {
                         <td className="wf-tabular">
                           {s.due_minutes}m / -{s.remind_before_minutes}m
                         </td>
-                        <td style={{ fontSize: "0.78rem" }}>
+                        <td className="wf-u-66">
                           After {(s.escalate_after_minutes ?? []).join(", ")}m → {(s.escalate_to_roles ?? []).join(", ")}
                         </td>
                       </tr>
@@ -739,7 +739,7 @@ export default function GovernanceConsole() {
           </>
         }
       >
-        <p style={{ marginTop: 0, fontSize: "0.84rem", color: "var(--wf-ink-2)" }}>
+        <p className="wf-u-49">
           Requester (Author): <span className="wf-mono">{decisionTarget?.version.author}</span>. The backend verifies you are a different eligible administrator with sufficient role rank.
         </p>
         <div className="wf-field">
