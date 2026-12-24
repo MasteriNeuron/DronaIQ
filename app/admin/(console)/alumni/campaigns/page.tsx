@@ -1,5 +1,7 @@
+import { requireAdmin } from "@/lib/admin/server";
 import CampaignsConsole from "./CampaignsConsole";
 
-export default function AlumniCampaignsPage() {
+export default async function AlumniCampaignsPage() {
+  await requireAdmin("/admin/alumni/campaigns");
   return <CampaignsConsole />;
 }

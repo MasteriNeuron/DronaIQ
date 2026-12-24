@@ -1,5 +1,7 @@
+import { requireAdmin } from "@/lib/admin/server";
 import MentorshipConsole from "./MentorshipConsole";
 
-export default function AlumniMentorshipPage() {
+export default async function AlumniMentorshipPage() {
+  await requireAdmin("/admin/alumni/mentorship");
   return <MentorshipConsole />;
 }

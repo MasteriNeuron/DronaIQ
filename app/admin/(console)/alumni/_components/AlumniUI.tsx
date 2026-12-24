@@ -36,21 +36,21 @@ export function MetricCard({
   hint?: string;
   tone?: "default" | "gold" | "success" | "warning" | "danger";
 }) {
-  const color =
+  const toneClass =
     tone === "danger"
-      ? "#b91c1c"
+      ? "text-[#b91c1c]"
       : tone === "warning"
-        ? "#b45309"
+        ? "text-[#b45309]"
         : tone === "success"
-          ? "#0f766e"
+          ? "text-[#0f766e]"
           : tone === "gold"
-            ? "#8a6416"
-            : "#10243d";
+            ? "text-[#8a6416]"
+            : "text-[#10243d]";
 
   return (
     <div className="alu-kpi-card">
       <div className="alu-kpi-label">{label}</div>
-      <div className="alu-kpi-value" style={{ color }}>
+      <div className={`alu-kpi-value ${toneClass}`}>
         {value}
       </div>
       {hint ? <div className="alu-kpi-hint">{hint}</div> : null}
