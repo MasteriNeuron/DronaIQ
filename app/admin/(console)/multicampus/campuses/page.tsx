@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/admin/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { TenantContext } from "@/lib/auth/rbac";
+import { getCampusAccess, isSchoolWide } from "@/lib/modules/multicampus/access";
 import { createMulticampusService } from "@/lib/modules/multicampus/service";
 import {
   createCampusAction,
@@ -47,13 +48,24 @@ export default async function MulticampusCampusesPage() {
   };
   const mc = createMulticampusService(db);
 
-  const [campusesRes, legacyRes] = await Promise.allSettled([
+  const [accessRes, campusesRes] = await Promise.allSettled([
+    getCampusAccess(db, ctx.tenantId, ctx.userId),
     mc.campuses(tenantCtx),
-    mc.legacyCodes(tenantCtx),
   ]);
 
+  const access = accessRes.status === "fulfilled" ? accessRes.value : null;
+  const canAuditLegacyCodes =
+    access !== null &&
+    isSchoolWide(access) &&
+    ctx.role === "principal";
+
+  const legacyRes = canAuditLegacyCodes
+    ? await Promise.allSettled([mc.legacyCodes(tenantCtx)])
+    : [];
+
   const campuses = campusesRes.status === "fulfilled" ? (campusesRes.value as CampusRow[]) : [];
-  const legacyCodes = legacyRes.status === "fulfilled" ? (legacyRes.value as LegacyCodeRow[]) : [];
+  const legacyCodes =
+    legacyRes[0]?.status === "fulfilled" ? (legacyRes[0].value as LegacyCodeRow[]) : [];
 
   return (
     <div className="mc-stack">

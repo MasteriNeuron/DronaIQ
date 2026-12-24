@@ -23,7 +23,14 @@ import {
   trustProposeSchema,
   trustRequestSchema,
 } from "@/lib/modules/multicampus/service";
+import { z } from "zod";
 import { safeM28Error } from "./_lib/helpers";
+
+const uuidSchema = z.uuid();
+function validUuid(f: FormData, key: string): string | null {
+  const parsed = uuidSchema.safeParse(str(f, key));
+  return parsed.success ? parsed.data : null;
+}
 
 export interface McActionResult {
   ok: boolean;
@@ -80,7 +87,7 @@ export async function createCampusAction(f: FormData): Promise<McActionResult> {
 }
 
 export async function updateCampusAction(f: FormData): Promise<McActionResult> {
-  const campusId = str(f, "campus_id");
+  const campusId = validUuid(f, "campus_id");
   const capRaw = str(f, "student_capacity");
   const parsed = campusUpdateSchema.safeParse({
     name: optStr(f, "name") ?? undefined,
@@ -100,7 +107,7 @@ export async function updateCampusAction(f: FormData): Promise<McActionResult> {
 }
 
 export async function setCampusStatusAction(f: FormData): Promise<McActionResult> {
-  const campusId = str(f, "campus_id");
+  const campusId = validUuid(f, "campus_id");
   const parsed = campusStatusSchema.safeParse({
     to: str(f, "to"),
     reason: optStr(f, "reason") ?? undefined,
@@ -117,8 +124,8 @@ export async function setCampusStatusAction(f: FormData): Promise<McActionResult
 }
 
 export async function setPrimaryCampusAction(f: FormData): Promise<McActionResult> {
-  const campusId = str(f, "campus_id");
-  if (!campusId) return { ok: false, message: "Campus ID is required." };
+  const campusId = validUuid(f, "campus_id");
+  if (!campusId) return { ok: false, message: "Valid Campus UUID is required." };
   try {
     const { ctx, mc } = await getServerServices();
     await mc.setPrimary(ctx, campusId);
@@ -176,9 +183,9 @@ export async function clearCampusScopeAction(f: FormData): Promise<McActionResul
 }
 
 export async function mapLegacyScopeAction(f: FormData): Promise<McActionResult> {
-  const scopeId = str(f, "scope_id");
-  const campusId = str(f, "campus_id");
-  if (!scopeId || !campusId) return { ok: false, message: "Scope ID and target Campus UUID are required." };
+  const scopeId = validUuid(f, "scope_id");
+  const campusId = validUuid(f, "campus_id");
+  if (!scopeId || !campusId) return { ok: false, message: "Valid Scope UUID and target Campus UUID are required." };
   try {
     const { ctx, mc } = await getServerServices();
     await mc.mapLegacyScope(ctx, scopeId, campusId);
@@ -244,12 +251,12 @@ export async function createCampusRequestAction(f: FormData): Promise<McActionRe
 }
 
 export async function decideCampusRequestAction(f: FormData): Promise<McActionResult> {
-  const id = str(f, "request_id");
+  const id = validUuid(f, "request_id");
   const parsed = decideSchema.safeParse({
     approve: str(f, "approve") === "true",
     note: optStr(f, "note") ?? undefined,
   });
-  if (!id || !parsed.success) return { ok: false, message: "Invalid request decision." };
+  if (!id || !parsed.success) return { ok: false, message: "Invalid request UUID or decision." };
   try {
     const { ctx, mc } = await getServerServices();
     await mc.decide(ctx, id, parsed.data);
@@ -261,8 +268,8 @@ export async function decideCampusRequestAction(f: FormData): Promise<McActionRe
 }
 
 export async function cancelCampusRequestAction(f: FormData): Promise<McActionResult> {
-  const id = str(f, "request_id");
-  if (!id) return { ok: false, message: "Request ID is required." };
+  const id = validUuid(f, "request_id");
+  if (!id) return { ok: false, message: "Valid Request UUID is required." };
   try {
     const { ctx, mc } = await getServerServices();
     await mc.cancel(ctx, id);
@@ -335,8 +342,8 @@ export async function createTrustGrantAction(f: FormData): Promise<McActionResul
 }
 
 export async function revokeTrustGrantAction(f: FormData): Promise<McActionResult> {
-  const grantId = str(f, "grant_id");
-  if (!grantId) return { ok: false, message: "Grant ID is required." };
+  const grantId = validUuid(f, "grant_id");
+  if (!grantId) return { ok: false, message: "Valid Grant UUID is required." };
   try {
     const { ctx, mc } = await getServerServices();
     await mc.revokeGrant(ctx, grantId);
@@ -348,9 +355,9 @@ export async function revokeTrustGrantAction(f: FormData): Promise<McActionResul
 }
 
 export async function proposeTrustSchoolAction(f: FormData): Promise<McActionResult> {
-  const trustId = str(f, "trust_id");
+  const trustId = validUuid(f, "trust_id");
   const parsed = trustProposeSchema.safeParse({ tenant_id: str(f, "tenant_id") });
-  if (!trustId || !parsed.success) return { ok: false, message: "Trust UUID and School Tenant UUID are required." };
+  if (!trustId || !parsed.success) return { ok: false, message: "Valid Trust UUID and School Tenant UUID are required." };
   try {
     const { ctx, trust } = await getServerServices();
     await trust.proposeSchool(ctx.userId, trustId, parsed.data.tenant_id);
@@ -362,13 +369,13 @@ export async function proposeTrustSchoolAction(f: FormData): Promise<McActionRes
 }
 
 export async function setTrustMemberAction(f: FormData): Promise<McActionResult> {
-  const trustId = str(f, "trust_id");
+  const trustId = validUuid(f, "trust_id");
   const parsed = trustMemberSchema.safeParse({
     user_id: str(f, "user_id"),
     role: str(f, "role"),
     status: (optStr(f, "status") ?? "active") as "active" | "suspended" | "revoked",
   });
-  if (!trustId || !parsed.success) return { ok: false, message: "Invalid trust member fields." };
+  if (!trustId || !parsed.success) return { ok: false, message: "Invalid trust UUID or member fields." };
   try {
     const { ctx, trust } = await getServerServices();
     await trust.setMember(ctx.userId, trustId, parsed.data);
@@ -380,7 +387,7 @@ export async function setTrustMemberAction(f: FormData): Promise<McActionResult>
 }
 
 export async function createTrustRequestAction(f: FormData): Promise<McActionResult> {
-  const trustId = str(f, "trust_id");
+  const trustId = validUuid(f, "trust_id");
   const kind = str(f, "kind");
   const raw =
     kind === "privacy_policy"
@@ -391,7 +398,7 @@ export async function createTrustRequestAction(f: FormData): Promise<McActionRes
         }
       : { kind, user_id: str(f, "user_id") };
   const parsed = trustRequestSchema.safeParse(raw);
-  if (!trustId || !parsed.success) return { ok: false, message: "Invalid trust governance request." };
+  if (!trustId || !parsed.success) return { ok: false, message: "Invalid trust UUID or governance request." };
   try {
     const { ctx, trust } = await getServerServices();
     await trust.request(ctx.userId, trustId, parsed.data);
@@ -403,10 +410,10 @@ export async function createTrustRequestAction(f: FormData): Promise<McActionRes
 }
 
 export async function decideTrustRequestAction(f: FormData): Promise<McActionResult> {
-  const trustId = str(f, "trust_id");
-  const requestId = str(f, "request_id");
+  const trustId = validUuid(f, "trust_id");
+  const requestId = validUuid(f, "request_id");
   const approve = str(f, "approve") === "true";
-  if (!trustId || !requestId) return { ok: false, message: "Trust ID and Request ID are required." };
+  if (!trustId || !requestId) return { ok: false, message: "Valid Trust UUID and Request UUID are required." };
   try {
     const { ctx, trust } = await getServerServices();
     await trust.decide(ctx.userId, trustId, requestId, approve);
