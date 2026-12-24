@@ -226,7 +226,31 @@ describe("school transport operations", () => {
     })).toBe("P0404");
   });
 
+  it("fails closed for parents while the Module 4 guardian-access decision is not installed (direct reads and the parent summary)", async () => {
+    // This database has no Module 4: private.fam_access_reason does not exist, so no guardian may read transport data (M15 acceptance fix F1).
+    expect((await db.query(`select to_regprocedure('private.fam_access_reason(uuid,uuid,uuid,text,text)') as fn`)).rows[0]).toEqual({ fn: null });
+    for (const table of ["transport_routes", "transport_stops", "student_transport_assignments", "transport_trips", "transport_boarding_events"]) {
+      const rows = await asUser(PA, () => db.query(`select 1 from public.${table}`));
+      expect(rows.rows, table).toHaveLength(0);
+    }
+    const summary = await createTransportOperationsService(rpc).parentSummary({ tenantId: TA, userId: PA, role: "parent" });
+    expect(summary.children).toHaveLength(0);
+    // staff are not affected
+    const principalA = await asUser(UA, () => db.query(`select id from public.transport_routes`));
+    expect(principalA.rows).toHaveLength(2);
+  });
+
   it("scopes direct RLS and parent summary to linked children, routes and schools", async () => {
+    // Stand-in for the Module 4 decision (the real one is exercised against real PostgreSQL in module15-guardian-rls.pg.mjs):
+    // a guardian linked to the student is 'allowed', anyone else 'no_link'. Everything else in this test is the real transport code.
+    await db.exec(`
+      create or replace function private.fam_access_reason(p_tenant uuid, p_student uuid, p_guardian uuid, p_category text, p_mode text)
+      returns text language sql stable security definer set search_path = '' as $$
+        select case when exists (select 1 from public.student_guardians sg
+                                  where sg.tenant_id = p_tenant and sg.student_id = p_student and sg.guardian_id = p_guardian)
+                    then 'allowed' else 'no_link' end
+      $$;
+    `);
     const parentARoutes = await asUser(PA, () => db.query<{ id: string }>(`select id from public.transport_routes order by id`));
     expect(parentARoutes.rows.map((row) => row.id)).toEqual([RA]);
     const parentAStops = await asUser(PA, () => db.query<{ id: string }>(`select id from public.transport_stops order by id`));

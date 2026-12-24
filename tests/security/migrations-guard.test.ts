@@ -42,6 +42,7 @@ describe("migration source guard", () => {
       "platform_admins", "plugin_catalog", "pulse_digests", "site_blocks", "site_pages", "student_invoices", "students", "tally_connectors", "tally_ledger_map", "tally_sync_queue", "tenant_entitlements",
       "tenant_memberships", "tenant_wallets", "tenants",
       "student_transport_assignments", "transport_boarding_events", "transport_documents", "transport_notices", "transport_partners", "transport_routes", "transport_staff", "transport_stops", "transport_telemetry_daily", "transport_trips", "transport_vehicles", "upi_mandates", "wallet_ledger",
+      "transport_zones", "transport_vehicle_specs", "transport_applications", "transport_gps_events", "transport_incidents", "transport_maintenance_logs", "transport_fuel_logs", "transport_charge_schedules", "transport_fee_clearance_snapshots", "transport_fee_clearance_history",
       "webhook_events", "whatsapp_accounts", "whatsapp_templates",
       "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist",
       "exam_locks", "exam_mark_submissions", "exam_marks_history", "exam_mark_moderations", "exam_results_handoffs",
@@ -81,7 +82,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "trusts", "trust_memberships", "trust_change_requests", "multicampus_audit_events", "comms_system_templates", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(738);
+    expect(scoped.length).toBe(748);
     for (const t of scoped) {
       // the tenant reference is in the table, or added by a later migration (school_support_messages, migration 060)
       const laterFk = new RegExp(`alter\\s+table\\s+public\\.${t.name}\\s+add\\s+constraint\\s+\\w+\\s+foreign\\s+key\\s*\\(\\s*tenant_id\\s*\\)\\s+references\\s+public\\.tenants\\s*\\(\\s*id\\s*\\)`, "i");
