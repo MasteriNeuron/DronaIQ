@@ -44,6 +44,13 @@ describe("migration source guard", () => {
       "student_transport_assignments", "transport_boarding_events", "transport_documents", "transport_notices", "transport_partners", "transport_routes", "transport_staff", "transport_stops", "transport_telemetry_daily", "transport_trips", "transport_vehicles", "upi_mandates", "wallet_ledger",
       "webhook_events", "whatsapp_accounts", "whatsapp_templates",
       "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist",
+      "exam_locks", "exam_mark_submissions", "exam_marks_history", "exam_mark_moderations", "exam_results_handoffs",
+      "exam_components", "exam_sessions", "exam_session_versions", "exam_session_candidates",
+      "exam_venues", "exam_session_rooms", "exam_seating_needs", "exam_seating_plans", "exam_seat_allocations", "exam_seat_overrides", "exam_invigilation_duties",
+      "exam_questions", "exam_question_versions", "exam_question_answer_keys", "exam_question_outcomes", "exam_blueprints", "exam_blueprint_versions", "exam_papers", "exam_paper_revisions", "exam_paper_sets", "exam_paper_items",
+      "exam_attendance_sheets", "exam_attendance", "exam_attendance_events", "exam_incidents", "exam_incident_events", "exam_malpractice_cases", "exam_malpractice_evidence", "exam_malpractice_events", "exam_rubrics", "exam_rubric_versions", "exam_rubric_evaluations", "exam_rubric_evaluation_revisions", "exam_reevaluation_policies", "exam_reevaluation_requests", "exam_reevaluation_events",
+      "exam_supplementary_policies", "exam_supplementary_candidates", "exam_omr_templates", "exam_omr_batches", "exam_omr_sheets", "exam_omr_scores", "exam_board_export_profiles", "exam_board_exports", "exam_board_export_rows", "exam_external_adapters", "exam_adapter_requests", "exam_event_inbox", "exam_reeval_queue",
+      "exam_eligibility_rules", "exam_candidate_registrations", "exam_registration_subjects", "exam_registration_events", "exam_eligibility_evaluations", "exam_eligibility_exceptions", "exam_admit_cards", "exam_admit_card_versions",
       "campus_credentials", "credential_scans", "alumni_profiles", "feedback_tickets", "feedback_ticket_events", "lost_found_items", "lost_found_claims", "classroom_links", "push_subscriptions",
       "inventory_locations", "inventory_stock_levels", "inventory_transfers", "inventory_adjustment_requests", "procurement_settings", "quotation_evaluations", "procurement_quotation_exceptions", "procurement_document_links", "asset_capitalizations",
       "membership_scopes", "campuses", "campus_code_aliases", "tenant_campus_settings", "student_campus_placements", "campus_change_requests", "multicampus_audit_events", "trusts", "trust_memberships", "trust_schools", "trust_access_grants", "trust_change_requests", "student_intake_links", "student_intake_submissions", "school_support_tickets", "school_support_messages",
@@ -69,7 +76,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "trusts", "trust_memberships", "trust_change_requests", "multicampus_audit_events", "comms_system_templates", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(611);
+    expect(scoped.length).toBe(673);
     for (const t of scoped) {
       // the tenant reference is in the table, or added by a later migration (school_support_messages, migration 060)
       const laterFk = new RegExp(`alter\\s+table\\s+public\\.${t.name}\\s+add\\s+constraint\\s+\\w+\\s+foreign\\s+key\\s*\\(\\s*tenant_id\\s*\\)\\s+references\\s+public\\.tenants\\s*\\(\\s*id\\s*\\)`, "i");

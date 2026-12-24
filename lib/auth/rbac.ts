@@ -22,6 +22,12 @@ export const PERMISSIONS = [
   "timetable:read", "timetable:manage",
   "homework:read", "homework:manage", "homework:submit",
   "exams:read", "exams:manage", "exams:marks_read", "exams:marks_enter", "exams:publish",
+  "exams:marks_verify", "exams:marks_exception", "exams:moderate", "exams:lock", "exams:reopen", "exams:results_handoff", "exams:paper_approve",
+  "exams:question_bank_read", "exams:question_bank_manage", "exams:invigilate", "exams:invigilation_manage",
+  "exams:registration_manage", "exams:eligibility_configure", "exams:eligibility_verify", "exams:eligibility_request_exception", "exams:eligibility_approve_exception", "exams:admit_card_manage", "exams:admit_card_release",
+  "exams:question_review", "exams:question_approve", "exams:answer_key_read", "exams:blueprint_manage", "exams:paper_generate",
+  "exams:malpractice_manage", "exams:malpractice_decide", "exams:rubric_manage", "exams:rubric_evaluate", "exams:rubric_approve", "exams:reevaluation_manage", "exams:reevaluation_approve", "exams:reevaluation_request_self",
+  "exams:supplementary_manage", "exams:supplementary_approve", "exams:omr_manage", "exams:omr_apply", "exams:board_export_manage", "exams:board_export_approve", "exams:adapter_manage", "exams:events_process",
   "report_cards:read",
   "promotion:read", "promotion:execute",
   "payments:gateway_manage", "payments:pay_own_children", "payments:refund_request", "payments:refund_approve",
@@ -64,10 +70,14 @@ const ALL_MANAGEMENT: readonly Permission[] = [
 
 /** Decisions that cannot be undone (issuing a certificate, publishing report cards, promoting a section) are principal-only. */
 const PRINCIPAL_ONLY: readonly Permission[] = ["ai:governance", "billing:read", "billing:manage", "certificates:approve", "certificates:clear_fees", "documents:audit", "comms:emergency_approve", "exams:publish", "promotion:execute", "payments:refund_approve", "finance:period_close", "finance:journal_reverse", "finance:budget_approve", "procurement:po_approve", "procurement:payment_release", "campus_ops:approve", "hr:approve", "campus_life:approve", "fam:adapter_manage", "fam:case_manage", "fam:custody_manage", "fam:link_revoke", "fam:merge_approve", "fam:notice_publish", "fam:settings_manage", "campus:manage", "campus:approve"];
+/** Module 9. Locking, reopening, moderation, paper approval, marks exceptions and the results handoff are principal-only; verification is held by staff who are not the original entrant (the database enforces that). */
+const EXAM_PRINCIPAL: readonly Permission[] = ["exams:moderate", "exams:lock", "exams:reopen", "exams:results_handoff", "exams:paper_approve", "exams:marks_exception", "exams:eligibility_verify", "exams:eligibility_approve_exception", "exams:question_approve", "exams:answer_key_read", "exams:malpractice_decide", "exams:rubric_approve", "exams:reevaluation_approve", "exams:supplementary_approve", "exams:omr_apply", "exams:board_export_approve", "exams:adapter_manage", "exams:events_process"];
+const EXAM_MANAGEMENT: readonly Permission[] = ["exams:marks_verify", "exams:question_bank_read", "exams:question_bank_manage", "exams:invigilation_manage", "exams:registration_manage", "exams:eligibility_configure", "exams:eligibility_request_exception", "exams:admit_card_manage", "exams:admit_card_release", "exams:question_review", "exams:blueprint_manage", "exams:paper_generate", "exams:malpractice_manage", "exams:rubric_manage", "exams:rubric_evaluate", "exams:reevaluation_manage", "exams:supplementary_manage", "exams:omr_manage", "exams:board_export_manage"];
+const EXAM_TEACHER: readonly Permission[] = ["exams:marks_verify", "exams:question_bank_read", "exams:question_bank_manage", "exams:invigilate", "exams:eligibility_request_exception", "exams:question_review", "exams:rubric_evaluate"];
 /** Finance is for the principal and the accountant only; admin_staff, teachers, parents and students get none of it. */
 const FINANCE_DAILY: readonly Permission[] = ["finance:coa_manage", "finance:journal_post", "finance:statements_read", "finance:reconcile", "finance:revenue_read",
   "finance:budget_manage", "procurement:invoice_match", "finance:forecast_read", "finance:anomaly_review", "procurement:indent_create", "procurement:grn_record", "payroll:manage"];
-const ALL_MANAGEMENT_P: readonly Permission[] = [...ALL_MANAGEMENT, ...FINANCE_DAILY, ...PRINCIPAL_ONLY];
+const ALL_MANAGEMENT_P: readonly Permission[] = [...ALL_MANAGEMENT, ...EXAM_MANAGEMENT, ...FINANCE_DAILY, ...PRINCIPAL_ONLY, ...EXAM_PRINCIPAL];
 
 
 /** Console grants, exactly as lib/admin/roles.ts had them before the merge (tests/rbac-catalog.test.ts pins them). */
@@ -80,12 +90,13 @@ const CONSOLE_ACCOUNTANT: Permission[] = ["console:pulse.view", "console:attenda
 export const RBAC_MATRIX: Readonly<Record<Role, readonly Permission[]>> = {
   super_admin: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify"],
   principal: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify"],
-  admin_staff: [...ALL_MANAGEMENT, ...CONSOLE_ADMIN_STAFF, "student_intake:verify"],
+  admin_staff: [...ALL_MANAGEMENT, ...CONSOLE_ADMIN_STAFF, "student_intake:verify", ...EXAM_MANAGEMENT],
   trustee: [...CONSOLE_VIEW, "academics:read", "sis:read", "staff:read", "attendance:read", "calendar:read", "announcements:read", "timetable:read", "exams:read", "promotion:read", "notifications:read", "mis:read", "campus_ops:self_service", "chatbot:ask", "ai:orchestrate", "ops:read", "campus:read"],
   accountant: [...CONSOLE_ACCOUNTANT, "academics:read", "sis:read", "calendar:read", "announcements:read", "payments:gateway_manage", "payments:refund_request", "notifications:read", "mis:read", "certificates:clear_fees", "certificates:request", "documents:read", "documents:write", ...FINANCE_DAILY,
     "campus_ops:read", "campus_ops:write", "campus_ops:self_service", "hr:staff", "campus_life:read", "campus_life:record", "chatbot:ask", "ai:orchestrate", "ai:mis_query", "campus:read",
     "desk:submit", "lost_found:report", "classroom:read", "push:subscribe"],
   teacher: [
+    ...EXAM_TEACHER,
     "console:attendance.view", "student_intake:verify", "academics:read", "sis:read", "attendance:mark", "attendance:read", "calendar:read", "announcements:read", "timetable:read",
     "homework:read", "homework:manage", "exams:read", "exams:marks_read", "exams:marks_enter", "report_cards:read",
     "messaging:participate", "notifications:read", "portal:read",
@@ -93,8 +104,8 @@ export const RBAC_MATRIX: Readonly<Record<Role, readonly Permission[]>> = {
     "campus_ops:read", "campus_ops:self_service", "hr:staff", "campus_life:read", "campus_life:record", "chatbot:ask", "ai:orchestrate",
     "desk:submit", "lost_found:report", "credentials:scan", "classroom:read", "classroom:manage", "push:subscribe", "certificates:request", "documents:read", "fam:consent_request",
   ],
-  parent: ["sis:read_own_children", "attendance:read_own_children", "calendar:read", "announcements:read", "timetable:read", "homework:read", "exams:read", "report_cards:read", "payments:pay_own_children", "messaging:participate", "notifications:read", "portal:read", "academic_intel:read_own_children", "campus_ops:self_service", "campus_life:read", "transport:parent_read", "chatbot:ask", "ai:orchestrate", "desk:submit", "lost_found:report", "classroom:read", "push:subscribe", "documents:read", "documents:write", "certificates:request", "fam:own", "fam:link_request", "fam:emergency_write", "fam:pickup_request", "fam:consent_revoke", "fam:comm_prefs"],
-  student: ["sis:read_self", "attendance:read_self", "calendar:read", "announcements:read", "timetable:read", "homework:read", "homework:submit", "exams:read", "report_cards:read", "notifications:read", "portal:read", "academic_intel:read_self", "campus_ops:self_service", "campus_life:read", "chatbot:ask", "ai:orchestrate", "lost_found:report", "classroom:read", "push:subscribe", "documents:read", "documents:write", "certificates:request"],
+  parent: ["sis:read_own_children", "attendance:read_own_children", "calendar:read", "announcements:read", "timetable:read", "homework:read", "exams:read", "report_cards:read", "payments:pay_own_children", "messaging:participate", "notifications:read", "portal:read", "academic_intel:read_own_children", "campus_ops:self_service", "campus_life:read", "transport:parent_read", "chatbot:ask", "ai:orchestrate", "desk:submit", "lost_found:report", "classroom:read", "push:subscribe", "documents:read", "documents:write", "certificates:request", "fam:own", "fam:link_request", "fam:emergency_write", "fam:pickup_request", "fam:consent_revoke", "fam:comm_prefs", "exams:reevaluation_request_self"],
+  student: ["sis:read_self", "attendance:read_self", "calendar:read", "announcements:read", "timetable:read", "homework:read", "homework:submit", "exams:read", "report_cards:read", "notifications:read", "portal:read", "academic_intel:read_self", "campus_ops:self_service", "campus_life:read", "chatbot:ask", "ai:orchestrate", "lost_found:report", "classroom:read", "push:subscribe", "documents:read", "documents:write", "certificates:request", "exams:reevaluation_request_self"],
 };
 
 export const isRole = (v: string): v is Role => (ROLES as readonly string[]).includes(v);
