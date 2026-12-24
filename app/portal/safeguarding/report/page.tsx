@@ -67,7 +67,7 @@ export default function ConfidentialSafeguardingIntakePage() {
   }
 
   return (
-    <div className="sg-shell" style={{ maxWidth: "820px", margin: "0 auto", padding: "1.5rem 1rem" }}>
+    <div className="sg-shell m34-u-76">
       <div className="sg-stack">
         <div className="sg-lock-strip">
           <div>
@@ -89,7 +89,7 @@ export default function ConfidentialSafeguardingIntakePage() {
         ) : null}
 
         {receipt ? (
-          <section className="sg-panel" role="status" aria-live="polite" style={{ borderLeft: "4px solid #166534" }}>
+          <section className="sg-panel m34-u-77" role="status" aria-live="polite">
             <div className="sg-panel-header">
               <div>
                 <h2 className="sg-panel-title">Confidential Concern Received</h2>
@@ -99,14 +99,14 @@ export default function ConfidentialSafeguardingIntakePage() {
               </div>
               <span className="sg-badge sg-badge-green">Received</span>
             </div>
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1rem" }}>
+            <div className="m34-u-78">
               <div>
                 <div className="sg-kpi-label">Restricted Case Reference</div>
                 <div className="sg-kpi-value sg-mono" data-testid="concern-receipt-case-no">
                   {receipt.case_no}
                 </div>
               </div>
-              <div style={{ fontSize: "0.82rem", color: "#475569", maxWidth: "460px" }}>
+              <div className="m34-u-79">
                 Your submission has been recorded and authorised safeguarding leads have been notified generically without case details. No further case contents are displayed to the reporter.
               </div>
             </div>
@@ -121,7 +121,7 @@ export default function ConfidentialSafeguardingIntakePage() {
                 All fields below are optional — if details are not yet known, you may still submit an urgent alert and the system records &ldquo;Details are not yet known.&rdquo;
               </p>
             </div>
-            <span className="sg-mono" style={{ color: "#64748b" }}>
+            <span className="sg-mono m34-u-80">
               Key: {idemKey}
             </span>
           </div>
@@ -177,8 +177,8 @@ export default function ConfidentialSafeguardingIntakePage() {
               </label>
               <textarea
                 id="sg-body"
-                className="sg-textarea"
-                style={{ minHeight: "130px" }}
+                className="sg-textarea m34-u-81"
+
                 maxLength={4000}
                 placeholder="Describe factual observations, dates, and who was present. Leave blank if details are not yet known."
                 value={body}
@@ -215,7 +215,7 @@ export default function ConfidentialSafeguardingIntakePage() {
               <tbody>
                 {sessionReceipts.map((r) => (
                   <tr key={r.case_no}>
-                    <td className="sg-mono" style={{ fontWeight: 700 }}>
+                    <td className="sg-mono m34-u-44">
                       {r.case_no}
                     </td>
                     <td>{formatLabel(r.urgency)}</td>

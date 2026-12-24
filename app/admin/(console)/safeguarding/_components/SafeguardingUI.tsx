@@ -116,7 +116,7 @@ export function SgDutyStrip({ duties }: { duties: MyDuty[] }) {
     <div className="sg-banner sg-banner-neutral" role="region" aria-label="Safeguarding Duty Scope">
       <strong>Safeguarding Duty Scope (Server-Enforced): </strong>
       {sgDuties.length > 0 ? (
-        <span style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.35rem", marginLeft: "0.35rem" }}>
+        <span className="m34-u-66">
           {sgDuties.map((d, i) => (
             <span key={`${d.role}-${d.campus_id ?? "all"}-${i}`} className="sg-badge sg-badge-deep">
               <span aria-hidden="true">★</span>
@@ -181,7 +181,7 @@ export function SgMetricBarList({
               <span className="sg-tabular">{suppressed ? "<5 (suppressed)" : String(value)}</span>
             </div>
             <div className="sg-bar-track" aria-hidden="true">
-              {suppressed ? <div className="sg-bar-suppressed" /> : <div className="sg-bar-fill" style={{ width: `${pct}%` }} />}
+              {suppressed ? <div className="sg-bar-suppressed" /> : <progress className="sg-progress" max={100} value={pct} aria-label="Distribution percentage" />}
             </div>
           </div>
         );
@@ -200,7 +200,7 @@ export function SgRestrictedAccessNotice({
   return (
     <div className="sg-restricted-box" role="alert">
       <strong>Access Restricted or Case Unavailable</strong>
-      <p style={{ margin: 0, fontSize: "0.84rem", lineHeight: 1.5, color: "#334155" }}>
+      <p className="m34-u-69">
         Safeguarding authorization is enforced strictly by the server and every denied read is recorded in the immutable audit log. This notice does not confirm whether a case exists or whether any person is named in or associated with a case.
       </p>
       <div className="sg-row-actions">
@@ -216,7 +216,7 @@ export function SgConflictBanner({ message, onReload }: { message: string | null
   if (!message) return null;
   return (
     <div role="alert" aria-live="assertive" className="sg-banner sg-banner-error">
-      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.6rem" }}>
+      <div className="m34-u-68">
         <span>
           <strong>Version Conflict (409):</strong> {message}
         </span>
@@ -273,7 +273,7 @@ export function SgConfirmDialog({
         <p id="sg-confirm-body" className="sg-modal-body">
           {body}
         </p>
-        <div className="sg-row-actions" style={{ justifyContent: "flex-end" }}>
+        <div className="sg-row-actions m34-u-16">
           <button type="button" className="sg-btn sg-btn-outline sg-btn-sm" disabled={busy} onClick={onCancel}>
             Cancel
           </button>

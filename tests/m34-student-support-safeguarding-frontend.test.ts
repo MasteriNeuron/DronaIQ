@@ -246,7 +246,7 @@ describe("M34 Frontend — Role, Duty & Teacher Reduced-View Access Model", () =
 
 describe("M34 Frontend — Support-Plan Versioning, Accommodations & Guardian Consent", () => {
   it("enforces draft-only editing, copy_current versioning, and M5/M9/M10 non-automation notice", () => {
-    const profileDetailSrc = fs.readFileSync(path.join(SUP_DIR, "profiles", "[id]", "page.tsx"), "utf8");
+    const profileDetailSrc = fs.readFileSync(path.join(SUP_DIR, "_components", "SupportProfileDetailClient.tsx"), "utf8");
     expect(profileDetailSrc).toContain("copy_current");
     expect(profileDetailSrc).toContain("expected_version");
     expect(profileDetailSrc).toContain('activePlan?.status === "draft"');
@@ -285,7 +285,7 @@ describe("M34 Frontend — Reporter Receipt, Named-Person Exclusion, High-Priori
     expect(isHighPriorityCase({ urgency: "immediate", risk_level_id: null }, riskLevels)).toBe(true);
     expect(isHighPriorityCase({ urgency: "routine", risk_level_id: "r-high" }, riskLevels)).toBe(true);
 
-    const caseDetailSrc = fs.readFileSync(path.join(SG_DIR, "cases", "[id]", "page.tsx"), "utf8");
+    const caseDetailSrc = fs.readFileSync(path.join(SG_DIR, "_components", "SafeguardingCaseDetailClient.tsx"), "utf8");
     expect(caseDetailSrc).toContain('access === "glass"');
     expect(caseDetailSrc).toContain("closeNote.trim().length < 10");
     expect(caseDetailSrc).toContain("reopenNote.trim().length < 10");
@@ -293,7 +293,7 @@ describe("M34 Frontend — Reporter Receipt, Named-Person Exclusion, High-Priori
   });
 
   it("enforces 1–4 hour Break-Glass window, 20+ char justification, and different-lead review", () => {
-    const bgSrc = fs.readFileSync(path.join(SG_DIR, "break-glass", "page.tsx"), "utf8");
+    const bgSrc = fs.readFileSync(path.join(SG_DIR, "_components", "SafeguardingBreakGlassClient.tsx"), "utf8");
     expect(bgSrc).toContain("hours < 1 || hours > 4");
     expect(bgSrc).toContain("reason.trim().length < 20");
     expect(bgSrc).toContain("note.length < 5");
@@ -317,8 +317,8 @@ describe("M34 Frontend — CSV Formula Safety & Export Privacy", () => {
   });
 
   it("never exports case narratives or student names from Support or Safeguarding reports", () => {
-    const supRep = fs.readFileSync(path.join(SUP_DIR, "reports", "page.tsx"), "utf8");
-    const sgRep = fs.readFileSync(path.join(SG_DIR, "reports", "page.tsx"), "utf8");
+    const supRep = fs.readFileSync(path.join(SUP_DIR, "_components", "SupportReportsClient.tsx"), "utf8");
+    const sgRep = fs.readFileSync(path.join(SG_DIR, "_components", "SafeguardingReportsClient.tsx"), "utf8");
     expect(supRep).toContain("toFormulaSafeCsv");
     expect(sgRep).toContain("toFormulaSafeCsv");
     expect(sgRep).not.toMatch(/\bsg_entries\b|listEntries|case\.entries/);
@@ -393,9 +393,9 @@ describe("M34 God-Level Product Quality Gates — Synthetic Identities, Accessib
 
   it("renders privacy-first restricted-access notices without disclosing case existence or named-person association", () => {
     const sgUi = fs.readFileSync(path.join(SG_DIR, "_components", "SafeguardingUI.tsx"), "utf8");
-    const sgCase = fs.readFileSync(path.join(SG_DIR, "cases", "[id]", "page.tsx"), "utf8");
+    const sgCase = fs.readFileSync(path.join(SG_DIR, "_components", "SafeguardingCaseDetailClient.tsx"), "utf8");
     const supUi = fs.readFileSync(path.join(SUP_DIR, "_components", "SupportUI.tsx"), "utf8");
-    const supProfile = fs.readFileSync(path.join(SUP_DIR, "profiles", "[id]", "page.tsx"), "utf8");
+    const supProfile = fs.readFileSync(path.join(SUP_DIR, "_components", "SupportProfileDetailClient.tsx"), "utf8");
 
     expect(sgUi).toContain("SgRestrictedAccessNotice");
     expect(sgUi).toContain("does not confirm whether a case exists");
@@ -407,9 +407,9 @@ describe("M34 God-Level Product Quality Gates — Synthetic Identities, Accessib
   });
 
   it("provides full investigation chronology provenance, journey steppers, 409 conflict recovery, and accessible confirmation dialogs", () => {
-    const sgCase = fs.readFileSync(path.join(SG_DIR, "cases", "[id]", "page.tsx"), "utf8");
-    const bgPage = fs.readFileSync(path.join(SG_DIR, "break-glass", "page.tsx"), "utf8");
-    const supProfile = fs.readFileSync(path.join(SUP_DIR, "profiles", "[id]", "page.tsx"), "utf8");
+    const sgCase = fs.readFileSync(path.join(SG_DIR, "_components", "SafeguardingCaseDetailClient.tsx"), "utf8");
+    const bgPage = fs.readFileSync(path.join(SG_DIR, "_components", "SafeguardingBreakGlassClient.tsx"), "utf8");
+    const supProfile = fs.readFileSync(path.join(SUP_DIR, "_components", "SupportProfileDetailClient.tsx"), "utf8");
 
     expect(sgCase).toContain("SgJourneyStepper");
     expect(sgCase).toContain("SgConflictBanner");

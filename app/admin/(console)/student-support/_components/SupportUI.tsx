@@ -117,7 +117,7 @@ export function DutyChipBar({ duties }: { duties: MyDuty[] }) {
     <div className="sup-banner sup-banner-info" role="region" aria-label="Authorised Student Support Duties">
       <strong>Authorised Support Duties (Server-Enforced): </strong>
       {supportDuties.length > 0 ? (
-        <span style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.35rem", marginLeft: "0.35rem" }}>
+        <span className="m34-u-66">
           {supportDuties.map((d, i) => (
             <span key={`${d.role}-${d.campus_id ?? "all"}-${i}`} className="sup-badge sup-badge-navy">
               <span aria-hidden="true">◆</span>
@@ -194,7 +194,7 @@ export function MetricBarList({
               <span className="sup-tabular">{suppressed ? "<5 (suppressed)" : String(value)}</span>
             </div>
             <div className="sup-bar-track" aria-hidden="true">
-              {suppressed ? <div className="sup-bar-suppressed" /> : <div className="sup-bar-fill" style={{ width: `${pct}%` }} />}
+              {suppressed ? <div className="sup-bar-suppressed" /> : <progress className="sup-progress" max={100} value={pct} aria-label="Distribution percentage" />}
             </div>
           </div>
         );
@@ -215,7 +215,7 @@ export function RestrictedAccessNotice({
   return (
     <div className="sup-restricted-box" role="alert">
       <strong>Access Restricted or Record Unavailable</strong>
-      <p style={{ margin: 0, fontSize: "0.84rem", lineHeight: 1.5 }}>
+      <p className="m34-u-67">
         Authorization is enforced strictly by the server based on explicit support duties and team membership. This notice does not confirm whether a record exists or whether any individual is associated with it.
       </p>
       <div className="sup-row-actions">
@@ -236,7 +236,7 @@ export function ConflictBanner({ message, onReload }: { message: string | null; 
   if (!message) return null;
   return (
     <div role="alert" aria-live="assertive" className="sup-banner sup-banner-error">
-      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.6rem" }}>
+      <div className="m34-u-68">
         <span>
           <strong>Version Conflict (409):</strong> {message}
         </span>
@@ -293,7 +293,7 @@ export function ConfirmDialog({
         <p id="sup-confirm-body" className="sup-modal-body">
           {body}
         </p>
-        <div className="sup-row-actions" style={{ justifyContent: "flex-end" }}>
+        <div className="sup-row-actions m34-u-16">
           <button type="button" className="sup-btn sup-btn-outline sup-btn-sm" disabled={busy} onClick={onCancel}>
             Cancel
           </button>

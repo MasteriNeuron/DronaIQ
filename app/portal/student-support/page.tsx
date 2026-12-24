@@ -90,7 +90,7 @@ export default function GuardianStudentSupportPortalPage() {
   const consentState = new Map((view?.consents ?? []).map((c) => [c.purpose, c.granted]));
 
   return (
-    <div className="sup-shell" style={{ maxWidth: "1020px", margin: "0 auto", padding: "1.5rem 1rem" }}>
+    <div className="sup-shell m34-u-70">
       <div className="sup-stack">
         <header className="sup-hero">
           <div>
@@ -138,8 +138,8 @@ export default function GuardianStudentSupportPortalPage() {
           >
             <input
               required
-              className="sup-input"
-              style={{ maxWidth: "360px" }}
+              className="sup-input m34-u-46"
+
               placeholder="Student UUID (from your family profile)"
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}
@@ -165,14 +165,14 @@ export default function GuardianStudentSupportPortalPage() {
                 {CONSENT_PURPOSES.map((purpose) => {
                   const granted = consentState.get(purpose) ?? false;
                   return (
-                    <div key={purpose} className="sup-kpi" style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
-                        <strong style={{ fontSize: "0.9rem", color: "#10243D" }}>{formatLabel(purpose)}</strong>
+                    <div key={purpose} className="sup-kpi m34-u-71">
+                      <div className="m34-u-72">
+                        <strong className="m34-u-73">{formatLabel(purpose)}</strong>
                         <span className={`sup-badge ${granted ? "sup-badge-green" : "sup-badge-slate"}`}>
                           {granted ? "Active Consent" : "Not Granted"}
                         </span>
                       </div>
-                      <p style={{ margin: 0, fontSize: "0.78rem", color: "#52627a" }}>
+                      <p className="m34-u-74">
                         {PURPOSE_DESCRIPTIONS[purpose]}
                       </p>
                       <input
@@ -227,7 +227,7 @@ export default function GuardianStudentSupportPortalPage() {
               ) : (
                 <div className="sup-stack">
                   <div>
-                    <h3 style={{ margin: "0 0 0.5rem", fontSize: "0.92rem" }}>Shared Plan Goals ({view.goals.length})</h3>
+                    <h3 className="m34-u-75">Shared Plan Goals ({view.goals.length})</h3>
                     {view.goals.length === 0 ? (
                       <div className="sup-empty">No guardian-visible plan goals are published on the current approved plan.</div>
                     ) : (
@@ -255,7 +255,7 @@ export default function GuardianStudentSupportPortalPage() {
                   </div>
 
                   <div>
-                    <h3 style={{ margin: "0 0 0.5rem", fontSize: "0.92rem" }}>Shared Progress Updates ({view.progress.length})</h3>
+                    <h3 className="m34-u-75">Shared Progress Updates ({view.progress.length})</h3>
                     {view.progress.length === 0 ? (
                       <div className="sup-empty">No guardian-visible progress updates have been recorded yet.</div>
                     ) : (
