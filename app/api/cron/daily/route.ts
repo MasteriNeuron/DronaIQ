@@ -25,6 +25,14 @@ export async function GET(request: Request) {
     const gpsPrune = await call(db, "transport_prune_gps_events", { p_batch: 5000, p_max_batches: 20 });
     const billing = await call(db, "billing_lifecycle_run", { p_now: new Date().toISOString() });
     const pulse = await runPrincipalPulse({ db, requirePlugin, notify: getDispatcher().notify }, day);
-    return Response.json({ day, fees, dpdp, transport, gpsPrune, billing, pulse }, { headers: { "Cache-Control": "no-store" } });
+    // Event reminders: one per registration per reminder day; the ledger makes a repeat run send nothing twice.
+    const events = { tenants: 0, reminders: 0 };
+    for (const t of (await call<string[] | null>(db, "tenants_with_plugin", { p_plugin: "core.campus_life" })) ?? []) {
+      try {
+        const r = await call<{ reminders_sent: number }>(db, "activities_event_reminders_daily_v1", { p_tenant_id: t, p_on: day });
+        events.tenants++; events.reminders += r.reminders_sent;
+      } catch { /* one school's failure must not stop the others; the ledger lets tomorrow's run catch up */ }
+    }
+    return Response.json({ day, fees, dpdp, transport, gpsPrune, billing, pulse, events }, { headers: { "Cache-Control": "no-store" } });
   } catch { return Response.json({ error: "failed" }, { status: 500 }); }
 }
