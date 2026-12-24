@@ -68,28 +68,22 @@
 - **Verification State:** **FIXED & UNIT-VERIFIED** (Browser QA pending; remote push awaiting authenticated terminal)
 
 ### DEF-M27-001 (P1) — M27 Identity & Access Management Frontend Console Missing
-- **Module / Route:** M27 Identity & Access Management — `/admin/iam/**` (21 backend API routes exist on `feat/m27-identity-access-claude` @ `eb5e72c8`; only legacy `/admin/roles` exists)
-- **User Role:** School Administrator / Super Admin / Security Auditor
-- **Reproduction Steps:** Inspect `dronaiq-m27-claude` and `dronaiq-frontend-assurance-neon`: 0 M27 IAM console pages exist.
-- **Expected Result:** Full server-guarded, zero-inline-style IAM console covering Members, Role Assignments, Temporary Grants, MFA Policy, Active Sessions, and IAM Audit Log against real `/api/v1/iam/**` contracts.
-- **Actual Result:** No M27 frontend exists.
-- **Root Cause:** Backend-only delivery on M27 branch.
-- **Owner:** Gemini Neon (Frontend — Batch 1)
-- **Fix Commit:** Pending (Batch 1)
-- **Regression Test:** Pending (Batch 1)
-- **Verification State:** **OPEN — SCHEDULED BATCH 1**
+- **Module / Route:** M27 Identity & Access Management — `app/admin/(console)/iam/**` (layout + 7 pages mapping all **20/20** verified `/api/v1/iam/**` routes)
+- **User Role:** School Administrator / Principal / Staff / Security Auditor
+- **Fix Summary:** Built complete Midnight Navy/Gold server-guarded IAM console (`Overview`, `Identity Directory`, `Member Access Detail`, `Roles & Temporary Grants`, `Access Requests`, `Access Reviews`, `Policy/MFA & Audit`) with zero inline styles, self-action and maker-checker guards, M34/M22 isolation notice, and formula-safe CSV audit export.
+- **Owner:** Gemini Neon (Frontend — Phase 2)
+- **Fix Commit:** `83ebce5d0da446fb13301ae27bf70402e144fe4b` on `feat/m27-identity-access-frontend-neon`
+- **Regression Test:** `tests/m27-iam-frontend.test.ts` (**7/7 PASS**), `tsc=0`, `eslint --max-warnings 0 = 0`, `git diff --check = 0`.
+- **Verification State:** **FIXED & UNIT-VERIFIED** (Browser QA pending; remote push awaiting authenticated terminal)
 
 ### DEF-M28-001 (P1) — M28 Multi-Campus & Trust Frontend Console Missing
-- **Module / Route:** M28 Multi-Campus & Trust — `/admin/campuses/**` (27 backend API routes exist on `feat/m28-multicampus-claude` @ `fa3bad02`)
-- **User Role:** Trust Administrator / Principal / Campus Manager
-- **Reproduction Steps:** Inspect `dronaiq-m28-claude` and `dronaiq-frontend-assurance-neon`: 0 M28 Multi-Campus console pages exist.
-- **Expected Result:** Full server-guarded, zero-inline-style Multi-Campus & Trust console covering Campuses, Campus Scope Assignments, Cross-Campus Transfers/Overview, and Trust Governance against real `/api/v1/campuses/**` and `/api/v1/trust/**` contracts.
-- **Actual Result:** No M28 frontend exists.
-- **Root Cause:** Backend-only delivery on M28 branch.
-- **Owner:** Gemini Neon (Frontend — Batch 1)
-- **Fix Commit:** Pending (Batch 1)
-- **Regression Test:** Pending (Batch 1)
-- **Verification State:** **OPEN — SCHEDULED BATCH 1**
+- **Module / Route:** M28 Multi-Campus & Trust — `app/admin/(console)/multicampus/**` (layout + 6 pages + server actions)
+- **User Role:** Trust Member / School-Wide Principal / Campus-Scoped Manager
+- **Fix Summary:** Verified that `4bbab270` exposes M28 via `lib/modules/multicampus/{contract.ts,access.ts,service.ts}` PostgreSQL RPCs rather than standalone REST routes; built complete server-guarded Multi-Campus & Trust console (`Overview`, `Campuses`, `Scopes & Placements`, `Change Requests`, `Trust & Grants`, `Reports & Audit`) calling `createMulticampusService` / `createTrustService` directly with `tenantId` and `userId` strictly derived from `requireAdmin(...)`, explicit fail-closed exception states (`unresolved` / `none`), zero inline styles, and aggregate-only trust report privacy guard (`min_group_size >= 5`, zero student PII).
+- **Owner:** Gemini Neon (Frontend — Phase 3)
+- **Fix Commit:** `4dbc4ff08065bac3189bb63d26de50f13737bb8a` on `feat/m28-multicampus-frontend-neon`
+- **Regression Test:** `tests/m28-multicampus-frontend.test.ts` (**9/9 PASS**), `tsc=0`, `eslint --max-warnings 0 = 0`, `git diff --check = 0`.
+- **Verification State:** **FIXED & UNIT-VERIFIED** (Browser QA pending; remote push awaiting authenticated terminal)
 
 ### DEF-M22-001 (P1) — M22 Medical & Welfare CSP Inline Styles (10 Files) & S2 Safeguarding UI Alignment
 - **Module / Route:** M22 Medical & Student Welfare (`dronaiq-m22-frontend` — 8 admin TSX + 2 portal TSX files)
@@ -112,9 +106,9 @@
 - **Module / Route:** M20 Teacher Portal — `app/portal/teacher/student-details/page.tsx:17`
 - **Fix Summary:** Replaced raw `<a href="/portal/teacher">` with `next/link` `<Link href="/portal/teacher">` on `feat/frontend-assurance-program-neon` without modifying other agents' worktrees.
 - **Owner:** Gemini Neon (Frontend — Batch 1E)
+- **Fix Commit:** `b53e92d258faa01bec5cce122f3e2831eb3f8630` on `feat/frontend-assurance-program-neon`
 - **Regression Test:** `eslint --max-warnings 0 app/portal/teacher/student-details/page.tsx` — **0 errors, 0 warnings**.
 - **Verification State:** **FIXED & LINT-VERIFIED**
-- **Verification State:** **OPEN — SCHEDULED BATCH 1**
 
 ### DEF-BATCH4-5-001 (P0) — Confirmed Server-Side Auth & CSP Gaps on M15, M36, M37, M38 (and Layout-Only Auth on M23, M24, M29, M31, M32, M33)
 - **Module / Route:** M15 (6 pages), M36 (11 pages), M37 (11/12 pages), M38 (11 pages) — plus per-route `requireAdmin` + CSP inline styles on M23, M24, M29, M31, M32, M33, and missing frontends on M26 & M30.

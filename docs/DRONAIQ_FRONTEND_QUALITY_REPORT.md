@@ -23,8 +23,11 @@
 | **M35 (`9b064836`)** | Diff Hygiene | `git diff --check` | **PASS** (0 issues) |
 | **M35 (`9b064836`)** | Production Build | `next build --webpack` (offline sandbox) | **BLOCKED** by `DEF-SHARED-001` (`ENOTFOUND fonts.googleapis.com`) |
 | **M35 (`9b064836`)** | Live Browser QA | Desktop / Tablet / Mobile authenticated browser run | **NOT RUN** (outstanding) |
+| **M27 (`feat/m27-identity-access-frontend-neon` @ `83ebce5d`)** | Static + Unit + Security Guards | `tsc --noEmit`, `eslint --max-warnings 0`, `vitest run tests/m27-iam-frontend.test.ts`, `git diff --check` | **PASS** (`tsc=0`, `eslint=0`, **7/7 PASS**, `diff=0`); Browser QA: **NOT RUN** |
+| **M28 (`feat/m28-multicampus-frontend-neon` @ `4dbc4ff0`)** | Static + Unit + Security Guards | `tsc --noEmit`, `eslint --max-warnings 0`, `vitest run tests/m28-multicampus-frontend.test.ts`, `git diff --check` | **PASS** (`tsc=0`, `eslint=0`, **9/9 PASS**, `diff=0`); Browser QA: **NOT RUN** |
+| **M34 (`573d7e1e`), M03 (`54f84cf7`), M22 (`38628eb4`), M08 (`b2d76e90`)** | Static + Unit + CSP Guards | `tsc --noEmit`, `eslint --max-warnings 0`, module + `site.test.ts` Vitest | **PASS** (`111/111`, `45/45`, `46/46`, `45/45`); Browser QA: **NOT RUN** |
+| **M20 (`b53e92d2` on assurance branch)** | Lint | `eslint --max-warnings 0 app/portal/teacher/student-details/page.tsx` | **PASS** (0 errors, 0 warnings; baseline `DEF-M20-001` fixed) |
 | **Integration Line (`4bbab270`)** | Real PostgreSQL 17 Suites | Backend `*.pg.test.ts` (reported in `DRONAIQ_INTEGRATION_TEST_RESULTS.md`) | **194/194 PASS** (backend DB layer only; not browser QA) |
-| **Integration Line (`4bbab270`)** | Whole-Repo ESLint | Reported in `DRONAIQ_INTEGRATION_TEST_RESULTS.md` | **FAIL** — 1 baseline error in `app/portal/teacher/student-details/page.tsx` (`DEF-M20-001`), 17 pre-existing warnings |
 
 ## 3. Performance & Reliability Baseline
 - **Measured Browser Performance:** Not yet captured (pending authenticated browser QA harness).
