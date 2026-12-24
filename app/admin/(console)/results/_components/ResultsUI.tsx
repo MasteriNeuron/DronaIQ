@@ -159,12 +159,12 @@ export function GradeDistributionBar({
       {items.map((item) => (
         <div key={item.grade} className="flex items-center gap-3">
           <span className="w-16 text-xs font-bold text-[#0f1e3c]">{item.grade}</span>
-          <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-100">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-[#0f1e3c] to-[#c8a24a] transition-all duration-300"
-              style={{ width: `${Math.max((item.count / maxCount) * 100, 4)}%` }}
-            />
-          </div>
+          <progress
+            className="h-3 flex-1 overflow-hidden rounded-full accent-[#0f1e3c]"
+            value={Math.max(Math.round((item.count / maxCount) * 100), 4)}
+            max={100}
+            aria-label={`Grade ${item.grade} ${item.pct}%`}
+          />
           <span className="w-20 text-right text-xs font-semibold text-slate-600">
             {item.count} ({item.pct}%)
           </span>
