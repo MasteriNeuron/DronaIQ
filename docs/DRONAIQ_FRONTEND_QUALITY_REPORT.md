@@ -12,7 +12,7 @@
 - **CSP Hygiene:**
   - Strict CSP forbids `unsafe-inline` for styles (`tests/unit/site.test.ts` enforces zero `\sstyle=\{` across `app/` and `components/`).
   - **M35 Extended Day & Clubs (`68419cbe`, `9b064836`):** Remediated from 14 violating files → **0 inline styles**, 43/43 `site.test.ts` PASS.
-  - **Remaining 24 modules** with inline `style={` are scheduled for systematic CSS-class remediation across Batches 1–5.
+  - **All 28 Neon-owned modules (Batches 1–5)** are now at **0 inline `style={` attributes** and pass `tests/unit/site.test.ts` (43/43 strict CSP check), `eslint --max-warnings 0`, `tsc --noEmit`, and `git diff --check`.
 
 ## 2. Evidence Distinction & Verification Matrix (Measured — 2026-12-24)
 | Scope | Evidence Type | Command / Suite | Result |
@@ -25,7 +25,7 @@
 | **M35 (`9b064836`)** | Live Browser QA | Desktop / Tablet / Mobile authenticated browser run | **NOT RUN** (outstanding) |
 | **M27 (`feat/m27-identity-access-frontend-neon` @ `83ebce5d`)** | Static + Unit + Security Guards | `tsc --noEmit`, `eslint --max-warnings 0`, `vitest run tests/m27-iam-frontend.test.ts`, `git diff --check` | **PASS** (`tsc=0`, `eslint=0`, **7/7 PASS**, `diff=0`); Browser QA: **NOT RUN** |
 | **M28 (`feat/m28-multicampus-frontend-neon` @ `2679f43e`)** | Static + Unit + Real PGlite Direct Server Actions | `tsc --noEmit`, `eslint --max-warnings 0`, `vitest run tests/m28-multicampus-frontend.test.ts tests/m28-multicampus-server-actions.test.ts` | **PASS** (`tsc=0`, `eslint=0`, **16/16 PASS**, `diff=0`); Browser QA: **NOT RUN** |
-| **M27 + M28 on `candidate-1` (`fd51e2a0`)** | Disposable Worktree Compatibility | Cherry-pick + Vitest + ESLint + `tsc --noEmit` | **PASS** (0 conflicts, **23/23 PASS**, `eslint=0`, `tsc=0`); `candidate-1-1` (`92631eab`) fetch pending credentials |
+| **M26 + M27 + M28 + M30 on `candidate-1-1` (`92631eab`)** | Disposable Worktree Compatibility | Cherry-pick + Vitest + ESLint + `tsc --noEmit` | **PASS** (0 conflicts, **34/34 PASS** incl. 7 PGlite Server Action tests, `eslint=0`, `tsc=0`) |
 | **M26 (`feat/m26-analytics-frontend-neon` @ `a8425b3e`)** | Static + Unit + Contract/CSP/Privacy Guards | `tsc --noEmit`, `eslint --max-warnings 0`, `vitest run tests/m26-analytics-frontend.test.ts`, `git diff --check` | **PASS** (`tsc=0`, `eslint=0`, **6/6 PASS**, `diff=0`); Browser QA: **NOT RUN** |
 | **M30 (`feat/m30-integrations-frontend-neon` @ `35981664`)** | Static + Unit + Contract/CSP/Secret Redaction | `tsc --noEmit`, `eslint --max-warnings 0`, `vitest run tests/m30-integrations-frontend.test.ts`, `git diff --check` | **PASS** (`tsc=0`, `eslint=0`, **5/5 PASS**, `diff=0`); Browser QA: **NOT RUN** |
 | **M34 (`573d7e1e`), M03 (`54f84cf7`), M22 (`38628eb4`), M08 (`b2d76e90`)** | Static + Unit + CSP Guards | `tsc --noEmit`, `eslint --max-warnings 0`, module + `site.test.ts` Vitest | **PASS** (`111/111`, `45/45`, `46/46`, `45/45`); Browser QA: **NOT RUN** |
@@ -38,3 +38,9 @@
   - Verified M35 `CheckInOutClient.tsx` guards against duplicate submissions (`processing` check), classifies S15 replay responses safely via `classifyCheckoutOutcome`, and refreshes session state after mutations.
   - Verified M4 `ContactChangeVerifySection.tsx` guards against duplicate verification submits (`verifyingId`), validates 6-digit code format, inspects `res.verified` / `res.reason` / `attempts_left`, and reloads authoritative server state.
   - Batch 1–5 targets: audit duplicate `useEffect` fetches, add search debouncing on large tables (M3 students, M11 fees, M38 tickets), and verify pagination totals match backend campus-scoped counts.
+
+## 4. Phase 8 Batch 2–5 Verification Evidence (2026-12-24)
+- **Batch 2 (`M02`, `M05`, `M06`, `M07`, `M09`, `M10`):** 6/6 PASS (`tsc=0`, `eslint=0`, `site.test.ts` 43/43 PASS, `git diff --check=0`).
+- **Batch 3 (`M11`, `M12`, `M13`, `M14`):** 4/4 PASS (`tsc=0`, `eslint=0`, `site.test.ts` 43/43 PASS, `git diff --check=0`). `M17`/`M18` untouched (Claude-owned, already 0 inline styles).
+- **Batch 4–5 (`M01`, `M15`, `M23`, `M24`, `M29`, `M31`, `M32`, `M33`, `M36`, `M37`, `M38`):** 11/11 PASS (`tsc=0`, `eslint=0`, `site.test.ts` 43/43 PASS, `git diff --check=0`). All 3 remaining P0 auth gaps (`M36`, `M37`, `M38`) closed via server-side `requireAdmin` layout + per-route wrappers.
+- **Live Browser QA & Performance Capture:** **NOT RUN** (`playwright` absent in `node_modules`; `.env.local` sandbox-blocked).

@@ -153,3 +153,38 @@
 2. **M33 ↔ M24 RSVP & M33 ↔ M18 Consent (`MISSING_CONTRACT`)**: M33 UI must keep RSVP/consent boundaries explicit and never simulate M18 delivery.
 3. **M03 Student Detail & Guardian Reads Campus Scoping (S13 Follow-Up)**: `GET /students/[id]`, guardian lists, and enrolment reads remain school-level on the backend.
 4. **External Providers (`BLOCKED_EXTERNAL_DEPENDENCY`)**: SMS/DLT, email, WhatsApp, payment gateway, MDM, e-signature, and Supabase Storage remain mocked/unverified in local/staging test environments.
+
+---
+
+## Phase 8 Batch 2–5 Remediation Closure Log (2026-12-24)
+
+All remaining Neon-owned P0 page-level auth gaps (`M36`, `M37`, `M38`), per-route `requireAdmin` hardening (`M15`, `M23`, `M24`, `M29`, `M31`, `M32`, `M33`), and strict-CSP inline `style={` violations across Batches 2–5 are **FIXED & UNIT-VERIFIED** locally (`eslint --max-warnings 0`, `tsc --noEmit`, `tests/unit/site.test.ts` 43/43 PASS, `git diff --check=0`; Browser QA pending):
+
+| Batch | Module | Branch | Verified Commit SHA | Auth & CSP Remediation Summary |
+| --- | --- | --- | --- | --- |
+| Batch 2 | **M02** | `feat/m02-admissions-frontend` | `9874300e3a35efe388fe3525cdf778e44c36f6b5` | 5/5 `requireAdmin` verified; CSP inline styles eliminated |
+| Batch 2 | **M05** | `feat/m05-academic-frontend` | `50ebfe13e1c0828716d6b6e5322751f50617da9f` | 6/6 `requireAdmin` verified; CSP inline styles eliminated |
+| Batch 2 | **M06** | `feat/m06-curriculum-frontend` | `46e096371f3d000dcd9900c7e88050edc2ccf3e5` | 4/4 `requireAdmin` verified; CSP inline styles eliminated |
+| Batch 2 | **M07** | `feat/m07-timetable-frontend` | `7ef7f618cb7b5c1233e9fcdfb7eadad7ffa5a9e5` | 4/4 `requireAdmin` verified; CSP inline styles eliminated |
+| Batch 2 | **M09** | `feat/m09-examinations-frontend` | `f6fead02944ecc10b8d01af61fed51abb659aa32` | Already clean (5/5 `requireAdmin`, 0 `style={`); verified 43/43 PASS |
+| Batch 2 | **M10** | `feat/m10-results-frontend` | `3a8a58e7b3fcc42ad9883ddea2589d647ee24595` | 5/5 `requireAdmin` verified; CSP inline styles eliminated |
+| Batch 3 | **M11** | `feat/m11-fees-frontend` | `dd82abbbc9f9d9812efc97bdcaf3847609d18989` | 4/4 `requireAdmin` verified; CSP inline styles eliminated |
+| Batch 3 | **M12** | `feat/m12-finance-frontend` | `50fd7b339f983ff718a6fbbe2f9133d8f2d8c517` | 5/5 `requireAdmin` verified; CSP inline styles eliminated |
+| Batch 3 | **M13** | `feat/m13-hr-payroll-frontend` | `c1cd6c5b4a329a7cbe2e9f80cd819f49d58dfbd7` | 6/6 `requireAdmin` verified; CSP inline styles eliminated |
+| Batch 3 | **M14** | `feat/m14-recruitment-frontend` | `ee771195af10783344259e1401a3f21c89b40917` | 6/6 `requireAdmin` verified; CSP inline styles eliminated |
+| Batch 4 | **M15** | `feat/m15-transport-frontend` | `ca6e2a5ec9086347f7e22af960c53edd2545aedd` | Layout + 6/6 per-route `requireAdmin`; 73 inline styles & meters replaced with SVG/Tailwind |
+| Batch 4 | **M23** | `feat/m23-facilities-frontend` | `456fc751c365cc40baf4270166efaf17bd50abab` | Layout + 8/8 per-route `requireAdmin`; 168 inline styles extracted to `facilities.css` & SVG |
+| Batch 4 | **M24** | `feat/m24-events-activities-frontend` | `95aee6bbaf1b55e7057aa681fc4c516d9d65af3b` | Layout + 7/7 per-route `requireAdmin`; 135 inline styles extracted to `events.css` & SVG |
+| Batch 4 | **M31** | `feat/m31-hostel-boarding-frontend` | `77c77018ae21eed9ab679dbbca4758e2bc1734b0` | Layout + 9/9 per-route `requireAdmin`; inline styles extracted to `hostel.css` & SVG |
+| Batch 4 | **M32** | `feat/m32-cafeteria-mess-pos-frontend` | `d9e949637142474c4f8c82d37229bafaa6b42b66` | Layout + 10/10 per-route `requireAdmin`; 3 inline styles eliminated |
+| Batch 4 | **M36** | `feat/m36-it-assets-classroom-devices-frontend` | `1ce0302e3abd31b1bf51f19fe4e0eb8f424ea297` | **P0 FIXED:** Layout + 11/11 client pages split to Server `requireAdmin` + `PageClient.tsx`; 94 inline styles eliminated |
+| Batch 4 | **M38** | `feat/m38-campus-helpdesk-service-desk-frontend` | `c53cae808f5100cf50130fb9de25a9f3d850205d` | **P0 FIXED:** Layout + 11/11 admin pages split to Server `requireAdmin` + `PageClient.tsx`; admin + `/portal/helpdesk` inline styles eliminated |
+| Batch 5 | **M01** | `feat/m01-website-frontend` | `8a75cda251ea32006527d853c1e11220775e3417` | 8/8 `requireAdmin` verified; 4 analytics chart inline styles replaced with SVG & `<progress>` |
+| Batch 5 | **M29** | `feat/m29-workflow-governance-frontend` | `0a43d8498c64cab4a23a6ef23d18f525c757fe56` | Layout + 8/8 per-route `requireAdmin`; inline styles extracted to `workflows.css` |
+| Batch 5 | **M33** | `feat/m33-alumni-advancement-frontend` | `ea19f6b681dfd699edfef060837112b239c97905` | Layout + 11/11 per-route `requireAdmin`; KPI inline style eliminated |
+| Batch 5 | **M37** | `feat/m37-accreditation-compliance-frontend` | `20aa17c8e16c1e70b1faa4409908d5b745f87a61` | **P0 FIXED:** Layout + 12/12 pages guarded (11 client subpages split to Server `requireAdmin` + `PageClient.tsx`); 23 inline styles eliminated |
+
+### Remaining Open Defects (Honest Staging Blockers)
+1. **`DEF-SHARED-001` (P1):** Offline `next build` blocked by 6 `next/font/google` imports in shared `app/layout.tsx` (17 local `.woff2` files already in `app/fonts/`; isolated proposal in `docs/PROPOSAL_DEF_SHARED_001_LOCAL_FONTS.md`, untouched pending shared-file authorization).
+2. **`DEF-M28-SEC-001` (P1 — Backend Handoff):** Frontend already gates `legacyCodes` to school-wide principals (`2679f43e`); backend RPC `campus_legacy_code_audit_v1` defense-in-depth `p_actor` check handed off to Claude Code.
+3. **`DEF-QA-ENV-001` (P1 — Browser QA Blocker):** `playwright` / `@playwright/test` absent from `node_modules` and `.env.local` sandbox-blocked; live authenticated Desktop/Tablet/Mobile browser QA remains outstanding across all 38 modules.

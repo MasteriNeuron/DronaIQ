@@ -15,7 +15,7 @@
 - **Browser / Screen-Reader Verification:** Not yet executed in a live browser (pending staging/local browser QA harness).
 
 ### 2. Platform-Wide Accessibility Gaps Identified for Batch 1–5 Remediation
-1. **CSP Inline Styles (24 Modules):** Inline styles hinder responsive breakpoint overrides and reduced-motion/high-contrast CSS rules. Eliminating them via semantic classes fixes both CSP and responsive adaptability.
+1. **CSP Inline Styles (RESOLVED on all 28 Neon-owned modules):** All inline `style={` attributes have been replaced with semantic `<progress>`, SVG primitives (`aria-hidden="true"`), Tailwind utilities, and module stylesheet classes, enabling responsive breakpoint overrides and `prefers-reduced-motion` / high-contrast CSS rules.
 2. **Missing Responsive & Touch QA on Operational Surfaces:**
    - M32 Cafeteria POS controls (touch target size >= 44x44px required).
    - M35 Pickup Verification & Check-In/Out desk on tablets/mobile.
@@ -27,5 +27,5 @@
    - Verify error banners use `role="alert"` and inline field errors connect via `aria-describedby`.
 
 ## Module Verification Tracker (Updated Per Batch)
-- **Batch 1 (M3, M4, M8, M19, M20, M22, M27, M28, M34):** Audit queued; M27 & M28 will be built WCAG 2.2 AA compliant from day one.
-- **Batch 2–5:** Queued sequentially after Batch 1 sign-off.
+- **Batches 1–5 Static & CSP Accessibility Pass (COMPLETE locally):** Semantic `<progress>` elements (with `aria-label`), `aria-hidden="true"` SVG charts/meters, and zero inline styles verified across all 28 Neon-owned modules.
+- **Live Browser / Screen-Reader / Viewport QA (Desktop 1440px, Laptop 1280px, Tablet 768–1024px, Mobile 375–430px):** **NOT RUN** (`playwright` absent in `node_modules`; `.env.local` sandbox-blocked). Required before staging sign-off.

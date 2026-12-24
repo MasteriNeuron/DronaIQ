@@ -28,3 +28,7 @@ When Claude Code publishes the backend Intelligence Fabric API contracts, all el
 - **Existing launcher:** `EklavyaLauncher` is mounted in `app/layout.tsx` (suppressed on school public websites via `x-dq-tenant-slug`).
 - **Missing Backend Contracts:** Shared Intelligence Fabric session, citation, natural-language analytics, human-approval, and feedback endpoints are **not yet published** on `integration/dronaiq-platform-hardening-claude` (`4bbab270`).
 - **Frontend Readiness Action:** Zero fake AI widgets added. As each Batch 1–5 module is hardened, every page uses clean semantic data structures and explicit server-side permission boundaries so the shared Intelligence Fabric slot can attach cleanly without leaking unauthorised data.
+
+## 4. Phase 8 Hardening Alignment (2026-12-24)
+- All 28 Neon-owned module frontends (including newly hardened M01, M02, M05–M07, M10–M15, M23–M24, M26–M33, M34–M38) now enforce server-side `requireAdmin` per route and strict CSP (0 inline `style={`), ensuring no unauthenticated client shell or inline-style bypass can interfere when the shared DronaIQ Intelligence Fabric slot is attached.
+- Hard privacy exclusions (M34 Safeguarding, M22 Clinical, M04 Custody, M38 Internal Notes) remain intact with zero fake AI widgets added.
