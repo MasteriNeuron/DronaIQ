@@ -48,29 +48,24 @@
 - **Regression Test:** Offline `next build` verification
 - **Verification State:** **OPEN — AWAITING SHARED-FILE AUTHORIZATION**
 
-### DEF-M34-001 (P0) — M34 Admin Pages Lack Server-Side Auth & Contain 16 CSP Inline-Style Files
-- **Module / Route:** M34 Special Education & Safeguarding — `app/admin/(console)/student-support/**` and `app/admin/(console)/safeguarding/**` (12 admin pages + 2 portal pages)
+### DEF-M34-001 (P0) — M34 Admin Pages Lacked Server-Side Auth & Contained 16 CSP Inline-Style Files
+- **Module / Route:** M34 Special Education & Safeguarding — `app/admin/(console)/student-support/**` and `app/admin/(console)/safeguarding/**` (12 admin pages + 2 layouts + 2 portal pages)
 - **User Role:** Unauthenticated user / non-duty staff (principal, admin, teacher)
-- **Reproduction Steps:** Inspect `dronaiq-m34-frontend` (`f2e83cf6`): all 12 admin `page.tsx` files are `"use client"` with `layoutHasAuth=false`, and 16 `.tsx` files contain inline `style={`.
-- **Expected Result:** Every M34 admin route enforces server-side `requireAdmin("<exact-route>")` plus M34 duty/case authorization, keeps safeguarding isolated from general student support, and has zero inline `style={` attributes.
-- **Actual Result:** Client-only admin pages without server-side `requireAdmin` and 16 files violating strict CSP.
-- **Root Cause:** Client-component page pattern and inline JSX styling during M34 build.
-- **Owner:** Gemini Neon (Frontend — Batch 1)
-- **Fix Commit:** Pending (Batch 1)
-- **Regression Test:** Pending (Batch 1)
-- **Verification State:** **OPEN — SCHEDULED BATCH 1**
+- **Classification:** Confirmed page-level auth gap (52/52 M34 API routes already guarded; admin pages were client-only) + 144 inline `style={{...}}` CSP violations across 16 files.
+- **Expected Result:** Every M34 admin route enforces server-side `requireAdmin("<exact-route>")` plus explicit M34 duty verification (`checkM34Duty` via `sp_my_duties_v1` + single-case `sg_case_get_v1` break-glass support), preserves zero implicit principal/admin/teacher access, keeps portal routes un-gated by `requireAdmin`, and has zero inline `style={` attributes.
+- **Owner:** Gemini Neon (Frontend — Batch 1A)
+- **Fix Commit:** `573d7e1ef611082acea8888654ebf9a4e2227bbb` on `feat/m34-special-education-safeguarding-frontend`
+- **Regression Test:** `tests/m34-frontend-security-csp.test.ts` (10/10), `tests/m34-student-support-safeguarding-frontend.test.ts` (20/20), `tests/unit/admin-core.test.ts` (28/28), `tests/unit/support-safeguarding-m34.test.ts` (10/10), `tests/unit/site.test.ts` (43/43) — **111/111 PASS**, `tsc=0`, `eslint=0`, `git diff --check=0`.
+- **Verification State:** **FIXED & UNIT-VERIFIED** (Browser QA pending; remote push awaiting authenticated terminal)
 
-### DEF-M03-001 (P0) — M03 Student Information Admin Pages Missing `requireAdmin` & CSP Inline Styles
-- **Module / Route:** M03 Student Information Management — 7 admin pages on `feat/m3-student-information-frontend` (`89f56db9`)
-- **User Role:** Unauthenticated user / campus-scoped principal
-- **Reproduction Steps:** Audit `dronaiq-m03-frontend` admin `page.tsx` files: 0/7 contain `requireAdmin("<exact-route>")`, `layoutHasAuth=false`, 2 files contain inline `style={`.
-- **Expected Result:** Server-side `requireAdmin("<exact-route>")` on all 7 pages, zero inline styles, and campus-scoped student list/export alignment with backend S13 (`sis_list_students_scoped_v1`).
-- **Actual Result:** Missing per-route `requireAdmin` and 2 CSP inline-style violations.
-- **Root Cause:** Earlier M3 implementation predated `admin-core` guard enforcement.
-- **Owner:** Gemini Neon (Frontend — Batch 1); Note: Backend follow-up for `GET /students/[id]` campus-scoping remains with VS Code Claude (per S13 open item).
-- **Fix Commit:** Pending (Batch 1)
-- **Regression Test:** Pending (Batch 1)
-- **Verification State:** **OPEN — SCHEDULED BATCH 1**
+### DEF-M03-001 (P2 — Reclassified from P0) — M03 Student Information CSP Inline Styles (Auth Already Protected Server-Side)
+- **Module / Route:** M03 Student Information Management — 7 admin pages + layout on `feat/m3-student-information-frontend`
+- **User Role:** Authenticated admin / teacher (assigned sections)
+- **Classification:** **Protected by another server-side guard** — route-by-route inspection confirmed `layout.tsx` and all 7 `page.tsx` files already call `requireStudentModule("<exact-route>")` (`server-only`), which wraps `requireAdmin(path, "attendance.view")` + `canAs(...)` + `school_erp` entitlement check. Confirmed defect was 2 CSP inline-style violations (`StudentsUI.tsx:76`, `AllocationsBulkClient.tsx:297`).
+- **Owner:** Gemini Neon (Frontend — Batch 1B); Note: Backend follow-up for `GET /students/[id]` campus-scoping remains with VS Code Claude (per S13 open item).
+- **Fix Commit:** `54f84cf72625b606aaf6c7effa79d679663e7e11` on `feat/m3-student-information-frontend`
+- **Regression Test:** `tests/m03-students-security-csp.test.ts` (2/2), `tests/unit/site.test.ts` (43/43) — **45/45 PASS**, `tsc=0`, `eslint=0`, `git diff --check=0`.
+- **Verification State:** **FIXED & UNIT-VERIFIED** (Browser QA pending; remote push awaiting authenticated terminal)
 
 ### DEF-M27-001 (P1) — M27 Identity & Access Management Frontend Console Missing
 - **Module / Route:** M27 Identity & Access Management — `/admin/iam/**` (21 backend API routes exist on `feat/m27-identity-access-claude` @ `eb5e72c8`; only legacy `/admin/roles` exists)
@@ -97,27 +92,28 @@
 - **Verification State:** **OPEN — SCHEDULED BATCH 1**
 
 ### DEF-M22-001 (P1) — M22 Medical & Welfare CSP Inline Styles (10 Files) & S2 Safeguarding UI Alignment
-- **Module / Route:** M22 Medical & Student Welfare (`dronaiq-m22-frontend` @ `3d5473ae`)
-- **User Role:** School Nurse / Welfare Counsellor / Principal
-- **Reproduction Steps:** Scan `dronaiq-m22-frontend` for inline styles (10 files) and verify UI does not offer creation of new M22 safeguarding cases/referrals (now rejected with PostgreSQL `22023` per S2).
-- **Expected Result:** Zero inline styles; clear UI guidance that safeguarding belongs exclusively to M34.
-- **Actual Result:** 10 `.tsx` files use inline `style={`; S2 refusal handling needs verification.
-- **Root Cause:** Pre-S2 M22 frontend build.
-- **Owner:** Gemini Neon (Frontend — Batch 1)
-- **Fix Commit:** Pending (Batch 1)
-- **Regression Test:** Pending (Batch 1)
-- **Verification State:** **OPEN — SCHEDULED BATCH 1**
+- **Module / Route:** M22 Medical & Student Welfare (`dronaiq-m22-frontend` — 8 admin TSX + 2 portal TSX files)
+- **User Role:** School Nurse / Welfare Counsellor / Principal / Parent / Teacher
+- **Fix Summary:** Removed all 167 inline `style={{...}}` attributes across 10 files (130 admin + 37 parent/teacher portal) into CSP-safe CSS classes in `medical.css`, and updated `WelfareConsole.tsx` S2 boundary copy to clarify leadership sees metadata only for counselling and formal safeguarding investigations belong exclusively to M34 (`/admin/safeguarding`).
+- **Owner:** Gemini Neon (Frontend — Batch 1C)
+- **Fix Commit:** `38628eb42e65c8cefc7d5a1ae9180c3b5b61f60f` on `feat/m22-medical-welfare-frontend`
+- **Regression Test:** `tests/m22-medical-security-csp.test.ts` (3/3), `tests/unit/site.test.ts` (43/43) — **46/46 PASS**, `tsc=0`, `eslint=0`, `git diff --check=0`.
+- **Verification State:** **FIXED & UNIT-VERIFIED** (Browser QA pending; remote push awaiting authenticated terminal)
+
+### DEF-M08-001 (P2) — M08 Attendance CSP Inline Width Style
+- **Module / Route:** M08 Attendance (`dronaiq-m08-frontend` — `AttendanceDashboardConsole.tsx:368`)
+- **Fix Summary:** Replaced inline `style={{ width: ... }}` bar with semantic `<progress>` element and added server-side auth + CSP unit tests.
+- **Owner:** Gemini Neon (Frontend — Batch 1D)
+- **Fix Commit:** `b2d76e9016c10d488c74d6263bfbf21a13af03a6` on `feat/m08-attendance-frontend`
+- **Regression Test:** `tests/m08-attendance-security-csp.test.ts` (2/2), `tests/unit/site.test.ts` (43/43) — **45/45 PASS**, `tsc=0`, `eslint=0`, `git diff --check=0`.
+- **Verification State:** **FIXED & UNIT-VERIFIED** (Browser QA pending; remote push awaiting authenticated terminal)
 
 ### DEF-M20-001 (P2) — Baseline ESLint Error in `app/portal/teacher/student-details/page.tsx`
-- **Module / Route:** M20 Teacher Portal — `app/portal/teacher/student-details/page.tsx`
-- **User Role:** Teacher
-- **Reproduction Steps:** Run repository-wide ESLint on `integration/dronaiq-platform-hardening-claude` (reported in `DRONAIQ_INTEGRATION_TEST_RESULTS.md`).
-- **Expected Result:** Zero ESLint errors and zero warnings.
-- **Actual Result:** 1 ESLint error present in `app/portal/teacher/student-details/page.tsx`.
-- **Root Cause:** Pre-existing lint defect carried from `main`.
-- **Owner:** Gemini Neon (Frontend — Batch 1)
-- **Fix Commit:** Pending (Batch 1)
-- **Regression Test:** `eslint --max-warnings 0`
+- **Module / Route:** M20 Teacher Portal — `app/portal/teacher/student-details/page.tsx:17`
+- **Fix Summary:** Replaced raw `<a href="/portal/teacher">` with `next/link` `<Link href="/portal/teacher">` on `feat/frontend-assurance-program-neon` without modifying other agents' worktrees.
+- **Owner:** Gemini Neon (Frontend — Batch 1E)
+- **Regression Test:** `eslint --max-warnings 0 app/portal/teacher/student-details/page.tsx` — **0 errors, 0 warnings**.
+- **Verification State:** **FIXED & LINT-VERIFIED**
 - **Verification State:** **OPEN — SCHEDULED BATCH 1**
 
 ### DEF-BATCH4-5-001 (P0) — Confirmed Server-Side Auth & CSP Gaps on M15, M36, M37, M38 (and Layout-Only Auth on M23, M24, M29, M31, M32, M33)

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { IntakeQueue } from "@/components/people/IntakeQueue";
 import { getServerPortalSession, sessionCan } from "@/lib/portal/serverSession";
@@ -14,7 +15,7 @@ export default async function TeacherStudentDetailsPage() {
   return (
     <main className="min-h-screen bg-adm-canvas px-4 py-6 sm:px-6">
       <div className="mx-auto max-w-4xl space-y-4">
-        <a href="/portal/teacher" className="text-sm font-medium text-adm-navy underline">Back to my workspace</a>
+        <Link href="/portal/teacher" className="text-sm font-medium text-adm-navy underline">Back to my workspace</Link>
         <h1 className="text-2xl font-bold text-adm-navy">Student details forms</h1>
         <p className="text-sm text-adm-mute">{session.schoolName}. Make a form link for your section and share it with families. Check each form; the office then approves it into the student register.</p>
         <IntakeQueue tenantId={session.tenantId} canApprove={sessionCan(session, "admissions:enroll")} title="Forms from families" />
