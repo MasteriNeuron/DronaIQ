@@ -1,4 +1,5 @@
-import { assertCertificateStudent, assertIssuedCertificateScope, pageInCampus } from "./campus";
+import { assertCertificateStudent, assertIssuedCertificateScope } from "./campus";
+import { pageInCampus } from "../campus-scope";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";

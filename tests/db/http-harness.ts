@@ -19,6 +19,10 @@ const state: { db: PGlite | null; user: string | null; aal: "aal1" | "aal2" } = 
 export const setHttpDb = (db: PGlite) => { state.db = db; };
 export const signInAs = (userId: string | null, aal: "aal1" | "aal2" = "aal1") => { state.user = userId; state.aal = aal; };
 
+/** PostgREST's many-to-one inner embed, `parents!inner(a, b)`, read through the row's `parent_id` within the same school. No other embed form is supported. */
+const embedded = (table: string, cols: string) => cols.replace(/(\w+)!inner\(([^()]*)\)/g, (_m, rel: string, list: string) =>
+  `(select jsonb_build_object(${list.split(",").map((c) => `'${c.trim()}', r.${c.trim()}`).join(", ")}) from public.${rel} r where r.id = ${table}.${rel.replace(/s$/, "")}_id and r.tenant_id = ${table}.tenant_id) as ${rel}`);
+
 class Builder implements PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }> {
   private cols = "*"; private filters: Filter[] = []; private lim: number | null = null; private ord: string | null = null; private mode: "many" | "maybe" | "single" = "many";
   private off = 0; private conflict = "";
@@ -57,7 +61,7 @@ class Builder implements PromiseLike<{ data: unknown; error: { message: string; 
     const whereSql = where.length ? ` where ${where.join(" and ")}` : "";
     const sql = write
       ? `${write}${whereSql}${this.returning ? ` returning ${this.cols}` : ""}`
-      : `select ${this.cols} from public.${this.table}${whereSql}${this.ord ? ` order by ${this.ord}` : ""}${this.lim ? ` limit ${this.lim}` : ""}${this.off ? ` offset ${this.off}` : ""}`;
+      : `select ${embedded(this.table, this.cols)} from public.${this.table}${whereSql}${this.ord ? ` order by ${this.ord}` : ""}${this.lim ? ` limit ${this.lim}` : ""}${this.off ? ` offset ${this.off}` : ""}`;
     try {
       const res = await as(state.db!, { role: "service_role" }, () => state.db!.query(sql, params));
       const rows = res.rows as unknown[];

@@ -1,3 +1,4 @@
+import { rowsInCampus } from "../campus-scope";
 import { createScope } from "@/lib/modules/scope";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -1001,7 +1002,7 @@ export function createResultsService(
       if (filters.section_id) q = q.eq("section_id", filters.section_id);
       const { data, error } = await q;
       if (error) throw new ApiError(500, "server_error");
-      return data ?? [];
+      return ADMIN_ROLES.has(actor.role) ? rowsInCampus(db, actor, (data ?? []) as Array<{ student_id: string }>, "student_id") : data ?? [];
     },
 
     async getReportCardVersion(actor: ResultsActor, versionId: string) {

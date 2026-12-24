@@ -1,3 +1,4 @@
+import { assertCampusScope, rowsInCampus } from "../campus-scope";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
@@ -322,7 +323,7 @@ export function createExamsService(db: SupabaseClient) {
           .order("student_id");
 
         if (error) throw new ApiError(500, "server_error");
-        return data ?? [];
+        return rowsInCampus(db, actor, (data ?? []) as Array<{ student_id: string }>, "student_id");
       }
 
       if (actor.role === "teacher") {
@@ -800,7 +801,7 @@ export function createExamsService(db: SupabaseClient) {
 
       const { data, error } = await query;
       if (error) throw new ApiError(500, "server_error");
-      return data ?? [];
+      return ADMIN_ROLES.has(actor.role) ? rowsInCampus(db, actor, (data ?? []) as Array<{ student_id: string }>, "student_id") : data ?? [];
     },
 
     async getReportCard(actor: ExamsActor, reportCardId: string) {
@@ -815,6 +816,7 @@ export function createExamsService(db: SupabaseClient) {
       if (!data) throw new ApiError(404, "not_found");
 
       if (ADMIN_ROLES.has(actor.role)) {
+        await assertCampusScope(db, actor, "student", data.student_id);
         return data;
       }
 
