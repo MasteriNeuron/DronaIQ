@@ -140,7 +140,7 @@ describe.skipIf(!pgEnabled)("Module 31 hostel and boarding (real PostgreSQL)", (
   }, 120_000);
 
   it("eight roll-calls opened at once make one roll-call with one mark per boarder", async () => {
-    const day = new Date().toISOString().slice(0, 10);
+    const day = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10); // the school day in India, as the database counts it
     await w.reset(); await w.boarder(S.s2, w.beds[0]!); await w.boarder(S.s3, w.beds[1]!);
     const res = await Promise.allSettled(w.conns.map((c) => c.q(`select public.hst_rollcall_open_v1($1, $2, $3, $4, 'night')`, [TA, WARDEN, w.hostel.id, day])));
     expect(res.filter(ok)).toHaveLength(8);

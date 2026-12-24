@@ -20,7 +20,7 @@ const uid = (n: number) => `f${String(n).padStart(7, "0")}-0000-4000-8000-000000
 // alumni accounts (school members with no staff duty), plus staff who will hold only alumni duties
 const AL = { a1: uid(1), a2: uid(2), a3: uid(3), a4: uid(4), a5: uid(5), stranger: uid(6) };
 const ST = { fund: uid(11), fin: uid(12), coord: uid(13), mod: uid(14), aud: uid(15), evt: uid(16), aadm: uid(17), ncoord: uid(18) };
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10); // the school day in India, as the database counts it
 const P: Record<string, string> = {}; // ids by alias
 
 beforeAll(async () => {
