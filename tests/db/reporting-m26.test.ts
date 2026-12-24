@@ -305,8 +305,18 @@ describe("every report in the catalogue runs, and the dashboard follows the role
       expect(res.columns.length).toBeGreaterThan(0); expect(Array.isArray(res.rows)).toBe(true);
       expect(res.meta).toMatchObject({ min_group_size: 10, cached: false });
     }
-    expect(cat.reports.find((x: Any) => x.key === "events").available).toBe(false);
-    expect(await code(run(PRIN, "events"))).toBe("P0503");
+    // Module 24 is installed, so the events report is available and was run by the loop above.
+    expect(cat.reports.find((x: Any) => x.key === "events").available).toBe(true);
+  });
+  it("reports the events report as unavailable when Module 24 is not installed", async () => {
+    await db.exec("alter function public.activities_event_analytics_v1(uuid,uuid,date,date) rename to activities_event_analytics_hidden");
+    try {
+      const cat = await t("report_catalog_v1", PRIN);
+      expect(cat.reports.find((x: Any) => x.key === "events").available).toBe(false);
+      expect(await code(run(PRIN, "events"))).toBe("P0503");
+    } finally {
+      await db.exec("alter function public.activities_event_analytics_hidden(uuid,uuid,date,date) rename to activities_event_analytics_v1");
+    }
   });
   it("the campus comparison and the admissions funnel come from the existing M28 and MIS functions", async () => {
     const c = await run(PRIN, "campus_comparison");
