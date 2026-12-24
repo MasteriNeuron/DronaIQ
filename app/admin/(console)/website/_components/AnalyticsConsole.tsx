@@ -301,11 +301,37 @@ export function AnalyticsConsole({ role }: { role: string }) {
                       className="group relative flex h-full flex-1 flex-col items-center justify-end"
                       title={`${formatDate(row.day)} · ${row.page_views} views · ${row.visitors} visitors · ${row.events} events`}
                     >
-                      <div className="flex h-full w-full items-end justify-center gap-0.5">
-                        <div className="w-1/3 rounded-t-sm bg-adm-navy/85 transition-all group-hover:bg-adm-navy" style={{ height: `${pvPct}%` }} />
-                        <div className="w-1/3 rounded-t-sm bg-adm-gold/85 transition-all group-hover:bg-adm-gold" style={{ height: `${visPct}%` }} />
-                        <div className="w-1/3 rounded-t-sm bg-emerald-600/80 transition-all group-hover:bg-emerald-600" style={{ height: `${evPct}%` }} />
-                      </div>
+                      <svg
+                        viewBox="0 0 36 100"
+                        preserveAspectRatio="none"
+                        className="h-full w-full"
+                        aria-hidden="true"
+                      >
+                        <rect
+                          x={1}
+                          y={100 - pvPct}
+                          width={10}
+                          height={pvPct}
+                          rx={2}
+                          className="fill-adm-navy/85 transition-all group-hover:fill-adm-navy"
+                        />
+                        <rect
+                          x={13}
+                          y={100 - visPct}
+                          width={10}
+                          height={visPct}
+                          rx={2}
+                          className="fill-adm-gold/85 transition-all group-hover:fill-adm-gold"
+                        />
+                        <rect
+                          x={25}
+                          y={100 - evPct}
+                          width={10}
+                          height={evPct}
+                          rx={2}
+                          className="fill-emerald-600/80 transition-all group-hover:fill-emerald-600"
+                        />
+                      </svg>
                     </div>
                   );
                 })}
@@ -351,9 +377,12 @@ export function AnalyticsConsole({ role }: { role: string }) {
                 <tr key={`${dimension}-${item.value}`} className="transition-colors hover:bg-slate-50/70">
                   <StudioTd className="font-semibold text-adm-navy">{label}</StudioTd>
                   <StudioTd className="w-1/2">
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-                      <div className="h-full rounded-full bg-gradient-to-r from-adm-navy to-[#1d427d]" style={{ width: `${pct}%` }} />
-                    </div>
+                    <progress
+                      value={pct}
+                      max={100}
+                      aria-label={`${label}: ${pct}%`}
+                      className="h-2.5 w-full appearance-none overflow-hidden rounded-full [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-slate-100 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-adm-navy [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-adm-navy"
+                    />
                   </StudioTd>
                   <StudioTd className="text-right font-semibold tabular-nums text-slate-900">{item.hits.toLocaleString("en-IN")}</StudioTd>
                 </tr>
