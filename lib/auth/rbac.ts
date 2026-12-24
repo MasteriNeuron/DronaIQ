@@ -40,12 +40,14 @@ export const PERMISSIONS = [
   // Student details forms (migration 056): class teachers verify; approving needs admissions:enroll.
   "student_intake:verify",
   "comms:manage", "comms:emergency", "comms:emergency_approve",
+  "fam:read", "fam:own", "fam:guardian_manage", "fam:link_request", "fam:link_manage", "fam:evidence_review", "fam:access_manage", "fam:household_manage", "fam:emergency_write", "fam:pickup_request", "fam:pickup_manage", "fam:consent_manage", "fam:consent_request", "fam:consent_revoke", "fam:comms_manage", "fam:comm_prefs", "fam:duplicate_manage", "fam:reports_read", "fam:insights_read", "fam:custody_manage", "fam:case_manage", "fam:link_revoke", "fam:settings_manage", "fam:adapter_manage", "fam:merge_approve", "fam:notice_publish",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
 /** Includes the purchasing desk (indents and goods received): admin staff raise and receive, but approve and pay nothing. */
 const ALL_MANAGEMENT: readonly Permission[] = [
   "comms:manage", "comms:emergency",
+  "fam:read", "fam:own", "fam:guardian_manage", "fam:link_request", "fam:link_manage", "fam:evidence_review", "fam:access_manage", "fam:household_manage", "fam:emergency_write", "fam:pickup_request", "fam:pickup_manage", "fam:consent_manage", "fam:consent_request", "fam:consent_revoke", "fam:comms_manage", "fam:comm_prefs", "fam:duplicate_manage", "fam:reports_read", "fam:insights_read",
   "desk:submit", "desk:manage", "lost_found:report", "lost_found:manage", "credentials:manage", "credentials:scan", "alumni:manage", "classroom:read", "classroom:manage", "push:subscribe",
   "campus_ops:read", "campus_ops:write", "campus_ops:gate", "campus_ops:self_service", "hr:office", "hr:staff", "campus_life:read", "campus_life:record", "campus_life:manage", "chatbot:ask", "ai:orchestrate", "ai:mis_query", "ai:brief", "ai:proposals_review", "ai:knowledge_sync", "ops:read", "ops:scan", "ops:alerts_manage", "ops:rules_manage", "transport:read", "transport:manage", "chatbot:admin",
   "procurement:indent_create", "procurement:grn_record",
@@ -59,7 +61,7 @@ const ALL_MANAGEMENT: readonly Permission[] = [
 ];
 
 /** Decisions that cannot be undone (issuing a certificate, publishing report cards, promoting a section) are principal-only. */
-const PRINCIPAL_ONLY: readonly Permission[] = ["ai:governance", "billing:read", "billing:manage", "certificates:approve", "certificates:clear_fees", "documents:audit", "comms:emergency_approve", "exams:publish", "promotion:execute", "payments:refund_approve", "finance:period_close", "finance:journal_reverse", "finance:budget_approve", "procurement:po_approve", "procurement:payment_release", "campus_ops:approve", "hr:approve", "campus_life:approve"];
+const PRINCIPAL_ONLY: readonly Permission[] = ["ai:governance", "billing:read", "billing:manage", "certificates:approve", "certificates:clear_fees", "documents:audit", "comms:emergency_approve", "exams:publish", "promotion:execute", "payments:refund_approve", "finance:period_close", "finance:journal_reverse", "finance:budget_approve", "procurement:po_approve", "procurement:payment_release", "campus_ops:approve", "hr:approve", "campus_life:approve", "fam:adapter_manage", "fam:case_manage", "fam:custody_manage", "fam:link_revoke", "fam:merge_approve", "fam:notice_publish", "fam:settings_manage"];
 /** Finance is for the principal and the accountant only; admin_staff, teachers, parents and students get none of it. */
 const FINANCE_DAILY: readonly Permission[] = ["finance:coa_manage", "finance:journal_post", "finance:statements_read", "finance:reconcile", "finance:revenue_read",
   "finance:budget_manage", "procurement:invoice_match", "finance:forecast_read", "finance:anomaly_review", "procurement:indent_create", "procurement:grn_record", "payroll:manage"];
@@ -87,9 +89,9 @@ export const RBAC_MATRIX: Readonly<Record<Role, readonly Permission[]>> = {
     "messaging:participate", "notifications:read", "portal:read",
     "academic_intel:evidence_write", "academic_intel:read", "academic_intel:interventions_manage", "academic_intel:grading_approve",
     "campus_ops:read", "campus_ops:self_service", "hr:staff", "campus_life:read", "campus_life:record", "chatbot:ask", "ai:orchestrate",
-    "desk:submit", "lost_found:report", "credentials:scan", "classroom:read", "classroom:manage", "push:subscribe", "certificates:request", "documents:read",
+    "desk:submit", "lost_found:report", "credentials:scan", "classroom:read", "classroom:manage", "push:subscribe", "certificates:request", "documents:read", "fam:consent_request",
   ],
-  parent: ["sis:read_own_children", "attendance:read_own_children", "calendar:read", "announcements:read", "timetable:read", "homework:read", "exams:read", "report_cards:read", "payments:pay_own_children", "messaging:participate", "notifications:read", "portal:read", "academic_intel:read_own_children", "campus_ops:self_service", "campus_life:read", "transport:parent_read", "chatbot:ask", "ai:orchestrate", "desk:submit", "lost_found:report", "classroom:read", "push:subscribe", "documents:read", "documents:write", "certificates:request"],
+  parent: ["sis:read_own_children", "attendance:read_own_children", "calendar:read", "announcements:read", "timetable:read", "homework:read", "exams:read", "report_cards:read", "payments:pay_own_children", "messaging:participate", "notifications:read", "portal:read", "academic_intel:read_own_children", "campus_ops:self_service", "campus_life:read", "transport:parent_read", "chatbot:ask", "ai:orchestrate", "desk:submit", "lost_found:report", "classroom:read", "push:subscribe", "documents:read", "documents:write", "certificates:request", "fam:own", "fam:link_request", "fam:emergency_write", "fam:pickup_request", "fam:consent_revoke", "fam:comm_prefs"],
   student: ["sis:read_self", "attendance:read_self", "calendar:read", "announcements:read", "timetable:read", "homework:read", "homework:submit", "exams:read", "report_cards:read", "notifications:read", "portal:read", "academic_intel:read_self", "campus_ops:self_service", "campus_life:read", "chatbot:ask", "ai:orchestrate", "lost_found:report", "classroom:read", "push:subscribe", "documents:read", "documents:write", "certificates:request"],
 };
 

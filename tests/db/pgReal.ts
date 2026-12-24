@@ -8,7 +8,7 @@ import { BOOTSTRAP } from "./harness";
  * Enabled only when COMMS_PG_URL, DOCS_PG_URL, INT_PG_URL or LIB_PG_URL (any one) names a LOCAL, disposable server (localhost / 127.0.0.1). Each run creates and drops its own database.
  * The role bootstrap mirrors tests/db/harness.ts; roles are cluster-wide so they are created idempotently.
  */
-export const COMMS_PG_URL = process.env.COMMS_PG_URL ?? process.env.DOCS_PG_URL ?? process.env.INT_PG_URL ?? process.env.LIB_PG_URL;
+export const COMMS_PG_URL = process.env.COMMS_PG_URL ?? process.env.DOCS_PG_URL ?? process.env.INT_PG_URL ?? process.env.LIB_PG_URL ?? process.env.FAM_PG_URL ?? process.env.M9_PG_URL;
 export const DOCS_PG_URL = COMMS_PG_URL;
 export const pgEnabled = !!COMMS_PG_URL && /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(COMMS_PG_URL);
 const MIG = process.env.M26_MIG_DIR ?? join(process.cwd(), "supabase", "migrations"); // M26_MIG_DIR: replay a different migration set (e.g. with Module 24 installed)
