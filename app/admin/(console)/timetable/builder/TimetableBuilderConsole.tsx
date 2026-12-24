@@ -5,13 +5,27 @@ import type { TimetableDirectory } from "../_lib/directory";
 import {
   WEEKDAYS,
   detectClientConflicts,
-  subjectPalette,
   timetableApi,
   weekdayLabel,
   type BellPeriod,
   type BellSchedule,
   type TimetableSlot,
 } from "../_lib/api";
+
+const SLOT_TONES = [
+  { card: "bg-blue-50 border-blue-200", title: "text-blue-900" },
+  { card: "bg-emerald-50 border-emerald-200", title: "text-emerald-900" },
+  { card: "bg-amber-50 border-amber-200", title: "text-amber-900" },
+  { card: "bg-purple-50 border-purple-200", title: "text-purple-900" },
+  { card: "bg-rose-50 border-rose-200", title: "text-rose-900" },
+  { card: "bg-cyan-50 border-cyan-200", title: "text-cyan-900" },
+] as const;
+
+function slotTone(subjectId: string) {
+  let h = 0;
+  for (let i = 0; i < subjectId.length; i++) h = (h * 31 + subjectId.charCodeAt(i)) >>> 0;
+  return SLOT_TONES[h % SLOT_TONES.length]!;
+}
 import {
   EmptyState,
   InlineBanner,
@@ -581,7 +595,7 @@ export function TimetableBuilderConsole({ directory }: { directory: TimetableDir
                               const subj = subjectMap.get(slot.subject_id);
                               const teacher = teacherMap.get(slot.staff_id);
                               const sec = sectionMap.get(slot.section_id);
-                              const palette = subjectPalette(slot.subject_id);
+                              const tone = slotTone(slot.subject_id);
 
                               return (
                                 <div
@@ -601,16 +615,9 @@ export function TimetableBuilderConsole({ directory }: { directory: TimetableDir
                                       openEditModal(slot);
                                     }
                                   }}
-                                  className="tt-slot-card"
-                                  style={{
-                                    backgroundColor: palette.bg,
-                                    color: palette.border,
-                                  }}
+                                  className={`tt-slot-card border ${tone.card}`}
                                 >
-                                  <div
-                                    className="text-xs font-bold leading-snug"
-                                    style={{ color: palette.text }}
-                                  >
+                                  <div className={`text-xs font-bold leading-snug ${tone.title}`}>
                                     {subj?.name ?? "Subject"}
                                   </div>
                                   <div className="text-[11px] font-medium text-slate-700">

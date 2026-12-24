@@ -368,12 +368,12 @@ export function WorkloadReportsConsole({ directory }: { directory: TimetableDire
                     <td className="px-3 py-3 text-center text-slate-600">{room.unique_sections}</td>
                     <td className="py-3 pl-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="h-2 w-32 overflow-hidden rounded-full bg-slate-200">
-                          <div
-                            className="h-full rounded-full bg-[#0f1e3c]"
-                            style={{ width: `${room.utilization_pct}%` }}
-                          />
-                        </div>
+                        <progress
+                          className="h-2 w-32 overflow-hidden rounded-full accent-[#0f1e3c]"
+                          value={room.utilization_pct}
+                          max={100}
+                          aria-label={`${room.room_label} utilization ${room.utilization_pct}%`}
+                        />
                         <span className="text-xs font-semibold text-slate-700">
                           {room.utilization_pct}%
                         </span>
