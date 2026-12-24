@@ -162,20 +162,20 @@ export function AgingBarChart({
               {formatInrFromPaise(b.paise)} ({b.count})
             </span>
           </div>
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-            <div
-              className={`h-full rounded-full transition-all duration-300 ${
-                idx === 0
-                  ? "bg-emerald-600"
-                  : idx === 1
-                    ? "bg-amber-500"
-                    : idx === 2
-                      ? "bg-orange-500"
-                      : "bg-rose-600"
-              }`}
-              style={{ width: `${b.paise > 0 ? Math.max((b.paise / maxPaise) * 100, 4) : 0}%` }}
-            />
-          </div>
+          <progress
+            className={`h-2.5 w-full overflow-hidden rounded-full ${
+              idx === 0
+                ? "accent-emerald-600"
+                : idx === 1
+                  ? "accent-amber-500"
+                  : idx === 2
+                    ? "accent-orange-500"
+                    : "accent-rose-600"
+            }`}
+            value={b.paise > 0 ? Math.max(Math.round((b.paise / maxPaise) * 100), 4) : 0}
+            max={100}
+            aria-label={`Aging bucket ${idx + 1}`}
+          />
         </div>
       ))}
     </div>
