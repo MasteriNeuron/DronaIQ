@@ -11,7 +11,7 @@ const SESSION = "40000000-0000-4000-8000-000000000041";
 const WITH_CREATOR = "70000000-0000-4000-8000-000000000001", NO_CREATOR = "70000000-0000-4000-8000-000000000002", GENUINE = "70000000-0000-4000-8000-000000000003";
 let db: PGlite;
 const event = async (id: string) => (await db.query<{ approval_status: string; approval_basis: string | null; approved_by: string | null; approved_at: Date | null }>(
-  "select approval_status, approval_basis, approved_by, approved_at from public.school_events where id = $1", [id])).rows[0];
+  "select approval_status, approval_basis, approved_by, approved_at from public.school_events where id = $1", [id])).rows[0]!;
 const legacyRow = (id: string, createdBy: string | null) => `insert into public.school_events (id, tenant_id, academic_session_id, title, event_type, starts_on, ends_on, created_by)
   values ('${id}', '${T}', '${SESSION}', 'Synthetic event', 'sports_day', '2026-09-01', '2026-09-01', ${createdBy ? `'${createdBy}'` : "null"});`;
 
@@ -29,7 +29,7 @@ beforeAll(async () => {
     update public.school_events set approval_status = 'approved', approved_by = '${PRINCIPAL}', approved_at = '2026-08-15T10:00:00Z' where id = '${GENUINE}';
     insert into public.event_approvals (tenant_id, event_id, decision, actor_id, actor_role) values ('${T}', '${GENUINE}', 'approved', '${PRINCIPAL}', 'principal');`);
   // What the unfixed backfill left behind: an approver nobody is, and the creator recorded as approver.
-  const before = async (id: string) => (await db.query<{ approved_by: string }>("select approved_by from public.school_events where id = $1", [id])).rows[0].approved_by;
+  const before = async (id: string) => (await db.query<{ approved_by: string }>("select approved_by from public.school_events where id = $1", [id])).rows[0]!.approved_by;
   expect(await before(NO_CREATOR)).not.toBeNull();
   expect(await before(WITH_CREATOR)).toBe(CREATOR);
   for (const f of rest.filter((n) => n >= FIX)) await applyMigration(db, f);
