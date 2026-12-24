@@ -108,7 +108,9 @@ describe.runIf(pgEnabled)("Module 4 on real PostgreSQL", () => {
     const phone = "+919876500001";
     const res = await settle([xs[1]!, xs[2]!].map((x, i) => x.R("update_fam_guardian", A(U.principal, { p_guardian_id: i ? g2 : g1, p_patch: JSON.stringify({ phone }), p_expected_updated_at: null }))));
     expect(res.filter((r) => r.ok)).toHaveLength(1);
-    expect(res.filter((r) => !r.ok).map((r) => (r as { code: string }).code)).toEqual(["23505"]);
+    // Both codes mean "conflict". Which one the loser gets depends on timing: the unique index (23505) when the two writes overlap, the function's own
+    // duplicate check (P0409) when the loser checks after the winner has committed.
+    expect(res.filter((r) => !r.ok).map((r) => (r as { code: string }).code)).toEqual([expect.stringMatching(/^(23505|P0409)$/)]);
     expect((await xs[0]!.q<{ n: number }>(`select count(*)::int n from public.guardians where tenant_id = $1 and phone = $2`, [TA, phone]))[0]!.n).toBe(1);
   });
 

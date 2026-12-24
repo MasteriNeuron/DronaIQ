@@ -6,6 +6,11 @@ such as `claude2.md`.
 
 _Last updated: 24 Dec 2026 (master cross-module integration and security hardening)._
 
+## Branch `feat/dronaiq-platform-assurance-claude-code`: platform assurance, first pass (24 Dec 2026, NO PR, NOT merged, nothing deployed)
+- Verdict: not ready for release review. See `docs/DRONAIQ_GO_LIVE_READINESS_REPORT.md` (evidence, blockers, defects) and `docs/DRONAIQ_38_MODULE_FUNCTIONALITY_MATRIX.md`.
+- Fixed: `/api/media/read-url` could re-sign Module 25 document keys (new migration `20261231000360`, apply before the code; not applied anywhere).
+- Open: S13 (campus-aware student export), M35 screen guard failures, unmerged module branches.
+
 ## Branch `integration/dronaiq-platform-hardening-claude`: master cross-module integration and security hardening (24 Dec 2026, pushed, NO PR, NOT merged, migrations NOT applied anywhere real)
 - Built on M38 (`48448c6d`) with **M35 and M4 merged in** (neither was in the M29-M38 lineage; M4's `private.fam_access_reason` was missing, so M19/M21/M22/M35 ran without custody data). Integration and hardening only; no module was rebuilt.
 - Migrations `20261231000250` to `20261231000310` (7): M25 parent-record gate (M34 case and support documents, M38 restricted attachments, M37 confidential evidence); M22 can no longer hold safeguarding; M23, M31 and M36 desk-ticket links checked against M38 with link and create-from-request functions; M35 check-out consults M4 (custody, dispute, suspension, protective hold); sensitive events cannot feed M30 webhooks or M29 workflow triggers; M33, M36 and M37 document links need M25 view rights. Recovery notes are in each file's header and in `docs/DRONAIQ_RELEASE_READINESS.md`.
