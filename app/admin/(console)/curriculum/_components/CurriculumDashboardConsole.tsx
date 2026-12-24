@@ -206,12 +206,12 @@ export function CurriculumDashboardConsole({
                           <strong className="text-rose-700">{m.returned}</strong> returned ({m.total} total)
                         </span>
                       </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#0B1B3B] to-[#C89B3C] transition-all"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
+                      <progress
+                        className="h-2.5 w-full overflow-hidden rounded-full accent-[#0B1B3B]"
+                        value={pct}
+                        max={100}
+                        aria-label={`${m.month} ${pct}% approved`}
+                      />
                     </div>
                   );
                 })}
