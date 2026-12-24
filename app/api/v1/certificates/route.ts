@@ -7,7 +7,7 @@ export const GET = tenantRoute("certificates:manage", "core.certificates", async
     const url = new URL(req.url);
     const svc = createCertificatesService(createAdminClient());
     const limitParam = Number(url.searchParams.get("limit") ?? 50);
-    const items = await svc.list(ctx.tenantId, {
+    const items = await svc.list({ tenantId: ctx.tenantId, userId: ctx.userId, role: ctx.role }, {
       status: url.searchParams.get("status") ?? undefined,
       certificate_type: url.searchParams.get("certificate_type") ?? undefined,
       limit: Number.isFinite(limitParam) ? limitParam : 50,

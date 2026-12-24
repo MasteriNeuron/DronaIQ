@@ -1,3 +1,4 @@
+import { assertCertificateStudent, assertIssuedCertificateScope, pageInCampus } from "./campus";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
@@ -173,25 +174,25 @@ export function createCertificatesService(db: SupabaseClient) {
       return data;
     },
 
-    async list(tenantId: string, filters: { status?: string; certificate_type?: string; limit?: number }) {
+    async list(actor: CertificateActor, filters: { status?: string; certificate_type?: string; limit?: number }) {
       const limit = Math.min(200, Math.max(1, filters.limit ?? 50));
-      let query = db
-        .from("issued_certificates")
-        .select("*")
-        .eq("tenant_id", tenantId)
-        .order("created_at", { ascending: false })
-        .limit(limit);
-
-      if (filters.status) query = query.eq("status", filters.status);
-      if (filters.certificate_type) query = query.eq("certificate_type", filters.certificate_type);
-
-      const { data, error } = await query;
-      if (error) throw new ApiError(500, "server_error");
-      return data ?? [];
+      const query = (from: number, to: number) => {
+        let q = db
+          .from("issued_certificates")
+          .select("*")
+          .eq("tenant_id", actor.tenantId)
+          .order("created_at", { ascending: false })
+          .range(from, to);
+        if (filters.status) q = q.eq("status", filters.status);
+        if (filters.certificate_type) q = q.eq("certificate_type", filters.certificate_type);
+        return q;
+      };
+      return pageInCampus(db, actor, "student_ref_id", query, 0, limit);
     },
 
     async create(actor: CertificateActor, input: unknown) {
       const parsed = createCertificateSchema.parse(input);
+      await assertCertificateStudent(db, actor, parsed.student_ref_id);
       const clearances = await verifiedClearances(actor.tenantId, parsed.certificate_type, parsed.student_ref_id, parsed.clearances_json);
       const clearanceCheck = validateTcClearance(parsed.certificate_type, clearances, actor.role);
       if (!clearanceCheck.ok) {
@@ -256,6 +257,7 @@ export function createCertificatesService(db: SupabaseClient) {
     },
 
     async approve(actor: CertificateActor, id: string) {
+      await assertIssuedCertificateScope(db, actor, id);
       const { data: existing, error } = await db
         .from("issued_certificates")
         .select("*")
@@ -289,6 +291,7 @@ export function createCertificatesService(db: SupabaseClient) {
     },
 
     async reject(actor: CertificateActor, id: string, input: unknown) {
+      await assertIssuedCertificateScope(db, actor, id);
       const parsed = rejectCertificateSchema.parse(input);
       const { data: existing, error: fetchErr } = await db
         .from("issued_certificates")
@@ -331,6 +334,7 @@ export function createCertificatesService(db: SupabaseClient) {
     },
 
     async revoke(actor: CertificateActor, id: string, input: unknown) {
+      await assertIssuedCertificateScope(db, actor, id);
       const parsed = revokeCertificateSchema.parse(input);
       const { data: existing, error: fetchErr } = await db
         .from("issued_certificates")
@@ -375,6 +379,7 @@ export function createCertificatesService(db: SupabaseClient) {
     },
 
     async duplicate(actor: CertificateActor, originalId: string) {
+      await assertIssuedCertificateScope(db, actor, originalId);
       const { data: original, error: fetchErr } = await db
         .from("issued_certificates")
         .select("*")
@@ -433,6 +438,8 @@ export function createCertificatesService(db: SupabaseClient) {
     async batchIssue(actor: CertificateActor, input: unknown) {
       const parsed = batchCertificatesSchema.parse(input);
       const issued: unknown[] = [];
+      // the whole batch is checked first, so one outsider issues nothing
+      for (const item of parsed.items) await assertCertificateStudent(db, actor, item.student_ref_id);
 
       for (const item of parsed.items) {
         const created = await this.create(actor, {
@@ -450,7 +457,9 @@ export function createCertificatesService(db: SupabaseClient) {
       return { count: issued.length, items: issued };
     },
 
-    async getVerificationLogs(tenantId: string, certificateId: string) {
+    async getVerificationLogs(actor: CertificateActor, certificateId: string) {
+      const tenantId = actor.tenantId;
+      await assertIssuedCertificateScope(db, actor, certificateId);
       const { data: cert } = await db
         .from("issued_certificates")
         .select("id")

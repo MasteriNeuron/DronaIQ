@@ -1,3 +1,4 @@
+import { assertCertificateStudent, assertIssuedCertificateScope, pageInCampus } from "./campus";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
@@ -156,7 +157,9 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
     throw new ApiError(403, "forbidden", "You are not authorised to request a certificate for this subject.");
   }
 
-  async function getRequestOrThrow(tenantId: string, requestId: string) {
+  /** Loads the request and applies the campus boundary before anything is read from it or changed. */
+  async function getRequestOrThrow(actor: LifecycleActor, requestId: string) {
+    const tenantId = actor.tenantId;
     const { data, error } = await db
       .from("certificate_requests")
       .select("*")
@@ -165,6 +168,7 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
       .maybeSingle();
     if (error) throw new ApiError(500, "server_error");
     if (!data) throw new ApiError(404, "not_found");
+    await assertCertificateStudent(db, actor, data.student_id);
     return data;
   }
 
@@ -433,29 +437,29 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
     async listRequests(actor: LifecycleActor, filters: { status?: string; type_code?: string; limit?: number; offset?: number } = {}) {
       const limit = Math.min(200, Math.max(1, filters.limit ?? 50));
       const offset = Math.max(0, filters.offset ?? 0);
-      let q = db
-        .from("certificate_requests")
-        .select("*")
-        .eq("tenant_id", actor.tenantId)
-        .order("created_at", { ascending: false })
-        .range(offset, offset + limit - 1);
-
-      if (filters.status) q = q.eq("status", filters.status);
-      if (filters.type_code) q = q.eq("type_code", filters.type_code);
-      if (!["super_admin", "principal", "admin_staff"].includes(actor.role)) {
-        if (actor.role === "accountant") {
-          q = q.in("status", ["awaiting_clearance", "under_review", "approved", "issued"]);
-        } else {
-          q = q.eq("requested_by_user_id", actor.userId);
+      const query = (from: number, to: number) => {
+        let q = db
+          .from("certificate_requests")
+          .select("*")
+          .eq("tenant_id", actor.tenantId)
+          .order("created_at", { ascending: false })
+          .range(from, to);
+        if (filters.status) q = q.eq("status", filters.status);
+        if (filters.type_code) q = q.eq("type_code", filters.type_code);
+        if (!["super_admin", "principal", "admin_staff"].includes(actor.role)) {
+          if (actor.role === "accountant") {
+            q = q.in("status", ["awaiting_clearance", "under_review", "approved", "issued"]);
+          } else {
+            q = q.eq("requested_by_user_id", actor.userId);
+          }
         }
-      }
-      const { data, error } = await q;
-      if (error) throw new ApiError(500, "server_error");
-      return { items: data ?? [], limit, offset };
+        return q;
+      };
+      return { items: await pageInCampus(db, actor, "student_id", query, offset, limit), limit, offset };
     },
 
     async getRequestDetail(actor: LifecycleActor, requestId: string) {
-      const req = await getRequestOrThrow(actor.tenantId, requestId);
+      const req = await getRequestOrThrow(actor, requestId);
       await assertRequestReadAccess(actor, req);
       const [history, clearances, approvals] = await Promise.all([
         db.from("certificate_request_history").select("*").eq("tenant_id", actor.tenantId).eq("request_id", requestId).order("created_at", { ascending: true }),
@@ -481,6 +485,7 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
         .eq("idempotency_key", parsed.idempotency_key)
         .maybeSingle();
       if (existingByKey) {
+        await assertRequestReadAccess(actor, existingByKey);   // a replayed key must not show a request the caller could not open
         return { request: existingByKey, replayed: true };
       }
 
@@ -637,7 +642,7 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
 
     async transitionRequest(actor: LifecycleActor, requestId: string, input: unknown) {
       const parsed = transitionRequestSchema.parse(input);
-      const req = await getRequestOrThrow(actor.tenantId, requestId);
+      const req = await getRequestOrThrow(actor, requestId);
       const current = req.status as RequestStatus;
       const isRequester = req.requested_by_user_id === actor.userId;
 
@@ -707,7 +712,7 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
       if (!["super_admin", "principal", "admin_staff"].includes(actor.role)) {
         throw new ApiError(403, "forbidden", "Only office staff or principal may trigger No-Dues checks.");
       }
-      const req = await getRequestOrThrow(actor.tenantId, requestId);
+      const req = await getRequestOrThrow(actor, requestId);
       const typeCfg = await getTypeConfig(actor.tenantId, String(req.type_code), String(req.campus_code ?? ""));
       const targetDepts: ClearanceDepartment[] =
         departments && departments.length > 0
@@ -798,7 +803,7 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
         throw new ApiError(422, "validation_error", "waiver_reason is required when waiving a clearance.");
       }
 
-      const req = await getRequestOrThrow(actor.tenantId, requestId);
+      const req = await getRequestOrThrow(actor, requestId);
       const label = parsed.department_label ?? `${parsed.department.charAt(0).toUpperCase()}${parsed.department.slice(1)} Clearance`;
       const nowIso = new Date().toISOString();
 
@@ -871,7 +876,7 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
       if (!["super_admin", "principal"].includes(actor.role)) {
         throw new ApiError(403, "forbidden", "Principal or super_admin approval is required.");
       }
-      const req = await getRequestOrThrow(actor.tenantId, requestId);
+      const req = await getRequestOrThrow(actor, requestId);
       const current = req.status as RequestStatus;
       assertValidTransition(current, "approved");
 
@@ -959,7 +964,7 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
         throw new ApiError(403, "forbidden", "Principal or super_admin authority is required to issue certificates.");
       }
 
-      const req = await getRequestOrThrow(actor.tenantId, requestId);
+      const req = await getRequestOrThrow(actor, requestId);
       if (req.status === "issued" && req.issued_certificate_id) {
         const { data: already } = await db
           .from("issued_certificates")
@@ -1330,6 +1335,8 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
 
       if (!artifact) throw new ApiError(404, "not_found");
 
+      await assertCertificateStudent(db, actor, artifact.student_id);
+
       // Scope check for non-admin actors
       if (!["super_admin", "principal", "admin_staff"].includes(actor.role)) {
         const isParentOk = artifact.student_id && actor.role === "parent" && (await isGuardianOfStudent(db, actor.tenantId, actor.userId, String(artifact.student_id)));
@@ -1378,6 +1385,7 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
         .eq("id", certificateId)
         .maybeSingle();
       if (!cert) throw new ApiError(404, "not_found");
+      await assertIssuedCertificateScope(db, actor, certificateId);
 
       if (parsed.action === "request") {
         if (!["super_admin", "principal", "admin_staff"].includes(actor.role)) {
