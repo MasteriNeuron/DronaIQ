@@ -1,4 +1,6 @@
 import "server-only";
+import { checkEmail } from "@/lib/forms/email";
+import { checkPersonName } from "@/lib/forms/name";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
@@ -9,10 +11,10 @@ const phone = z.string().transform((s) => s.replace(/[\s-]/g, "")).pipe(z.string
 const text = (n: number) => z.string().trim().max(n).nullable().optional();
 
 const joinBase = z.object({
-  full_name: z.string().trim().min(2).max(100),
+  full_name: z.string().trim().min(2).max(100).refine((v) => checkPersonName(v).ok, "Enter your real name."),
   passing_year: z.number().int(),
   last_class: text(20),
-  email: z.string().trim().toLowerCase().email().max(120).nullable().optional(),
+  email: z.string().trim().toLowerCase().email().max(120).refine((v) => checkEmail(v).ok, "Enter an email address you check (no temporary or example addresses).").nullable().optional(),
   phone: phone.nullable().optional(),
   city: text(80), country: text(80),
   occupation: z.enum(OCCUPATIONS).nullable().optional(),

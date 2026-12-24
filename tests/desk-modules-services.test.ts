@@ -131,12 +131,10 @@ describe("complaints service", () => {
   });
 
   it("overdue: lists open tickets past their SLA with an escalation level", async () => {
-    const { db, tables } = seed();
+    const { db } = seed();
     const c = clock("2026-12-09T05:00:00Z");
     const svc = createComplaintsService(db, { now: c.now });
     await svc.create(parent, { kind: "complaint", category: "transport", subject: "Bus late", body: "Every day late" });
-    // The database stamps created_at; the fake one uses the wall clock, which would make the SLA window depend on today's date.
-    tables.feedback_tickets![0]!.created_at = c.now().toISOString();
     expect(await svc.overdue(principal)).toHaveLength(0);
     c.tick(80 * 3600_000);
     const late = await svc.overdue(principal);

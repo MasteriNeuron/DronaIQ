@@ -34,7 +34,8 @@ function F({ name, en, hi, type = "text", hint, required, autoComplete, inputMod
 }
 
 /** Public alumni sign-up. Posts to /api/alumni/join; the school comes from the host, never from the form. */
-export function AlumniJoinForm({ firstYear, lastYear, schoolName }: { firstYear: number; lastYear: number; schoolName: string }) {
+/** school: the slug, sent only when the page is served from the platform host (dronaiq.in/s/<slug>), where the host names no school. */
+export function AlumniJoinForm({ firstYear, lastYear, schoolName, school }: { firstYear: number; lastYear: number; schoolName: string; school?: string }) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<string | null>(null);
   const years: number[] = [];
@@ -56,7 +57,7 @@ export function AlumniJoinForm({ firstYear, lastYear, schoolName }: { firstYear:
     if (!body.phone && !body.email) { setError("Please give a phone number or an email. / फ़ोन नंबर या ईमेल दें।"); return; }
     setError(null); setState("sending");
     try {
-      const res = await fetch("/api/alumni/join", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch(school ? `/api/alumni/join?school=${encodeURIComponent(school)}` : "/api/alumni/join", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       if (res.ok) { setState("done"); return; }
       const j = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
       const base = MESSAGES[j.error ?? ""] ?? (res.status === 422 || res.status === 400 ? "Please check the highlighted details and try again. / कृपया जानकारी जाँचें।" : "Something went wrong. Please try again. / कुछ गड़बड़ हुई, फिर कोशिश करें।");

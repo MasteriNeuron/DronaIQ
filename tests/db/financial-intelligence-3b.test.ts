@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { as, createDb, denied } from "./harness";
 import { pgliteRpc } from "./rpcAdapter";
@@ -35,6 +35,11 @@ const TABLES = ["budgets", "budget_lines", "budget_revisions", "budget_commitmen
   "goods_receipt_notes", "goods_receipt_lines", "vendor_invoices", "invoice_matching_results", "cash_flow_forecasts", "financial_scenarios", "financial_anomalies"];
 const DESK_TABLES = ["vendors", "purchase_indents", "purchase_indent_lines", "purchase_orders", "purchase_order_lines", "goods_receipt_notes", "goods_receipt_lines"];
 const budgetLine = async (id: string) => one<{ revised_paise: number; committed_paise: number; actual_spent_paise: number; available_paise: number }>(`select revised_paise, committed_paise, actual_spent_paise, available_paise from public.budget_lines where id=$1`, [id]);
+
+// The database stamps journal postings with its own clock, and the scan flags postings made between 23:00 and 05:00 India
+// time. Pin that clock to the same working-hours instant the services use, so the result does not depend on when CI runs.
+beforeAll(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-20T05:00:00Z")); });
+afterAll(() => { vi.useRealTimers(); });
 
 beforeAll(async () => {
   db = await createDb(); rpc = pgliteRpc(db);
