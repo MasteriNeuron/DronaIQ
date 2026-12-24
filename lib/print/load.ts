@@ -46,10 +46,17 @@ export async function loadPrintDocument(type: PrintType, id: string, s: ServerPo
     return rel;
   };
 
+  /** S13: staff print a student's document only for students at their own campuses (all campuses when school-wide). A parent or student is limited by relationFor instead. */
+  const staffScopeOk = async (studentId: string | null): Promise<boolean> => {
+    if (!studentId || s.role === "parent" || s.role === "student") return true;
+    const { data, error } = await db.rpc("sis_student_in_scope_v1", { p_tenant_id: T, p_actor_id: s.userId, p_student_id: studentId });
+    return !error && data === true;
+  };
+
   if (type === "fee-receipt") {
     const p = (await db.from("fee_payments").select("id, student_id, amount_paise, method, status, provider_txn_id, received_at, created_at").eq("tenant_id", T).eq("id", id).maybeSingle()).data as Row | null;
     if (!p) return null;
-    if (!mayPrint(type, s.role, await relationFor(p.student_id), { status: p.status })) return null;
+    if (!(await staffScopeOk(p.student_id)) || !mayPrint(type, s.role, await relationFor(p.student_id), { status: p.status })) return null;
     const [stu, allocs] = await Promise.all([
       db.from("students").select("full_name, admission_no, class_label").eq("tenant_id", T).eq("id", p.student_id).maybeSingle(),
       db.from("fee_payment_allocations").select("invoice_id, amount_paise").eq("tenant_id", T).eq("payment_id", id),
@@ -103,7 +110,7 @@ export async function loadPrintDocument(type: PrintType, id: string, s: ServerPo
 
     const c = (await db.from("report_cards").select("id, student_id, section_id, exam_term_id, academic_session_id, status, verification_code, published_at, overall_pct, overall_grade, result_status, snapshot_json").eq("tenant_id", T).eq("id", id).maybeSingle()).data as Row | null;
     if (!c) return null;
-    if (!mayPrint(type, s.role, await relationFor(c.student_id, c.section_id), { status: c.status })) return null;
+    if (!(await staffScopeOk(c.student_id)) || !mayPrint(type, s.role, await relationFor(c.student_id, c.section_id), { status: c.status })) return null;
     const subjectIds = ((c.snapshot_json?.subjects ?? []) as Row[]).map((x) => x.subject_id as string);
     const [stu, term, sess, sec, subs] = await Promise.all([
       db.from("students").select("full_name, admission_no").eq("tenant_id", T).eq("id", c.student_id).maybeSingle(),
@@ -122,7 +129,7 @@ export async function loadPrintDocument(type: PrintType, id: string, s: ServerPo
   if (type === "transfer-certificate") {
     const c = (await db.from("issued_certificates").select("id, certificate_type, status, serial_no, verification_code, issued_at, student_ref_id, recipient_snapshot_json").eq("tenant_id", T).eq("id", id).eq("certificate_type", "tc").maybeSingle()).data as Row | null;
     if (!c) return null;
-    if (!mayPrint(type, s.role, await relationFor(c.student_ref_id), { status: c.status })) return null;
+    if (!(await staffScopeOk(c.student_ref_id)) || !mayPrint(type, s.role, await relationFor(c.student_ref_id), { status: c.status })) return null;
     return { type, data: mapTransferCertificate(t, { cert: c as never }) };
   }
 

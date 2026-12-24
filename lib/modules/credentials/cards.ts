@@ -100,7 +100,20 @@ export type CardScope =
 
 export interface CardSheet<T> { cards: T[]; missing: Array<{ id: string; name: string }> }
 export type PhotoResolver = (key: string) => Promise<string | null>;
-type TenantInfo = { id: string; name: string; brandConfig: Record<string, unknown> | null; themeId?: string | null; logoUrl?: string | null };
+type TenantInfo = { id: string; name: string; brandConfig: Record<string, unknown> | null; themeId?: string | null; logoUrl?: string | null;
+  /** The signed-in person printing. When present, students outside their campus scope (S13) are dropped before any card is built. The print pages always set it (requireCardOffice). */
+  viewerUserId?: string };
+
+/** Keeps only the students the printing person may see; an out-of-scope student is simply absent, as if not enrolled. */
+async function inViewerScope<R extends Row>(db: SupabaseClient, tenant: TenantInfo, rows: R[]): Promise<R[]> {
+  if (!tenant.viewerUserId || rows.length === 0) return [...rows];
+  const keep = new Set<string>();
+  for (const part of chunked(rows.map((r) => r.id as string), 200)) {
+    const { data } = await db.rpc("sis_students_in_scope_v1", { p_tenant_id: tenant.id, p_actor_id: tenant.viewerUserId, p_student_ids: part });
+    for (const id of (data ?? []) as string[]) keep.add(id);
+  }
+  return rows.filter((r) => keep.has(r.id as string));
+}
 
 const chunked = <T,>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 
@@ -152,6 +165,7 @@ export async function loadIdCards(db: SupabaseClient, tenant: TenantInfo, scope:
     people.push(...((data ?? []) as Row[]));
   }
 
+  if (!isStaff) { const kept = await inViewerScope(db, tenant, people); people.length = 0; people.push(...kept); }
   const live = await liveCards(db, T, isStaff ? "staff" : "student", isStaff ? "staff" : "student", people.map((p) => p.id as string));
   const cards: IdCardData[] = [];
   const missing: Array<{ id: string; name: string }> = [];
@@ -189,6 +203,7 @@ export async function loadAdmitCards(db: SupabaseClient, tenant: TenantInfo, inp
   }
   students.sort((a, b) => String(a.full_name).localeCompare(String(b.full_name)));
 
+  { const kept = await inViewerScope(db, tenant, students); students.length = 0; students.push(...kept); }
   const live = await liveCards(db, T, "exam_seat", "admit_card", students.map((s) => s.id as string));
   const cards: AdmitCardData[] = [];
   const missing: Array<{ id: string; name: string }> = [];

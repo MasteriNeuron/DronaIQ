@@ -193,37 +193,12 @@ Migration `20261231000370_platform_student_related_reads_campus_scoped.sql`; det
 | Migration source guard (`migrations-guard`, 588 tests) | PASS. It first failed because the new migration revoked and granted five functions in one statement; the guard requires one statement per function, so the migration was changed (and one later run timed out under load, then passed) |
 | Full suite (final run) | 4112 passed, 7 failed, 202 skipped (4321). Compared with the earlier 4094 passed, 201 skipped, 7 failed: +18 passed (the new tests), +1 skipped (the added real-PG test, which skips without a server), and the same 7 failures |
 
-## Candidate 1.1 verification (PostgreSQL 16, disposable local databases, recording doubles only)
 
-Full suite with every real-PostgreSQL suite enabled:
+## Remaining student reads (branch `fix/s13-remaining-student-read-scope`, `d905bbea`)
 
-```
-U=postgres://postgres@127.0.0.1:55432/postgres
-COMMS_PG_URL=$U DATABASE_URL=$U DOCS_PG_URL=$U FAM_PG_URL=$U INT_PG_URL=$U LIB_PG_URL=$U M9_PG_URL=$U MC_PG_URL=$U REC_PG_URL=$U \
-  M24_MIG_DIR=$PWD/supabase/migrations M04_MIGRATIONS_DIR=<empty dir> npx vitest run
-```
-
-**286 files: 284 passed, 2 failed. 5,374 tests: 5,367 passed, 2 failed, 5 skipped.** (Candidate 1: 5,024 passed, 3 failed, 285 skipped, mostly real-database suites not enabled in that run.) The two former M35 admin-page failures no longer occur.
-
-| Failure | Cause |
-|---|---|
-| `desk-modules-services` complaints "overdue" | known date-dependent fixture |
-| `campus-helpdesk-m38` first-response and resolution due times | **product defect in M38**, not introduced here. `private.hdk_cal_add` counts whole minutes and then restarts at the next day's opening, so a due time that crosses local midnight is up to 59 s late. Reproduced with fixed times: 480 min from `10:00:45.25` gives `08:00:00`; from `20:00:45.25` gives `08:00:14.75`. Fails only when the clock is within 8 h of midnight. Fix (not applied): carry the remainder in seconds, in a forward migration |
-
-Vitest also reported 3 unhandled `57P01` errors attributed to `multicampus-concurrency.pg.test.ts`: a database being dropped with `force` while connections were open. Test teardown should close them.
-
-| Script (`tests/db/*.pg.mjs`) | Result |
-|---|---|
-| module10 concurrency (seeded fixtures) | 3 checks passed |
-| module12 concurrency (seeded fixtures) | passed |
-| module11 concurrency (seeded fixtures) | passed |
-| module15 concurrency | 5/5 |
-| module25 concurrency | passed |
-| module15 remediation | 37/38: tenant deletion blocked, as in Candidate 1 |
-| module13 concurrency | cleanup fails on an append-only trigger, as on the baseline |
-| module15 guardian `rls-nom4` | 3/7, identical to Candidate 1: it requires a database without Module 4 |
-| module15 guardian `rls`, `guardian-m4` | **not run**: written for a branch without Module 4 |
-
-`node scripts/check-migration-versions.mjs`: 157 versions, 0 problems. `npm run typecheck`: clean. `npx eslint .`: 1 error (`app/portal/teacher/student-details/page.tsx`, present before) and 29 warnings.
-
-**Build:** the unmodified `npm run build` **fails in this workspace** (Google Fonts returns 403). With the Google fonts in `app/layout.tsx` temporarily replaced by a local file and `NODE_OPTIONS` unset it succeeds; the file was restored. An unmodified build still needs to be run somewhere with font access, and GitHub CI has not run.
+- PASS `tsc`, ESLint (0 errors), migration version check (117, 0 problems), migration source guard and `tests/security`.
+- PASS `tests/db/platform-http-remaining-reads.test.ts` (24): credentials, gate, chatbot wards, fee receipt print, fee dues.
+- PASS `tests/db/platform-http-student-probe.test.ts` (13 routes). Before the fixes 3 failed: library no-dues (P1), competencies, alumni from-student.
+- PASS real PostgreSQL 17 serial: 26 files, 198 tests, including `platform-upgrade-path.pg` and the new `remaining-reads-scope.pg` (function grants and fail-closed). The three Module 4 files ran with `M04_MIGRATIONS_DIR` set to an empty directory.
+- Full suite: 4148 passed, 203 skipped, 8 failed. Seven are the baseline failures by name (desk-modules-services SLA overdue, hero-studio, site-nonce-navigation, 2× site-phone-header, admin-core, site inline style). The eighth, `campus-helpdesk-m38` "sets first-response and resolution due times", varies by seconds per run and appears wall-clock dependent; not proven unrelated on the base commit (EXTERNALLY UNVERIFIED).
+- NOT RUN: roster and card print loaders across campuses; certificate lists and downloads; chatbot RAG, citations and streaming.

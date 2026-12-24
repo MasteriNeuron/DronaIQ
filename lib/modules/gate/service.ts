@@ -164,6 +164,16 @@ export function createGateService(db: SupabaseClient) {
         query = query.eq("status", filters.status);
       }
 
+      // S13: office staff and teachers see the passes of the campuses they may act in (the database resolves that from their own membership). A parent or a student is
+      // limited to their own family above and is not subject to a staff campus scope.
+      if (GATE_ADMIN_ROLES.has(actor.role) || actor.role === "teacher") {
+        const { data: scope, error: scopeErr } = await db.rpc("sis_campus_scope_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId });
+        if (scopeErr) throw new ApiError(500, "server_error");
+        const sc = (scope ?? { mode: "none", campus_ids: [] }) as { mode: string; campus_ids: string[] };
+        if (sc.mode === "none") return [];
+        if (sc.mode === "scoped") query = query.in("campus_id", sc.campus_ids);
+      }
+
       const { data, error } = await query;
       if (error) throw new ApiError(500, "server_error");
       return data ?? [];

@@ -22,7 +22,10 @@ export const signInAs = (userId: string | null, aal: "aal1" | "aal2" = "aal1") =
 class Builder implements PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }> {
   private cols = "*"; private filters: Filter[] = []; private lim: number | null = null; private ord: string | null = null; private mode: "many" | "maybe" | "single" = "many";
   constructor(private table: string) {}
-  select(c = "*") { this.cols = c; return this; }
+  private op: "select" | "insert" | "update" = "select"; private payload: Record<string, unknown> = {}; private returning = false;
+  select(c = "*") { this.cols = c; if (this.op !== "select") this.returning = true; return this; }
+  insert(row: Record<string, unknown>) { this.op = "insert"; this.payload = row; return this; }
+  update(row: Record<string, unknown>) { this.op = "update"; this.payload = row; return this; }
   eq(col: string, v: unknown) { this.filters.push({ sql: (n) => `${col} = $${n}`, val: v }); return this; }
   neq(col: string, v: unknown) { this.filters.push({ sql: (n) => `${col} <> $${n}`, val: v }); return this; }
   in(col: string, vs: unknown[]) { this.filters.push({ sql: (n) => `${col} = any($${n})`, val: vs }); return this; }
@@ -37,8 +40,20 @@ class Builder implements PromiseLike<{ data: unknown; error: { message: string; 
   }
   private async run() {
     const params: unknown[] = []; const where: string[] = [];
+    const val = (v: unknown) => (v !== null && typeof v === "object" && !Array.isArray(v) ? JSON.stringify(v) : v);
+    let write = "";
+    if (this.op === "insert") {
+      const keys = Object.keys(this.payload); keys.forEach((k) => params.push(val(this.payload[k])));
+      write = `insert into public.${this.table} (${keys.join(", ")}) values (${keys.map((_, i) => `$${i + 1}`).join(", ")})`;
+    } else if (this.op === "update") {
+      const keys = Object.keys(this.payload); keys.forEach((k) => params.push(val(this.payload[k])));
+      write = `update public.${this.table} set ${keys.map((k, i) => `${k} = $${i + 1}`).join(", ")}`;
+    }
     for (const f of this.filters) { if (f.val !== undefined) params.push(f.val); where.push(f.sql(params.length)); }
-    const sql = `select ${this.cols} from public.${this.table}${where.length ? ` where ${where.join(" and ")}` : ""}${this.ord ? ` order by ${this.ord}` : ""}${this.lim ? ` limit ${this.lim}` : ""}`;
+    const whereSql = where.length ? ` where ${where.join(" and ")}` : "";
+    const sql = write
+      ? `${write}${whereSql}${this.returning ? ` returning ${this.cols}` : ""}`
+      : `select ${this.cols} from public.${this.table}${whereSql}${this.ord ? ` order by ${this.ord}` : ""}${this.lim ? ` limit ${this.lim}` : ""}`;
     try {
       const res = await as(state.db!, { role: "service_role" }, () => state.db!.query(sql, params));
       const rows = res.rows as unknown[];

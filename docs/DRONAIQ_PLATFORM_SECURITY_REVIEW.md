@@ -85,44 +85,9 @@ Evidence: 65 HTTP-level tests against populated multi-school, multi-campus fixtu
 
 **S13 follow-up (student detail, guardian reads, enrolment reads, Module 4 family reads): FIXED for core SIS and Module 4; other modules still to audit.** Migration `20261231000370_platform_student_related_reads_campus_scoped.sql` extends the same database-derived boundary: `GET /students/[id]` (with its nested enrolments and guardians), `GET /guardians`, the Module 4 guardian directory, the 19 Module 4 read listings, and guards on the student-id and guardian-id routes of Module 4 and the student write routes. A campus-limited person gets a guardian only through a student at their campus, and child counts include only those students; out-of-scope records answer like missing ones. Parent and student self-service is unchanged. Full route table, tests, migration ordering and the list of read paths not yet scoped (other modules that read `students` directly, and Module 4 mutations by link, custody, case, pickup or dispatch id): `docs/S13_CAMPUS_SCOPED_READ_SECURITY.md`.
 
-## Candidate 1.1 additions
 
-### Fixed and tested (PGlite unless said otherwise)
+## Remaining student-data access (branch `fix/s13-remaining-student-read-scope`, commit `d905bbea`)
 
-- **Private files could be re-signed by key.** `GET /api/media/read-url` signed any private key of the school for media staff, except Module 25 documents. Migration `20261231000440` widens `docs_storage_key_managed_v1` to every record-owned key column (certificates, library, student card photos, HR, recruitment, transport and the others). Publication media stays readable. Test `tests/db/platform-record-storage-keys.test.ts` fails when a new `storage_key` or `file_key` column is not classified. **Behaviour change:** those files are now reachable only through their own routes.
-- **Student-linked routes of M9, M10, M11 and M15 had no campus boundary** (next section).
+A repository-wide search for student-data paths after S13 found and fixed: credentials (ID/admit cards: issue, bulk, status, list, scan, scan log, print loaders), the Gate student-pass list, the chatbot's family context (it ignored revoked, suspended and disputed guardian links), library no-dues (P1, returned a north student's loan and fine counts to a main-campus principal), fee dues, printable documents, and certificate create/read-by-id; plus two existence oracles (competencies, alumni from-student). Nine other student-id routes were probed and found indistinguishable from "missing". Details: `DRONAIQ_REMAINING_STUDENT_DATA_ACCESS_INVENTORY.md` and `…_SECURITY_REPORT.md`.
 
-### Campus scope, M9 to M15
-
-Method: a catalogue query over the built database, then route-level guards and two-school database tests. None of the 247 database functions of M9 (120), M10 (9), M11 (7), M12 (6), M13 (6), M14 (79) and M15 (20) reaches a campus check, and no table of these modules has `campus_id`. Student-linked tables: M9 14, M10 4, M11 5, M15 4, none in M12 to M14.
-
-Fixed: migration `20261231000410` (`platform_record_in_scope_v1`, `platform_students_in_scope_v1`), `lib/modules/campus-scope.ts`, and guards on 48 routes under `app/api/v1`. Test: `tests/db/platform-student-record-scope.test.ts`. The boundary is enforced at the route, **not inside the database functions**.
-
-**Unverified or still unscoped (do not claim multi-campus security for these):**
-
-| Area | Path |
-|---|---|
-| School-wide lists and reports | results batches; fee structures and reconciliation; transport applications and incidents; exam term analytics and registration lists; bulk admit cards |
-| Batch writes | fee demands by class or campus without `student_ids`; `publish_result_batch`; marks submission per schedule; registration populate and evaluate; seating; paper and OMR batches |
-| Other records | transport trips and boarding; `report-cards/[id]` (the id type was not established, so it is not guarded); M9 question bank and papers |
-| Finance and HR | M12, M13 and M14: no campus boundary has been decided. Student rules were deliberately not applied to them |
-| Other modules | the unscoped student reads listed in `docs/S13_CAMPUS_SCOPED_READ_SECURITY.md` |
-| Certificates and credentials | certificate download and credential print have role checks but no campus check; custody restrictions on the certificate download check were not verified |
-
-### Tenant offboarding and data erasure (design; NOT implemented)
-
-**Verified on a disposable PostgreSQL 16 database.** `DELETE FROM tenants` fails for **every** school, including one with no data. The first blocker is Module 35: `ext_audit`, `ext_pickup_events` and `ext_programme_versions` use statement-level guards, which fire during the cascade even when there are no rows. With those set aside in a rolled-back diagnostic, a school with data is stopped next by the Module 24 ledgers. By source inspection about 126 tables have delete guards with no offboarding path (HR, finance journals, certificates, results, exams and others). `dpdp_audit_logs` and `comms_audit_events` also reference `tenants` without `ON DELETE CASCADE`. No application code deletes a school.
-
-The guards are correct for daily use and none was changed. Deleting the `tenants` row should not be how a school leaves.
-
-Proposed lifecycle, each step audited and owner-approved:
-
-1. **Suspend:** block sign-in, public site, crons, webhooks and outbound messages. Reversible.
-2. **Export:** hand the school its records and files; record the manifest and checksum.
-3. **Retention hold:** keep the school closed for the agreed period. Legal holds stop the next steps.
-4. **Erase personal data:** delete files and rows with no retention duty; pseudonymise people in retained records. Append-only financial, audit, certificate and custody records keep their rows. Where they hold personal values, store those behind a per-school key or an explicit erasure function that records what it erased (`adm_append_only_erasable` is an existing pattern).
-5. **Tombstone:** keep a minimal `tenants` row marked erased, so retained records stay attributable.
-
-Needs a decision before building: retention period per record class, lawful basis for keeping audit and financial records, who may approve, and the treatment of backups. These need legal advice; this document asserts none of them.
-
-Follow-up for the Module 35 owner (not done here): the three guards could be row-level for `DELETE`, which still protects every row but no longer blocks a school that never used the module.
+Still open (not claimed safe): certificate lists and downloads, principal-level exams/homework (sections have no campus), chatbot RAG audience and citations, `sis_children_for_user` ignoring link status, M4 mutations by id, student-intake. Migration versions `…360` and `…370` collide with other remote branches; this branch uses `…400`. Platform-wide campus isolation is **not** claimed.
