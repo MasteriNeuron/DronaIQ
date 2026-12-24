@@ -28,7 +28,7 @@ The earlier reports list 7; the other four did not fail here.
 ## Defect register (this pass)
 | Id | Severity | Defect | State |
 |---|---|---|---|
-| D1 | P1 | `/api/media/read-url` let a principal, super admin or office staff with website access sign any private key of the school, including a Module 25 document key seen in an earlier signed link. This skipped revocation, the 60-second limit and the access log. | Fixed: migration `20261231000360`, test `platform-http-media-read-url` (failed before, passes now) |
+| D1 | P1 | `/api/media/read-url` let a principal, super admin or office staff with website access sign any private key of the school, including a Module 25 document key seen in an earlier signed link. This skipped revocation, the 60-second limit and the access log. | Fixed: migration `20261231000370` (was 360 before the S13 collision), test `platform-http-media-read-url` (failed before, passes now) |
 | D2 | P3 | A Module 4 concurrency test accepted only one of the two conflict codes, so it failed by timing | Fixed (test only) |
 
 D1 notes: apply the migration before the code, or the route answers 503. Nothing in the repository calls this route, so removing it is an option.
