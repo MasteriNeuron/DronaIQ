@@ -19,6 +19,7 @@ const PUBLIC = new Set([
   "calendar/export.ics/route.ts", // signed-in members through tenantRoute, or a hashed feed token
   "payments/webhooks/[provider]/route.ts", // gateway callback: authenticated by HMAC signature, never by a cookie
   "comms/webhooks/[provider]/route.ts", // provider callback: raw-body HMAC verified before tenant-scoped updates
+  "recruitment/hiring/offers/respond/route.ts", // candidate offer response: no account; a single-use 256-bit token (stored hashed) is the credential, per-IP rate limited, tenant derived from the token
   "chatbot/public/ask/route.ts", // the public website assistant: no login by design, so it is rate limited and can only ever read public-audience material
   // Aira on school websites: no login by design. The school comes from the site slug (Parent AI add-on only), writes must
   // be same-origin, and every call is rate limited per IP, per visitor and per school; only public-audience material is read.
@@ -99,6 +100,13 @@ describe("every /api/v1 route is behind the canonical wrapper", () => {
     expect(ics).toMatch(/createRateLimiter/);
     expect(ics).toMatch(/tenantRoute\("calendar:read"/);
   });
+  it("keeps the candidate offer-response route safe: rate limited and token-only", () => {
+    const src = routes.find((r) => r.rel === "recruitment/hiring/offers/respond/route.ts")!.src;
+    expect(src).toMatch(/limiter\.hit/);
+    expect(src).toMatch(/respondByToken/);
+    expect(src).not.toMatch(/tenantId|x-tenant-id|tenant_id/);
+  });
+
   it("keeps the public school assistant locked to the public audience", () => {
     const route = routes.find((r) => r.rel === "chatbot/public/ask/route.ts")!.src;
     expect(route).toMatch(/createRateLimiter/);

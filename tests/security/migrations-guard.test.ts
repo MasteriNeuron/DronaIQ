@@ -69,6 +69,7 @@ describe("migration source guard", () => {
       "fee_heads", "fee_plan_installments", "fee_assignments", "fee_concession_policies", "fee_waiver_requests", "fee_adjustments", "fee_receipts", "fee_ledger_entries", "fee_reconciliation_runs", "fee_reconciliation_items",
       "cost_centres", "tax_codes", "finance_vouchers", "period_reopen_requests", "recurring_journal_templates", "finance_event_postings",
       "hr_statutory_policies", "hr_work_shifts", "hr_employee_records", "hr_employment_events", "hr_loans", "hr_loan_repayments", "hr_reimbursements", "hr_payroll_adjustments", "hr_fnf_settlements", "hr_employee_documents",
+      "rec_settings", "rec_approvals", "rec_workforce_plans", "rec_requisitions", "rec_job_descriptions", "rec_application_forms", "rec_postings", "rec_candidates", "rec_candidate_consents", "rec_candidate_documents", "rec_candidate_access_log", "rec_candidate_tokens", "rec_applications", "rec_application_events", "rec_assessment_templates", "rec_assessments", "rec_scorecard_templates", "rec_interviews", "rec_interview_panel", "rec_scorecards", "rec_external_adapters", "rec_outbox", "rec_offers", "rec_verification_checks", "rec_references", "rec_joinings", "rec_joining_items", "rec_onboarding_handoffs", "rec_talent_pool", "rec_costs",
     ];
     expect(tables.map((t) => t.name).sort()).toEqual([...expected].sort());
   });
@@ -80,7 +81,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "trusts", "trust_memberships", "trust_change_requests", "multicampus_audit_events", "comms_system_templates", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(708);
+    expect(scoped.length).toBe(738);
     for (const t of scoped) {
       // the tenant reference is in the table, or added by a later migration (school_support_messages, migration 060)
       const laterFk = new RegExp(`alter\\s+table\\s+public\\.${t.name}\\s+add\\s+constraint\\s+\\w+\\s+foreign\\s+key\\s*\\(\\s*tenant_id\\s*\\)\\s+references\\s+public\\.tenants\\s*\\(\\s*id\\s*\\)`, "i");

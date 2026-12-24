@@ -51,11 +51,13 @@ export const PERMISSIONS = [
   "fam:read", "fam:own", "fam:guardian_manage", "fam:link_request", "fam:link_manage", "fam:evidence_review", "fam:access_manage", "fam:household_manage", "fam:emergency_write", "fam:pickup_request", "fam:pickup_manage", "fam:consent_manage", "fam:consent_request", "fam:consent_revoke", "fam:comms_manage", "fam:comm_prefs", "fam:duplicate_manage", "fam:reports_read", "fam:insights_read", "fam:custody_manage", "fam:case_manage", "fam:link_revoke", "fam:settings_manage", "fam:adapter_manage", "fam:merge_approve", "fam:notice_publish",
   // Module 28 (campuses). read: reports and lists; request: ask for a transfer or reassignment; manage and approve: principal only.
   "campus:read", "campus:request", "campus:manage", "campus:approve",
+  "rec:read", "rec:plan_manage", "rec:requisition_manage", "rec:posting_manage", "rec:candidate_manage", "rec:candidate_pii", "rec:screen", "rec:interview_manage", "rec:interview_score", "rec:assessment_manage", "rec:offer_manage", "rec:verification_manage", "rec:joining_manage", "rec:talent_manage", "rec:reports_read", "rec:cost_manage", "rec:comms_manage", "rec:template_manage", "rec:plan_approve", "rec:requisition_approve", "rec:template_approve", "rec:offer_approve", "rec:handoff_approve", "rec:adapter_manage", "rec:retention_run",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
 /** Includes the purchasing desk (indents and goods received): admin staff raise and receive, but approve and pay nothing. */
 const ALL_MANAGEMENT: readonly Permission[] = [
+  "rec:read", "rec:plan_manage", "rec:requisition_manage", "rec:posting_manage", "rec:candidate_manage", "rec:candidate_pii", "rec:screen", "rec:interview_manage", "rec:interview_score", "rec:assessment_manage", "rec:offer_manage", "rec:verification_manage", "rec:joining_manage", "rec:talent_manage", "rec:reports_read", "rec:cost_manage", "rec:comms_manage", "rec:template_manage",
   "fees:read", "fees:collect",
   "comms:manage", "comms:emergency",
   "fam:read", "fam:own", "fam:guardian_manage", "fam:link_request", "fam:link_manage", "fam:evidence_review", "fam:access_manage", "fam:household_manage", "fam:emergency_write", "fam:pickup_request", "fam:pickup_manage", "fam:consent_manage", "fam:consent_request", "fam:consent_revoke", "fam:comms_manage", "fam:comm_prefs", "fam:duplicate_manage", "fam:reports_read", "fam:insights_read",
@@ -73,7 +75,7 @@ const ALL_MANAGEMENT: readonly Permission[] = [
 ];
 
 /** Decisions that cannot be undone (issuing a certificate, publishing report cards, promoting a section) are principal-only. */
-const PRINCIPAL_ONLY: readonly Permission[] = ["ai:governance", "billing:read", "billing:manage", "certificates:approve", "certificates:clear_fees", "documents:audit", "comms:emergency_approve", "exams:publish", "promotion:execute", "payments:refund_approve", "finance:period_close", "finance:journal_reverse", "finance:budget_approve", "procurement:po_approve", "procurement:payment_release", "campus_ops:approve", "hr:approve", "campus_life:approve", "fam:adapter_manage", "fam:case_manage", "fam:custody_manage", "fam:link_revoke", "fam:merge_approve", "fam:notice_publish", "fam:settings_manage", "campus:manage", "campus:approve", "results:configure", "results:approve", "results:publish", "fees:approve"];
+const PRINCIPAL_ONLY: readonly Permission[] = ["ai:governance", "billing:read", "billing:manage", "certificates:approve", "certificates:clear_fees", "documents:audit", "comms:emergency_approve", "exams:publish", "promotion:execute", "payments:refund_approve", "finance:period_close", "finance:journal_reverse", "finance:budget_approve", "procurement:po_approve", "procurement:payment_release", "campus_ops:approve", "hr:approve", "campus_life:approve", "fam:adapter_manage", "fam:case_manage", "fam:custody_manage", "fam:link_revoke", "fam:merge_approve", "fam:notice_publish", "fam:settings_manage", "campus:manage", "campus:approve", "results:configure", "results:approve", "results:publish", "fees:approve", "rec:plan_approve", "rec:requisition_approve", "rec:template_approve", "rec:offer_approve", "rec:handoff_approve", "rec:adapter_manage", "rec:retention_run"];
 /** Module 9. Locking, reopening, moderation, paper approval, marks exceptions and the results handoff are principal-only; verification is held by staff who are not the original entrant (the database enforces that). */
 const EXAM_PRINCIPAL: readonly Permission[] = ["exams:moderate", "exams:lock", "exams:reopen", "exams:results_handoff", "exams:paper_approve", "exams:marks_exception", "exams:eligibility_verify", "exams:eligibility_approve_exception", "exams:question_approve", "exams:answer_key_read", "exams:malpractice_decide", "exams:rubric_approve", "exams:reevaluation_approve", "exams:supplementary_approve", "exams:omr_apply", "exams:board_export_approve", "exams:adapter_manage", "exams:events_process"];
 const EXAM_MANAGEMENT: readonly Permission[] = ["exams:marks_verify", "exams:question_bank_read", "exams:question_bank_manage", "exams:invigilation_manage", "exams:registration_manage", "exams:eligibility_configure", "exams:eligibility_request_exception", "exams:admit_card_manage", "exams:admit_card_release", "exams:question_review", "exams:blueprint_manage", "exams:paper_generate", "exams:malpractice_manage", "exams:rubric_manage", "exams:rubric_evaluate", "exams:reevaluation_manage", "exams:supplementary_manage", "exams:omr_manage", "exams:board_export_manage"];
@@ -101,6 +103,7 @@ export const RBAC_MATRIX: Readonly<Record<Role, readonly Permission[]>> = {
     "desk:submit", "lost_found:report", "classroom:read", "push:subscribe"],
   teacher: [
     ...EXAM_TEACHER,
+    "rec:interview_score",
     "console:attendance.view", "student_intake:verify", "academics:read", "sis:read", "attendance:mark", "attendance:read", "calendar:read", "announcements:read", "timetable:read",
     "homework:read", "homework:manage", "exams:read", "exams:marks_read", "exams:marks_enter", "report_cards:read", "results:submit", "results:moderate",
     "messaging:participate", "notifications:read", "portal:read",

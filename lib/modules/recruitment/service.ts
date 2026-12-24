@@ -285,6 +285,7 @@ export function createRecruitmentService(db: SupabaseClient) {
       });
 
       if (error) {
+        if (error.code === "P0422") throw new ApiError(410, "retired", "Direct conversion is retired. Use the Module 14 onboarding handoff to Module 13.");
         if (error.code === "P0404") throw new ApiError(404, "not_found", error.message);
         if (error.code === "P0403") throw new ApiError(403, "forbidden", error.message);
         if (error.code === "P0409") throw new ApiError(409, "invalid_transition", error.message);
