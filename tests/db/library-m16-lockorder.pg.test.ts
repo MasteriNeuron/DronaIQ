@@ -76,7 +76,7 @@ describe.skipIf(!pgEnabled)("Module 16 lock-order regression (real PostgreSQL)",
     const resLock = fn.split("\n").find((l) => l.includes("-- lock 3: reservation"))!;
     expect(bookLock && resLock, "the committed function no longer has the expected lock lines").toBeTruthy();
     // original order: reservation first, then (after a pause that makes the race reproducible) the book
-    fn = fn.replace(bookLock, () => `  perform pg_sleep(0);`).replace(resLock, () => `  select * into v_res from public.library_reservations where tenant_id = p_tenant_id and id = p_reservation_id for update;\n  perform pg_sleep(0.15);\n  perform 1 from public.library_books where tenant_id = p_tenant_id and id = v_book_id for update;`);
+    fn = fn.replace(bookLock, () => `  perform pg_sleep(0);`).replace(resLock, () => `  select * into v_res from public.library_reservations where tenant_id = p_tenant_id and id = p_reservation_id for update;\n  perform pg_sleep(1.0);\n  perform 1 from public.library_books where tenant_id = p_tenant_id and id = v_book_id for update;`);
     await w.first.q(fn.replace("create function", "create or replace function"));
     let deadlocks = 0;
     for (let i = 0; i < ROUNDS && deadlocks === 0; i++) deadlocks += (await race(w, i)).codes.filter((c) => c === "40P01").length;
