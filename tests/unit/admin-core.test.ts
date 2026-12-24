@@ -164,7 +164,7 @@ describe("source-level guarantees", () => {
   });
   it("every console page enforces its own access check with its own path", () => {
     const pages = files.filter((f) => /app\/admin\/\(console\)\/.*page\.tsx$/.test(f));
-    expect(pages.length).toBe(13);
+    expect(pages.length).toBe(25);
     for (const p of pages) {
       // a page under a dynamic segment (support/[id]) checks access with its section's path
       const route = ("/admin" + p.replace(/^app\/admin\/\(console\)/, "").replace(/\/?page\.tsx$/, "")).replace(/\/\[[^\]]+\]$/, "");

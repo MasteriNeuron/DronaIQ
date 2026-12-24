@@ -145,8 +145,14 @@ describe("M35 Extended Day & Clubs — Unit & Safety Tests", () => {
 
   it("verifies M35 frontend screens contain zero clinical diagnosis fields and zero free-text pickup bypass", () => {
     const adminDir = path.resolve(process.cwd(), "app/admin/(console)/extended-day");
-    const checkInOutSrc = fs.readFileSync(path.join(adminDir, "check-in-out/page.tsx"), "utf8");
-    const attendanceSrc = fs.readFileSync(path.join(adminDir, "attendance/page.tsx"), "utf8");
+    const checkInOutSrc =
+      fs.readFileSync(path.join(adminDir, "check-in-out/page.tsx"), "utf8") +
+      "\n" +
+      fs.readFileSync(path.join(adminDir, "_components/CheckInOutClient.tsx"), "utf8");
+    const attendanceSrc =
+      fs.readFileSync(path.join(adminDir, "attendance/page.tsx"), "utf8") +
+      "\n" +
+      fs.readFileSync(path.join(adminDir, "_components/AttendanceRollCallClient.tsx"), "utf8");
 
     expect(checkInOutSrc).toContain("authorisation_id: selectedAuthId");
     expect(checkInOutSrc).not.toMatch(/picked_up_by_name\s*:/);
