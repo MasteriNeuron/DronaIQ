@@ -1,5 +1,7 @@
+import { requireAdmin } from "@/lib/admin/server";
 import EmergenciesConsole from "./EmergenciesConsole";
 
-export default function FacilitiesEmergenciesPage() {
+export default async function FacilitiesEmergenciesPage() {
+  await requireAdmin("/admin/facilities/emergencies");
   return <EmergenciesConsole />;
 }

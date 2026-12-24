@@ -290,14 +290,14 @@ export default function WorkOrdersConsole() {
             </button>
           </div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
+          <div className="fac-u-59">
             <select
-              className="fac-select"
-              style={{ width: "auto" }}
+              className="fac-select fac-u-13"
+
               aria-label="Status filter"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-            >
+>
               <option value="">All statuses</option>
               <option value="pending_approval">Pending approval</option>
               <option value="approved">Approved</option>
@@ -308,12 +308,12 @@ export default function WorkOrdersConsole() {
               <option value="closed">Closed</option>
             </select>
             <select
-              className="fac-select"
-              style={{ width: "auto" }}
+              className="fac-select fac-u-13"
+
               aria-label="Priority filter"
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-            >
+>
               <option value="">All priorities</option>
               <option value="low">Low</option>
               <option value="normal">Normal</option>
@@ -331,7 +331,7 @@ export default function WorkOrdersConsole() {
           </div>
 
           {loading ? (
-            <div className="fac-skeleton" style={{ height: 190 }} />
+            <div className="fac-skeleton fac-u-70" />
           ) : orders.length === 0 ? (
             <FacEmptyState
               icon={<Wrench size={22} aria-hidden />}
@@ -354,15 +354,15 @@ export default function WorkOrdersConsole() {
                   {orders.map((wo) => (
                     <tr
                       key={wo.id}
-                      style={{ cursor: "pointer", background: selected?.id === wo.id ? "rgba(210,166,74,0.08)" : undefined }}
+                      className={selected?.id === wo.id ? "cursor-pointer bg-[rgba(210,166,74,0.08)]" : "cursor-pointer"}
                       onClick={() => void inspectOrder(wo.id)}
                     >
-                      <td className="fac-tabular" style={{ fontWeight: 700, color: "var(--fac-navy)", whiteSpace: "nowrap" }}>
+                      <td className="fac-tabular fac-u-43">
                         {wo.wo_no}
                       </td>
                       <td>
-                        <div style={{ fontWeight: 600 }}>{wo.title}</div>
-                        <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap", marginTop: "0.2rem" }}>
+                        <div className="fac-u-18">{wo.title}</div>
+                        <div className="fac-u-71">
                           {wo.emergency ? <FacBadge tone="coral">Emergency</FacBadge> : null}
                           {wo.safety_critical ? <FacBadge tone="amber">Safety</FacBadge> : null}
                         </div>
@@ -373,7 +373,7 @@ export default function WorkOrdersConsole() {
                       <td>
                         <FacBadge tone={statusTone(wo.status)}>{wo.status.replace(/_/g, " ")}</FacBadge>
                       </td>
-                      <td className="fac-tabular" style={{ whiteSpace: "nowrap" }}>
+                      <td className="fac-tabular fac-u-45">
                         {formatFacDate(wo.due_by)}
                       </td>
                     </tr>
@@ -384,7 +384,7 @@ export default function WorkOrdersConsole() {
           )}
         </section>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+        <div className="fac-u-5">
           {selected ? (
             <section className="fac-card">
               <div className="fac-card-header">
@@ -394,7 +394,7 @@ export default function WorkOrdersConsole() {
                     {selected.title} · v{selected.version} · Est. {formatPaiseInr(selected.estimated_cost_paise)}
                   </p>
                 </div>
-                <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+                <div className="fac-u-72">
                   {selected.access ? <FacBadge tone="navy">Access: {selected.access}</FacBadge> : null}
                   <FacBadge tone={statusTone(selected.status)}>{selected.status.replace(/_/g, " ")}</FacBadge>
                 </div>
@@ -407,7 +407,7 @@ export default function WorkOrdersConsole() {
               ) : null}
 
               {canApproveWorkOrder(selected.access, selected.status) ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem", padding: "0.8rem", borderRadius: "0.8rem", background: "var(--fac-surface-warm)", border: "1px solid var(--fac-border)" }}>
+                <div className="fac-u-73">
                   <div className="fac-label">Principal / Manager Approval (Separation-of-Duties Enforced)</div>
                   <input
                     className="fac-input"
@@ -415,7 +415,7 @@ export default function WorkOrdersConsole() {
                     value={approvalNote}
                     onChange={(e) => setApprovalNote(e.target.value)}
                   />
-                  <div style={{ display: "flex", gap: "0.5rem" }}>
+                  <div className="fac-u-74">
                     <button type="button" className="fac-btn fac-btn-primary fac-btn-sm" disabled={submitting} onClick={() => void handleApprove("approve")}>
                       <Check size={14} aria-hidden />
                       Approve WO
@@ -468,7 +468,7 @@ export default function WorkOrdersConsole() {
                       ))}
                     </select>
                   </div>
-                  <div className="fac-field" style={{ justifyContent: "flex-end" }}>
+                  <div className="fac-field fac-u-20">
                     <button type="submit" className="fac-btn fac-btn-secondary fac-btn-sm" disabled={submitting}>
                       <UserCheck size={14} aria-hidden />
                       Save Assignment (v{selected.version})
@@ -478,7 +478,7 @@ export default function WorkOrdersConsole() {
               ) : null}
 
               {transitions.length > 0 ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem", borderTop: "1px solid rgba(16,36,61,0.08)", paddingTop: "0.75rem" }}>
+                <div className="fac-u-75">
                   <div className="fac-label">Lifecycle Transitions</div>
                   <input
                     className="fac-input"
@@ -492,7 +492,7 @@ export default function WorkOrdersConsole() {
                       Mark completion as warranty claim
                     </label>
                   ) : null}
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
+                  <div className="fac-u-62">
                     {transitions.map((act) => (
                       <button
                         key={act}
@@ -510,11 +510,11 @@ export default function WorkOrdersConsole() {
 
               {selected.access === "contractor" && selected.my_costs ? (
                 <div>
-                  <div className="fac-label" style={{ marginBottom: "0.35rem" }}>
+                  <div className="fac-label fac-u-76">
                     My Contractor Invoices ({selected.my_costs.length})
                   </div>
                   {selected.my_costs.map((c) => (
-                    <div key={c.id} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem", padding: "0.25rem 0" }}>
+                    <div key={c.id} className="fac-u-77">
                       <span>{c.invoice_ref || "Invoice"}</span>
                       <span className="fac-tabular">
                         {formatPaiseInr(c.amount_paise)} · <FacBadge tone={statusTone(c.status)}>{c.status}</FacBadge>
@@ -524,7 +524,7 @@ export default function WorkOrdersConsole() {
                 </div>
               ) : null}
 
-              <form onSubmit={(e) => void handleAddNote(e)} style={{ display: "flex", gap: "0.5rem", borderTop: "1px solid rgba(16,36,61,0.08)", paddingTop: "0.75rem" }}>
+              <form onSubmit={(e) => void handleAddNote(e)} className="fac-u-78">
                 <input
                   className="fac-input"
                   placeholder="Append immutable work log note…"
@@ -538,11 +538,11 @@ export default function WorkOrdersConsole() {
               </form>
 
               {selected.events && selected.events.length > 0 ? (
-                <div style={{ fontSize: "0.79rem", color: "var(--fac-muted)", display: "flex", flexDirection: "column", gap: "0.3rem" }}>
+                <div className="fac-u-79">
                   <div className="fac-label">Activity Trail</div>
                   {selected.events.slice(0, 5).map((ev, idx) => (
-                    <div key={`${ev.at}-${idx}`} style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
-                      <span style={{ color: "var(--fac-ink)", fontWeight: 600 }}>{ev.kind.replace(/_/g, " ")}</span>
+                    <div key={`${ev.at}-${idx}`} className="fac-u-17">
+                      <span className="fac-u-80">{ev.kind.replace(/_/g, " ")}</span>
                       <span>{formatFacDateTime(ev.at)}</span>
                     </div>
                   ))}

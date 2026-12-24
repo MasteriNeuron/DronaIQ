@@ -293,10 +293,10 @@ export default function ReportsAndAuditConsole() {
 
       {tab === "analytics" ? (
         <>
-          <div className="fac-card fac-no-print" style={{ padding: "0.9rem 1.2rem" }}>
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.6rem" }}>
-              <input type="date" className="fac-input" style={{ width: "auto" }} aria-label="From date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
-              <input type="date" className="fac-input" style={{ width: "auto" }} aria-label="To date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
+          <div className="fac-card fac-no-print fac-u-50">
+            <div className="fac-u-51">
+              <input type="date" className="fac-input fac-u-13"  aria-label="From date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
+              <input type="date" className="fac-input fac-u-13"  aria-label="To date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
               <button type="button" className="fac-btn fac-btn-secondary fac-btn-sm" onClick={() => void loadAnalytics()}>
                 <RefreshCw size={14} aria-hidden />
                 Refresh Window
@@ -309,7 +309,7 @@ export default function ReportsAndAuditConsole() {
           </div>
 
           {loading ? (
-            <div className="fac-skeleton" style={{ height: 180 }} />
+            <div className="fac-skeleton fac-u-14" />
           ) : report ? (
             <>
               <div className="fac-kpi-grid">
@@ -343,7 +343,7 @@ export default function ReportsAndAuditConsole() {
                         <tbody>
                           {report.by_category.map((r) => (
                             <tr key={r.category}>
-                              <td style={{ fontWeight: 700, color: "var(--fac-navy)" }}>{r.category.replace(/_/g, " ")}</td>
+                              <td className="fac-u-2">{r.category.replace(/_/g, " ")}</td>
                               <td className="fac-tabular">{r.opened}</td>
                               <td className="fac-tabular">{r.completed}</td>
                               <td className="fac-tabular">{r.emergencies}</td>
@@ -375,7 +375,7 @@ export default function ReportsAndAuditConsole() {
                         <tbody>
                           {report.by_vendor.map((v) => (
                             <tr key={v.vendor_id}>
-                              <td style={{ fontWeight: 700 }}>{v.name}</td>
+                              <td className="fac-u-9">{v.name}</td>
                               <td className="fac-tabular">{v.work_orders}</td>
                               <td className="fac-tabular">{formatPaiseInr(v.spend_paise)}</td>
                             </tr>
@@ -388,12 +388,12 @@ export default function ReportsAndAuditConsole() {
                   )}
 
                   {report.repeat_breakdowns.length > 0 ? (
-                    <div style={{ marginTop: "0.75rem" }}>
-                      <div className="fac-label" style={{ marginBottom: "0.4rem" }}>
+                    <div className="fac-u-52">
+                      <div className="fac-label fac-u-53">
                         Repeat Asset Breakdowns
                       </div>
                       {report.repeat_breakdowns.map((rb) => (
-                        <div key={rb.asset_id} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.83rem", padding: "0.3rem 0" }}>
+                        <div key={rb.asset_id} className="fac-u-54">
                           <span>
                             <strong>{rb.asset_tag}</strong> — {rb.name}
                           </span>
@@ -418,14 +418,14 @@ export default function ReportsAndAuditConsole() {
               <h2 className="fac-card-title fac-display">Immutable Facilities Audit Trail</h2>
               <p className="fac-card-desc">Sequential event log across requests, work orders, parts, costs, and compliance.</p>
             </div>
-            <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
+            <div className="fac-u-12">
               <input
-                className="fac-input"
-                style={{ width: "170px" }}
+                className="fac-input fac-u-55"
+
                 placeholder="Entity kind (optional)"
                 value={auditEntityKind}
                 onChange={(e) => setAuditEntityKind(e.target.value)}
-              />
+ />
               <button type="button" className="fac-btn fac-btn-secondary fac-btn-sm" onClick={() => void loadAudit()}>
                 Filter
               </button>
@@ -453,14 +453,14 @@ export default function ReportsAndAuditConsole() {
                   {auditEvents.map((ev) => (
                     <tr key={ev.seq}>
                       <td className="fac-tabular">#{ev.seq}</td>
-                      <td className="fac-tabular" style={{ whiteSpace: "nowrap" }}>
+                      <td className="fac-tabular fac-u-45">
                         {formatFacDateTime(ev.at)}
                       </td>
                       <td>
                         <FacBadge tone="navy">{ev.entity_kind}</FacBadge>
                       </td>
-                      <td style={{ fontWeight: 600 }}>{ev.kind.replace(/_/g, " ")}</td>
-                      <td style={{ fontSize: "0.78rem", color: "var(--fac-muted)" }}>{ev.actor_user_id}</td>
+                      <td className="fac-u-18">{ev.kind.replace(/_/g, " ")}</td>
+                      <td className="fac-u-56">{ev.actor_user_id}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -472,7 +472,7 @@ export default function ReportsAndAuditConsole() {
 
       {tab === "setup" ? (
         <div className="fac-grid-2">
-          <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+          <div className="fac-u-5">
             <section className="fac-card">
               <div className="fac-card-header">
                 <div>
@@ -480,8 +480,8 @@ export default function ReportsAndAuditConsole() {
                   <p className="fac-card-desc">Work orders estimated above this amount automatically require principal approval.</p>
                 </div>
               </div>
-              <form onSubmit={(e) => void handleSaveSettings(e)} style={{ display: "flex", gap: "0.6rem", alignItems: "flex-end", flexWrap: "wrap" }}>
-                <div className="fac-field" style={{ flex: "1 1 180px" }}>
+              <form onSubmit={(e) => void handleSaveSettings(e)} className="fac-u-57">
+                <div className="fac-field fac-u-49">
                   <label className="fac-label" htmlFor="set-thresh">
                     Threshold Amount (₹)
                   </label>
@@ -567,7 +567,7 @@ export default function ReportsAndAuditConsole() {
                   <tbody>
                     {teams.map((t) => (
                       <tr key={t.id}>
-                        <td style={{ fontWeight: 700, color: "var(--fac-navy)" }}>{t.name}</td>
+                        <td className="fac-u-2">{t.name}</td>
                         <td>
                           <FacBadge tone={t.active ? "teal" : "neutral"}>{t.active ? "active" : "inactive"}</FacBadge>
                         </td>
@@ -583,7 +583,7 @@ export default function ReportsAndAuditConsole() {
               </div>
             ) : null}
 
-            <form onSubmit={(e) => void handleCreateTeam(e)} className="fac-form-grid" style={{ borderTop: "1px solid rgba(16,36,61,0.08)", paddingTop: "0.85rem" }}>
+            <form onSubmit={(e) => void handleCreateTeam(e)} className="fac-form-grid fac-u-58">
               <div className="fac-field">
                 <label className="fac-label" htmlFor="tm-name">
                   New Team Name *

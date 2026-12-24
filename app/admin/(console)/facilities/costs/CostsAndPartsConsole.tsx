@@ -374,7 +374,7 @@ export default function CostsAndPartsConsole() {
               </button>
             </div>
             {loading ? (
-              <div className="fac-skeleton" style={{ height: 160 }} />
+              <div className="fac-skeleton fac-u-1" />
             ) : parts.length === 0 ? (
               <FacEmptyState title="No spare part requests" description="Requisition M17 parts against any open work order." />
             ) : (
@@ -392,8 +392,8 @@ export default function CostsAndPartsConsole() {
                     {parts.map((p) => (
                       <tr key={p.id}>
                         <td>
-                          <div style={{ fontWeight: 700, color: "var(--fac-navy)" }}>{p.item || p.item_id}</div>
-                          <div style={{ fontSize: "0.75rem", color: "var(--fac-muted)" }}>{p.wo_no || p.wo_id}</div>
+                          <div className="fac-u-2">{p.item || p.item_id}</div>
+                          <div className="fac-u-3">{p.wo_no || p.wo_id}</div>
                         </td>
                         <td className="fac-tabular">
                           Req {p.qty_requested} · Iss {p.qty_issued} · Ret {p.qty_returned}
@@ -402,7 +402,7 @@ export default function CostsAndPartsConsole() {
                           <FacBadge tone={statusTone(p.status)}>{p.status}</FacBadge>
                         </td>
                         <td>
-                          <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+                          <div className="fac-u-4">
                             {p.status === "requested" ? (
                               <>
                                 <button type="button" className="fac-btn fac-btn-primary fac-btn-sm" disabled={submitting} onClick={() => void handlePartDecision(p.id, "approve")}>
@@ -428,7 +428,7 @@ export default function CostsAndPartsConsole() {
             )}
           </section>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+          <div className="fac-u-5">
             <section className="fac-card">
               <div className="fac-card-header">
                 <div>
@@ -490,22 +490,22 @@ export default function CostsAndPartsConsole() {
                   </h2>
                 </div>
               </div>
-              <form onSubmit={(e) => void handleReturnPart(e)} style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+              <form onSubmit={(e) => void handleReturnPart(e)} className="fac-u-6">
                 <input
-                  className="fac-input"
-                  style={{ flex: "1 1 200px" }}
+                  className="fac-input fac-u-7"
+
                   placeholder="Issued Part Request UUID"
                   value={returnPartId}
                   onChange={(e) => setReturnPartId(e.target.value)}
-                />
+ />
                 <input
                   type="number"
                   min={1}
-                  className="fac-input"
-                  style={{ width: "90px" }}
+                  className="fac-input fac-u-8"
+
                   value={returnQty}
                   onChange={(e) => setReturnQty(e.target.value)}
-                />
+ />
                 <button type="submit" className="fac-btn fac-btn-secondary fac-btn-sm" disabled={submitting}>
                   Return Stock
                 </button>
@@ -528,7 +528,7 @@ export default function CostsAndPartsConsole() {
               </button>
             </div>
             {loading ? (
-              <div className="fac-skeleton" style={{ height: 160 }} />
+              <div className="fac-skeleton fac-u-1" />
             ) : costs.length === 0 ? (
               <FacEmptyState title="No maintenance costs logged" description="Record labour, vendor, or miscellaneous costs against a work order." />
             ) : (
@@ -546,20 +546,20 @@ export default function CostsAndPartsConsole() {
                     {costs.map((c) => (
                       <tr key={c.id}>
                         <td>
-                          <div style={{ fontWeight: 700, color: "var(--fac-navy)" }}>{c.wo_no || c.wo_id}</div>
-                          <div style={{ fontSize: "0.75rem", color: "var(--fac-muted)" }}>
+                          <div className="fac-u-2">{c.wo_no || c.wo_id}</div>
+                          <div className="fac-u-3">
                             {c.kind} {c.invoice_ref ? `· Inv ${c.invoice_ref}` : ""}
                           </div>
                         </td>
                         <td className="fac-tabular">
-                          <div style={{ fontWeight: 700 }}>{formatPaiseInr(c.amount_paise)}</div>
+                          <div className="fac-u-9">{formatPaiseInr(c.amount_paise)}</div>
                           {c.over_budget ? <FacBadge tone="coral">Over budget</FacBadge> : null}
                         </td>
                         <td>
                           <FacBadge tone={statusTone(c.status)}>{c.status}</FacBadge>
                         </td>
                         <td>
-                          <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+                          <div className="fac-u-4">
                             {c.status === "recorded" ? (
                               <>
                                 <button type="button" className="fac-btn fac-btn-primary fac-btn-sm" disabled={submitting} onClick={() => void handleCostDecision(c.id, "approve")}>
@@ -585,7 +585,7 @@ export default function CostsAndPartsConsole() {
             )}
           </section>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+          <div className="fac-u-5">
             <section className="fac-card">
               <div className="fac-card-header">
                 <div>
@@ -702,14 +702,14 @@ export default function CostsAndPartsConsole() {
                 <h2 className="fac-card-title fac-display">Maintenance Budget vs. Actuals</h2>
                 <p className="fac-card-desc">Financial year comparison (format YYYY-YY, e.g. 2026-27).</p>
               </div>
-              <div style={{ display: "flex", gap: "0.45rem" }}>
+              <div className="fac-u-10">
                 <input
-                  className="fac-input"
-                  style={{ width: "110px" }}
+                  className="fac-input fac-u-11"
+
                   value={budgetYear}
                   onChange={(e) => setBudgetYear(e.target.value)}
                   aria-label="Financial year"
-                />
+ />
                 <button type="button" className="fac-btn fac-btn-secondary fac-btn-sm" onClick={() => void loadTab("budgets", budgetYear)}>
                   Load FY
                 </button>
@@ -732,11 +732,11 @@ export default function CostsAndPartsConsole() {
                   <tbody>
                     {budgets.map((b) => (
                       <tr key={b.category}>
-                        <td style={{ fontWeight: 700, color: "var(--fac-navy)" }}>{b.category.replace(/_/g, " ")}</td>
+                        <td className="fac-u-2">{b.category.replace(/_/g, " ")}</td>
                         <td className="fac-tabular">{formatPaiseInr(b.budget_paise)}</td>
                         <td className="fac-tabular">{formatPaiseInr(b.approved_paise)}</td>
                         <td className="fac-tabular">{formatPaiseInr(b.posted_paise)}</td>
-                        <td className="fac-tabular" style={{ fontWeight: 700, color: b.remaining_paise < 0 ? "var(--fac-coral)" : "var(--fac-teal)" }}>
+                        <td className={`fac-tabular font-bold ${b.remaining_paise < 0 ? "text-[var(--fac-coral)]" : "text-[var(--fac-teal)]"}`}>
                           {formatPaiseInr(b.remaining_paise)}
                         </td>
                       </tr>
@@ -812,7 +812,7 @@ export default function CostsAndPartsConsole() {
                   <tbody>
                     {vendors.map((v) => (
                       <tr key={v.id}>
-                        <td style={{ fontWeight: 700, color: "var(--fac-navy)" }}>{v.name}</td>
+                        <td className="fac-u-2">{v.name}</td>
                         <td>{v.contact_name || v.email || v.phone || "—"}</td>
                         <td className="fac-tabular">{v.active_logins ?? 0}</td>
                       </tr>

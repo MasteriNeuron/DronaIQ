@@ -155,21 +155,21 @@ export default function FacilitiesDashboardConsole() {
         </div>
       </section>
 
-      <div className="fac-card" style={{ padding: "0.95rem 1.25rem" }}>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.65rem" }}>
+      <div className="fac-card fac-u-30">
+        <div className="fac-u-31">
+          <div className="fac-u-32">
             <FacBadge tone={isManagerScope ? "navy" : "blue"}>
               {dashboard ? (isManagerScope ? "Manager / Principal Scope" : "Personal / Technician Scope") : "Loading scope…"}
             </FacBadge>
             <input
               type="text"
-              className="fac-input"
-              style={{ width: "260px", maxWidth: "100%" }}
+              className="fac-input fac-u-33"
+
               placeholder="Filter by Campus UUID (optional)"
               aria-label="Campus UUID filter"
               value={campusFilter}
               onChange={(e) => setCampusFilter(e.target.value)}
-            />
+ />
             <button
               type="button"
               className="fac-btn fac-btn-secondary fac-btn-sm"
@@ -180,7 +180,7 @@ export default function FacilitiesDashboardConsole() {
               Refresh
             </button>
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+          <div className="fac-u-6">
             <Link href="/admin/facilities/work-orders" className="fac-btn fac-btn-secondary fac-btn-sm">
               Work Orders
             </Link>
@@ -205,7 +205,7 @@ export default function FacilitiesDashboardConsole() {
       {loading ? (
         <div className="fac-kpi-grid">
           {[1, 2, 3, 4, 5, 6].map((n) => (
-            <div key={n} className="fac-skeleton" style={{ height: 108 }} />
+            <div key={n} className="fac-skeleton fac-u-34" />
           ))}
         </div>
       ) : dashboard && isManagerScope ? (
@@ -266,22 +266,24 @@ export default function FacilitiesDashboardConsole() {
                   Open Board
                 </Link>
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+              <div className="fac-u-35">
                 {WO_STATUS_ORDER.map((status) => {
                   const count = woMap[status] ?? 0;
                   const pct = totalWoCount > 0 ? Math.round((count / totalWoCount) * 100) : 0;
                   return (
-                    <div key={status} style={{ display: "flex", flexDirection: "column", gap: "0.3rem" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.84rem" }}>
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>
+                    <div key={status} className="fac-u-36">
+                      <div className="fac-u-37">
+                        <span className="fac-u-38">
                           <FacBadge tone={statusTone(status)}>{status.replace(/_/g, " ")}</FacBadge>
                         </span>
-                        <span className="fac-tabular" style={{ fontWeight: 700, color: "var(--fac-navy)" }}>
-                          {count} <span style={{ color: "var(--fac-muted)", fontWeight: 500 }}>({pct}%)</span>
+                        <span className="fac-tabular fac-u-2">
+                          {count} <span className="fac-u-39">({pct}%)</span>
                         </span>
                       </div>
                       <div className="fac-bar-track">
-                        <div className="fac-bar-fill" style={{ width: `${pct}%` }} />
+                        <svg viewBox="0 0 100 10" preserveAspectRatio="none" className="block h-full w-full" aria-hidden="true">
+                          <rect x={0} y={0} width={pct} height={10} className="fill-[var(--fac-navy,#10243d)]" />
+                        </svg>
                       </div>
                     </div>
                   );
@@ -299,9 +301,9 @@ export default function FacilitiesDashboardConsole() {
                   Review Preventive
                 </Link>
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.7rem" }}>
+              <div className="fac-u-40">
                 <div className="fac-banner fac-banner-info">
-                  <CalendarClock size={17} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden />
+                  <CalendarClock size={17} className="fac-u-41" aria-hidden />
                   <div>
                     <strong>{dashboard.inspections_due_week ?? 0}</strong> safety/facility inspections due this week ·{" "}
                     <strong>{dashboard.preventive_due_30d ?? 0}</strong> preventive schedules due in the next 30 days.
@@ -309,7 +311,7 @@ export default function FacilitiesDashboardConsole() {
                 </div>
                 {(dashboard.emergencies_to_review ?? 0) > 0 ? (
                   <div className="fac-banner fac-banner-danger">
-                    <ShieldAlert size={17} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden />
+                    <ShieldAlert size={17} className="fac-u-41" aria-hidden />
                     <div>
                       <strong>{dashboard.emergencies_to_review}</strong> emergency work order(s) require principal review
                       before closure.
@@ -317,11 +319,11 @@ export default function FacilitiesDashboardConsole() {
                   </div>
                 ) : (
                   <div className="fac-banner fac-banner-success">
-                    <CheckCircle2 size={17} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden />
+                    <CheckCircle2 size={17} className="fac-u-41" aria-hidden />
                     <div>No emergency work orders pending principal sign-off.</div>
                   </div>
                 )}
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0.65rem" }}>
+                <div className="fac-u-42">
                   <Link href="/admin/facilities/directory" className="fac-btn fac-btn-secondary">
                     Check Unsafe Rooms ({dashboard.unsafe_locations ?? 0})
                   </Link>
@@ -391,12 +393,12 @@ export default function FacilitiesDashboardConsole() {
               <tbody>
                 {urgentOrders.map((wo) => (
                   <tr key={wo.id}>
-                    <td className="fac-tabular" style={{ fontWeight: 700, color: "var(--fac-navy)", whiteSpace: "nowrap" }}>
+                    <td className="fac-tabular fac-u-43">
                       {wo.wo_no}
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600 }}>{wo.title}</div>
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", marginTop: "0.25rem" }}>
+                      <div className="fac-u-18">{wo.title}</div>
+                      <div className="fac-u-44">
                         {wo.emergency ? <FacBadge tone="coral">Emergency</FacBadge> : null}
                         {wo.safety_critical ? <FacBadge tone="amber">Safety-critical</FacBadge> : null}
                         {wo.kind === "preventive" ? <FacBadge tone="blue">Preventive</FacBadge> : null}
@@ -409,7 +411,7 @@ export default function FacilitiesDashboardConsole() {
                     <td>
                       <FacBadge tone={statusTone(wo.status)}>{wo.status.replace(/_/g, " ")}</FacBadge>
                     </td>
-                    <td className="fac-tabular" style={{ whiteSpace: "nowrap" }}>
+                    <td className="fac-tabular fac-u-45">
                       {formatFacDate(wo.due_by)}
                     </td>
                   </tr>

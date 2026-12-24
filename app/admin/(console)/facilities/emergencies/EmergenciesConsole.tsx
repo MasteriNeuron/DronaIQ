@@ -223,10 +223,10 @@ export default function EmergenciesConsole() {
       <FacErrorNotice error={error} onRetry={() => void loadData()} />
 
       <div className="fac-grid-2">
-        <section className="fac-card" style={{ borderColor: "rgba(190, 18, 60, 0.25)" }}>
+        <section className="fac-card fac-u-25">
           <div className="fac-card-header">
             <div>
-              <h2 className="fac-card-title fac-display" style={{ color: "var(--fac-coral)" }}>
+              <h2 className="fac-card-title fac-display fac-u-26">
                 <ShieldAlert size={17} aria-hidden />
                 Declare Facility Emergency
               </h2>
@@ -286,7 +286,7 @@ export default function EmergenciesConsole() {
               </label>
               <textarea id="em-desc" className="fac-textarea" placeholder="Evacuation status, power/valve isolation, responder needed…" value={emDescription} onChange={(e) => setEmDescription(e.target.value)} />
             </div>
-            <div className="fac-field fac-field-full" style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+            <div className="fac-field fac-field-full fac-u-27">
               <label className="fac-checkbox-row">
                 <input type="checkbox" checked={emMarkUnsafe} onChange={(e) => setEmMarkUnsafe(e.target.checked)} />
                 Mark space unsafe &amp; open downtime
@@ -305,7 +305,7 @@ export default function EmergenciesConsole() {
           </form>
         </section>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+        <div className="fac-u-5">
           <section className="fac-card">
             <div className="fac-card-header">
               <div>
@@ -403,7 +403,7 @@ export default function EmergenciesConsole() {
               </div>
             </form>
 
-            <form onSubmit={(e) => void handleCloseDowntime(e)} style={{ display: "flex", gap: "0.5rem", borderTop: "1px solid rgba(16,36,61,0.08)", paddingTop: "0.85rem" }}>
+            <form onSubmit={(e) => void handleCloseDowntime(e)} className="fac-u-28">
               <input
                 className="fac-input"
                 placeholder="Active Downtime UUID to close…"
@@ -427,7 +427,7 @@ export default function EmergenciesConsole() {
             </div>
           </div>
           {loading ? (
-            <div className="fac-skeleton" style={{ height: 150 }} />
+            <div className="fac-skeleton fac-u-29" />
           ) : emergencies.length === 0 ? (
             <FacEmptyState title="No emergency work orders" description="No facility emergencies have been declared in this scope." />
           ) : (
@@ -444,7 +444,7 @@ export default function EmergenciesConsole() {
                 <tbody>
                   {emergencies.map((wo) => (
                     <tr key={wo.id}>
-                      <td className="fac-tabular" style={{ fontWeight: 700, color: "var(--fac-navy)" }}>
+                      <td className="fac-tabular fac-u-2">
                         {wo.wo_no}
                       </td>
                       <td>{wo.title}</td>
@@ -494,7 +494,7 @@ export default function EmergenciesConsole() {
                 <tbody>
                   {availability.map((row, idx) => (
                     <tr key={`${row.location_id ?? row.asset_id ?? idx}`}>
-                      <td style={{ fontWeight: 600 }}>{row.name || row.location_id || row.asset_id}</td>
+                      <td className="fac-u-18">{row.name || row.location_id || row.asset_id}</td>
                       <td className="fac-tabular">{row.incidents}</td>
                       <td className="fac-tabular">{row.down_hours.toFixed(1)}h</td>
                       <td className="fac-tabular">

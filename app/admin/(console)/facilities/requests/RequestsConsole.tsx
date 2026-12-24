@@ -261,21 +261,21 @@ export default function RequestsConsole() {
             </button>
           </div>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
+          <div className="fac-u-59">
             <input
-              className="fac-input"
-              style={{ flex: "1 1 180px" }}
+              className="fac-input fac-u-49"
+
               placeholder="Search request # or title…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-            />
+ />
             <select
-              className="fac-select"
-              style={{ width: "auto" }}
+              className="fac-select fac-u-13"
+
               aria-label="Filter by status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-            >
+>
               <option value="">All statuses</option>
               <option value="submitted">Submitted</option>
               <option value="approved">Approved</option>
@@ -284,12 +284,12 @@ export default function RequestsConsole() {
               <option value="cancelled">Cancelled</option>
             </select>
             <select
-              className="fac-select"
-              style={{ width: "auto" }}
+              className="fac-select fac-u-13"
+
               aria-label="Filter by priority"
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value)}
-            >
+>
               <option value="">All priorities</option>
               <option value="low">Low</option>
               <option value="normal">Normal</option>
@@ -303,7 +303,7 @@ export default function RequestsConsole() {
           </div>
 
           {loading ? (
-            <div className="fac-skeleton" style={{ height: 180 }} />
+            <div className="fac-skeleton fac-u-14" />
           ) : filteredRequests.length === 0 ? (
             <FacEmptyState
               icon={<ClipboardList size={22} aria-hidden />}
@@ -325,15 +325,15 @@ export default function RequestsConsole() {
                   {filteredRequests.map((req) => (
                     <tr
                       key={req.id}
-                      style={{ cursor: "pointer", background: selected?.id === req.id ? "rgba(210,166,74,0.08)" : undefined }}
+                      className={selected?.id === req.id ? "cursor-pointer bg-[rgba(210,166,74,0.08)]" : "cursor-pointer"}
                       onClick={() => void inspectRequest(req.id)}
                     >
-                      <td className="fac-tabular" style={{ fontWeight: 700, color: "var(--fac-navy)", whiteSpace: "nowrap" }}>
+                      <td className="fac-tabular fac-u-43">
                         {req.request_no}
                       </td>
                       <td>
-                        <div style={{ fontWeight: 600 }}>{req.title}</div>
-                        <div style={{ fontSize: "0.74rem", color: "var(--fac-muted)" }}>
+                        <div className="fac-u-18">{req.title}</div>
+                        <div className="fac-u-60">
                           {req.category.replace(/_/g, " ")}
                           {req.safety_risk ? " · Safety risk" : ""}
                         </div>
@@ -352,7 +352,7 @@ export default function RequestsConsole() {
           )}
         </section>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+        <div className="fac-u-5">
           {selected ? (
             <section className="fac-card">
               <div className="fac-card-header">
@@ -365,9 +365,9 @@ export default function RequestsConsole() {
                 <FacBadge tone={statusTone(selected.status)}>{selected.status}</FacBadge>
               </div>
 
-              {selected.description ? <p style={{ margin: 0, fontSize: "0.86rem", lineHeight: 1.5 }}>{selected.description}</p> : null}
+              {selected.description ? <p className="fac-u-61">{selected.description}</p> : null}
 
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
+              <div className="fac-u-62">
                 <FacBadge tone="navy">{selected.category.replace(/_/g, " ")}</FacBadge>
                 <FacBadge tone={statusTone(selected.priority)}>{selected.priority}</FacBadge>
                 {selected.safety_risk ? <FacBadge tone="coral">Safety Risk</FacBadge> : null}
@@ -376,14 +376,14 @@ export default function RequestsConsole() {
               </div>
 
               {selected.status === "submitted" ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.65rem", borderTop: "1px solid rgba(16,36,61,0.08)", paddingTop: "0.8rem" }}>
+                <div className="fac-u-63">
                   <input
                     className="fac-input"
                     placeholder="Decision or cancellation note (optional)"
                     value={decisionNote}
                     onChange={(e) => setDecisionNote(e.target.value)}
                   />
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                  <div className="fac-u-6">
                     <button
                       type="button"
                       className="fac-btn fac-btn-primary fac-btn-sm"
@@ -422,16 +422,16 @@ export default function RequestsConsole() {
                 </div>
               ) : null}
 
-              <div style={{ borderTop: "1px solid rgba(16,36,61,0.08)", paddingTop: "0.8rem" }}>
-                <div className="fac-label" style={{ marginBottom: "0.45rem" }}>
+              <div className="fac-u-64">
+                <div className="fac-label fac-u-15">
                   M25 Document Attachments ({selected.documents?.length ?? 0})
                 </div>
                 {selected.documents && selected.documents.length > 0 ? (
-                  <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem", marginBottom: "0.65rem" }}>
+                  <div className="fac-u-65">
                     {selected.documents.map((d) => (
-                      <div key={d.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "0.82rem" }}>
+                      <div key={d.id} className="fac-u-66">
                         <span>
-                          <Paperclip size={13} style={{ display: "inline", marginRight: 5 }} aria-hidden />
+                          <Paperclip size={13} className="fac-u-67" aria-hidden />
                           {d.label || d.document_ref}
                         </span>
                         <button
@@ -446,21 +446,21 @@ export default function RequestsConsole() {
                     ))}
                   </div>
                 ) : null}
-                <form onSubmit={(e) => void handleAttachDoc(e)} style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
+                <form onSubmit={(e) => void handleAttachDoc(e)} className="fac-u-12">
                   <input
-                    className="fac-input"
-                    style={{ flex: "1 1 150px" }}
+                    className="fac-input fac-u-68"
+
                     placeholder="M25 document ref"
                     value={docRef}
                     onChange={(e) => setDocRef(e.target.value)}
-                  />
+ />
                   <input
-                    className="fac-input"
-                    style={{ flex: "1 1 130px" }}
+                    className="fac-input fac-u-69"
+
                     placeholder="Label (optional)"
                     value={docLabel}
                     onChange={(e) => setDocLabel(e.target.value)}
-                  />
+ />
                   <button type="submit" className="fac-btn fac-btn-secondary fac-btn-sm" disabled={submitting || !docRef.trim()}>
                     Attach
                   </button>

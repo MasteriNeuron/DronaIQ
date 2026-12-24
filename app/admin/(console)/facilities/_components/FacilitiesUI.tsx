@@ -90,9 +90,9 @@ export function FacBanner({
           : Info;
   return (
     <div className={`fac-banner fac-banner-${tone}`} role={tone === "danger" ? "alert" : "status"}>
-      <Icon size={18} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden />
-      <div style={{ minWidth: 0, flex: 1 }}>
-        {title ? <div style={{ fontWeight: 700, marginBottom: 2 }}>{title}</div> : null}
+      <Icon size={18} className="fac-u-41" aria-hidden />
+      <div className="fac-u-81">
+        {title ? <div className="fac-u-82">{title}</div> : null}
         <div>{children}</div>
       </div>
     </div>
@@ -116,7 +116,7 @@ export function FacErrorNotice({ error, onRetry }: { error: unknown; onRetry?: (
 
   return (
     <FacBanner tone={tone} title={title}>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
+      <div className="fac-u-31">
         <span>{msg}</span>
         {onRetry ? (
           <button type="button" className="fac-btn fac-btn-secondary fac-btn-sm" onClick={onRetry}>
@@ -141,12 +141,12 @@ export function FacEmptyState({
 }) {
   return (
     <div className="fac-empty">
-      {icon ? <div style={{ color: "var(--fac-navy)", opacity: 0.7 }}>{icon}</div> : null}
-      <div className="fac-display" style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--fac-navy)" }}>
+      {icon ? <div className="fac-u-83">{icon}</div> : null}
+      <div className="fac-display fac-u-84">
         {title}
       </div>
-      <div style={{ maxWidth: "34rem", fontSize: "0.84rem", lineHeight: 1.5 }}>{description}</div>
-      {action ? <div style={{ marginTop: "0.35rem" }}>{action}</div> : null}
+      <div className="fac-u-85">{description}</div>
+      {action ? <div className="fac-u-86">{action}</div> : null}
     </div>
   );
 }
@@ -164,18 +164,11 @@ export function FacKpiCard({
   icon?: ReactNode;
   tone?: "navy" | "teal" | "amber" | "coral" | "blue";
 }) {
-  const accent: Record<typeof tone, string> = {
-    navy: "var(--fac-navy)",
-    teal: "var(--fac-teal)",
-    amber: "var(--fac-amber)",
-    coral: "var(--fac-coral)",
-    blue: "var(--fac-blue)",
-  };
   return (
-    <div className="fac-kpi-card" style={{ borderTop: `3px solid ${accent[tone]}` }}>
+    <div className={`fac-kpi-card fac-kpi-tone-${tone}`}>
       <div className="fac-kpi-label">
         <span>{label}</span>
-        {icon ? <span style={{ color: accent[tone] }}>{icon}</span> : null}
+        {icon ? <span className={`fac-tone-${tone}`}>{icon}</span> : null}
       </div>
       <div className="fac-kpi-value fac-display fac-tabular">{value}</div>
       {hint ? <div className="fac-kpi-hint">{hint}</div> : null}

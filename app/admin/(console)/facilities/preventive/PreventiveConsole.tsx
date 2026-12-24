@@ -412,7 +412,7 @@ export default function PreventiveConsole() {
               </button>
             </div>
             {loading ? (
-              <div className="fac-skeleton" style={{ height: 160 }} />
+              <div className="fac-skeleton fac-u-1" />
             ) : schedules.length === 0 ? (
               <FacEmptyState title="No preventive schedules yet" description="Create a recurring HVAC, electrical, or safety schedule." />
             ) : (
@@ -431,8 +431,8 @@ export default function PreventiveConsole() {
                     {schedules.map((s) => (
                       <tr key={s.id}>
                         <td>
-                          <div style={{ fontWeight: 700, color: "var(--fac-navy)" }}>{s.title}</div>
-                          <div style={{ fontSize: "0.75rem", color: "var(--fac-muted)" }}>
+                          <div className="fac-u-2">{s.title}</div>
+                          <div className="fac-u-3">
                             {s.kind} {s.category ? `· ${s.category}` : ""}
                           </div>
                         </td>
@@ -565,8 +565,8 @@ export default function PreventiveConsole() {
                     {checklists.map((c) => (
                       <tr key={c.id}>
                         <td>
-                          <div style={{ fontWeight: 700, color: "var(--fac-navy)" }}>{c.name}</div>
-                          <div style={{ fontSize: "0.75rem", color: "var(--fac-muted)" }}>{c.kind}</div>
+                          <div className="fac-u-2">{c.name}</div>
+                          <div className="fac-u-3">{c.kind}</div>
                         </td>
                         <td className="fac-tabular">{c.items?.length ?? 0}</td>
                         <td>
@@ -651,10 +651,10 @@ export default function PreventiveConsole() {
                     {inspections.map((ins) => (
                       <tr
                         key={ins.id}
-                        style={{ cursor: "pointer", background: selectedInsp?.id === ins.id ? "rgba(210,166,74,0.08)" : undefined }}
+                        className={selectedInsp?.id === ins.id ? "cursor-pointer bg-[rgba(210,166,74,0.08)]" : "cursor-pointer"}
                         onClick={() => void inspectInspection(ins.id)}
                       >
-                        <td style={{ fontWeight: 700, color: "var(--fac-navy)" }}>{ins.inspection_no || ins.kind}</td>
+                        <td className="fac-u-2">{ins.inspection_no || ins.kind}</td>
                         <td className="fac-tabular">{formatFacDate(ins.due_on)}</td>
                         <td>
                           <FacBadge tone={statusTone(ins.status)}>{ins.status.replace(/_/g, " ")}</FacBadge>
@@ -668,7 +668,7 @@ export default function PreventiveConsole() {
             )}
           </section>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+          <div className="fac-u-5">
             {selectedInsp ? (
               <section className="fac-card">
                 <div className="fac-card-header">
@@ -692,29 +692,29 @@ export default function PreventiveConsole() {
                 ) : null}
 
                 {selectedInsp.status === "in_progress" ? (
-                  <form onSubmit={(e) => void handleCompleteInspection(e)} style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                  <form onSubmit={(e) => void handleCompleteInspection(e)} className="fac-u-35">
                     {inspResults.map((row, idx) => {
                       const itemLabel = selectedInsp.checklist_items?.[idx]?.label ?? `Check item ${idx + 1}`;
                       return (
-                        <div key={idx} style={{ padding: "0.7rem", borderRadius: "0.75rem", border: "1px solid var(--fac-border)", display: "flex", flexDirection: "column", gap: "0.45rem" }}>
-                          <div style={{ fontSize: "0.84rem", fontWeight: 600, color: "var(--fac-navy)" }}>{itemLabel}</div>
-                          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                        <div key={idx} className="fac-u-46">
+                          <div className="fac-u-47">{itemLabel}</div>
+                          <div className="fac-u-21">
                             <select
-                              className="fac-select"
-                              style={{ width: "120px" }}
+                              className="fac-select fac-u-48"
+
                               value={row.result}
                               onChange={(e) => {
                                 const val = e.target.value as "pass" | "fail" | "na";
                                 setInspResults((prev) => prev.map((r, i) => (i === idx ? { ...r, result: val } : r)));
                               }}
-                            >
+>
                               <option value="pass">Pass</option>
                               <option value="fail">Fail</option>
                               <option value="na">N/A</option>
                             </select>
                             <input
-                              className="fac-input"
-                              style={{ flex: "1 1 180px" }}
+                              className="fac-input fac-u-49"
+
                               placeholder={row.result === "fail" ? "Mandatory defect note *" : "Observation (optional)"}
                               required={row.result === "fail"}
                               value={row.note}
@@ -722,7 +722,7 @@ export default function PreventiveConsole() {
                                 const val = e.target.value;
                                 setInspResults((prev) => prev.map((r, i) => (i === idx ? { ...r, note: val } : r)));
                               }}
-                            />
+ />
                           </div>
                         </div>
                       );
@@ -824,14 +824,14 @@ export default function PreventiveConsole() {
                     {compliance.map((c) => (
                       <tr key={c.id}>
                         <td>
-                          <div style={{ fontWeight: 700, color: "var(--fac-navy)" }}>{c.title}</div>
-                          <div style={{ fontSize: "0.75rem", color: "var(--fac-muted)" }}>{c.kind}</div>
+                          <div className="fac-u-2">{c.title}</div>
+                          <div className="fac-u-3">{c.kind}</div>
                         </td>
                         <td>{c.authority || "—"}</td>
                         <td className="fac-tabular">
                           {formatFacDate(c.expires_on)}
                           {c.days_left !== undefined ? (
-                            <div style={{ fontSize: "0.73rem", color: c.days_left <= 30 ? "var(--fac-coral)" : "var(--fac-muted)" }}>
+                            <div className={`text-[0.73rem] ${c.days_left <= 30 ? "text-[var(--fac-coral)]" : "text-[var(--fac-muted)]"}`}>
                               {c.days_left}d left
                             </div>
                           ) : null}

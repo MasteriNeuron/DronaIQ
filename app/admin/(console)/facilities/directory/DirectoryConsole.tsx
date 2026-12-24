@@ -331,14 +331,14 @@ export default function DirectoryConsole() {
                 <h2 className="fac-card-title fac-display">Campus Locations</h2>
                 <p className="fac-card-desc">Click any location to inspect condition, compliance, and history.</p>
               </div>
-              <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
+              <div className="fac-u-12">
                 <select
-                  className="fac-select"
-                  style={{ width: "auto" }}
+                  className="fac-select fac-u-13"
+
                   aria-label="Filter by location kind"
                   value={locKindFilter}
                   onChange={(e) => setLocKindFilter(e.target.value)}
-                >
+>
                   <option value="">All kinds</option>
                   <option value="building">Building</option>
                   <option value="floor">Floor</option>
@@ -347,12 +347,12 @@ export default function DirectoryConsole() {
                   <option value="outdoor">Outdoor</option>
                 </select>
                 <select
-                  className="fac-select"
-                  style={{ width: "auto" }}
+                  className="fac-select fac-u-13"
+
                   aria-label="Filter by condition"
                   value={locCondFilter}
                   onChange={(e) => setLocCondFilter(e.target.value)}
-                >
+>
                   <option value="">All conditions</option>
                   <option value="good">Good</option>
                   <option value="fair">Fair</option>
@@ -366,7 +366,7 @@ export default function DirectoryConsole() {
             </div>
 
             {loading ? (
-              <div className="fac-skeleton" style={{ height: 180 }} />
+              <div className="fac-skeleton fac-u-14" />
             ) : locations.length === 0 ? (
               <FacEmptyState
                 icon={<Building2 size={22} aria-hidden />}
@@ -388,12 +388,12 @@ export default function DirectoryConsole() {
                     {locations.map((loc) => (
                       <tr
                         key={loc.id}
-                        style={{ cursor: "pointer", background: selectedLoc?.id === loc.id ? "rgba(210,166,74,0.08)" : undefined }}
+                        className={selectedLoc?.id === loc.id ? "cursor-pointer bg-[rgba(210,166,74,0.08)]" : "cursor-pointer"}
                         onClick={() => void inspectLocation(loc.id)}
                       >
                         <td>
-                          <div style={{ fontWeight: 700, color: "var(--fac-navy)" }}>{loc.name}</div>
-                          <div style={{ fontSize: "0.75rem", color: "var(--fac-muted)" }}>
+                          <div className="fac-u-2">{loc.name}</div>
+                          <div className="fac-u-3">
                             {loc.code}
                             {loc.safety_critical ? " · Safety-critical" : ""}
                           </div>
@@ -413,7 +413,7 @@ export default function DirectoryConsole() {
             )}
           </section>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+          <div className="fac-u-5">
             {selectedLoc ? (
               <section className="fac-card">
                 <div className="fac-card-header">
@@ -479,14 +479,14 @@ export default function DirectoryConsole() {
 
                 {selectedLoc.history && selectedLoc.history.length > 0 ? (
                   <div>
-                    <div className="fac-label" style={{ marginBottom: "0.45rem" }}>
+                    <div className="fac-label fac-u-15">
                       Recent History
                     </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem", fontSize: "0.8rem" }}>
+                    <div className="fac-u-16">
                       {selectedLoc.history.slice(0, 6).map((h, i) => (
-                        <div key={`${h.at}-${i}`} style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
-                          <span style={{ fontWeight: 600 }}>{h.kind.replace(/_/g, " ")}</span>
-                          <span style={{ color: "var(--fac-muted)" }}>{formatFacDateTime(h.at)}</span>
+                        <div key={`${h.at}-${i}`} className="fac-u-17">
+                          <span className="fac-u-18">{h.kind.replace(/_/g, " ")}</span>
+                          <span className="fac-u-19">{formatFacDateTime(h.at)}</span>
                         </div>
                       ))}
                     </div>
@@ -606,7 +606,7 @@ export default function DirectoryConsole() {
                     onChange={(e) => setLocUseType(e.target.value)}
                   />
                 </div>
-                <div className="fac-field" style={{ justifyContent: "flex-end" }}>
+                <div className="fac-field fac-u-20">
                   <label className="fac-checkbox-row">
                     <input
                       type="checkbox"
@@ -634,23 +634,23 @@ export default function DirectoryConsole() {
               <h2 className="fac-card-title fac-display">M17 Asset Register — Maintenance View</h2>
               <p className="fac-card-desc">Read-only view from M17 showing warranty/AMC expiry, open work orders, and downtime.</p>
             </div>
-            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            <div className="fac-u-21">
               <input
-                className="fac-input"
-                style={{ width: "210px" }}
+                className="fac-input fac-u-22"
+
                 placeholder="Search asset tag or name"
                 value={assetSearch}
                 onChange={(e) => setAssetSearch(e.target.value)}
-              />
+ />
               <input
                 type="number"
                 min={1}
-                className="fac-input"
-                style={{ width: "160px" }}
+                className="fac-input fac-u-23"
+
                 placeholder="Warranty ≤ days"
                 value={warrantyDays}
                 onChange={(e) => setWarrantyDays(e.target.value)}
-              />
+ />
               <button type="button" className="fac-btn fac-btn-secondary fac-btn-sm" onClick={() => void loadAssets()}>
                 Apply
               </button>
@@ -658,7 +658,7 @@ export default function DirectoryConsole() {
           </div>
 
           {loading ? (
-            <div className="fac-skeleton" style={{ height: 180 }} />
+            <div className="fac-skeleton fac-u-14" />
           ) : assets.length === 0 ? (
             <FacEmptyState
               icon={<Package size={22} aria-hidden />}
@@ -682,8 +682,8 @@ export default function DirectoryConsole() {
                   {assets.map((a) => (
                     <tr key={a.id}>
                       <td>
-                        <div style={{ fontWeight: 700, color: "var(--fac-navy)" }}>{a.name}</div>
-                        <div style={{ fontSize: "0.75rem", color: "var(--fac-muted)" }}>
+                        <div className="fac-u-2">{a.name}</div>
+                        <div className="fac-u-3">
                           {a.asset_tag} {a.brand_model ? `· ${a.brand_model}` : ""}
                         </div>
                       </td>
@@ -691,7 +691,7 @@ export default function DirectoryConsole() {
                       <td className="fac-tabular">
                         {formatFacDate(a.warranty_expires_on)}
                         {a.warranty_days_left !== null && a.warranty_days_left !== undefined ? (
-                          <div style={{ fontSize: "0.73rem", color: a.warranty_days_left <= 30 ? "var(--fac-coral)" : "var(--fac-muted)" }}>
+                          <div className={`text-[0.73rem] ${a.warranty_days_left <= 30 ? "text-[var(--fac-coral)]" : "text-[var(--fac-muted)]"}`}>
                             {a.warranty_days_left}d left
                           </div>
                         ) : null}
@@ -699,7 +699,7 @@ export default function DirectoryConsole() {
                       <td className="fac-tabular">
                         {formatFacDate(a.amc_expires_on)}
                         {a.amc_days_left !== null && a.amc_days_left !== undefined ? (
-                          <div style={{ fontSize: "0.73rem", color: a.amc_days_left <= 30 ? "var(--fac-amber)" : "var(--fac-muted)" }}>
+                          <div className={`text-[0.73rem] ${a.amc_days_left <= 30 ? "text-[var(--fac-amber)]" : "text-[var(--fac-muted)]"}`}>
                             {a.amc_days_left}d left
                           </div>
                         ) : null}
@@ -725,16 +725,16 @@ export default function DirectoryConsole() {
                 <h2 className="fac-card-title fac-display">AMC &amp; Warranty Contracts</h2>
                 <p className="fac-card-desc">Track vendor coverage windows, renewal countdowns, and contract value.</p>
               </div>
-              <div style={{ display: "flex", gap: "0.45rem" }}>
+              <div className="fac-u-10">
                 <input
                   type="number"
                   min={1}
-                  className="fac-input"
-                  style={{ width: "155px" }}
+                  className="fac-input fac-u-24"
+
                   placeholder="Expiring ≤ days"
                   value={contractExpiring}
                   onChange={(e) => setContractExpiring(e.target.value)}
-                />
+ />
                 <button type="button" className="fac-btn fac-btn-secondary fac-btn-sm" onClick={() => void loadContracts()}>
                   Filter
                 </button>
@@ -742,7 +742,7 @@ export default function DirectoryConsole() {
             </div>
 
             {loading ? (
-              <div className="fac-skeleton" style={{ height: 180 }} />
+              <div className="fac-skeleton fac-u-14" />
             ) : contracts.length === 0 ? (
               <FacEmptyState
                 icon={<FileCheck2 size={22} aria-hidden />}
@@ -765,15 +765,15 @@ export default function DirectoryConsole() {
                     {contracts.map((c) => (
                       <tr key={c.id}>
                         <td>
-                          <div style={{ fontWeight: 700, color: "var(--fac-navy)" }}>{c.title}</div>
-                          <div style={{ fontSize: "0.75rem", color: "var(--fac-muted)" }}>
+                          <div className="fac-u-2">{c.title}</div>
+                          <div className="fac-u-3">
                             {c.kind.toUpperCase()} {c.vendor ? `· ${c.vendor}` : ""}
                           </div>
                         </td>
                         <td className="fac-tabular">
                           {formatFacDate(c.starts_on)} – {formatFacDate(c.ends_on)}
                           {c.days_left !== undefined ? (
-                            <div style={{ fontSize: "0.73rem", color: c.days_left <= 30 ? "var(--fac-coral)" : "var(--fac-muted)" }}>
+                            <div className={`text-[0.73rem] ${c.days_left <= 30 ? "text-[var(--fac-coral)]" : "text-[var(--fac-muted)]"}`}>
                               {c.days_left}d remaining
                             </div>
                           ) : null}
