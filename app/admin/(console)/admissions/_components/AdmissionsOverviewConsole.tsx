@@ -187,9 +187,12 @@ export function AdmissionsOverviewConsole({ directory }: { directory: Admissions
                             {count} ({pct}%)
                           </span>
                         </div>
-                        <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                          <div className="h-full rounded-full bg-adm-navy" style={{ width: `${Math.max(pct, 4)}%` }} />
-                        </div>
+                        <progress
+                          className="h-2 w-full overflow-hidden rounded-full accent-slate-900"
+                          value={Math.max(pct, 4)}
+                          max={100}
+                          aria-label={`${humanize(stage)} ${pct}%`}
+                        />
                       </div>
                     );
                   })}

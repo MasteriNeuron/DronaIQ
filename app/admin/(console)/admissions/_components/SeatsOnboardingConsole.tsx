@@ -221,12 +221,12 @@ export function SeatsOnboardingConsole({ role, directory }: { role: string; dire
                       </AdmTd>
                       <AdmTd>
                         <div className="w-28">
-                          <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                            <div
-                              className={`h-full rounded-full ${pct >= 95 ? "bg-rose-500" : pct >= 75 ? "bg-amber-500" : "bg-emerald-500"}`}
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
+                          <progress
+                            className={`h-2 w-full overflow-hidden rounded-full ${pct >= 95 ? "accent-rose-500" : pct >= 75 ? "accent-amber-500" : "accent-emerald-500"}`}
+                            value={pct}
+                            max={100}
+                            aria-label={`${pct}% seats filled`}
+                          />
                         </div>
                       </AdmTd>
                       <AdmTd>
