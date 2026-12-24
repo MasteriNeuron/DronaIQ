@@ -19,6 +19,7 @@ jobs:
   verify:
     name: Typecheck, lint, test, build
     runs-on: ubuntu-24.04  # Playwright has no Chromium build for ubuntu-26.04 yet
+    timeout-minutes: 30  # a hung run would otherwise bill for up to six hours
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -111,6 +112,16 @@ jobs:
           path: smoke-out
           retention-days: 1
       - name: Summary
+        if: always()
+        env:
+          RESULTS: typecheck=${{ steps.typecheck.outcome }} lint=${{ steps.lint.outcome }} test=${{ steps.test.outcome }} build=${{ steps.build.outcome }}
         run: |
-          echo "typecheck=${{ steps.typecheck.outcome }} lint=${{ steps.lint.outcome }} test=${{ steps.test.outcome }} build=${{ steps.build.outcome }}"
-          test "${{ steps.typecheck.outcome }}${{ steps.lint.outcome }}${{ steps.test.outcome }}${{ steps.build.outcome }}" = "successsuccesssuccesssuccess"
+          # The checks above continue on error so that one run reports all of them. This step is the gate: it names each
+          # check that did not succeed, in the run's annotations and summary, and fails the job.
+          echo "$RESULTS"
+          echo "### Verify branch: $RESULTS" >> "$GITHUB_STEP_SUMMARY"
+          failed=0
+          for r in $RESULTS; do
+            if [ "${r#*=}" != "success" ]; then echo "::error title=Check failed::${r%=*} ended with: ${r#*=}"; failed=1; fi
+          done
+          exit $failed
