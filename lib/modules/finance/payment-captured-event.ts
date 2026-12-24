@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { call, type Rpc } from "@/lib/db/rpc";
 import { assertPaise } from "./money";
+import { businessDay } from "./fee-ledger-events";
 import { processFinanceEvent, type RuleVersion } from "./event-processor";
 import type { DomainEventRow, EventHandler } from "@/core/events/processor";
 
@@ -42,7 +43,7 @@ export function createPaymentCapturedAccountingHandler(db: Rpc, readOrder: ReadC
       type: "fee.payment_captured",
       source_id: order.fee_payment_id,
       amount_paise: assertPaise(order.amount_paise, "amount"),
-      entry_date: timestamp.toISOString().slice(0, 10),
+      entry_date: businessDay(timestamp),
       student_id: order.student_id,
     }, chart.rules, new Map(chart.accounts.map((account) => [account.account_code, account.id])));
     if (processed.action === "ignore") throw new Error(processed.reason);

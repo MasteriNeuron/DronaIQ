@@ -16,6 +16,8 @@ import { createVaultService } from "@/modules/dpdp-vault/service";
 import { createCrmService } from "@/modules/admission-crm/service";
 import { buildHandlers } from "@/core/events/handlers";
 import { createPaymentCapturedAccountingHandler } from "@/lib/modules/finance/payment-captured-event";
+import { ledgerHandlers } from "@/lib/modules/finance/fee-ledger-events";
+import { supabaseLedgerReaders } from "@/lib/modules/finance/fee-ledger-readers";
 import { buildCommsEventHandlers } from "@/lib/modules/comms/platform/events";
 
 /** Composition root for the Phase 4 server modules. Everything is built lazily so importing it never needs secrets. */
@@ -64,6 +66,7 @@ export function getEventHandlers() {
         if (!res.ok) throw new Error(`cdn purge failed (${res.status})`);
       } : undefined,
     }),
+    ...ledgerHandlers(db, supabaseLedgerReaders(client), base),
     "payment.captured": createPaymentCapturedAccountingHandler(db, async (tenantId, orderId) => {
       const { data, error } = await client.from("payment_gateway_orders")
         .select("id, student_id, amount_paise, status, fee_payment_id, captured_at")
