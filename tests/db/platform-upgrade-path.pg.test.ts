@@ -3,7 +3,7 @@ import { join } from "node:path";
 import pg from "pg";
 import { afterAll, describe, expect, it } from "vitest";
 import { BOOTSTRAP } from "./harness";
-import { COMMS_PG_URL, pgEnabled } from "./pgReal";
+import { dropWhenIdle, COMMS_PG_URL, pgEnabled } from "./pgReal";
 
 /**
  * Platform hardening, Priority 6: construction paths on a real PostgreSQL server (disposable and local only; enabled by the same *_PG_URL variables as the other real-database suites).
@@ -37,7 +37,7 @@ const facts = async (c: InstanceType<typeof pg.Client>) => (await c.query(`selec
 afterAll(async () => {
   if (!pgEnabled) return;
   const a = new pg.Client({ connectionString: urlFor("postgres") }); await a.connect();
-  for (const n of made) await a.query(`drop database if exists ${n} with (force)`);
+  for (const n of made) await dropWhenIdle(a, n);
   await a.end();
 });
 

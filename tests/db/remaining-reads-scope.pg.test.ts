@@ -3,7 +3,7 @@ import { join } from "node:path";
 import pg from "pg";
 import { afterAll, describe, expect, it } from "vitest";
 import { BOOTSTRAP } from "./harness";
-import { COMMS_PG_URL, pgEnabled } from "./pgReal";
+import { dropWhenIdle, COMMS_PG_URL, pgEnabled } from "./pgReal";
 
 /**
  * S13 remaining student reads, on a real PostgreSQL server (disposable, local only): the new scope functions exist after a clean build of every migration, only the server
@@ -15,7 +15,7 @@ const urlFor = (db: string) => { const u = new URL(COMMS_PG_URL!); u.pathname = 
 let name = "";
 afterAll(async () => {
   if (!pgEnabled || !name) return;
-  const a = new pg.Client({ connectionString: urlFor("postgres") }); await a.connect(); await a.query(`drop database if exists ${name} with (force)`); await a.end();
+  const a = new pg.Client({ connectionString: urlFor("postgres") }); await a.connect(); await dropWhenIdle(a, name); await a.end();
 });
 
 describe.skipIf(!pgEnabled)("remaining student-read scope functions (real PostgreSQL)", () => {

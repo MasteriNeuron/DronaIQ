@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
 import type { PGlite } from "@electric-sql/pglite";
+import { dropWhenIdle } from "./pgReal";
 import { BOOTSTRAP, migrationFiles } from "./harness";
 import { JSON_ARGS } from "./rpcAdapter";
 import { seedMulticampus, T, U, C } from "./multicampus-fixture";
@@ -72,7 +73,7 @@ describe.skipIf(!LOCAL)("campus-scoped stock and approvals on real PostgreSQL", 
   }, 600_000);
   afterAll(async () => {
     await pool?.end().catch(() => undefined);
-    if (admin) { await admin.query(`drop database if exists ${dbName} with (force)`).catch(() => undefined); await admin.end().catch(() => undefined); }
+    if (admin) { await dropWhenIdle(admin, dbName).catch(() => undefined); await admin.end().catch(() => undefined); }
   });
 
   it("twelve people issuing the last five units at one campus: exactly five succeed, stock never goes negative", async () => {

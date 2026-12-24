@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Client, Pool } from "pg";
+import { dropWhenIdle } from "./pgReal";
 
 /**
  * Real PostgreSQL, separate connections, so locks and unique indexes are exercised for real (PGlite is single-connection).
@@ -76,7 +77,7 @@ d("Module 28 concurrency on real PostgreSQL", () => {
   }, 120_000);
   afterAll(async () => {
     await pool?.end();
-    if (admin) { await admin.query(`drop database if exists ${dbName} with (force)`); await admin.end(); }
+    if (admin) { await dropWhenIdle(admin, dbName); await admin.end(); }
   });
 
   it("twelve concurrent creates of the same campus code produce exactly one campus", async () => {

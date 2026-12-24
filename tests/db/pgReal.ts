@@ -15,6 +15,19 @@ const MIG = process.env.M26_MIG_DIR ?? join(process.cwd(), "supabase", "migratio
 
 const urlFor = (db: string) => { const u = new URL(COMMS_PG_URL!); u.pathname = `/${db}`; return u.toString(); };
 
+/**
+ * Drops a throwaway test database once its connections have gone. `end()` returns before the server process has exited,
+ * and dropping WITH (FORCE) in that gap terminates it, which surfaces as an unhandled 57P01 after the tests pass.
+ */
+export async function dropWhenIdle(admin: InstanceType<typeof pg.Client>, name: string) {
+  for (let i = 0; i < 100; i++) {
+    const { rows } = await admin.query("select count(*)::int n from pg_stat_activity where datname = $1", [name]);
+    if (rows[0].n === 0) break;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  await admin.query(`drop database if exists ${name} with (force)`);
+}
+
 export async function createRealDb() {
   const name = `it_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
   const admin = new pg.Client({ connectionString: urlFor("postgres") });
@@ -35,7 +48,7 @@ export async function createRealDb() {
     async drop() {
       await Promise.all(clients.map((k) => k.end().catch(() => undefined)));
       const a = new pg.Client({ connectionString: urlFor("postgres") }); await a.connect();
-      await a.query(`drop database if exists ${name} with (force)`); await a.end();
+      await dropWhenIdle(a, name); await a.end();
     },
   };
 }

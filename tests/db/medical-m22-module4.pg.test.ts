@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
 import { BOOTSTRAP } from "./harness";
-import { pgEnabled } from "./pgReal";
+import { dropWhenIdle, pgEnabled } from "./pgReal";
 import { S, TA, U, lib, seedLib, type Exec } from "./lib-fixture";
 
 /**
@@ -40,7 +40,7 @@ describe.skipIf(!enabled)("Module 22 against the real Module 4 guardian contract
   }, 240_000);
   afterAll(async () => {
     await client?.end().catch(() => undefined);
-    const a = new pg.Client({ connectionString: url("postgres") }); await a.connect(); await a.query(`drop database if exists ${name} with (force)`); await a.end();
+    const a = new pg.Client({ connectionString: url("postgres") }); await a.connect(); await dropWhenIdle(a, name); await a.end();
   }, 60_000);
 
   const G = "40000000-0000-4000-8000-000000000a01";
