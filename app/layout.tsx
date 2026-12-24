@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import localFont from "next/font/local";
-import { Baloo_2, DM_Serif_Display, Montserrat, Outfit, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import { SITE_URL } from "@/lib/seo/platform";
 import EklavyaLauncher from "@/components/eklavya/EklavyaLauncher";
 import "./globals.css";
@@ -42,12 +41,45 @@ const devanagariSans = localFont({
 });
 const fraunces = localFont({ src: "./fonts/Fraunces.woff2", variable: "--font-fraunces", display: "swap", weight: "100 900" });
 // School-website layouts (lib/site/design.ts). Not preloaded: a browser downloads one only on a site whose layout uses it.
-const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap", preload: false });
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap", preload: false });
-const space = Space_Grotesk({ subsets: ["latin"], variable: "--font-space", display: "swap", preload: false });
-const dmserif = DM_Serif_Display({ subsets: ["latin"], weight: "400", variable: "--font-dmserif", display: "swap", preload: false });
-const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", display: "swap", preload: false });
-const baloo = Baloo_2({ subsets: ["latin", "devanagari"], variable: "--font-baloo", display: "swap", preload: false });
+const outfit = localFont({
+  variable: "--font-outfit", display: "swap", preload: false,
+  src: [
+    { path: "../public/site-look/fonts/outfit-400.woff2", weight: "400", style: "normal" },
+    { path: "../public/site-look/fonts/outfit-700.woff2", weight: "700", style: "normal" },
+  ],
+});
+const jakarta = localFont({
+  variable: "--font-jakarta", display: "swap", preload: false,
+  src: [
+    { path: "../public/site-look/fonts/plus-jakarta-sans-400.woff2", weight: "400", style: "normal" },
+    { path: "../public/site-look/fonts/plus-jakarta-sans-700.woff2", weight: "700", style: "normal" },
+  ],
+});
+const space = localFont({
+  variable: "--font-space", display: "swap", preload: false,
+  src: [
+    { path: "../public/site-look/fonts/space-grotesk-400.woff2", weight: "400", style: "normal" },
+    { path: "../public/site-look/fonts/space-grotesk-700.woff2", weight: "700", style: "normal" },
+  ],
+});
+const dmserif = localFont({
+  src: "../public/site-look/fonts/dm-serif-display-400.woff2",
+  variable: "--font-dmserif", display: "swap", weight: "400", style: "normal", preload: false,
+});
+const montserrat = localFont({
+  variable: "--font-montserrat", display: "swap", preload: false,
+  src: [
+    { path: "../public/site-look/fonts/montserrat-400.woff2", weight: "400", style: "normal" },
+    { path: "../public/site-look/fonts/montserrat-700.woff2", weight: "700", style: "normal" },
+  ],
+});
+const baloo = localFont({
+  variable: "--font-baloo", display: "swap", preload: false,
+  src: [
+    { path: "../public/site-look/fonts/baloo-2-400.woff2", weight: "400", style: "normal" },
+    { path: "../public/site-look/fonts/baloo-2-700.woff2", weight: "700", style: "normal" },
+  ],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
