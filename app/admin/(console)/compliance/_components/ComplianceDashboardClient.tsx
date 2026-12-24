@@ -179,8 +179,8 @@ export function ComplianceDashboardClient() {
                 <KpiCard label="My Evidence Drafts" value={dash.my.evidence} note="Draft, rejected, or expired" />
               </div>
               {dash.duties.length > 0 ? (
-                <div style={{ marginTop: 14 }}>
-                  <p className="cmp-muted" style={{ marginBottom: 8 }}>
+                <div className="mt-3.5">
+                  <p className="cmp-muted mb-2">
                     Active M37 Duties:
                   </p>
                   <div className="cmp-actions">
