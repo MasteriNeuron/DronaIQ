@@ -14,7 +14,7 @@ Owner to decide: the approver backfill in `20261219000047`; applying `2026123100
 
 ## Branch `feat/dronaiq-platform-assurance-claude-code`: platform assurance, first pass (24 Dec 2026, NO PR, NOT merged, nothing deployed)
 - Verdict: not ready for release review. See `docs/DRONAIQ_GO_LIVE_READINESS_REPORT.md` (evidence, blockers, defects) and `docs/DRONAIQ_38_MODULE_FUNCTIONALITY_MATRIX.md`.
-- Fixed: `/api/media/read-url` could re-sign Module 25 document keys (new migration `20261231000360` on the assurance branch, renumbered `20261231000370` on the trial branch because S13 also took 360; apply before the code; not applied anywhere).
+- Fixed: `/api/media/read-url` could re-sign Module 25 document keys (new migration `20261231000360` on the assurance branch, renumbered `20261231000390` on the trial branches because S13 took 360 and 370; apply before the code; not applied anywhere).
 - Open: S13 (campus-aware student export), M35 screen guard failures, unmerged module branches.
 
 ## Branch `integration/dronaiq-platform-hardening-claude`: master cross-module integration and security hardening (24 Dec 2026, pushed, NO PR, NOT merged, migrations NOT applied anywhere real)
