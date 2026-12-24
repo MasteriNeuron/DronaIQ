@@ -6,6 +6,12 @@ such as `claude2.md`.
 
 _Last updated: 24 Dec 2026 (master cross-module integration and security hardening)._
 
+## Branch `integration/dronaiq-backend-trial-candidate-1`: backend integration TRIAL (24 Dec 2026, pushed, NO PR, NOT merged, migrations NOT applied anywhere real)
+
+Not a release candidate. All ready module backends are merged; S13 is still open. Start with `docs/DRONAIQ_BACKEND_TRIAL_CANDIDATE_1_REPORT.md` (results, defects, next steps), then the inventory and migration reports beside it. Full suite: 5,024 passed, 3 failed (also on the integration baseline), 285 skipped; real-PostgreSQL suites 238 passed, 1 skipped.
+
+Owner to decide: the approver backfill in `20261219000047`; applying `20261231000380` (guardian custody fix) to the integration branch; `feat/authz-v2`.
+
 ## Branch `feat/dronaiq-platform-assurance-claude-code`: platform assurance, first pass (24 Dec 2026, NO PR, NOT merged, nothing deployed)
 - Verdict: not ready for release review. See `docs/DRONAIQ_GO_LIVE_READINESS_REPORT.md` (evidence, blockers, defects) and `docs/DRONAIQ_38_MODULE_FUNCTIONALITY_MATRIX.md`.
 - Fixed: `/api/media/read-url` could re-sign Module 25 document keys (new migration `20261231000360` on the assurance branch, renumbered `20261231000370` on the trial branch because S13 also took 360; apply before the code; not applied anywhere).
