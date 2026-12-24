@@ -6,6 +6,12 @@ such as `claude2.md`.
 
 _Last updated: 17 Dec 2026 (evening)._
 
+## CI audit of Verify branch #111 to #230 (25 Dec 2026, local only, NOT pushed)
+- **Owner:** GitHub jobs have not started since #136 (failed payment or spending limit). Nothing can be verified on GitHub until that is fixed.
+- Reports: `docs/CI_*.md` (start with `CI_FORENSIC_AUDIT_111_230.md`).
+- Repair branches: `fix/ci-verify-reliability` (from main) and `fix/candidate-1-2-ci-and-lost-fixes`.
+- Candidate 1.2 had dropped three fixes from `main`; restored on its repair branch. Do not use 1.2 without it.
+
 ## Branch `fix/otp-length`: emailed code is 6 to 8 digits (18 Dec 2026, local only, NOT pushed)
 - Owner correction: the 6-digit code stays (code and link, as before). The real bug: the project's email-code length is 8, so emails carried 8 digits while the forms (`maxLength 6`, `\d{6}`) and actions rejected them. Fix: `lib/auth/otp.ts` and `otp-format.ts` accept 6 to 8 digits in sign-in, sign-up and reset (main site and school sites); copy says "code", not "6-digit".
 - The link-only change (PR #48) is reverted on this branch. `prod-build` currently holds the link-only build (`6c147e5`): do not deploy it; the last good build is `9da95ad`.
