@@ -261,12 +261,12 @@ export function RecruitmentOverviewConsole({ directory }: { directory: Recruitme
                       <span className="font-semibold text-slate-700">{item.label}</span>
                       <span className="font-bold text-[#0f1e3c]">{item.count}</span>
                     </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#0f1e3c] to-[#c8a24a] transition-all"
-                        style={{ width: `${item.count === 0 ? 0 : widthPct}%` }}
-                      />
-                    </div>
+                    <progress
+                      className="h-2.5 w-full overflow-hidden rounded-full accent-[#0f1e3c]"
+                      value={item.count === 0 ? 0 : widthPct}
+                      max={100}
+                      aria-label={`${item.label} ${item.count}`}
+                    />
                   </div>
                 );
               })}
