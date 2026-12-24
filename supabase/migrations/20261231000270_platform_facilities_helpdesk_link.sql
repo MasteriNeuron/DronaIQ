@@ -55,7 +55,7 @@ begin
   if r.desk_ticket_id is null then update public.fac_requests set desk_ticket_id = t.id, updated_at = now() where id = r.id; end if;
   insert into public.hdk_refs (tenant_id, ticket_id, module, ref_type, ref_id, relation, added_by) values (p_tenant_id, t.id, 'M23', 'fac_request', r.id, 'routed_to', p_actor_id)
     on conflict (ticket_id, ref_type, ref_id) where ended_at is null do nothing returning id into v_ref;
-  if v_ref is not null then perform private.hdk_log(p_tenant_id, p_actor_id, 'ref.linked', t.campus_id, 'hdk_ref', v_ref, jsonb_build_object('module', 'M23', 'source', 'facilities_link')); end if;
+  if v_ref is not null then perform private.hdk_ev(p_tenant_id, t.id, 'ref_added', p_actor_id, 'internal', null, 'fac_request'); perform private.hdk_log(p_tenant_id, p_actor_id, 'ref.linked', t.campus_id, 'hdk_ref', v_ref, jsonb_build_object('module', 'M23', 'source', 'facilities_link')); end if;
   perform private.fac_audit(p_tenant_id, p_actor_id, 'request.desk_linked', 'fac_request', r.id, r.campus_id, '{}'::jsonb);
   return jsonb_build_object('request_id', r.id, 'request_status', r.status, 'ticket_id', t.id, 'ticket_no', t.ticket_no, 'ticket_status', t.status, 'existing', v_ref is null);
 end $$;
