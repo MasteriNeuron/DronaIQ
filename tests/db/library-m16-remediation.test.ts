@@ -184,7 +184,14 @@ describe("Module 16 remediation (PGlite)", () => {
     it("stays denied when the adapter is switched on but the Module 4 function does not exist", async () => {
       await f.setAdapter("guardian_access", "available", { category: "homework" });
       const b = await f.book({ copies: 1 }); const l = await f.issue(b, { student: S.s1 });
-      expect(await code(f.call("library_renew_v1", f.A(U.parent1, { p_loan_id: l.id, p_idempotency_key: f.key("rn") })))).toBe("42501");
+      // The integration line has Module 4 installed, so take its function out of the way for this one call and put it back afterwards.
+      const has = (await db.query<{ n: number }>(`select count(*)::int n from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'private' and p.proname = 'fam_access_reason'`)).rows[0]!.n > 0;
+      if (has) await db.exec(`alter function private.fam_access_reason(uuid, uuid, uuid, text, text) rename to fam_access_reason_hidden`);
+      try {
+        expect(await code(f.call("library_renew_v1", f.A(U.parent1, { p_loan_id: l.id, p_idempotency_key: f.key("rn") })))).toBe("42501");
+      } finally {
+        if (has) await db.exec(`alter function private.fam_access_reason_hidden(uuid, uuid, uuid, text, text) rename to fam_access_reason`);
+      }
     });
     it("is allowed only when the contract exists, the adapter is on and the contract says allowed", async () => {
       await db.exec(GUARDIAN_DOUBLE);

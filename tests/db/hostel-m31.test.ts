@@ -421,7 +421,10 @@ describe("8 complaints, notices, reports, M32 and M25 contracts, audit and isola
     expect(await code(h("hst_request_create_v1", G.g1, { p_hostel_id: hostelId, p: { kind: "complaint", title: "No student named", idempotency_key: key("rq") } }))).toBe("42501");
     expect(await code(h("hst_request_link_v1", P.warden, { p_request_id: r.id, p_fac_request_id: id("9", 3) }))).toBe("P0404");
     expect(await code(h("hst_request_link_v1", P.warden, { p_request_id: r.id }))).toBe("22023");
-    expect((await h("hst_request_link_v1", P.warden, { p_request_id: r.id, p_desk_ticket_id: id("9", 4) })).status).toBe("forwarded");
+    // a made-up ticket id is refused (the link used to be accepted unchecked); a real service-desk ticket of the school is accepted
+    expect(await code(h("hst_request_link_v1", P.warden, { p_request_id: r.id, p_desk_ticket_id: id("9", 4) }))).toBe("P0404");
+    const desk = (await q<{ id: string }>(`insert into public.feedback_tickets (tenant_id, ticket_no, kind, category, subject, body, due_at) values ('${A}', 'FB-HST-1', 'complaint', 'facilities', 'Synthetic hostel fan', 'Synthetic body for the link test', now() + interval '3 days') returning id`))[0]!.id;
+    expect((await h("hst_request_link_v1", P.warden, { p_request_id: r.id, p_desk_ticket_id: desk })).status).toBe("forwarded");
     expect((await h("hst_request_resolve_v1", P.warden, { p_request_id: r.id, p_status: "resolved", p_resolution: "Fan replaced" })).status).toBe("resolved");
     expect((await h("hst_request_list_v1", G.g1, { p: { student_id: stu(1) } }))[0].title).toBe("Fan not working");
     expect((await h("hst_request_list_v1", P.warden, { p: { hostel_id: hostelId } })).length).toBe(1);

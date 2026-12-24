@@ -123,10 +123,17 @@ describe("child-scoped reads", () => {
   });
 });
 
+
+// On the integration line the real Module 4 function is installed. A stand-in test sets it aside, installs the stand-in, and puts the real one back afterwards.
+const FAM_SIG = "private.fam_access_reason(uuid, uuid, uuid, text, text)";
+const realM4 = async () => (await db.query<{ n: number }>(`select count(*)::int n from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'private' and p.proname = 'fam_access_reason'`)).rows[0]!.n > 0;
+let setAside = false;
+const installStandIn = async (sql: string) => { setAside = await realM4(); if (setAside) await db.exec(`alter function ${FAM_SIG} rename to fam_access_reason_real`); await db.exec(sql); };
+const removeStandIn = async () => { await db.exec(`drop function ${FAM_SIG}`); if (setAside) await db.exec(`alter function private.fam_access_reason_real(uuid, uuid, uuid, text, text) rename to fam_access_reason`); setAside = false; };
 describe("Module 4 rules, when Module 4 is installed", () => {
   // A stand-in with Module 4's contract: private.fam_access_reason(tenant, student, guardian, category, mode) -> 'allowed' or a reason.
   it("a restriction on one category hides that category only; a blanket restriction hides the child; a failing check denies", async () => {
-    await db.exec(`create function private.fam_access_reason(p_tenant uuid, p_student uuid, p_guardian uuid, p_category text, p_mode text) returns text language plpgsql stable as $$
+    await installStandIn(`create function private.fam_access_reason(p_tenant uuid, p_student uuid, p_guardian uuid, p_category text, p_mode text) returns text language plpgsql stable as $$
       begin
         if current_setting('m4.fail', true) = '1' then raise exception 'module 4 is down'; end if;
         if p_student = '${stu(2)}'::uuid and p_category = 'basic' then return 'restricted_by_order'; end if;
@@ -145,7 +152,7 @@ describe("Module 4 rules, when Module 4 is installed", () => {
     expect((await fam("family_overview_v1", S1U, { p_student_id: stu(1), p_today: today() })).attendance).not.toBeNull();
     await db.exec(`select set_config('m4.fail', '1', false)`);
     expect(await kids(P1)).toEqual([]);                                              // fail closed
-    await db.exec(`select set_config('m4.fail', '0', false); drop function private.fam_access_reason(uuid, uuid, uuid, text, text)`);
+    await db.exec(`select set_config('m4.fail', '0', false)`); await removeStandIn();
     expect((await kids(P1)).length).toBe(2);
   });
 });
@@ -238,7 +245,7 @@ describe("the existing parent reads follow the same rule", () => {
     expect(await call<string[]>(rpc, "family_student_ids_v1", { p_tenant_id: A, p_actor_id: P1, p_category: "fees" })).toHaveLength(2);
   });
   it("with Module 4's rule: the dashboard, attendance, fees and transport each drop what the school withholds, and nothing else", async () => {
-    await db.exec(stand);
+    await installStandIn(stand);
     try {
       const d = await call<Any>(rpc, "portal_parent", { p_tenant_id: A, p_user_id: P1, p_now: new Date().toISOString() });
       expect(d.children.map((c: Any) => c.student_id)).toEqual([stu(1)]);                              // stu(2) hidden entirely
@@ -253,7 +260,7 @@ describe("the existing parent reads follow the same rule", () => {
       expect((await call<Any>(rpc, "transport_parent_summary", { p_tenant_id: A, p_actor: P1 })).children).toEqual([]);
       // the student's own view never depends on a guardian rule
       expect(await call<string[]>(rpc, "family_student_ids_v1", { p_tenant_id: A, p_actor_id: S1U, p_category: "fees" })).toEqual([stu(1)]);
-    } finally { await db.exec(`drop function private.fam_access_reason(uuid, uuid, uuid, text, text)`); }
+    } finally { await removeStandIn(); }
   });
   it("a guardian whose membership is no longer active sees nothing anywhere", async () => {
     await db.exec(`update public.tenant_memberships set status = 'suspended' where user_id = '${P2}'`);
