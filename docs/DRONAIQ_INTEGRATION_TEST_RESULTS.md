@@ -192,3 +192,12 @@ Migration `20261231000370_platform_student_related_reads_campus_scoped.sql`; det
 | `tsc --noEmit`, ESLint on changed files, migration versions (116, 0 problems) | PASS |
 | Migration source guard (`migrations-guard`, 588 tests) | PASS. It first failed because the new migration revoked and granted five functions in one statement; the guard requires one statement per function, so the migration was changed (and one later run timed out under load, then passed) |
 | Full suite (final run) | 4112 passed, 7 failed, 202 skipped (4321). Compared with the earlier 4094 passed, 201 skipped, 7 failed: +18 passed (the new tests), +1 skipped (the added real-PG test, which skips without a server), and the same 7 failures |
+
+## Remaining student reads (branch `fix/s13-remaining-student-read-scope`, `d905bbea`)
+
+- PASS `tsc`, ESLint (0 errors), migration version check (117, 0 problems), migration source guard and `tests/security`.
+- PASS `tests/db/platform-http-remaining-reads.test.ts` (24): credentials, gate, chatbot wards, fee receipt print, fee dues.
+- PASS `tests/db/platform-http-student-probe.test.ts` (13 routes). Before the fixes 3 failed: library no-dues (P1), competencies, alumni from-student.
+- PASS real PostgreSQL 17 serial: 26 files, 198 tests, including `platform-upgrade-path.pg` and the new `remaining-reads-scope.pg` (function grants and fail-closed). The three Module 4 files ran with `M04_MIGRATIONS_DIR` set to an empty directory.
+- Full suite: 4148 passed, 203 skipped, 8 failed. Seven are the baseline failures by name (desk-modules-services SLA overdue, hero-studio, site-nonce-navigation, 2× site-phone-header, admin-core, site inline style). The eighth, `campus-helpdesk-m38` "sets first-response and resolution due times", varies by seconds per run and appears wall-clock dependent; not proven unrelated on the base commit (EXTERNALLY UNVERIFIED).
+- NOT RUN: roster and card print loaders across campuses; certificate lists and downloads; chatbot RAG, citations and streaming.

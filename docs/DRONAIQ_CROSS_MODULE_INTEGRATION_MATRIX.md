@@ -83,3 +83,16 @@ Dependencies inspected: **35 rows** (some rows cover several module pairs).
 Newly completed or fixed in this pass: **11** (rows 1–10 and 25; row 18 is covered by rows 4 and 5).
 `VERIFIED_CONNECTED`: **18** (rows 1–10, 18, 20, 24, 25, 25b, 31, 33, 34). `IMPLEMENTED_NOT_INTEGRATION_TESTED`: **11** (rows 11, 13, 14, 16, 17, 19, 21, 27, 28, 29, 30). `CONTRACT_ONLY`: **1** (row 15).
 `MISSING_CONTRACT`: **3** (rows 12, 22, 23). `BLOCKED_EXTERNAL_DEPENDENCY`: **1** (row 32). `SECURITY_REMEDIATION_REQUIRED`: **0**. Not run: **1** (row 26).
+
+## Update: remaining student reads (`d905bbea`)
+
+| Pair | Status | Note |
+|---|---|---|
+| Credentials (M21 cards) × M28 campus scope | integrated, HTTP-tested | issue, bulk, status, list, scan, scan log scoped; print loaders scoped but not tested across campuses |
+| Gate pass list × M28 | integrated, HTTP-tested | writes were already scoped by M21 SQL |
+| Chatbot × M4 guardian access | integrated, tested | wards from `fam_access_reason`; RAG audience and citations unverified |
+| Library no-dues (M16) × M28 | integrated, probe-tested | was a P1 |
+| Payments dues × M28 | integrated, HTTP-tested | office roles were school-wide |
+| Print documents, certificates × M28 | integrated (fee receipt tested; certificates regression only) | lists/downloads unverified |
+
+Open: `sis_children_for_user` ignores M4 link status; M4 mutations by id not campus-checked.

@@ -458,3 +458,7 @@ a dedicated IP or answers for any host. Domain sales: ResellerClub API (sandbox 
 | 11 Dec 2026 | Aira as a super-admin-granted paid service (048); security review; demo hero; merged #24–#27; guides |
 | 11 Dec 2026 | Aira (#23), handover in `claude2.md` (folded into this file) |
 | 10 Dec 2026 | Premium heroes, palettes and plan gating (#22) |
+
+## Remaining student-data access (branch `fix/s13-remaining-student-read-scope`)
+
+Code `d905bbea`; docs in `docs/DRONAIQ_REMAINING_STUDENT_DATA_ACCESS_INVENTORY.md` and `…_SECURITY_REPORT.md`. Migration `20261231000400` (additive, functions only). **Needs a decision before any merge:** migration versions `20261231000360` and `…370` on my S13 branches collide with `feat/dronaiq-platform-assurance-claude-code` and `integration/dronaiq-backend-trial-candidate-1` (different files, same versions). Nothing was applied to a hosted database. Not pushed to any other branch, no PR. Open items are listed in the report (certificate lists, RAG audience, `sis_children_for_user`, M4 mutations by id).
