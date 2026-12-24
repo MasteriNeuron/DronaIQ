@@ -60,6 +60,13 @@ export function CertificateTypePill({ type }: { type: CertificateType | string }
   return <StatusPill label={labels[type] ?? type.toUpperCase()} tone={type === "tc" ? "navy" : "gold"} />;
 }
 
+const KPI_ACCENT_CLASS: Record<string, string> = {
+  "#0A2142": "m3-kpi-accent-navy",
+  "#D49B27": "m3-kpi-accent-gold",
+  "#0284C7": "m3-kpi-accent-sky",
+  "#059669": "m3-kpi-accent-emerald",
+};
+
 export function KpiTile({
   label,
   value,
@@ -71,9 +78,10 @@ export function KpiTile({
   hint?: string;
   accent?: string;
 }) {
+  const accentClass = KPI_ACCENT_CLASS[accent.toUpperCase()] ?? "m3-kpi-accent-navy";
   return (
     <div className="m3-kpi">
-      <span className="m3-kpi-accent" style={{ backgroundColor: accent }} aria-hidden />
+      <span className={`m3-kpi-accent ${accentClass}`} aria-hidden />
       <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
       <p className="mt-1.5 font-display text-2xl font-bold tracking-tight text-[#0A2142]">{value}</p>
       {hint ? <p className="mt-1 text-xs text-slate-500">{hint}</p> : null}

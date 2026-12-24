@@ -335,3 +335,35 @@
     flex-wrap: nowrap;
   }
 }
+
+/* CSP-safe KPI accent colors */
+.m3-kpi-accent-navy { background-color: #0a2142; }
+.m3-kpi-accent-gold { background-color: #d49b27; }
+.m3-kpi-accent-sky { background-color: #0284c7; }
+.m3-kpi-accent-emerald { background-color: #059669; }
+
+/* CSP-safe semantic section capacity progress bar */
+.m3-progress {
+  display: block;
+  margin-top: 0.625rem;
+  height: 0.5rem;
+  width: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  border-radius: 9999px;
+  overflow: hidden;
+  background-color: #f1f5f9;
+}
+
+.m3-progress::-webkit-progress-bar {
+  background-color: #f1f5f9;
+  border-radius: 9999px;
+}
+
+.m3-progress-navy::-webkit-progress-value { background-color: #0a2142; border-radius: 9999px; }
+.m3-progress-navy::-moz-progress-bar { background-color: #0a2142; border-radius: 9999px; }
+.m3-progress-amber::-webkit-progress-value { background-color: #d97706; border-radius: 9999px; }
+.m3-progress-amber::-moz-progress-bar { background-color: #d97706; border-radius: 9999px; }
+.m3-progress-rose::-webkit-progress-value { background-color: #e11d48; border-radius: 9999px; }
+.m3-progress-rose::-moz-progress-bar { background-color: #e11d48; border-radius: 9999px; }

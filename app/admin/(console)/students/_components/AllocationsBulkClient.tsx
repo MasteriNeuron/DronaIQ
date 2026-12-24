@@ -291,15 +291,12 @@ export function AllocationsBulkClient({
                     </p>
                     <StatusPill label={`${count} / ${cap}`} tone={pct >= 95 ? "rose" : pct >= 80 ? "amber" : "emerald"} />
                   </div>
-                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full transition-all"
-                      style={{
-                        width: `${pct}%`,
-                        backgroundColor: pct >= 95 ? "#e11d48" : pct >= 80 ? "#d97706" : "#0A2142",
-                      }}
-                    />
-                  </div>
+                  <progress
+                    className={`m3-progress ${pct >= 95 ? "m3-progress-rose" : pct >= 80 ? "m3-progress-amber" : "m3-progress-navy"}`}
+                    value={pct}
+                    max={100}
+                    aria-label={`${pct}% occupied`}
+                  />
                   <p className="mt-1.5 text-[11px] text-slate-500">
                     {pct}% occupied{sec.room_no ? ` • Room ${sec.room_no}` : ""}
                   </p>
