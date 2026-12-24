@@ -61,7 +61,7 @@ beforeAll(async () => {
   ITEM = (await q<{ id: string }>(`insert into public.inventory_items (tenant_id, item_code, name, category, unit, current_qty, reorder_level, unit_cost_paise) values ($1,'BULB-1','LED bulb','stationery','pcs',0,0,2500) returning id`, [A]))[0]!.id;
   await db.exec(`update public.inventory_items set current_qty = 0 where id='${ITEM}'`);
   await call<Any>(rpc, "inventory_record_movement_at", { p_tenant_id: A, p_item_id: ITEM, p_location_id: LOC, p_txn_type: "stock_in", p_quantity: 10, p_department_name: null, p_issued_to_staff_id: null, p_reference_no: "open", p_notes: null, p_recorded_by: U.pA, p_approved_by: null });
-  DOC = (await q<{ id: string }>(`insert into public.documents (tenant_id, title, category, created_by) values ($1,'Synthetic fire NOC','procurement',$2) returning id`, [A, U.pA]))[0]!.id;
+  DOC = (await q<{ id: string }>(`insert into public.documents (tenant_id, title, category, created_by) values ($1,'Synthetic fire NOC','procurement',$2) returning id`, [A, MGR]))[0]!.id;
   // facility roles and structure
   const grant = (user: string, role: string, campus: string | null, team: string | null = null) => t("facility_staff_save_v1", U.pA, { p: { user_id: user, role, campus_id: campus, team_id: team, action: "grant" } });
   TEAM = (await t("facility_team_save_v1", U.pA, { p: { campus_id: C.main, name: "Electrical crew" } })).id;
@@ -479,7 +479,10 @@ describe("contracts, warranty, documents and the desk and medical links", () => 
   });
   it("M25 documents can be linked and unlinked by the people on the work; unknown documents are refused", async () => {
     const w = (await t("facility_wo_list_v1", MGR, { p: { kind: "preventive" } })).items[0].id;
-    const ref = `m25:doc:${DOC}`;
+    // the technician links a service sheet they uploaded themselves: M25 decides who may view a document, and a technician may not open the manager's procurement file
+    const own = (await q<{ id: string }>(`insert into public.documents (tenant_id, title, category, created_by) values ($1, 'Synthetic service sheet', 'general', $2) returning id`, [A, TECH]))[0]!.id;
+    expect(await code(t("facility_doc_link_v1", TECH, { p: { entity_kind: "work_order", entity_id: w, document_ref: `m25:doc:${DOC}` } }))).toBe("P0404");
+    const ref = `m25:doc:${own}`;
     const a = await t("facility_doc_link_v1", TECH, { p: { entity_kind: "work_order", entity_id: w, document_ref: ref, doc_kind: "service_report", label: "Service sheet" } });
     expect((await t("facility_doc_link_v1", TECH, { p: { entity_kind: "work_order", entity_id: w, document_ref: ref } })).replay).toBe(true);
     expect((await t("facility_wo_get_v1", MGR, { p_wo_id: w })).documents.length).toBe(1);

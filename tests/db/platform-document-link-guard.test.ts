@@ -42,4 +42,15 @@ describe("the link tables ask M25 whether the person linking may view the docume
     expect(await guardMsg(ins(hrDoc, OTHER))).toMatch(/document not found/);
     expect(await guardMsg(ins(null, OTHER))).not.toMatch(/document not found/);
   });
+  it("M23 text references and M31 id lists follow the same rule", async () => {
+    const fac = (doc: string, by: string) => `insert into public.fac_documents (tenant_id, entity_kind, entity_id, document_ref, created_by) values ('${A}', 'work_order', '00000000-0000-4000-8000-0000000000aa', 'm25:doc:${doc}', '${by}')`;
+    expect(await guardMsg(fac(hrDoc, OTHER))).toMatch(/document not found/);
+    expect(await guardMsg(fac(ownDoc, OWNER))).not.toMatch(/document not found/);
+    const cost = (doc: string, by: string) => `insert into public.fac_costs (tenant_id, document_ref, recorded_by) values ('${A}', 'm25:doc:${doc}', '${by}')`;
+    expect(await guardMsg(cost(hrDoc, OTHER))).toMatch(/document not found/);
+    const hst = (docs: string, by: string) => `insert into public.hst_applications (tenant_id, document_ids, requested_by) values ('${A}', '{${docs}}', '${by}')`;
+    expect(await guardMsg(hst(hrDoc, OTHER))).toMatch(/document not found/);
+    expect(await guardMsg(hst(`${ownDoc},${hrDoc}`, OWNER))).toMatch(/document not found/);   // one unviewable id refuses the list
+    expect(await guardMsg(hst(ownDoc, OWNER))).not.toMatch(/document not found/);
+  });
 });
