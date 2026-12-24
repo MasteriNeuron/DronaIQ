@@ -4,7 +4,13 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 23 Dec 2026 (Module 34 Special Education & Safeguarding completed)._
+_Last updated: 23 Dec 2026 (Module 35 Extended Day & Clubs full-stack completed)._
+
+## Branch `feat/m35-extended-day-clubs-neon`: Module 35 Extended Day & Clubs (23 Dec 2026, full-stack, NO PR, NOT merged, migration NOT applied anywhere real)
+- Built on the M34 branch (`bd80a4c9`, which carries M26 to M34). Full-stack delivery (backend + frontend + tests + report in `docs/MODULE_35_FINAL_REPORT.md`).
+- Migration `20261230000220_extended_day_clubs_m35.sql`: 13 `ext_*` tables (RLS forced, service role only; `ext_audit`, `ext_pickup_events`, and `ext_programme_versions` append-only), 52 `SECURITY DEFINER` functions (30 public `ext_*_v1` RPCs). Versioned before/after-school & club programmes, M24 `school_clubs` operational links, concurrency-safe enrolments & waitlists, sessions & supervision ratios, M8-isolated attendance, server-verified pickup authorisations & immutable handovers, M11 billing bridge with maker-checker refunds (`refund_approved` never locally marked `refund_completed`), M18 `queued` notices, read-only M34 safe operational accommodations (zero diagnosis/medical/safeguarding data), reports, and audit log.
+- API `/api/v1/extended-day/**` (32 route files) with Zod validation and formula-injection-safe CSV exports; Admin Console `/admin/extended-day/**` (12 screens) and Family Portal `/portal/extended-day`.
+- Tests: security migration guards at 453 tenant-scoped tables (481/481 PASS), PGlite DB integration (6/6 PASS), unit & safety suite (7/7 PASS), `tsc --noEmit` PASS, `eslint --max-warnings 0` PASS, 94 migration versions PASS, `git diff --check` PASS. Hosted DB, live browser visual QA, live M11 refund disbursement, and live M18 delivery are EXTERNALLY UNVERIFIED.
 
 ## Branch `feat/m34-special-education-safeguarding-claude`: Module 34 Special Education & Safeguarding (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
 - Built on the M33 branch (`607ed8b9`, which carries M32 `57b7f5b8` and M26 to M33). Backend only; Gemini Neon builds the screens (handover in section 12 of `docs/MODULE_34_FINAL_REPORT.md`, which also holds the role matrix, lifecycles and limits).
