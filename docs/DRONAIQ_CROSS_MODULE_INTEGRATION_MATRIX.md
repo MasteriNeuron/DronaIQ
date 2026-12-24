@@ -97,3 +97,28 @@ Newly completed or fixed in this pass: **11** (rows 1–10 and 25; row 18 is cov
 | Print documents, certificates × M28 | integrated (fee receipt tested; certificates regression only) | lists/downloads unverified |
 
 Open: `sis_children_for_user` ignores M4 link status; M4 mutations by id not campus-checked.
+
+## Candidate 1.2: domain events without a handler (M18)
+
+Method: event names taken from SQL `emit_domain_event` calls and module emit literals, compared with the handler registry
+(`core/wiring.ts`). 128 found, 41 handled, **87 with no handler**. Names built from variables (`cafeteria.<kind>`,
+`extended_day.*.<status>`, `hostel.allocation.accepted/declined`) are extra, and application-code emits may be missed.
+An unhandled event is never claimed by the processor: it stays `pending`. Nothing marks it delivered.
+
+Several modules notify inside their own SQL (`private.notify` into `in_app_notifications`) or use their own queue
+(recruitment `rec_outbox`, `admission_comms_outbox`, `fam_contact_outbox`). So a missing handler does not by itself mean
+nobody is told. This was **not** verified event by event.
+
+| Class | Events | Decision in 1.2 |
+|---|---|---|
+| Security-sensitive: never fan out generically | `family.custody.*`, `family.case.*`, `family.insights.generated`, `examination.malpractice.opened`, `examination.incident.reported`, `hostel.incident.reported`, `consent.revoked`, `invite.*` | No handler |
+| Needs email or SMS; no approved recipient contract | `recruitment.application.submitted`, `.candidate.hired`, `.interview.*`, `.offer.*`, `admission.offer.made`, `invite.created` | No handler. Own queues or manual follow-up; delivery not proven |
+| Candidate for in-app, needs a recipient policy from the owner | `examination.marks.submitted` (verifier), `website.page.submitted` (approver), `hr.reimbursement.approved` (claimant), `hr.fnf.finalized` (staff member), `examination.invigilation.assigned` (invigilator), `transport.charge_schedule.published` (families), `integration.health.*` and `.delivery.dead` (school admin) | Proposed only |
+| Already notified by the module in-app (spot-checked, confirm per event) | hostel leave, library, cafeteria, extended day, facilities, medical, receivables | No second handler, to avoid duplicates |
+| Internal signal | `finance.*`, `campus.*`, `academic_session.*`, `payroll.approved`, `promotion.executed`, `student.enrolled`, `staff.created`, other exam workflow steps | None needed |
+
+No handler was added: no repository document names an authorised recipient for any of these.
+
+## Candidate 1.2: still-missing contracts
+
+M35 billing to M11, M33 RSVP to M24, M33 consent to M18 (unchanged from 1.1).
