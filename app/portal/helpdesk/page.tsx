@@ -319,7 +319,7 @@ export default function RequesterHelpdeskPortalPage() {
             <GlassCard title="Create a Support Request">
               <div className="hdk-stack">
                 <div>
-                  <h3 className="hdk-subtitle" style={{ marginBottom: 8 }}>
+                  <h3 className="hdk-subtitle mb-2">
                     1. Choose an eligible service
                   </h3>
                   {services.length > 0 ? (
@@ -337,12 +337,12 @@ export default function RequesterHelpdeskPortalPage() {
                               setFormData({});
                             }}
                           >
-                            <div className="hdk-actions" style={{ justifyContent: "space-between", width: "100%" }}>
-                              <strong style={{ color: "var(--hdk-deep-navy)" }}>{svc.name}</strong>
+                            <div className="hdk-actions justify-between w-full">
+                              <strong className="text-[var(--hdk-deep-navy)]">{svc.name}</strong>
                               {svc.approval_required ? <StatusPill status="approval_required" /> : null}
                             </div>
                             <span className="hdk-muted">{cat ? `${cat.name} · ${formatLabel(cat.family)}` : svc.code}</span>
-                            {svc.description ? <span style={{ fontSize: 12.5 }}>{svc.description}</span> : null}
+                            {svc.description ? <span className="text-[12.5px]">{svc.description}</span> : null}
                           </button>
                         );
                       })}
@@ -401,7 +401,7 @@ export default function RequesterHelpdeskPortalPage() {
                   {selectedService?.form_schema && selectedService.form_schema.length > 0 ? (
                     <div className="hdk-field-full hdk-subpanel">
                       <h3 className="hdk-subtitle">Service Details ({selectedService.name})</h3>
-                      {selectedService.required_info ? <p className="hdk-muted" style={{ margin: 0 }}>{selectedService.required_info}</p> : null}
+                      {selectedService.required_info ? <p className="hdk-muted m-0">{selectedService.required_info}</p> : null}
                       <div className="hdk-form-grid">
                         {selectedService.form_schema.map((field) => {
                           const val = formData[field.key];
@@ -499,7 +499,7 @@ export default function RequesterHelpdeskPortalPage() {
                     <div key={art.id} className="hdk-subpanel">
                       <strong>{art.title}</strong>
                       <span className="hdk-muted">{formatLabel(art.kind)}</span>
-                      {art.body ? <p style={{ margin: 0, fontSize: 13 }}>{art.body.slice(0, 240)}</p> : null}
+                      {art.body ? <p className="m-0 text-[13px]">{art.body.slice(0, 240)}</p> : null}
                     </div>
                   ))}
                 </div>
@@ -527,7 +527,7 @@ export default function RequesterHelpdeskPortalPage() {
                       {myTickets.map((t) => (
                         <tr
                           key={t.id}
-                          style={{ cursor: "pointer", background: activeTicketId === t.id ? "rgba(210, 166, 74, 0.1)" : undefined }}
+                          className={activeTicketId === t.id ? "cursor-pointer bg-[rgba(210,166,74,0.1)]" : "cursor-pointer"}
                           onClick={() => setActiveTicketId(t.id)}
                         >
                           <td className="hdk-mono hdk-tabular">{t.ticket_no}</td>
@@ -550,13 +550,13 @@ export default function RequesterHelpdeskPortalPage() {
             <GlassCard title={detail ? `Request ${detail.ticket.ticket_no}` : "Request Details"}>
               {detail ? (
                 <div className="hdk-stack">
-                  <div className="hdk-actions" style={{ justifyContent: "space-between" }}>
+                  <div className="hdk-actions justify-between">
                     <StatusPill status={detail.ticket.status} />
                     <span className="hdk-muted">{detail.ticket.assigned ? "Support team assigned" : "Awaiting assignment"}</span>
                   </div>
                   <div>
                     <h3 className="hdk-subtitle">{detail.ticket.subject}</h3>
-                    {detail.ticket.description ? <p className="hdk-msg-body" style={{ marginTop: 6 }}>{detail.ticket.description}</p> : null}
+                    {detail.ticket.description ? <p className="hdk-msg-body mt-1.5">{detail.ticket.description}</p> : null}
                   </div>
 
                   {detail.approval?.status === "pending" ? (
@@ -610,7 +610,7 @@ export default function RequesterHelpdeskPortalPage() {
                   <div className="hdk-subpanel">
                     <h4 className="hdk-subtitle">Attachments (M25 Documents)</h4>
                     {attachments.length > 0 ? (
-                      <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13 }}>
+                      <ul className="m-0 pl-[18px] text-[13px]">
                         {attachments.map((a) => (
                           <li key={a.id} className="hdk-mono">
                             Doc {a.document_id.slice(0, 8)}… {a.note ? `— ${a.note}` : ""}
