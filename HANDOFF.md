@@ -6,6 +6,12 @@ such as `claude2.md`.
 
 _Last updated: 24 Dec 2026 (master cross-module integration and security hardening)._
 
+## Branch `integration/dronaiq-backend-trial-candidate-1-1`: Candidate 1.1 (24 Dec 2026, NO PR, NOT merged, migrations NOT applied anywhere real)
+
+Not a production approval. Fixed: S13 merged, M24 legacy approvals, campus guards on student-linked exam, result, fee and transport routes, office receipts to accounting, priority notices, private files signable by key. See the "Candidate 1.1" sections in `docs/DRONAIQ_BACKEND_TRIAL_CANDIDATE_1_REPORT.md`, the security review and the test results.
+
+Owner to decide: accounting cutover date; retention and erasure policy (no school can be deleted today); `feat/authz-v2`. Blocked: M35 S15 commit `9b064836` is not on GitHub. Still unscoped by campus: see the table in the security review.
+
 ## Branch `integration/dronaiq-backend-trial-candidate-1`: backend integration TRIAL (24 Dec 2026, pushed, NO PR, NOT merged, migrations NOT applied anywhere real)
 
 Not a release candidate. All ready module backends are merged; S13 is still open. Start with `docs/DRONAIQ_BACKEND_TRIAL_CANDIDATE_1_REPORT.md` (results, defects, next steps), then the inventory and migration reports beside it. Full suite: 5,024 passed, 3 failed (also on the integration baseline), 285 skipped; real-PostgreSQL suites 238 passed, 1 skipped.

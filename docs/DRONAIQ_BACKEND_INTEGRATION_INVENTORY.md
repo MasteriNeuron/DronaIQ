@@ -127,3 +127,9 @@ None left: every backend branch that was ready has been merged.
 
 - **S13** (campus-aware student export): VS Code Claude. Partial fix is in the base through `4bbab270`; student detail, guardian list and enrolment reads are still school-wide.
 - **M35 frontend** (Gemini Neon, `68419cbe`): carries the server guards for the extended-day admin pages and removes the inline styles that fail two tests here.
+
+## Candidate 1.1 changes
+
+- S13 moves from conflicting or blocked to integrated (`7b8ec6da`).
+- M35 frontend: guard and CSP fixes at `68419cbe` integrated. S15 (`9b064836`) is **not on the remote** and stays blocked.
+- Unchanged: `feat/authz-v2` (PR #47) is not merged; owner decision.

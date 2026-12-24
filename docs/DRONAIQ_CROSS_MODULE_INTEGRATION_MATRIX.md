@@ -83,3 +83,12 @@ Dependencies inspected: **35 rows** (some rows cover several module pairs).
 Newly completed or fixed in this pass: **11** (rows 1–10 and 25; row 18 is covered by rows 4 and 5).
 `VERIFIED_CONNECTED`: **18** (rows 1–10, 18, 20, 24, 25, 25b, 31, 33, 34). `IMPLEMENTED_NOT_INTEGRATION_TESTED`: **11** (rows 11, 13, 14, 16, 17, 19, 21, 27, 28, 29, 30). `CONTRACT_ONLY`: **1** (row 15).
 `MISSING_CONTRACT`: **3** (rows 12, 22, 23). `BLOCKED_EXTERNAL_DEPENDENCY`: **1** (row 32). `SECURITY_REMEDIATION_REQUIRED`: **0**. Not run: **1** (row 26).
+
+## Candidate 1.1 changes
+
+| Link | State |
+|---|---|
+| M11 to M12: office receipt, reversal, gateway refund | connected, idempotent, database-tested. Demands, waivers and adjustments are not posted |
+| M2, M9, M10, M15 to M18: submitted application, schedule, results handoff, seat allocation | in-app notices, database-tested with recording doubles; no real provider |
+| Record-owned files to the general media route | closed |
+| M35 billing to M11, M33 RSVP to M24, M33 consent to M18 | no contract |

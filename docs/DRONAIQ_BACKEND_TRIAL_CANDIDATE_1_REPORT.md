@@ -53,7 +53,7 @@ No backend code exists on any remote module branch beyond what the trial now hol
 - Pinned baselines (RBAC fingerprints, migration guard counts, plugin list) were re-pinned after review.
 - M26's events report now expects M24 to be present, with a test for the case where it is absent.
 - M25 `lib/modules/documents/storage.ts`: a type-only rename to clear a false positive in M1's source guard.
-- The assurance media key guard moved from `000360` to `000370`, because the S13 fix had taken `000360`.
+- The assurance media key guard moved from `000360` to `000390` (Candidate 1.1), because the two S13 migrations hold `000360` and `000370`.
 - **Security fix `20261231000380`:** M19's redefinition of `transport_parent_summary` had removed M15's guardian check,
   so a custody-blocked, suspended or disputed guardian still received route and school notices. A regression test
   failed before the fix and passes after it. The integration baseline has the same defect.
@@ -166,3 +166,27 @@ Separate concurrency scripts (`tests/db/*.pg.mjs`):
 5. Wire the missing contracts (M11 to M12, M35 billing, M33) as separate, reviewed changes.
 6. Fix GitHub Actions billing and rerun `Verify branch`.
 7. Confirm the unmodified build passes there, then a staging rehearsal on a copy of production.
+
+## Candidate 1.1 (branch `integration/dronaiq-backend-trial-candidate-1-1`)
+
+Not a production approval. Numbers and migration versions in the sections above describe Candidate 1.
+
+| Item | State |
+|---|---|
+| S13 (`7b8ec6da`), M35 guard and CSP fixes (`68419cbe`), transport guardian fix (`000380`) | merged, tested |
+| M35 S15 frontend `9b064836` | **blocked**: the commit is not on the remote |
+| M24 legacy approval attribution | fixed, tested |
+| Campus scope for student-linked M9, M10, M11, M15 routes | fixed at route level, tested; unscoped paths listed in the security review |
+| Office receipts, reversals and gateway refunds posted to M12 | fixed, tested with limits below |
+| Admission, exam schedule, results-ready and transport seat notices | added, tested except the exam audience with real schedule data |
+| Contact verification marked delivered too early | not a defect: rows stay queued until M18 reports |
+| Private files signable by key | fixed, tested |
+| Tenant deletion and erasure | designed, **not implemented** |
+
+**Accounting limits (decide before any deployment).** Fee demands, waivers and adjustments post nothing, so the Fees Receivable balance is not meaningful. If accountants already journal office receipts by hand, set a cutover date or they will be counted twice. Events processed before this change are not backfilled. Cheques post when recorded, before clearance. UPI QR office collections go to gateway clearing. A reversal of a receipt taken before deployment dead-letters for manual review. A gateway refund does not reverse the M11 fee ledger. The Supabase ledger reader is not exercised by tests (tests use SQL readers).
+
+**M18 events still without a handler** (they stay pending): `admission.handoff.requested`, `admission.offer.made` (queued through admissions' own outbox), `campus.*`, the other `examination.*` events, `family.*`, `hr.fnf.finalized`, `hr.reimbursement.approved`, `iam.membership_*`, `integration.*`, `recruitment.*`, `transport.charge_schedule.published`, `website.page.approved` and `.submitted`.
+
+**Missing contracts:** M35 billing with M11, M33 RSVP with M24, M33 consent with M18. M2 creates students at handoff; their campus placement needs checking.
+
+**Needs independent review:** the campus guards, the accounting posting rules (by an accountant), `000400`, `000440` and the erasure design.
