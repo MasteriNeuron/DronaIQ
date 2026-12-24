@@ -362,12 +362,12 @@ export function AttendanceDashboardConsole({ directory }: { directory: Attendanc
                         {row.attendance_pct != null ? `${row.attendance_pct}%` : "—"}
                       </StatusBadge>
                     </div>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                      <div
-                        className="h-full rounded-full bg-[#0f1e3c]"
-                        style={{ width: `${Math.min(100, row.attendance_pct ?? 0)}%` }}
-                      />
-                    </div>
+                    <progress
+                      className="mt-2 block h-1.5 w-full overflow-hidden rounded-full bg-slate-200 [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-slate-200 [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-[#0f1e3c] [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-[#0f1e3c]"
+                      value={Math.min(100, row.attendance_pct ?? 0)}
+                      max={100}
+                      aria-label={`${row.class} attendance ${row.attendance_pct != null ? `${row.attendance_pct}%` : "unavailable"}`}
+                    />
                   </div>
                 ))}
               </div>
