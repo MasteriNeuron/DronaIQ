@@ -91,3 +91,41 @@ Evidence: 65 HTTP-level tests against populated multi-school, multi-campus fixtu
 A repository-wide search for student-data paths after S13 found and fixed: credentials (ID/admit cards: issue, bulk, status, list, scan, scan log, print loaders), the Gate student-pass list, the chatbot's family context (it ignored revoked, suspended and disputed guardian links), library no-dues (P1, returned a north student's loan and fine counts to a main-campus principal), fee dues, printable documents, and certificate create/read-by-id; plus two existence oracles (competencies, alumni from-student). Nine other student-id routes were probed and found indistinguishable from "missing". Details: `DRONAIQ_REMAINING_STUDENT_DATA_ACCESS_INVENTORY.md` and `…_SECURITY_REPORT.md`.
 
 Still open (not claimed safe): certificate lists and downloads, principal-level exams/homework (sections have no campus), chatbot RAG audience and citations, `sis_children_for_user` ignoring link status, M4 mutations by id, student-intake. Migration versions `…360` and `…370` collide with other remote branches; this branch uses `…400`. Platform-wide campus isolation is **not** claimed.
+
+## Candidate 1.2: campus isolation dispositions
+
+The API uses the service role, so each route or SQL function must apply the campus rule itself. Tests use two schools
+and several campuses with synthetic records. "Guarded" means a campus-limited user is refused, or gets no rows, for a
+student of another campus. **This is not a claim of complete multi-campus security**: see "Open" below.
+
+| Area | School scope | Campus disposition | Evidence |
+|---|---|---|---|
+| Student list, profile, guardians, enrolments | tenant | Guarded | HTTP sweep of 23 per-student GETs; multicampus tests |
+| Writes that take a student id in the body (family links, cases, consent, custody, event participation and awards, house points, library reservation, household) | tenant | Guarded (fixed in 1.2) | `platform-http-student-id-scope.test.ts` |
+| Bulk student import | tenant | Guarded (fixed in 1.2): cannot update another campus's student | `platform-http-bulk-import-scope.test.ts` |
+| Certificates: create, read, list, download, batch | tenant | Guarded | certificate tests |
+| Attendance daily, chronic, mark; homework submissions and grading | tenant | Guarded for non-teachers; teachers follow section assignment | 1.2 tests |
+| Exam marks and report-card reads, single-student actions | tenant | Guarded | `platform-http-exam-scope.test.ts` |
+| Fee demands, adjustments, waivers, payments, assignments, statements, no-dues | tenant | Guarded | guard tests |
+| Receivables accounts list | tenant | Rows filtered; **totals are school-wide** | `platform-http-transport-scope.test.ts` |
+| Transport staff snapshot, assignments, boarding, applications, incidents, tracking, no-dues | tenant | Guarded | transport tests |
+| Gate passes and visitor lists | tenant | Guarded | gate tests |
+| Welfare and student support | tenant | Guarded | `platform-http-welfare-scope.test.ts` |
+| Hostel | tenant | Guarded in SQL by hostel campus | hostel tests |
+| Library loan lists, export and writes | tenant | Guarded by the loan's campus; issue does not check the borrower's campus | library tests |
+| Reports (M26) | tenant | Campus-aware or refused. A user can re-read their own unexpired snapshot after a scope change | reports tests |
+| Parent and student portals, chatbot, AI assistant tools | tenant | Own children or self only; assistant tools use the scoped lists | guardian-link tests, code review |
+| Finance books, trust, HR | tenant | Not student-scoped on purpose; campus boundary for finance is undecided (M12 to M14) | n/a |
+
+**Open, needing an owner decision (behaviour unchanged):**
+
+- Whole-term school operations are not campus-limited: publishing report cards and schedules, result calculate, approve
+  and publish, admit-card generation, registration populate and evaluate-all, locks, moderation by schedule, candidate
+  allocation by section, OMR batch score and apply.
+- **Known open read:** a campus-limited principal with `board_export_approve` can read a board export, whose rows carry
+  no `student_id` and so cannot be filtered.
+- Attendance lock and biometric reconcile; homework assignment maintenance on sections.
+- Family writes addressed by link, custody, case or pickup id are not campus-checked in SQL. Activity check-in by
+  participation id was not examined.
+- Reconciliation, concessions, fee heads and structures, MIS and pulse aggregates are school-level.
+- S13's open items: student-intake registry, welfare and bus-alert cron fan-out, alumni review existence check.
