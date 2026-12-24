@@ -1,3 +1,4 @@
+import { createScope } from "@/lib/modules/scope";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export interface CanonicalCertificateData {
@@ -126,27 +127,14 @@ export async function loadCanonicalStaffData(
   };
 }
 
-/** Checks whether the caller user is linked as active guardian of the student (Module 4 authority). */
+/** May this signed-in guardian see this child now? The Module 4 rule: verified link, not suspended or restricted. */
 export async function isGuardianOfStudent(
   db: SupabaseClient,
   tenantId: string,
   userId: string,
   studentId: string,
 ): Promise<boolean> {
-  const { data: guardians } = await db
-    .from("guardians")
-    .select("id")
-    .eq("tenant_id", tenantId)
-    .eq("user_id", userId);
-  const gids = (guardians ?? []).map((g) => String(g.id));
-  if (gids.length === 0) return false;
-  const { data: links } = await db
-    .from("student_guardians")
-    .select("student_id")
-    .eq("tenant_id", tenantId)
-    .eq("student_id", studentId)
-    .in("guardian_id", gids);
-  return (links ?? []).length > 0;
+  return (await createScope(db).studentIdsFor({ tenantId, userId, role: "parent" })).includes(studentId);
 }
 
 /** Checks whether the caller user is the student record itself. */

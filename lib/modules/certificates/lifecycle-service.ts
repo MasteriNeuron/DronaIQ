@@ -174,7 +174,8 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
       return;
     }
     if (actor.role === "accountant" && (req.category === "financial" || req.status === "awaiting_clearance")) return;
-    if (req.requested_by_user_id === actor.userId) return;
+    // a guardian who asked for a child's certificate keeps access only while the link does
+    if (req.requested_by_user_id === actor.userId && !(actor.role === "parent" && req.student_id)) return;
     if (req.student_id && actor.role === "parent" && (await isGuardianOfStudent(db, actor.tenantId, actor.userId, String(req.student_id)))) return;
     if (req.student_id && actor.role === "student" && (await isSelfStudent(db, actor.tenantId, actor.userId, String(req.student_id)))) return;
     throw new ApiError(404, "not_found");

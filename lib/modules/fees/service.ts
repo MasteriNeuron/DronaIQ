@@ -1,3 +1,4 @@
+import { createScope } from "@/lib/modules/scope";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
@@ -38,19 +39,9 @@ function mapRpcError(error: { code?: string; message?: string }, fallback = "ser
 }
 
 export function createFeesService(db: SupabaseClient) {
+  /** A guardian's children by the Module 4 rule for this kind of information (never the bare link); a student's own record. */
   async function resolveAccessibleStudentIds(actor: FeesActor): Promise<string[]> {
-    if (actor.role === "parent") {
-      const { data: g } = await db.from("guardians").select("id").eq("tenant_id", actor.tenantId).eq("user_id", actor.userId);
-      const gids = (g ?? []).map((x) => String(x.id));
-      if (gids.length === 0) return [];
-      const { data: links } = await db.from("student_guardians").select("student_id").eq("tenant_id", actor.tenantId).in("guardian_id", gids);
-      return [...new Set((links ?? []).map((l) => String(l.student_id)))];
-    }
-    if (actor.role === "student") {
-      const { data: s } = await db.from("students").select("id").eq("tenant_id", actor.tenantId).eq("user_id", actor.userId);
-      return (s ?? []).map((x) => String(x.id));
-    }
-    return [];
+    return createScope(db).studentIdsFor(actor, "fees");
   }
 
   async function assertStudentReadable(actor: FeesActor, studentId: string): Promise<void> {

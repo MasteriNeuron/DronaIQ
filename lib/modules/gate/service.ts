@@ -1,3 +1,4 @@
+import { createScope } from "@/lib/modules/scope";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
@@ -106,21 +107,7 @@ export function createGateService(db: SupabaseClient) {
       if (GATE_ADMIN_ROLES.has(actor.role)) {
         if (filters.student_id) query = query.eq("student_id", filters.student_id);
       } else if (actor.role === "parent") {
-        const { data: guardian } = await db
-          .from("guardians")
-          .select("id")
-          .eq("tenant_id", actor.tenantId)
-          .eq("user_id", actor.userId)
-          .maybeSingle();
-        if (!guardian) return [];
-
-        const { data: links } = await db
-          .from("student_guardians")
-          .select("student_id")
-          .eq("tenant_id", actor.tenantId)
-          .eq("guardian_id", guardian.id as string);
-
-        const wardIds = (links ?? []).map((l) => l.student_id as string);
+        const wardIds = await createScope(db).studentIdsFor(actor);
         if (wardIds.length === 0) return [];
         const scoped = filters.student_id ? wardIds.filter((id) => id === filters.student_id) : wardIds;
         if (scoped.length === 0) return [];

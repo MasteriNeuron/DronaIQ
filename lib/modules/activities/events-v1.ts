@@ -1,3 +1,4 @@
+import { createScope } from "@/lib/modules/scope";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
@@ -175,15 +176,7 @@ export function createActivitiesEventsV1(db: SupabaseClient) {
           if (!ids.length) return empty();
           query = query.in("student_id", ids);
         } else if (actor.role === "parent") {
-          const { data: guardians, error: guardianError } = await db
-            .from("guardians").select("id").eq("tenant_id", actor.tenantId).eq("user_id", actor.userId);
-          if (guardianError) throw new ApiError(500, "server_error");
-          const guardianIds = (guardians ?? []).map((row) => row.id as string);
-          if (!guardianIds.length) return empty();
-          const { data: links, error: linkError } = await db
-            .from("student_guardians").select("student_id").eq("tenant_id", actor.tenantId).in("guardian_id", guardianIds);
-          if (linkError) throw new ApiError(500, "server_error");
-          const studentIds = (links ?? []).map((row) => row.student_id as string);
+          const studentIds = await createScope(db).studentIdsFor(actor);
           if (!studentIds.length) return empty();
           query = query.in("student_id", studentIds);
         } else {

@@ -115,7 +115,7 @@ describe("M24 events service contract", () => {
   it("a family member sees only their own children's registrations", async () => {
     const seen: string[] = [];
     const db = {
-      rpc: async () => ({ data: { access: "family", role: "parent", campus_id: null }, error: null }),
+      rpc: async (fn: string) => ({ data: fn === "family_student_ids_v1" ? [] : { access: "family", role: "parent", campus_id: null }, error: null }),
       from: (table: string) => {
         seen.push(table);
         const q: Record<string, unknown> = {};
@@ -127,7 +127,7 @@ describe("M24 events service contract", () => {
     } as unknown as SupabaseClient;
     const out = await createActivitiesEventsV1(db).listEventParticipations({ ...ACTOR, role: "parent" }, EVENT);
     expect(out.items).toEqual([]);
-    expect(seen).toContain("guardians");
+    expect(seen).toEqual(["event_participations"]);   // the query is prepared but returns early: no accessible child
     expect(seen).not.toContain("staff_profiles");
   });
 });

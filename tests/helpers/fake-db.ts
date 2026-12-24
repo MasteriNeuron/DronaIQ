@@ -107,6 +107,8 @@ export function fakeDb(seed: Record<string, Row[]> = {}, unique: Record<string, 
       const sids = new Set(t("student_guardians").filter((l) => l.tenant_id === a.p_tenant_id && gids.includes(l.guardian_id)).map((l) => l.student_id as string));
       return { data: t("students").filter((s) => sids.has(s.id as string)).map((s) => ({ id: s.id, full_name: s.full_name, admission_no: s.admission_no ?? null })), error: null };
     }
+    // stand-in without the Module 4 rule; the real function is tested in platform-http-guardian-link-reads.test.ts
+    if (fn === "transport_alert_links_v1") { const ids = a.p_student_ids as string[]; return { data: t("student_guardians").filter((l) => l.tenant_id === a.p_tenant_id && ids.includes(l.student_id as string) && l.receives_alerts).map((l) => ({ student_id: l.student_id, guardian_id: l.guardian_id })), error: null }; }
     return { data: null, error: { code: "42883", message: `unknown function ${fn}` } };
   };
   const db = { from: (n: string) => builder(n), rpc } as unknown as SupabaseClient;

@@ -1,3 +1,4 @@
+import { createScope } from "@/lib/modules/scope";
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { supabaseTenantStore } from "@/lib/tenant/store";
@@ -30,12 +31,12 @@ export async function loadPrintDocument(type: PrintType, id: string, s: ServerPo
   const relationFor = async (studentId: string | null, sectionId: string | null = null, staffId: string | null = null): Promise<PrintRelation> => {
     const rel: PrintRelation = { guardianOfStudent: false, isTheStudent: false, isTheStaffMember: false, teachesSection: false };
     if (studentId) {
-      const [g, st] = await Promise.all([
-        db.from("guardians").select("id").eq("tenant_id", T).eq("user_id", s.userId),
+      const [wards, st] = await Promise.all([
+        // Module 4 decides, by what the document shows; a suspended or restricted link prints nothing
+        s.role === "parent" ? createScope(db).studentIdsFor({ tenantId: T, userId: s.userId, role: s.role }, type === "fee-receipt" ? "fees" : type === "report-card" ? "report_cards" : "basic") : Promise.resolve([] as string[]),
         db.from("students").select("id").eq("tenant_id", T).eq("id", studentId).eq("user_id", s.userId).maybeSingle(),
       ]);
-      const gids = (g.data ?? []).map((x: Row) => x.id as string);
-      if (gids.length) rel.guardianOfStudent = ((await db.from("student_guardians").select("student_id").eq("tenant_id", T).eq("student_id", studentId).in("guardian_id", gids)).data ?? []).length > 0;
+      rel.guardianOfStudent = wards.includes(studentId);
       rel.isTheStudent = Boolean(st.data);
     }
     if (sectionId && s.role === "teacher") {
