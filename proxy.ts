@@ -3,6 +3,7 @@ import { buildCsp, generateNonce } from "@/lib/security/csp";
 import { decideHostRoute, tenantRewritePath } from "@/lib/tenant/routing";
 import { normalizeHost } from "@/lib/tenant/resolver";
 import { tenantResolver } from "@/lib/tenant";
+import { lookupActiveDomain } from "@/lib/tenant/secondary";
 import { platformAlias } from "@/lib/tenant/aliases";
 import { canonicalUrl, normalizePlatformPath } from "@/lib/seo/platform";
 import { isKnownCaseCanonicalizablePath } from "@/lib/seo/registry";
@@ -68,6 +69,8 @@ export async function proxy(request: NextRequest) {
     route = await decideHostRoute(request.headers.get("host"), {
       resolve: (h) => tenantResolver.resolve(h),
       platformRoot,
+      secondary: lookupActiveDomain,
+      pathAndQuery: `${pathname}${search}`,
       extraPlatformHosts: process.env.PLATFORM_EXTRA_HOSTS?.split(",").map((s) => s.trim()).filter(Boolean),
     });
   } catch {
@@ -138,6 +141,7 @@ export async function proxy(request: NextRequest) {
     return finish(NextResponse.next({ request: { headers } }));
   }
   if (route.kind === "not_found") return rewrite(UNKNOWN);
+  if (route.kind === "redirect") return finish(NextResponse.redirect(route.to, 308));
 
   // Tenant host. API routes resolve the tenant from Host themselves and are not rewritten.
   if (pathname.startsWith("/api/")) return finish(NextResponse.next({ request: { headers } }));

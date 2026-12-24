@@ -1,29 +1,20 @@
-import { z } from "zod";
-import { ApiError, errorResponse, isSameOriginWrite, json } from "@/lib/api/errors";
+import { ApiError, errorResponse, isSameOriginWrite } from "@/lib/api/errors";
 import { requirePlatformAdminApi } from "@/lib/hq/server";
 import { createRateLimiter, getClientIp } from "@/lib/security/rateLimiter";
-import { getMediaProvider, MediaPolicyError } from "@/lib/storage/mediaProvider";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { PUBLIC_UPLOAD_REFUSED } from "@/lib/modules/site-assets/legacy-upload";
 
 const limiter = createRateLimiter({ limit: 120, windowMs: 60_000 });
-const Body = z.object({ tenantId: z.string().uuid(), contentType: z.enum(["image/jpeg", "image/png", "image/webp", "image/avif"]), size: z.number().int().positive() });
 
-/** A short-lived upload link for a website photo, into the given school's public folder. DronaIQ team (platform admins) only. */
+/**
+ * Retired. This route used to issue upload links into a school's PUBLIC folder for the DronaIQ team. A school's photos now enter through the
+ * asset lifecycle: the school's staff upload privately and its principal approves (/api/v1/site/assets). The team can still arrange items in a
+ * school's gallery from the school's approved assets. Answers 410 with a documented body so old clients fail clearly.
+ */
 export async function POST(request: Request): Promise<Response> {
   try {
     if (!limiter.check(`hq-media-up:${getClientIp(request.headers)}`).allowed) throw new ApiError(429, "rate_limited");
     if (!isSameOriginWrite(request.headers)) throw new ApiError(403, "forbidden");
     await requirePlatformAdminApi();
-    const body = Body.safeParse(await request.json().catch(() => null));
-    if (!body.success) throw new ApiError(400, "invalid");
-    const { data } = await createAdminClient().from("tenants").select("id").eq("id", body.data.tenantId).maybeSingle();
-    if (!data) throw new ApiError(404, "not_found");
-    try {
-      const signed = await getMediaProvider().presignUpload({ tenantId: body.data.tenantId, visibility: "public", contentType: body.data.contentType, size: body.data.size });
-      return json(signed);
-    } catch (e) {
-      if (e instanceof MediaPolicyError) throw new ApiError(400, "invalid");
-      throw e;
-    }
+    return Response.json({ ...PUBLIC_UPLOAD_REFUSED, message: "This route is retired. " + PUBLIC_UPLOAD_REFUSED.message }, { status: 410, headers: { "Cache-Control": "no-store" } });
   } catch (e) { return errorResponse(e); }
 }

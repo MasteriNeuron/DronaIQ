@@ -188,6 +188,14 @@ _Last updated: 24 Dec 2026 (master cross-module integration and security hardeni
 - The link-only change (PR #48) is reverted on this branch. `prod-build` currently holds the link-only build (`6c147e5`): do not deploy it; the last good build is `9da95ad`.
 - Owner can also set Supabase "Email OTP length" to 6 (Auth settings, owner only) so emails show 6; the code works with either.
 
+## Branch `feat/m1-website-backend`: Module 1 backend (19 Dec 2026, local only, NOT pushed, migration 063 NOT applied)
+
+Publishing workflow with revisions and approval, redirects, durable enquiry receipts, website cache consumers, scheduled publishing. Details in `docs/handoff/websites.md`. Verified on a real PostgreSQL 16: 59 migrations replay, 67 SQL checks, parallel publish and scheduler runs; full vitest 1,868 passed; typecheck and lint clean; production build not run. Slice 2B adds migration 066 (website asset lifecycle). Slice 2A.1 adds 065. Slice 2A adds migration 064 (public sitemap rows, authorised circulars, approved disclosures, certificate adapter and policy flag). Waits for the owner's yes before push, PR or applying 063. Adds optional env vars `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_API_TOKEN` and a cron call to `/api/cron/site-schedule`.
+
+Slice 2B.1 (migration 067, local, NOT applied): the legacy media publication bypass is closed (legacy upload routes, `campus_media` consent flag, logo key, gallery reader). Read `docs/handoff/MODULE_1_SLICE_2B1_HANDOVER.md` first: it lists what the owner must do after a deploy (run the legacy media report and secure per school), what could not be verified locally (real storage and CDN) and what remains open (Module 4 consent, Module 30 scanner, announcement attachments). Next planned: Slice 2C (versioned enquiry forms), not started.
+
+**Module 1 final run (migrations 068 to 071, local, NOT applied; branch pushed only after acceptance, no PR, no merge, no deploy).** Registry-only attachments and per-school legacy cutover (068), versioned forms, consent records, attribution and abuse control with recoverable CRM hand-off (069), custom domain lifecycle with ownership proof, certificate monitoring and canonical address (070), privacy-safe analytics (071). Verified on real PostgreSQL 16 (67 migrations replay, all SQL suites and concurrency checks pass), full vitest 2,046 passed, typecheck and lint clean; production build not run. Read `docs/MODULE_1_FINAL_COMPLETION_REPORT.md` first: verdict, routes, permissions, external dependencies (Modules 4, 30, 37, certificate provider, CDN), cutover steps and the one open follow-up (redirect of secondary domains in `proxy.ts`). New crons: `/api/cron/site-forms`, `/api/cron/site-domains`, `/api/cron/site-analytics`. New optional env names: `DOMAIN_CNAME_TARGET`, `DOMAIN_A_RECORDS`.
+
 ## In `main` (merged)
 
 | PR | What |

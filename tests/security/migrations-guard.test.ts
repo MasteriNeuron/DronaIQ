@@ -55,6 +55,8 @@ describe("migration source guard", () => {
       ...["student_leave_requests", "lesson_plans", "reception_blocklist", "reception_pickup_handovers", "reception_visit_documents", "library_document_links","library_copies","library_borrowing_policies","library_adapters","library_circulation_history","library_renewal_requests","library_fine_history","library_fine_disputes","library_fine_collections","library_digital_licenses","library_digital_access_logs","library_stocktakes","library_stock_discrepancies","library_event_outbox","library_acquisition_requests","library_acquisition_items","library_acquisition_receipts"],
       "ext_duties", "ext_programmes", "ext_programme_versions", "ext_club_links", "ext_enrolments", "ext_sessions", "ext_staff_assignments", "ext_pickup_authorisations", "ext_attendance", "ext_pickup_events", "ext_billing_records", "ext_notifications", "ext_audit",
       "fam_contact_changes", "fam_contact_change_events", "fam_contact_outbox", "fam_settings", "fam_adapters", "fam_link_events", "fam_relationship_evidence", "fam_access_grants", "fam_custody_orders", "fam_custody_restrictions", "fam_households", "fam_household_members", "fam_student_relations", "fam_emergency_contacts", "fam_pickup_authorizations", "fam_cases", "fam_case_events", "fam_access_log", "fam_consent_notices", "fam_consent_requests", "fam_consents", "fam_consent_state", "fam_comm_prefs", "fam_dispatches", "fam_duplicate_candidates", "fam_merge_requests",
+      "site_assets", "site_asset_references", "site_asset_history", "site_circular_publications", "site_disclosure_publications", "site_publication_settings", "site_page_revisions", "site_publication_history", "site_redirects", "site_form_submissions",
+      "site_forms", "site_form_versions", "site_campaigns", "site_form_submission_data", "site_form_consents", "site_legacy_cutovers", "site_domains", "site_domain_events", "site_analytics_settings", "site_analytics_daily", "site_analytics_daily_totals", "site_analytics_visitors",
     ];
     expect(tables.map((t) => t.name).sort()).toEqual([...expected].sort());
   });
@@ -66,7 +68,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "trusts", "trust_memberships", "trust_change_requests", "multicampus_audit_events", "comms_system_templates", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(560);
+    expect(scoped.length).toBe(582);
     for (const t of scoped) {
       // the tenant reference is in the table, or added by a later migration (school_support_messages, migration 060)
       const laterFk = new RegExp(`alter\\s+table\\s+public\\.${t.name}\\s+add\\s+constraint\\s+\\w+\\s+foreign\\s+key\\s*\\(\\s*tenant_id\\s*\\)\\s+references\\s+public\\.tenants\\s*\\(\\s*id\\s*\\)`, "i");

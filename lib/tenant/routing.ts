@@ -1,9 +1,11 @@
 import type { TenantContext } from "./types";
 import { normalizeHost, parseTenantHost } from "./resolver";
+import { decideHost, type ResolvedDomain } from "@/lib/modules/site-domains/canonical";
 
 export type HostRoute =
   | { kind: "platform" }
   | { kind: "tenant"; slug: string; ctx: TenantContext }
+  | { kind: "redirect"; to: string }
   | { kind: "not_found" };
 
 export interface RoutingOptions {
@@ -11,6 +13,10 @@ export interface RoutingOptions {
   platformRoot?: string;
   /** Extra hostnames served as the platform (dev, preview deployments). */
   extraPlatformHosts?: string[];
+  /** Database lookup of an ACTIVE secondary domain (site_domain_resolve). Omitted: secondary domains are simply not served. */
+  secondary?: (host: string) => Promise<ResolvedDomain | null>;
+  /** Path and query of the request, kept when redirecting. */
+  pathAndQuery?: string;
 }
 
 /**
@@ -33,6 +39,18 @@ export async function decideHostRoute(hostHeader: string | null | undefined, opt
     return host.endsWith(`.${root}`) ? { kind: "platform" } : { kind: "not_found" };
   }
   const ctx = await opts.resolve(host);
+  if (!ctx && target.kind === "custom_domain" && opts.secondary) {
+    // Not a primary custom domain: it may be an active secondary address of a school. The destination is the database's primary host.
+    const row = await opts.secondary(host).catch(() => null);
+    const d = decideHost(row, opts.pathAndQuery ?? "/", host);
+    if (d.action !== "redirect" || !row) return { kind: "not_found" };
+    const dest = new URL(d.to).hostname;
+    // The destination must itself be served, for the same school, and must not be a platform host or this very host (no loops, no cross-tenant hops).
+    if (dest === host || platformHosts.has(dest) || dest.endsWith(`.${root}`)) return { kind: "not_found" };
+    const primary = await opts.resolve(dest);
+    if (!primary || primary.tenant.status === "suspended" || primary.tenant.slug !== row.slug) return { kind: "not_found" };
+    return { kind: "redirect", to: d.to };
+  }
   if (!ctx || ctx.tenant.status === "suspended") return { kind: "not_found" };
   return { kind: "tenant", slug: ctx.tenant.slug, ctx };
 }

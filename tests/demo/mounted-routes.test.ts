@@ -25,7 +25,7 @@ describe("the public microsite reads only what a stranger may see", () => {
     expect(selectPublicNotices(rows, NOW, 50).map((n) => n.id).sort()).toEqual(["mixed", "ok"]);
   });
 
-  it("only exposes same-tenant public attachment keys as download URLs", () => {
+  it("only exposes same-tenant, registry-confirmed public attachment keys as download URLs", () => {
     const row = ann({
       attachments_json: [
         { name: "Circular 1.pdf", storage_key: `tenants/${TA}/public/circular 1.pdf` },
@@ -36,6 +36,7 @@ describe("the public microsite reads only what a stranger may see", () => {
     const [notice] = selectPublicNotices([row], NOW, 6, {
       tenantId: TA,
       publicStorageBaseUrl: "https://media.example.test",
+      allowedAttachmentKeys: new Set([`tenants/${TA}/public/circular 1.pdf`, `tenants/${TA}/private/private.pdf`, `tenants/${TB}/public/notice.pdf`]),
     });
     expect(notice?.attachments).toEqual([{
       name: "Circular 1.pdf",

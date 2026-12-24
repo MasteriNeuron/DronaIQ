@@ -1,4 +1,9 @@
 import "server-only";
+import { createPublicCache, buildSiteEventHandlers, withSubmissionReceipt } from "@/lib/modules/site-publishing/events";
+import { revalidatePath } from "next/cache";
+import { buildAssetEventHandlers } from "@/lib/modules/site-assets/events";
+import { createS3StoragePort } from "@/lib/modules/site-assets/storage";
+import { getMediaProvider } from "@/lib/storage/mediaProvider";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requirePlugin } from "@/lib/entitlements";
 import type { Rpc } from "@/lib/db/rpc";
@@ -35,9 +40,30 @@ export function getEventHandlers() {
   const db = client as unknown as Rpc;
   const crm = createCrmService({ db, requirePlugin });
   const { notify } = getDispatcher();
+  const base = buildHandlers({ db, notify, captureLead: (t, e) => crm.captureFromEvent(t, e) });
+  const tenantRow = async (tenantId: string) => {
+    const { data } = await client.from("tenants").select("slug, custom_domain, custom_domain_verified_at").eq("id", tenantId).maybeSingle();
+    return data as { slug: string; custom_domain: string | null; custom_domain_verified_at: string | null } | null;
+  };
+  const cfZone = process.env.CLOUDFLARE_ZONE_ID, cfToken = process.env.CLOUDFLARE_API_TOKEN;
+  const publicCache = createPublicCache({
+    revalidatePath,
+    publicHosts: async (tenantId) => { const t = await tenantRow(tenantId); return t?.custom_domain && t.custom_domain_verified_at ? [t.custom_domain] : []; },
+    cloudflare: cfZone && cfToken ? { zoneId: cfZone, token: cfToken } : undefined,
+  });
   return {
-    ...buildHandlers({ db, notify, captureLead: (t, e) => crm.captureFromEvent(t, e) }),
+    ...base,
     ...buildCommsEventHandlers(db),
+    "admission.lead.created": withSubmissionReceipt(db, base["admission.lead.created"]!),
+    ...buildSiteEventHandlers(publicCache, async (tenantId) => (await tenantRow(tenantId))?.slug ?? null),
+    ...buildAssetEventHandlers({
+      db, cache: publicCache, tenantSlug: async (tenantId) => (await tenantRow(tenantId))?.slug ?? null,
+      storage: () => createS3StoragePort(getMediaProvider()),
+      purgeAsset: cfZone && cfToken && process.env.S3_PUBLIC_BASE_URL ? async (key) => {
+        const res = await fetch(`https://api.cloudflare.com/client/v4/zones/${cfZone}/purge_cache`, { method: "POST", headers: { Authorization: `Bearer ${cfToken}`, "Content-Type": "application/json" }, body: JSON.stringify({ files: [`${process.env.S3_PUBLIC_BASE_URL!.replace(/\/$/, "")}/${key}`] }) });
+        if (!res.ok) throw new Error(`cdn purge failed (${res.status})`);
+      } : undefined,
+    }),
     "payment.captured": createPaymentCapturedAccountingHandler(db, async (tenantId, orderId) => {
       const { data, error } = await client.from("payment_gateway_orders")
         .select("id, student_id, amount_paise, status, fee_payment_id, captured_at")
