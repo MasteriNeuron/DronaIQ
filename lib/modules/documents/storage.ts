@@ -58,7 +58,7 @@ export function createMemoryDocumentStorage() {
 }
 
 type Media = {
-  keyFor(tenantId: string, visibility: "public" | "private", contentType: string): string;
+  keyFor(tenantId: string, area: "public" | "private", contentType: string): string;
   presignUploadForKey(i: { tenantId: string; key: string; contentType: string; size: number; expiresIn?: number }): Promise<{ url: string; method: "PUT"; headers: Record<string, string> }>;
   presignRead(i: { tenantId: string; key: string; expiresIn?: number; contentDisposition?: string; contentType?: string }): Promise<string>;
   inspectObject(i: { tenantId: string; key: string; maxBytes: number }): ReturnType<DocumentStorage["inspect"]>;
