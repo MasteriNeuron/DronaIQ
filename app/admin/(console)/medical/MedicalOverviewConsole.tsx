@@ -168,7 +168,7 @@ export function MedicalOverviewConsole() {
       {loading ? (
         <div className="med-kpi-grid" aria-busy="true">
           {Array.from({ length: 6 }).map((_, idx) => (
-            <div key={idx} className="med-skeleton" style={{ height: 108 }} />
+            <div key={idx} className="med-skeleton med-u-43" />
           ))}
         </div>
       ) : null}
@@ -252,7 +252,7 @@ export function MedicalOverviewConsole() {
           <div className="med-card-header">
             <div>
               <h2 className="med-card-title med-display">
-                <AlertTriangle size={18} style={{ color: "var(--med-coral)" }} aria-hidden />
+                <AlertTriangle size={18} className="med-u-26" aria-hidden />
                 Active Severe Allergies &amp; Health Alerts
               </h2>
               <p className="med-card-desc">
@@ -288,26 +288,26 @@ export function MedicalOverviewConsole() {
                   {alerts.map((row) => (
                     <tr key={row.student_id}>
                       <td>
-                        <div style={{ fontWeight: 600, color: "var(--med-navy)" }}>{row.student_name}</div>
+                        <div className="med-u-44">{row.student_name}</div>
                         <Link
                           href={`/admin/medical/students?student_id=${encodeURIComponent(row.student_id)}`}
-                          style={{ fontSize: "0.75rem", color: "var(--med-blue)", textDecoration: "none" }}
+                          className="med-u-35"
                         >
                           Open profile →
                         </Link>
                       </td>
                       <td>
-                        <div style={{ display: "flex", flexDirection: "column", gap: "0.3rem" }}>
+                        <div className="med-u-36">
                           {row.alerts.map((a, idx) => (
-                            <div key={`${row.student_id}-${idx}`} style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", alignItems: "center" }}>
+                            <div key={`${row.student_id}-${idx}`} className="med-u-37">
                               <MedBadge tone={severityTone(a.severity)}>{a.severity.replace("_", " ")}</MedBadge>
-                              <span style={{ fontWeight: 600 }}>{a.name}</span>
-                              <span style={{ fontSize: "0.75rem", color: "var(--med-muted)" }}>({a.kind})</span>
+                              <span className="med-u-2">{a.name}</span>
+                              <span className="med-u-4">({a.kind})</span>
                             </div>
                           ))}
                         </div>
                       </td>
-                      <td style={{ fontSize: "0.82rem", color: "var(--med-muted)" }}>
+                      <td className="med-u-15">
                         {row.alerts
                           .map((a) => a.action_plan)
                           .filter(Boolean)
@@ -330,7 +330,7 @@ export function MedicalOverviewConsole() {
               </p>
             </div>
           </div>
-          <div style={{ display: "grid", gap: "0.75rem" }}>
+          <div className="med-u-45">
             {[
               {
                 href: "/admin/medical/students",
@@ -368,39 +368,20 @@ export function MedicalOverviewConsole() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  style={{
-                    display: "flex",
-                    alignItems: "flex-start",
-                    gap: "0.85rem",
-                    padding: "0.9rem 1rem",
-                    borderRadius: "0.85rem",
-                    border: "1px solid rgba(16, 36, 61, 0.09)",
-                    background: "var(--med-surface-warm)",
-                    textDecoration: "none",
-                    color: "inherit",
-                  }}
+                  className="med-u-38"
                 >
                   <div
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: "0.7rem",
-                      background: "rgba(16, 36, 61, 0.07)",
-                      color: "var(--med-navy)",
-                      display: "grid",
-                      placeItems: "center",
-                      flexShrink: 0,
-                    }}
+                    className="med-u-39"
                   >
                     <Icon size={18} aria-hidden />
                   </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, color: "var(--med-navy)", fontSize: "0.9rem" }}>{item.title}</div>
-                    <div style={{ fontSize: "0.8rem", color: "var(--med-muted)", marginTop: 2, lineHeight: 1.45 }}>
+                  <div className="med-u-46">
+                    <div className="med-u-40">{item.title}</div>
+                    <div className="med-u-41">
                       {item.desc}
                     </div>
                   </div>
-                  <ArrowRight size={16} style={{ color: "var(--med-gold)", marginTop: 4, flexShrink: 0 }} aria-hidden />
+                  <ArrowRight size={16} className="med-u-42" aria-hidden />
                 </Link>
               );
             })}

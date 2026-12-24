@@ -143,7 +143,7 @@ export function TeacherMedicalClient({
           <div className="med-card-header">
             <div>
               <h2 className="med-card-title med-display">
-                <ShieldAlert size={18} style={{ color: "var(--med-coral)" }} aria-hidden />
+                <ShieldAlert size={18} className="med-u-26" aria-hidden />
                 Student Emergency Alert Card
               </h2>
               <p className="med-card-desc">
@@ -153,8 +153,8 @@ export function TeacherMedicalClient({
           </div>
 
           <form
-            className="med-form-grid"
-            style={{ alignItems: "end" }}
+            className="med-form-grid med-u-25"
+
             onSubmit={async (e) => {
               e.preventDefault();
               if (!isUuid(studentId)) {
@@ -174,12 +174,12 @@ export function TeacherMedicalClient({
               }
             }}
           >
-            <div className="med-field" style={{ gridColumn: "span 2" }}>
+            <div className="med-field med-u-13" >
               <label className="med-label">Student UUID</label>
               <input className="med-input med-tabular" value={studentId} onChange={(e) => setStudentId(e.target.value)} required placeholder="Student UUID" />
             </div>
             <div>
-              <button type="submit" className="med-btn med-btn-primary" disabled={busy} style={{ width: "100%" }}>
+              <button type="submit" className="med-btn med-btn-primary med-u-27" disabled={busy} >
                 Load Alert Card
               </button>
             </div>
@@ -231,10 +231,10 @@ export function TeacherMedicalClient({
 
           {card ? (
             <div className="med-alert-card">
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+              <div className="med-u-80">
                 <div>
-                  <strong className="med-display" style={{ fontSize: "1.05rem" }}>{card.student_name}</strong>
-                  <div style={{ fontSize: "0.8rem", color: "var(--med-muted)" }}>Blood Group: {card.blood_group ?? "unknown"}</div>
+                  <strong className="med-display med-u-81" >{card.student_name}</strong>
+                  <div className="med-u-3">Blood Group: {card.blood_group ?? "unknown"}</div>
                 </div>
                 {emergencyGrant ? (
                   <MedBadge tone={isWindowActive(emergencyGrant.expires_at) ? "coral" : "neutral"}>
@@ -249,25 +249,25 @@ export function TeacherMedicalClient({
                 <MedBanner tone="danger" title="Emergency Instruction">{card.emergency_treatment_note}</MedBanner>
               ) : null}
               {(card.conditions ?? card.alerts ?? []).length === 0 ? (
-                <div style={{ fontSize: "0.84rem", color: "var(--med-muted)" }}>No critical allergy alerts on file.</div>
+                <div className="med-u-62">No critical allergy alerts on file.</div>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+                <div className="med-u-16">
                   {(card.conditions ?? card.alerts ?? []).map((a, idx) => (
-                    <div key={idx} style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", alignItems: "center", fontSize: "0.85rem" }}>
+                    <div key={idx} className="med-u-82">
                       <MedBadge tone={severityTone(a.severity)}>{a.severity.replace("_", " ")}</MedBadge>
                       <strong>{a.name}</strong>
-                      {a.action_plan ? <span style={{ color: "var(--med-muted)" }}>— {a.action_plan}</span> : null}
+                      {a.action_plan ? <span className="med-u-29">— {a.action_plan}</span> : null}
                     </div>
                   ))}
                 </div>
               )}
               {card.contacts && card.contacts.length > 0 ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.3rem" }}>
+                <div className="med-u-36">
                   <div className="med-label">Emergency Contacts</div>
                   {card.contacts.map((ct) => (
-                    <div key={ct.id} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.84rem" }}>
+                    <div key={ct.id} className="med-u-20">
                       <span>#{ct.priority} {ct.name} ({ct.relationship ?? "Guardian"})</span>
-                      <span className="med-tabular" style={{ display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 600 }}>
+                      <span className="med-tabular med-u-21" >
                         <PhoneCall size={13} aria-hidden /> {ct.phone}
                       </span>
                     </div>
@@ -281,7 +281,7 @@ export function TeacherMedicalClient({
         <div className="med-grid-2">
           <section className="med-card">
             <h2 className="med-card-title med-display">
-              <AlertTriangle size={17} style={{ color: "var(--med-amber)" }} aria-hidden />
+              <AlertTriangle size={17} className="med-u-30" aria-hidden />
               Report Injury or Illness Incident
             </h2>
             <form
@@ -353,7 +353,7 @@ export function TeacherMedicalClient({
               </div>
             </form>
 
-            <h3 className="med-label" style={{ marginTop: "0.75rem" }}>My Reported Incidents ({myIncidents.length})</h3>
+            <h3 className="med-label med-u-83" >My Reported Incidents ({myIncidents.length})</h3>
             {myIncidents.length === 0 ? (
               <MedEmptyState title="No incidents reported by you" description="Status of incidents you report appears here." />
             ) : (
@@ -382,7 +382,7 @@ export function TeacherMedicalClient({
 
           <section className="med-card">
             <h2 className="med-card-title med-display">
-              <HeartHandshake size={17} style={{ color: "var(--med-navy)" }} aria-hidden />
+              <HeartHandshake size={17} className="med-u-84" aria-hidden />
               Submit Confidential Welfare Referral
             </h2>
             <p className="med-card-desc">
@@ -437,7 +437,7 @@ export function TeacherMedicalClient({
               </div>
             </form>
 
-            <h3 className="med-label" style={{ marginTop: "0.75rem" }}>My Submitted Referrals ({myReferrals.length})</h3>
+            <h3 className="med-label med-u-83" >My Submitted Referrals ({myReferrals.length})</h3>
             {myReferrals.length === 0 ? (
               <MedEmptyState title="No referrals submitted" description="Receipt status for referrals you submit appears here." />
             ) : (

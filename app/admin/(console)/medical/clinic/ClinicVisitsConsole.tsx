@@ -215,7 +215,7 @@ export function ClinicVisitsConsole() {
               </div>
             </div>
             {loading ? (
-              <div className="med-skeleton" style={{ height: 180 }} />
+              <div className="med-skeleton med-u-7" />
             ) : visits.length === 0 ? (
               <MedEmptyState
                 icon={<Stethoscope size={28} />}
@@ -236,15 +236,15 @@ export function ClinicVisitsConsole() {
                   <tbody>
                     {visits.map((v) => (
                       <tr key={v.id}>
-                        <td className="med-tabular" style={{ fontWeight: 600 }}>
+                        <td className="med-tabular med-u-2">
                           {v.visit_no}
-                          <div style={{ fontSize: "0.73rem", color: "var(--med-muted)" }}>
+                          <div className="med-u-1">
                             {formatMedicalDateTime(v.visited_at)}
                           </div>
                         </td>
                         <td>
-                          <div style={{ fontWeight: 600 }}>{v.student_name ?? v.student_id.slice(0, 8)}</div>
-                          <div style={{ fontSize: "0.8rem", color: "var(--med-muted)" }}>{v.complaint}</div>
+                          <div className="med-u-2">{v.student_name ?? v.student_id.slice(0, 8)}</div>
+                          <div className="med-u-3">{v.complaint}</div>
                         </td>
                         <td>
                           <MedBadge tone={v.status === "open" ? "amber" : "teal"}>
@@ -268,7 +268,7 @@ export function ClinicVisitsConsole() {
             )}
           </section>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+          <div className="med-u-11">
             <section className="med-card">
               <div className="med-card-header">
                 <div>
@@ -360,13 +360,13 @@ export function ClinicVisitsConsole() {
                       <option value="follow_up_needed">Follow-up needed</option>
                     </select>
                   </div>
-                  <div className="med-field" style={{ justifyContent: "flex-end" }}>
+                  <div className="med-field med-u-8">
                     <label className="med-checkbox-row">
                       <input type="checkbox" checked={editNotify} onChange={(e) => setEditNotify(e.target.checked)} />
                       Notify guardians on close
                     </label>
                   </div>
-                  <div className="med-field-full" style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem" }}>
+                  <div className="med-field-full med-u-9">
                     <button
                       type="button"
                       className="med-btn med-btn-secondary"
@@ -410,7 +410,7 @@ export function ClinicVisitsConsole() {
           </div>
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+        <div className="med-u-11">
           <section className="med-card">
             <div className="med-card-header">
               <div>
@@ -438,7 +438,7 @@ export function ClinicVisitsConsole() {
             </div>
 
             {loading ? (
-              <div className="med-skeleton" style={{ height: 160 }} />
+              <div className="med-skeleton med-u-10" />
             ) : stock.length === 0 ? (
               <MedEmptyState
                 icon={<PackageOpen size={28} />}
@@ -461,19 +461,19 @@ export function ClinicVisitsConsole() {
                     {stock.map((s) => (
                       <tr key={s.id}>
                         <td>
-                          <div style={{ fontWeight: 600 }}>{s.name}</div>
-                          <div style={{ fontSize: "0.75rem", color: "var(--med-muted)" }}>
+                          <div className="med-u-2">{s.name}</div>
+                          <div className="med-u-4">
                             {s.category.replace("_", " ")} · Unit: {s.unit} {s.controlled ? "· Controlled" : ""}
                           </div>
                         </td>
-                        <td className="med-tabular" style={{ fontWeight: 700 }}>
+                        <td className="med-tabular med-u-5" >
                           {s.on_hand} {s.unit}
-                          <div style={{ fontSize: "0.72rem", color: "var(--med-muted)" }}>Reorder ≤ {s.reorder_level}</div>
+                          <div className="med-u-6">Reorder ≤ {s.reorder_level}</div>
                         </td>
                         <td className="med-tabular">{s.expiring_soon}</td>
                         <td className="med-tabular">{formatMedicalDate(s.next_expiry)}</td>
                         <td>
-                          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.3rem" }}>
+                          <div className="med-u-12">
                             {s.below_reorder ? (
                               <MedBadge tone="coral">
                                 <AlertTriangle size={11} aria-hidden /> Low Stock

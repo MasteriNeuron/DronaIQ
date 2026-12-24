@@ -209,9 +209,9 @@ export function ParentMedicalClient({
         </section>
 
         {children.length > 1 ? (
-          <div className="med-card" style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
+          <div className="med-card med-u-73" >
             <span className="med-label">Select Child</span>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
+            <div className="med-u-74">
               {children.map((ch) => (
                 <button
                   key={ch.student_id}
@@ -236,7 +236,7 @@ export function ParentMedicalClient({
           <div className="med-card-header">
             <div>
               <h2 className="med-card-title med-display">
-                <BellRing size={18} style={{ color: "var(--med-amber)" }} aria-hidden />
+                <BellRing size={18} className="med-u-30" aria-hidden />
                 School Medical Notices ({notices.length})
               </h2>
               <p className="med-card-desc">Clinic visit summaries, incident alerts, screening follow-ups, and emergency access notifications.</p>
@@ -263,9 +263,9 @@ export function ParentMedicalClient({
                   {notices.map((n) => (
                     <tr key={n.id}>
                       <td>
-                        <div style={{ fontWeight: 600 }}>{n.title ?? n.kind ?? "Medical Notice"}</div>
-                        {n.body ? <div style={{ fontSize: "0.82rem", color: "var(--med-muted)" }}>{n.body}</div> : null}
-                        <div style={{ fontSize: "0.73rem", color: "var(--med-muted)", marginTop: 2 }}>
+                        <div className="med-u-2">{n.title ?? n.kind ?? "Medical Notice"}</div>
+                        {n.body ? <div className="med-u-15">{n.body}</div> : null}
+                        <div className="med-u-75">
                           {formatMedicalDateTime(n.created_at ?? n.delivered_at)}
                         </div>
                       </td>
@@ -282,7 +282,7 @@ export function ParentMedicalClient({
                             Acknowledge
                           </button>
                         ) : (
-                          <span style={{ fontSize: "0.78rem", color: "var(--med-muted)" }}>Acknowledged</span>
+                          <span className="med-u-23">Acknowledged</span>
                         )}
                       </td>
                     </tr>
@@ -299,7 +299,7 @@ export function ParentMedicalClient({
               <div className="med-card-header">
                 <div>
                   <h2 className="med-card-title med-display">
-                    <AlertTriangle size={18} style={{ color: "var(--med-coral)" }} aria-hidden />
+                    <AlertTriangle size={18} className="med-u-26" aria-hidden />
                     Health Summary &amp; Allergies
                   </h2>
                   <p className="med-card-desc">
@@ -313,25 +313,25 @@ export function ParentMedicalClient({
               {medicalView.conditions.length === 0 ? (
                 <MedBanner tone="info">No active allergies or medical conditions listed.</MedBanner>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+                <div className="med-u-76">
                   {medicalView.conditions.map((c) => (
-                    <div key={c.id} style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem", alignItems: "center", fontSize: "0.85rem" }}>
+                    <div key={c.id} className="med-u-77">
                       <MedBadge tone={severityTone(c.severity)}>{c.severity.replace("_", " ")}</MedBadge>
                       <strong>{c.name}</strong>
-                      <span style={{ color: "var(--med-muted)" }}>({c.kind})</span>
+                      <span className="med-u-29">({c.kind})</span>
                     </div>
                   ))}
                 </div>
               )}
 
-              <h3 className="med-card-title med-display" style={{ marginTop: "0.5rem" }}>
+              <h3 className="med-card-title med-display med-u-50" >
                 <Pill size={16} aria-hidden />
                 Active School Medications
               </h3>
               {medicalView.medications.length === 0 ? (
-                <div style={{ fontSize: "0.84rem", color: "var(--med-muted)" }}>No active school medication orders.</div>
+                <div className="med-u-62">No active school medication orders.</div>
               ) : (
-                <ul style={{ margin: 0, paddingLeft: "1.1rem", fontSize: "0.85rem" }}>
+                <ul className="med-u-78">
                   {medicalView.medications.map((m) => (
                     <li key={m.id}>
                       <strong>{m.name}</strong> — {m.dose} ({m.route}, {m.frequency})
@@ -340,7 +340,7 @@ export function ParentMedicalClient({
                 </ul>
               )}
 
-              <h3 className="med-card-title med-display" style={{ marginTop: "0.5rem" }}>
+              <h3 className="med-card-title med-display med-u-50" >
                 <Syringe size={16} aria-hidden />
                 Immunizations &amp; Recent Clinic Visits
               </h3>
@@ -370,7 +370,7 @@ export function ParentMedicalClient({
                   </table>
                 </div>
               ) : (
-                <div style={{ fontSize: "0.84rem", color: "var(--med-muted)" }}>No immunization records listed yet.</div>
+                <div className="med-u-62">No immunization records listed yet.</div>
               )}
 
               {medicalView.recent_visits.length > 0 ? (
@@ -386,7 +386,7 @@ export function ParentMedicalClient({
                     <tbody>
                       {medicalView.recent_visits.map((v) => (
                         <tr key={v.visit_no}>
-                          <td className="med-tabular" style={{ fontWeight: 600 }}>{v.visit_no}</td>
+                          <td className="med-tabular med-u-2" >{v.visit_no}</td>
                           <td className="med-tabular">{formatMedicalDateTime(v.visited_at)}</td>
                           <td>{v.outcome ? v.outcome.replace(/_/g, " ") : "In progress"}</td>
                         </tr>
@@ -401,7 +401,7 @@ export function ParentMedicalClient({
               <div className="med-card-header">
                 <div>
                   <h2 className="med-card-title med-display">
-                    <ShieldCheck size={18} style={{ color: "var(--med-teal)" }} aria-hidden />
+                    <ShieldCheck size={18} className="med-u-79" aria-hidden />
                     Guardian Consents
                   </h2>
                   <p className="med-card-desc">Give or withdraw your consent for school medication, emergency treatment, screening, or counselling.</p>
@@ -423,7 +423,7 @@ export function ParentMedicalClient({
                     <tbody>
                       {medicalView.consents.map((k) => (
                         <tr key={k.id}>
-                          <td style={{ fontWeight: 600 }}>{k.kind.replace(/_/g, " ")}</td>
+                          <td className="med-u-2">{k.kind.replace(/_/g, " ")}</td>
                           <td>
                             <MedBadge tone={k.status === "active" ? "teal" : "neutral"}>{k.status}</MedBadge>
                           </td>

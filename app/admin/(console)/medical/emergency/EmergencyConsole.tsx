@@ -191,7 +191,7 @@ export function EmergencyConsole() {
           <div className="med-card-header">
             <div>
               <h2 className="med-card-title med-display">
-                <ShieldAlert size={18} style={{ color: "var(--med-coral)" }} aria-hidden />
+                <ShieldAlert size={18} className="med-u-26" aria-hidden />
                 Student Emergency Health Card &amp; Break-Glass Access
               </h2>
               <p className="med-card-desc">
@@ -200,13 +200,13 @@ export function EmergencyConsole() {
             </div>
           </div>
 
-          <form onSubmit={handleLoadCard} className="med-form-grid" style={{ alignItems: "end" }}>
-            <div className="med-field" style={{ gridColumn: "span 2" }}>
+          <form onSubmit={handleLoadCard} className="med-form-grid med-u-25">
+            <div className="med-field med-u-13" >
               <label className="med-label">Student UUID</label>
               <input className="med-input med-tabular" value={cardStudentId} onChange={(e) => setCardStudentId(e.target.value)} required placeholder="Student UUID" />
             </div>
             <div>
-              <button type="submit" className="med-btn med-btn-secondary" disabled={busy} style={{ width: "100%" }}>
+              <button type="submit" className="med-btn med-btn-secondary med-u-27" disabled={busy}>
                 View Alert Card
               </button>
             </div>
@@ -232,12 +232,12 @@ export function EmergencyConsole() {
 
           {alertCard ? (
             <div className="med-alert-card">
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.5rem", alignItems: "center" }}>
+              <div className="med-u-28">
                 <div>
-                  <div className="med-display" style={{ fontSize: "1.08rem", fontWeight: 700, color: "var(--med-navy)" }}>
+                  <div className="med-display med-u-14" >
                     {alertCard.student_name}
                   </div>
-                  <div style={{ fontSize: "0.8rem", color: "var(--med-muted)" }}>
+                  <div className="med-u-3">
                     Blood Group: <strong>{alertCard.blood_group ?? "unknown"}</strong>
                   </div>
                 </div>
@@ -258,16 +258,16 @@ export function EmergencyConsole() {
               ) : null}
 
               <div>
-                <div className="med-label" style={{ marginBottom: 6 }}>Critical Allergies &amp; Conditions</div>
+                <div className="med-label med-u-18">Critical Allergies &amp; Conditions</div>
                 {(alertCard.conditions ?? alertCard.alerts ?? []).length === 0 ? (
-                  <div style={{ fontSize: "0.82rem", color: "var(--med-muted)" }}>No critical allergy/condition flags on file.</div>
+                  <div className="med-u-15">No critical allergy/condition flags on file.</div>
                 ) : (
-                  <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+                  <div className="med-u-16">
                     {(alertCard.conditions ?? alertCard.alerts ?? []).map((item, idx) => (
-                      <div key={idx} style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", alignItems: "center", fontSize: "0.84rem" }}>
+                      <div key={idx} className="med-u-17">
                         <MedBadge tone={severityTone(item.severity)}>{item.severity.replace("_", " ")}</MedBadge>
                         <strong>{item.name}</strong>
-                        {item.action_plan ? <span style={{ color: "var(--med-muted)" }}>— {item.action_plan}</span> : null}
+                        {item.action_plan ? <span className="med-u-29">— {item.action_plan}</span> : null}
                       </div>
                     ))}
                   </div>
@@ -276,14 +276,14 @@ export function EmergencyConsole() {
 
               {alertCard.contacts && alertCard.contacts.length > 0 ? (
                 <div>
-                  <div className="med-label" style={{ marginBottom: 6 }}>Emergency Contacts</div>
-                  <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
+                  <div className="med-label med-u-18" >Emergency Contacts</div>
+                  <div className="med-u-19">
                     {alertCard.contacts.map((c) => (
-                      <div key={c.id} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.84rem" }}>
+                      <div key={c.id} className="med-u-20">
                         <span>
                           <strong>#{c.priority} {c.name}</strong> ({c.relationship ?? "Guardian"})
                         </span>
-                        <span className="med-tabular" style={{ display: "inline-flex", alignItems: "center", gap: 4, fontWeight: 600 }}>
+                        <span className="med-tabular med-u-21" >
                           <PhoneCall size={13} aria-hidden /> {c.phone}
                         </span>
                       </div>
@@ -299,7 +299,7 @@ export function EmergencyConsole() {
           <div className="med-card-header">
             <div>
               <h2 className="med-card-title med-display">
-                <AlertTriangle size={18} style={{ color: "var(--med-amber)" }} aria-hidden />
+                <AlertTriangle size={18} className="med-u-30" aria-hidden />
                 Report Injury or Illness Incident
               </h2>
               <p className="med-card-desc">
@@ -410,7 +410,7 @@ export function EmergencyConsole() {
           </div>
 
           {loading ? (
-            <div className="med-skeleton" style={{ height: 160 }} />
+            <div className="med-skeleton med-u-10" />
           ) : incidents.length === 0 ? (
             <MedEmptyState
               icon={<Siren size={26} />}
@@ -432,9 +432,9 @@ export function EmergencyConsole() {
                 <tbody>
                   {incidents.map((inc) => (
                     <tr key={inc.id}>
-                      <td className="med-tabular" style={{ fontWeight: 600 }}>
+                      <td className="med-tabular med-u-2">
                         {inc.incident_no}
-                        <div style={{ fontSize: "0.73rem", color: "var(--med-muted)" }}>{inc.kind.replace("_", " ")}</div>
+                        <div className="med-u-1">{inc.kind.replace("_", " ")}</div>
                       </td>
                       <td>{inc.student_name ?? inc.student_id.slice(0, 8)}</td>
                       <td>
@@ -456,13 +456,13 @@ export function EmergencyConsole() {
           )}
 
           {selectedIncident ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem", paddingTop: "0.75rem", borderTop: "1px solid var(--med-border)" }}>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
+            <div className="med-u-31">
+              <div className="med-u-22">
                 <strong className="med-display">{selectedIncident.incident_no}</strong>
                 <MedBadge tone={severityTone(selectedIncident.severity)}>{selectedIncident.severity}</MedBadge>
                 <MedBadge tone="navy">{selectedIncident.status}</MedBadge>
               </div>
-              {selectedIncident.description ? <p style={{ margin: 0, fontSize: "0.85rem" }}>{selectedIncident.description}</p> : null}
+              {selectedIncident.description ? <p className="med-u-32">{selectedIncident.description}</p> : null}
 
               {selectedIncident.events && selectedIncident.events.length > 0 ? (
                 <div className="med-table-wrap">
@@ -573,12 +573,12 @@ export function EmergencyConsole() {
                     const active = isWindowActive(e.expires_at);
                     return (
                       <tr key={e.id}>
-                        <td style={{ fontWeight: 600 }}>{e.student_name}</td>
+                        <td className="med-u-2">{e.student_name}</td>
                         <td>
-                          <div style={{ fontSize: "0.78rem", color: "var(--med-muted)" }}>
+                          <div className="med-u-23">
                             Role: <strong>{e.actor_role}</strong> · {formatMedicalDateTime(e.created_at)}
                           </div>
-                          <div style={{ fontSize: "0.83rem", marginTop: 2 }}>{e.reason}</div>
+                          <div className="med-u-24">{e.reason}</div>
                         </td>
                         <td>
                           <MedBadge tone={active ? "coral" : "neutral"}>

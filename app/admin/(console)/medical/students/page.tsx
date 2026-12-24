@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function StudentMedicalPage() {
   await requireAdmin("/admin/medical/students");
   return (
-    <Suspense fallback={<div className="med-skeleton" style={{ height: 220 }} />}>
+    <Suspense fallback={<div className="med-skeleton med-u-47"/>}>
       <StudentMedicalConsole />
     </Suspense>
   );

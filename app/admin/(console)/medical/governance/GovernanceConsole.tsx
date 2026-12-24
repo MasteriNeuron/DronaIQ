@@ -229,7 +229,7 @@ export function GovernanceConsole() {
               </button>
             </div>
             {loading ? (
-              <div className="med-skeleton" style={{ height: 140 }} />
+              <div className="med-skeleton med-u-33" />
             ) : designations.length === 0 ? (
               <MedEmptyState
                 icon={<UserCog size={26} />}
@@ -252,15 +252,15 @@ export function GovernanceConsole() {
                     {designations.map((d) => (
                       <tr key={d.id}>
                         <td className="med-tabular">
-                          <div style={{ fontWeight: 600 }}>{d.user_name ?? d.user_id.slice(0, 8)}</div>
-                          <div style={{ fontSize: "0.73rem", color: "var(--med-muted)" }}>{d.user_id}</div>
+                          <div className="med-u-2">{d.user_name ?? d.user_id.slice(0, 8)}</div>
+                          <div className="med-u-1">{d.user_id}</div>
                         </td>
                         <td>
                           <MedBadge tone={d.role === "safeguarding" ? "coral" : d.role === "medical" ? "teal" : "blue"}>
                             {d.role}
                           </MedBadge>
                         </td>
-                        <td className="med-tabular" style={{ fontSize: "0.78rem" }}>
+                        <td className="med-tabular med-u-34">
                           {d.campus_id ? d.campus_id.slice(0, 8) : "All campuses"}
                         </td>
                         <td>
@@ -360,8 +360,7 @@ export function GovernanceConsole() {
           </div>
 
           <form
-            className="med-form-grid"
-            style={{ alignItems: "end" }}
+            className="med-form-grid med-u-25"
             onSubmit={(e) => {
               e.preventDefault();
               void loadReport();
@@ -386,7 +385,7 @@ export function GovernanceConsole() {
               <input className="med-input" type="date" value={reportTo} onChange={(e) => setReportTo(e.target.value)} />
             </div>
             <div>
-              <button type="submit" className="med-btn med-btn-primary" disabled={busy} style={{ width: "100%" }}>
+              <button type="submit" className="med-btn med-btn-primary med-u-27" disabled={busy}>
                 {busy ? "Running…" : "Run Report"}
               </button>
             </div>
@@ -411,7 +410,7 @@ export function GovernanceConsole() {
                   <tbody>
                     {reportData.rows.map((row) => (
                       <tr key={row.bucket}>
-                        <td style={{ fontWeight: 600 }}>{row.bucket}</td>
+                        <td className="med-u-2">{row.bucket}</td>
                         <td className="med-tabular">
                           {row.count === "<5" ? <MedBadge tone="gold">&lt;5 (privacy suppressed)</MedBadge> : row.count}
                         </td>
@@ -453,8 +452,7 @@ export function GovernanceConsole() {
           </div>
 
           <form
-            className="med-form-grid"
-            style={{ alignItems: "end" }}
+            className="med-form-grid med-u-25"
             onSubmit={(e) => {
               e.preventDefault();
               void loadAuditLogs();
@@ -473,14 +471,14 @@ export function GovernanceConsole() {
                 <option value="admin">Admin</option>
               </select>
             </div>
-            <div className="med-field" style={{ justifyContent: "flex-end" }}>
+            <div className="med-field med-u-8">
               <label className="med-checkbox-row">
                 <input type="checkbox" checked={logEmergencyOnly} onChange={(e) => setLogEmergencyOnly(e.target.checked)} />
                 Emergency break-glass only
               </label>
             </div>
             <div>
-              <button type="submit" className="med-btn med-btn-primary" disabled={busy} style={{ width: "100%" }}>
+              <button type="submit" className="med-btn med-btn-primary med-u-27" disabled={busy}>
                 Filter Audit Log
               </button>
             </div>
@@ -509,11 +507,11 @@ export function GovernanceConsole() {
                     <tr key={l.seq}>
                       <td className="med-tabular">
                         <strong>#{l.seq}</strong>
-                        <div style={{ fontSize: "0.73rem", color: "var(--med-muted)" }}>{formatMedicalDateTime(l.at)}</div>
+                        <div className="med-u-1">{formatMedicalDateTime(l.at)}</div>
                       </td>
                       <td className="med-tabular">
                         <div>{l.actor_role}</div>
-                        <div style={{ fontSize: "0.73rem", color: "var(--med-muted)" }}>{l.actor_user_id.slice(0, 8)}…</div>
+                        <div className="med-u-1">{l.actor_user_id.slice(0, 8)}…</div>
                       </td>
                       <td>
                         <MedBadge tone={l.category === "emergency" || l.category === "safeguarding" ? "coral" : "navy"}>

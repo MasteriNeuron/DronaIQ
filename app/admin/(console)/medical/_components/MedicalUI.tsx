@@ -79,9 +79,9 @@ export function MedBanner({
           : Info;
   return (
     <div className={`med-banner med-banner-${tone}`} role={tone === "danger" ? "alert" : "status"}>
-      <Icon size={18} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden />
-      <div style={{ minWidth: 0, flex: 1 }}>
-        {title ? <div style={{ fontWeight: 700, marginBottom: 2 }}>{title}</div> : null}
+      <Icon size={18} className="med-u-70" aria-hidden />
+      <div className="med-u-65">
+        {title ? <div className="med-u-66">{title}</div> : null}
         <div>{children}</div>
       </div>
     </div>
@@ -107,7 +107,7 @@ export function MedErrorNotice({ error, onRetry }: { error: unknown; onRetry?: (
 
   return (
     <MedBanner tone={tone} title={title}>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
+      <div className="med-u-71">
         <span>{msg}</span>
         {onRetry ? (
           <button type="button" className="med-btn med-btn-secondary med-btn-sm" onClick={onRetry}>
@@ -132,12 +132,12 @@ export function MedEmptyState({
 }) {
   return (
     <div className="med-empty">
-      {icon ? <div style={{ color: "var(--med-navy)", opacity: 0.72 }}>{icon}</div> : null}
-      <div className="med-display" style={{ fontWeight: 700, fontSize: "0.96rem", color: "var(--med-navy)" }}>
+      {icon ? <div className="med-u-72">{icon}</div> : null}
+      <div className="med-display med-u-67" >
         {title}
       </div>
-      <div style={{ maxWidth: "34rem", fontSize: "0.84rem", lineHeight: 1.5 }}>{description}</div>
-      {action ? <div style={{ marginTop: "0.4rem" }}>{action}</div> : null}
+      <div className="med-u-68">{description}</div>
+      {action ? <div className="med-u-69">{action}</div> : null}
     </div>
   );
 }
@@ -164,18 +164,11 @@ export function MedKpiCard({
   icon?: ReactNode;
   tone?: "navy" | "teal" | "amber" | "coral" | "blue";
 }) {
-  const accentMap: Record<typeof tone, string> = {
-    navy: "var(--med-navy)",
-    teal: "var(--med-teal)",
-    amber: "var(--med-amber)",
-    coral: "var(--med-coral)",
-    blue: "var(--med-blue)",
-  };
   return (
-    <div className="med-kpi-card" style={{ borderTop: `3px solid ${accentMap[tone]}` }}>
+    <div className={`med-kpi-card med-kpi-tone-${tone}`}>
       <div className="med-kpi-label">
         <span>{label}</span>
-        {icon ? <span style={{ color: accentMap[tone] }}>{icon}</span> : null}
+        {icon ? <span className={`med-tone-text-${tone}`}>{icon}</span> : null}
       </div>
       <div className="med-kpi-value med-display med-tabular">{value}</div>
       {hint ? <div className="med-kpi-hint">{hint}</div> : null}

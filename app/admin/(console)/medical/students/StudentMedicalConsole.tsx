@@ -269,8 +269,8 @@ export function StudentMedicalConsole() {
       </section>
 
       <form className="med-card" onSubmit={handleLookup}>
-        <div className="med-form-grid" style={{ alignItems: "end" }}>
-          <div className="med-field" style={{ gridColumn: "span 2" }}>
+        <div className="med-form-grid med-u-25">
+          <div className="med-field med-u-13" >
             <label className="med-label" htmlFor="med-student-id">
               Student UUID (Campus-Scoped)
             </label>
@@ -284,7 +284,7 @@ export function StudentMedicalConsole() {
             />
           </div>
           <div>
-            <button type="submit" className="med-btn med-btn-primary" disabled={loading} style={{ width: "100%" }}>
+            <button type="submit" className="med-btn med-btn-primary med-u-27" disabled={loading}>
               <Search size={15} aria-hidden />
               {loading ? "Loading Record…" : "Load Medical Profile"}
             </button>
@@ -323,7 +323,7 @@ export function StudentMedicalConsole() {
                   {record.medications.length} active medication(s) · {record.consents.length} consent(s)
                 </p>
               </div>
-              <div className="med-tabs" role="tablist" aria-label="Student medical sections" style={{ borderBottom: "none", paddingBottom: 0 }}>
+              <div className="med-tabs med-u-51" role="tablist" aria-label="Student medical sections">
                 {(
                   [
                     ["profile", "Profile & Allergies", AlertTriangle],
@@ -351,7 +351,7 @@ export function StudentMedicalConsole() {
             </div>
 
             {tab === "profile" ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+              <div className="med-u-11">
                 <form
                   className="med-form-grid"
                   onSubmit={(e) => {
@@ -416,7 +416,7 @@ export function StudentMedicalConsole() {
                 </form>
 
                 <div className="med-grid-2">
-                  <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+                  <div className="med-u-52">
                     <h3 className="med-card-title med-display">Allergies &amp; Medical Conditions</h3>
                     {record.conditions.length === 0 ? (
                       <MedBanner tone="info">No active conditions or allergies recorded.</MedBanner>
@@ -434,15 +434,15 @@ export function StudentMedicalConsole() {
                             {record.conditions.map((c) => (
                               <tr key={c.id}>
                                 <td>
-                                  <div style={{ fontWeight: 600 }}>{c.name}</div>
-                                  <div style={{ fontSize: "0.75rem", color: "var(--med-muted)" }}>
+                                  <div className="med-u-2">{c.name}</div>
+                                  <div className="med-u-4">
                                     {c.kind} {c.reaction ? `· ${c.reaction}` : ""}
                                   </div>
                                 </td>
                                 <td>
                                   <MedBadge tone={severityTone(c.severity)}>{c.severity.replace("_", " ")}</MedBadge>
                                 </td>
-                                <td style={{ fontSize: "0.8rem" }}>{c.action_plan || "—"}</td>
+                                <td className="med-u-53">{c.action_plan || "—"}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -518,7 +518,7 @@ export function StudentMedicalConsole() {
                     </form>
                   </div>
 
-                  <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+                  <div className="med-u-52">
                     <h3 className="med-card-title med-display">Emergency Contacts</h3>
                     {record.contacts.length === 0 ? (
                       <MedBanner tone="info">No emergency contacts saved yet.</MedBanner>
@@ -537,8 +537,8 @@ export function StudentMedicalConsole() {
                               <tr key={ct.id}>
                                 <td className="med-tabular">#{ct.priority}</td>
                                 <td>
-                                  <div style={{ fontWeight: 600 }}>{ct.name}</div>
-                                  <div style={{ fontSize: "0.75rem", color: "var(--med-muted)" }}>
+                                  <div className="med-u-2">{ct.name}</div>
+                                  <div className="med-u-4">
                                     {ct.relationship ?? "Guardian"} {ct.can_authorize_treatment ? "· Can authorize treatment" : ""}
                                   </div>
                                 </td>
@@ -605,9 +605,9 @@ export function StudentMedicalConsole() {
             ) : null}
 
             {tab === "medications" ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+              <div className="med-u-11">
                 <div className="med-grid-2">
-                  <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+                  <div className="med-u-52">
                     <h3 className="med-card-title med-display">Active Medication Orders</h3>
                     {record.medications.length === 0 ? (
                       <MedBanner tone="info">No active medication orders for this student.</MedBanner>
@@ -625,8 +625,8 @@ export function StudentMedicalConsole() {
                             {record.medications.map((m) => (
                               <tr key={m.id}>
                                 <td>
-                                  <div style={{ fontWeight: 600 }}>{m.name}</div>
-                                  <div style={{ fontSize: "0.75rem", color: "var(--med-muted)" }}>
+                                  <div className="med-u-2">{m.name}</div>
+                                  <div className="med-u-4">
                                     {m.dose} · {m.route}
                                   </div>
                                 </td>
@@ -713,7 +713,7 @@ export function StudentMedicalConsole() {
                     </form>
                   </div>
 
-                  <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+                  <div className="med-u-52">
                     <h3 className="med-card-title med-display">Record Dose Administration (Append-Only)</h3>
                     <form
                       className="med-form-grid"
@@ -781,7 +781,7 @@ export function StudentMedicalConsole() {
                       </div>
                     </form>
 
-                    <h4 className="med-label" style={{ marginTop: "0.5rem" }}>
+                    <h4 className="med-label med-u-50">
                       Recent Administration History
                     </h4>
                     {medHistory.length === 0 ? (
@@ -817,7 +817,7 @@ export function StudentMedicalConsole() {
 
             {tab === "consents" ? (
               <div className="med-grid-2">
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+                <div className="med-u-52">
                   <h3 className="med-card-title med-display">Documented Guardian Consents</h3>
                   {record.consents.length === 0 ? (
                     <MedBanner tone="warn">No active guardian consents on file.</MedBanner>
@@ -836,8 +836,8 @@ export function StudentMedicalConsole() {
                           {record.consents.map((k) => (
                             <tr key={k.id}>
                               <td>
-                                <div style={{ fontWeight: 600 }}>{k.kind.replace(/_/g, " ")}</div>
-                                {k.scope ? <div style={{ fontSize: "0.75rem", color: "var(--med-muted)" }}>Scope: {k.scope}</div> : null}
+                                <div className="med-u-2">{k.kind.replace(/_/g, " ")}</div>
+                                {k.scope ? <div className="med-u-4">Scope: {k.scope}</div> : null}
                               </td>
                               <td>
                                 <MedBadge tone={k.status === "active" ? "teal" : "neutral"}>{k.status}</MedBadge>
@@ -929,7 +929,7 @@ export function StudentMedicalConsole() {
 
             {tab === "immunizations" ? (
               <div className="med-grid-2">
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+                <div className="med-u-52">
                   <h3 className="med-card-title med-display">Immunization Schedule</h3>
                   {immunizations.length === 0 ? (
                     <MedBanner tone="info">No immunization records for this student.</MedBanner>
@@ -947,7 +947,7 @@ export function StudentMedicalConsole() {
                         <tbody>
                           {immunizations.map((i) => (
                             <tr key={i.id}>
-                              <td style={{ fontWeight: 600 }}>{i.vaccine}</td>
+                              <td className="med-u-2">{i.vaccine}</td>
                               <td className="med-tabular">#{i.dose_no}</td>
                               <td>
                                 <MedBadge tone={severityTone(i.status)}>{i.status}</MedBadge>
@@ -1015,7 +1015,7 @@ export function StudentMedicalConsole() {
                   </form>
                 </div>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+                <div className="med-u-52">
                   <h3 className="med-card-title med-display">Health Screenings</h3>
                   {screenings.length === 0 ? (
                     <MedBanner tone="info">No health screenings recorded yet.</MedBanner>
@@ -1033,7 +1033,7 @@ export function StudentMedicalConsole() {
                         <tbody>
                           {screenings.map((sc) => (
                             <tr key={sc.id}>
-                              <td style={{ fontWeight: 600 }}>{sc.kind.replace("_", " ")}</td>
+                              <td className="med-u-2">{sc.kind.replace("_", " ")}</td>
                               <td className="med-tabular">{formatMedicalDate(sc.screened_on)}</td>
                               <td>
                                 <MedBadge tone={severityTone(sc.outcome)}>{sc.outcome.replace("_", " ")}</MedBadge>
@@ -1114,7 +1114,7 @@ export function StudentMedicalConsole() {
 
             {tab === "documents" ? (
               <div className="med-grid-2">
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+                <div className="med-u-52">
                   <h3 className="med-card-title med-display">Linked M25 Medical Documents</h3>
                   {documents.length === 0 ? (
                     <MedBanner tone="info">No medical documents linked to this student yet.</MedBanner>
@@ -1132,14 +1132,14 @@ export function StudentMedicalConsole() {
                           {documents.map((d) => (
                             <tr key={d.id}>
                               <td>
-                                <div style={{ fontWeight: 600 }}>{d.label || d.doc_kind.replace(/_/g, " ")}</div>
-                                <div style={{ fontSize: "0.75rem", color: "var(--med-muted)" }}>{formatMedicalDate(d.created_at)}</div>
+                                <div className="med-u-2">{d.label || d.doc_kind.replace(/_/g, " ")}</div>
+                                <div className="med-u-4">{formatMedicalDate(d.created_at)}</div>
                               </td>
-                              <td className="med-tabular" style={{ fontSize: "0.76rem" }}>
+                              <td className="med-tabular med-u-48" >
                                 {d.document_ref}
                               </td>
                               <td>
-                                <div style={{ display: "flex", gap: "0.4rem" }}>
+                                <div className="med-u-49">
                                   <button
                                     type="button"
                                     className="med-btn med-btn-secondary med-btn-sm"
@@ -1227,7 +1227,7 @@ export function StudentMedicalConsole() {
 
             {tab === "disclosures" ? (
               <div className="med-grid-2">
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
+                <div className="med-u-52">
                   <h3 className="med-card-title med-display">External Disclosure Log</h3>
                   {disclosures.length === 0 ? (
                     <MedBanner tone="info">No external medical disclosures recorded for this student.</MedBanner>
@@ -1246,7 +1246,7 @@ export function StudentMedicalConsole() {
                           {disclosures.map((ds) => (
                             <tr key={ds.id}>
                               <td className="med-tabular">{formatMedicalDateTime(ds.at)}</td>
-                              <td style={{ fontWeight: 600 }}>{ds.recipient}</td>
+                              <td className="med-u-2">{ds.recipient}</td>
                               <td>{ds.categories.join(", ")}</td>
                               <td>{ds.purpose}</td>
                             </tr>
@@ -1291,7 +1291,7 @@ export function StudentMedicalConsole() {
                   </div>
                   <div className="med-field med-field-full">
                     <label className="med-label">Categories Shared</label>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.65rem" }}>
+                    <div className="med-u-54">
                       {DISCLOSURE_CATS.map((cat) => (
                         <label key={cat} className="med-checkbox-row">
                           <input

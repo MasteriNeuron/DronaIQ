@@ -152,10 +152,9 @@ export function WelfareConsole() {
               <HeartHandshake size={13} aria-hidden />
               Confidential Counselling &amp; Safeguarding
             </span>
-            <h1 className="med-hero-title med-display">Student Welfare &amp; Safeguarding Cases</h1>
+            <h1 className="med-hero-title med-display">Student Welfare &amp; Counselling Cases</h1>
             <p className="med-hero-subtitle">
-              Strict role isolation: counsellors access counselling cases &amp; notes, safeguarding officers and
-              principals access safeguarding cases. Principals never see counselling note contents.
+              Strict role isolation: designated counsellors access counselling cases &amp; notes; leadership sees metadata only. Formal safeguarding investigations, named-person exclusion, and break-glass governance live in the M34 Restricted Safeguarding Command Centre (/admin/safeguarding).
             </p>
           </div>
           <div className="med-hero-actions">
@@ -188,7 +187,7 @@ export function WelfareConsole() {
           </div>
 
           {loading ? (
-            <div className="med-skeleton" style={{ height: 150 }} />
+            <div className="med-skeleton med-u-60" />
           ) : referrals.length === 0 ? (
             <MedEmptyState
               icon={<HeartHandshake size={26} />}
@@ -210,22 +209,22 @@ export function WelfareConsole() {
                   <tbody>
                     {referrals.map((r) => (
                       <tr key={r.id}>
-                        <td className="med-tabular" style={{ fontWeight: 600 }}>
+                        <td className="med-tabular med-u-2">
                           {r.referral_no}
-                          <div style={{ marginTop: 3 }}>
+                          <div className="med-u-55">
                             <MedBadge tone={r.route === "safeguarding" ? "coral" : "blue"}>{r.route}</MedBadge>
                           </div>
                         </td>
                         <td>
-                          <div style={{ fontWeight: 600 }}>{r.student_name ?? r.student_id.slice(0, 8)}</div>
-                          <div style={{ fontSize: "0.8rem", color: "var(--med-muted)" }}>{r.reason}</div>
+                          <div className="med-u-2">{r.student_name ?? r.student_id.slice(0, 8)}</div>
+                          <div className="med-u-3">{r.reason}</div>
                         </td>
                         <td>
                           <MedBadge tone={severityTone(r.urgency ?? r.status)}>{r.status}</MedBadge>
                         </td>
                         <td>
                           {r.status === "submitted" ? (
-                            <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
+                            <div className="med-u-19">
                               <button
                                 type="button"
                                 className="med-btn med-btn-primary med-btn-sm"
@@ -277,7 +276,7 @@ export function WelfareConsole() {
           )}
         </section>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+        <div className="med-u-11">
           <form
             className="med-card"
             onSubmit={(e) => {
@@ -393,7 +392,7 @@ export function WelfareConsole() {
           <div>
             <h2 className="med-card-title med-display">Authorized Welfare Cases</h2>
             <p className="med-card-desc">
-              Principals see metadata only for counselling cases (no concern text or notes) and full detail for safeguarding cases.
+              Leadership sees metadata only for counselling cases (no concern text or notes). Formal safeguarding investigations require an explicit M34 safeguarding duty in /admin/safeguarding.
             </p>
           </div>
         </div>
@@ -420,7 +419,7 @@ export function WelfareConsole() {
               <tbody>
                 {cases.map((c) => (
                   <tr key={c.id}>
-                    <td className="med-tabular" style={{ fontWeight: 600 }}>{c.case_no}</td>
+                    <td className="med-tabular med-u-2">{c.case_no}</td>
                     <td>{c.student_name ?? c.student_id.slice(0, 8)}</td>
                     <td>
                       <MedBadge tone={c.kind === "safeguarding" ? "coral" : "navy"}>{c.kind}</MedBadge>
@@ -468,7 +467,7 @@ export function WelfareConsole() {
             </MedBanner>
           ) : (
             <div className="med-grid-2">
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
+              <div className="med-u-61">
                 {selectedCase.concern ? (
                   <MedBanner tone="info" title="Case Concern">
                     {selectedCase.concern}
@@ -480,23 +479,18 @@ export function WelfareConsole() {
                   Confidential Case Notes (Append-Only)
                 </h3>
                 {caseNotes.length === 0 ? (
-                  <div style={{ fontSize: "0.84rem", color: "var(--med-muted)" }}>No notes recorded yet.</div>
+                  <div className="med-u-62">No notes recorded yet.</div>
                 ) : (
-                  <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+                  <div className="med-u-56">
                     {caseNotes.map((n) => (
                       <div
                         key={n.id}
-                        style={{
-                          padding: "0.85rem 1rem",
-                          borderRadius: "0.8rem",
-                          background: "var(--med-surface-warm)",
-                          border: "1px solid var(--med-border)",
-                        }}
+                        className="med-u-57"
                       >
-                        <div style={{ fontSize: "0.74rem", color: "var(--med-muted)", marginBottom: 4 }}>
+                        <div className="med-u-58">
                           {formatMedicalDateTime(n.created_at)}
                         </div>
-                        <div style={{ fontSize: "0.86rem", whiteSpace: "pre-wrap" }}>{n.body}</div>
+                        <div className="med-u-59">{n.body}</div>
                       </div>
                     ))}
                   </div>
@@ -530,13 +524,13 @@ export function WelfareConsole() {
                 ) : null}
               </div>
 
-              <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+              <div className="med-u-63">
                 <h3 className="med-card-title med-display">
                   <CalendarClock size={16} aria-hidden />
                   Follow-ups
                 </h3>
                 {(selectedCase.followups ?? []).length === 0 ? (
-                  <div style={{ fontSize: "0.84rem", color: "var(--med-muted)" }}>No follow-ups scheduled.</div>
+                  <div className="med-u-62">No follow-ups scheduled.</div>
                 ) : (
                   <div className="med-table-wrap">
                     <table className="med-table">
@@ -636,7 +630,7 @@ export function WelfareConsole() {
                       >
                         <div className="med-field med-field-full">
                           <label className="med-label">
-                            <AlertTriangle size={13} style={{ display: "inline", marginRight: 4 }} aria-hidden />
+                            <AlertTriangle size={13} className="med-u-64" aria-hidden />
                             Escalate to Safeguarding (transfers visibility to Safeguarding Officers)
                           </label>
                           <input
