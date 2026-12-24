@@ -271,18 +271,18 @@ export function AttendanceConsole() {
           <input
             type="date"
             aria-label="Roll-call date"
-            className="hst-input"
-            style={{ width: "auto" }}
+            className="hst-input hst-u-1"
+
             value={openDate}
             onChange={(e) => setOpenDate(e.target.value)}
-          />
+ />
           <select
             aria-label="Roll-call session"
-            className="hst-select"
-            style={{ width: "auto" }}
+            className="hst-select hst-u-1"
+
             value={openSession}
             onChange={(e) => setOpenSession(e.target.value as RollcallSession)}
-          >
+>
             <option value="morning">Morning</option>
             <option value="evening">Evening</option>
             <option value="night">Night</option>
@@ -293,7 +293,7 @@ export function AttendanceConsole() {
         </form>
       </section>
 
-      <div className="hst-grid-2" style={{ gridTemplateColumns: "340px minmax(0, 1fr)" }}>
+      <div className="hst-grid-2 hst-u-10">
         <section className="hst-card">
           <div className="hst-card-head">
             <div>
@@ -309,7 +309,7 @@ export function AttendanceConsole() {
               detail="Open a morning, evening, or night roll-call above."
             />
           ) : (
-            <div style={{ display: "flex", flexDirection: "column" }}>
+            <div className="hst-u-11">
               {rollcalls.map((rc) => {
                 const selected = rc.id === activeId;
                 return (
@@ -317,23 +317,12 @@ export function AttendanceConsole() {
                     key={rc.id}
                     type="button"
                     onClick={() => setActiveId(rc.id)}
-                    style={{
-                      textAlign: "left",
-                      padding: "13px 16px",
-                      border: 0,
-                      borderBottom: "1px solid var(--hst-border)",
-                      background: selected ? "#edf3fb" : "#ffffff",
-                      cursor: "pointer",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      gap: 10,
-                    }}
+                    className={`flex items-center justify-between gap-2.5 border-0 border-b border-[var(--hst-border)] px-4 py-[13px] text-left cursor-pointer ${selected ? "bg-[#edf3fb]" : "bg-white"}`}
                   >
                     <div>
-                      <div style={{ fontWeight: 700, color: "var(--hst-navy)" }}>
+                      <div className="hst-u-12">
                         {formatDate(rc.roll_date)} ·{" "}
-                        <span style={{ textTransform: "capitalize" }}>{rc.session}</span>
+                        <span className="hst-u-13">{rc.session}</span>
                       </div>
                       <div className="hst-hint hst-num">
                         {rc.present} present · {rc.absent} absent · {rc.on_leave} on leave ·{" "}
@@ -403,7 +392,7 @@ export function AttendanceConsole() {
             />
           ) : (
             <div className="hst-card-body">
-              <div className="hst-kpi-grid" style={{ marginBottom: 16 }}>
+              <div className="hst-kpi-grid hst-u-14">
                 <KpiTile label="Boarders" value={summary.total} />
                 <KpiTile label="Present / Late" value={summary.present} tone="ok" />
                 <KpiTile
@@ -446,7 +435,7 @@ export function AttendanceConsole() {
                         return (
                           <tr key={row.student_id}>
                             <td>
-                              <div style={{ fontWeight: 600 }}>{row.student_name}</div>
+                              <div className="hst-u-2">{row.student_name}</div>
                               <div className="hst-hint">{row.class_label ?? "—"}</div>
                             </td>
                             <td>
@@ -460,8 +449,8 @@ export function AttendanceConsole() {
                               ) : (
                                 <select
                                   aria-label={`Mark for ${row.student_name}`}
-                                  className="hst-select"
-                                  style={{ width: "auto", minWidth: 150 }}
+                                  className="hst-select hst-u-15"
+
                                   value={
                                     effectiveStatus === "unmarked" ? "" : effectiveStatus
                                   }
@@ -469,7 +458,7 @@ export function AttendanceConsole() {
                                     const val = e.target.value as EditableRollcallMarkStatus | "";
                                     if (val) setStudentDraft(row.student_id, val);
                                   }}
-                                >
+>
                                   <option value="">Select mark...</option>
                                   {MARK_OPTIONS.map((opt) => (
                                     <option key={opt.value} value={opt.value}>

@@ -73,7 +73,7 @@ export function OccupancyBar({ occupancy }: { occupancy?: OccupancySummary | nul
     return (
       <div>
         <div className="hst-occ-bar" />
-        <div className="hst-hint" style={{ marginTop: 4 }}>
+        <div className="hst-hint hst-u-9">
           No active beds configured
         </div>
       </div>
@@ -84,13 +84,15 @@ export function OccupancyBar({ occupancy }: { occupancy?: OccupancySummary | nul
   return (
     <div>
       <div className="hst-occ-bar" aria-label={`Occupancy ${occupancyPct(occupancy)}%`}>
-        <div className="hst-occ-occupied" style={{ width: `${occW}%` }} />
-        <div className="hst-occ-reserved" style={{ width: `${resW}%` }} />
+        <svg viewBox="0 0 100 10" preserveAspectRatio="none" className="block h-full w-full" aria-hidden="true">
+          <rect x={0} y={0} width={occW} height={10} className="fill-[var(--hst-navy,#10243d)]" />
+          <rect x={occW} y={0} width={resW} height={10} className="fill-[var(--hst-gold,#d2a64a)]" />
+        </svg>
       </div>
       <div
-        className="hst-hint hst-num"
-        style={{ marginTop: 5, display: "flex", justifyContent: "space-between", gap: 8 }}
-      >
+        className="hst-hint hst-num hst-u-30"
+
+>
         <span>
           {occupancy.occupied} occupied · {occupancy.reserved} reserved · {occupancy.vacant} vacant
         </span>
@@ -116,11 +118,11 @@ export function HostelPicker({
   return (
     <select
       aria-label="Select hostel"
-      className="hst-select"
-      style={{ minWidth: 230, width: "auto" }}
+      className="hst-select hst-u-31"
+
       value={value}
       onChange={(e) => onChange(e.target.value)}
-    >
+>
       {includeAll ? <option value="">{allLabel}</option> : null}
       {hostels.map((h) => (
         <option key={h.id} value={h.id}>
@@ -170,7 +172,7 @@ export function EmptyState({
     <div className="hst-empty">
       <strong>{title}</strong>
       <div>{detail}</div>
-      {action ? <div style={{ marginTop: 12 }}>{action}</div> : null}
+      {action ? <div className="hst-u-32">{action}</div> : null}
     </div>
   );
 }

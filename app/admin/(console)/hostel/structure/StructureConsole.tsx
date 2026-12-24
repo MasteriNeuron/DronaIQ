@@ -591,15 +591,10 @@ export function StructureConsole() {
                     {structure.rooms.map((room) => (
                       <div key={room.id} className="hst-room-card">
                         <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "flex-start",
-                            gap: 8,
-                          }}
+                          className="hst-u-28"
                         >
                           <div>
-                            <div style={{ fontWeight: 700, color: "var(--hst-navy)" }}>
+                            <div className="hst-u-12">
                               Room {room.room_no}
                             </div>
                             <div className="hst-hint">
@@ -652,7 +647,7 @@ export function StructureConsole() {
                                       </span>
                                     )}
                                   </div>
-                                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                  <div className="hst-u-29">
                                     {bed.allocation ? (
                                       <StatusBadge value={bed.allocation.status} />
                                     ) : canManage ? (
@@ -893,11 +888,11 @@ export function StructureConsole() {
                   <input
                     type="date"
                     aria-label="Mess roster date"
-                    className="hst-input"
-                    style={{ width: "auto" }}
+                    className="hst-input hst-u-1"
+
                     value={rosterDate}
                     onChange={(e) => setRosterDate(e.target.value)}
-                  />
+ />
                   <button
                     type="button"
                     className="hst-btn hst-btn-ghost hst-btn-sm"
@@ -935,7 +930,7 @@ export function StructureConsole() {
                       {messRoster.boarders.map((b) => (
                         <tr key={b.student_id}>
                           <td className="hst-mono">{b.room_no}</td>
-                          <td style={{ fontWeight: 600 }}>{b.student_name}</td>
+                          <td className="hst-u-2">{b.student_name}</td>
                           <td>{b.class_label ?? "—"}</td>
                           <td>
                             <StatusBadge
@@ -1042,7 +1037,7 @@ export function StructureConsole() {
               onChange={(e) => setHMissing(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -1121,7 +1116,7 @@ export function StructureConsole() {
           <div className="hst-form-full hst-hint">
             Uses optimistic concurrency check (expected_version = {detail?.version ?? 1}).
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -1197,7 +1192,7 @@ export function StructureConsole() {
               <option value="closed">Closed</option>
             </select>
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -1298,7 +1293,7 @@ export function StructureConsole() {
               <option value="retired">Retired</option>
             </select>
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -1437,7 +1432,7 @@ export function StructureConsole() {
               onChange={(e) => setRFacLoc(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -1503,7 +1498,7 @@ export function StructureConsole() {
           </div>
           {sRole === "assistant_warden" ? (
             <div className="hst-field hst-form-full">
-              <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+              <label className="hst-u-24">
                 <input
                   type="checkbox"
                   checked={sCanDecide}
@@ -1513,7 +1508,7 @@ export function StructureConsole() {
               </label>
             </div>
           ) : null}
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"

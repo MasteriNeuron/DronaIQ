@@ -1,5 +1,7 @@
+import { requireAdmin } from "@/lib/admin/server";
 import { HostelDashboardConsole } from "./HostelDashboardConsole";
 
-export default function HostelDashboardPage() {
+export default async function HostelDashboardPage() {
+  await requireAdmin("/admin/hostel");
   return <HostelDashboardConsole />;
 }

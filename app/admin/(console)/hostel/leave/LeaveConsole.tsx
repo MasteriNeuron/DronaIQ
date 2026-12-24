@@ -298,11 +298,11 @@ export function LeaveConsole() {
           <HostelPicker hostels={hostels} value={hostelId} onChange={setHostelId} />
           <select
             aria-label="Filter leave status"
-            className="hst-select"
-            style={{ width: "auto" }}
+            className="hst-select hst-u-1"
+
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as "" | LeaveStatus)}
-          >
+>
             <option value="">All statuses</option>
             <option value="requested">Requested</option>
             <option value="approved">Approved</option>
@@ -354,12 +354,12 @@ export function LeaveConsole() {
                   return (
                     <tr key={l.id}>
                       <td>
-                        <div style={{ fontWeight: 600 }}>{l.student_name ?? l.student_id}</div>
+                        <div className="hst-u-2">{l.student_name ?? l.student_id}</div>
                         <div className="hst-hint">{l.class_label ?? "—"}</div>
                       </td>
                       <td>
                         <StatusBadge value={l.kind} tone="gold" />
-                        <div className="hst-hint hst-num" style={{ marginTop: 4 }}>
+                        <div className="hst-hint hst-num hst-u-9">
                           {formatDateTime(l.from_at)} → {formatDateTime(l.to_at)}
                         </div>
                         {l.reason ? <div className="hst-hint">{l.reason}</div> : null}
@@ -542,7 +542,7 @@ export function LeaveConsole() {
               onChange={(e) => setFReason(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -592,7 +592,7 @@ export function LeaveConsole() {
               onChange={(e) => setDNote(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -626,7 +626,7 @@ export function LeaveConsole() {
               onChange={(e) => setRetNote(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"

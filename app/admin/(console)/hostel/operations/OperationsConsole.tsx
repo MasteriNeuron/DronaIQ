@@ -284,11 +284,11 @@ export function OperationsConsole() {
             <>
               <select
                 aria-label="Filter request status"
-                className="hst-select"
-                style={{ width: "auto" }}
+                className="hst-select hst-u-1"
+
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as "" | RequestStatus)}
-              >
+>
                 <option value="">All statuses</option>
                 <option value="open">Open</option>
                 <option value="forwarded">Forwarded</option>
@@ -297,11 +297,11 @@ export function OperationsConsole() {
               </select>
               <select
                 aria-label="Filter request kind"
-                className="hst-select"
-                style={{ width: "auto" }}
+                className="hst-select hst-u-1"
+
                 value={kindFilter}
                 onChange={(e) => setKindFilter(e.target.value as "" | RequestKind)}
-              >
+>
                 <option value="">All kinds</option>
                 <option value="maintenance">Maintenance</option>
                 <option value="complaint">Complaint</option>
@@ -370,7 +370,7 @@ export function OperationsConsole() {
                         <StatusBadge value={r.kind} tone="neutral" />
                       </td>
                       <td>
-                        <div style={{ fontWeight: 600 }}>{r.title}</div>
+                        <div className="hst-u-2">{r.title}</div>
                         {r.description ? <div className="hst-hint">{r.description}</div> : null}
                         {r.resolution ? (
                           <div className="hst-hint">Resolution: {r.resolution}</div>
@@ -439,7 +439,7 @@ export function OperationsConsole() {
           </div>
           <div className="hst-card-body">
             {lastQueued ? (
-              <div style={{ marginBottom: 16 }}>
+              <div className="hst-u-14">
                 <FeedbackBanner
                   tone="info"
                   message={`Notice queued (${lastQueued.notice_id.slice(0, 8)}…) for ${lastQueued.recipients} in-app recipient(s) (${lastQueued.audience}). External channel delivery status is tracked in M18 Communications.`}
@@ -449,9 +449,9 @@ export function OperationsConsole() {
 
             <form
               onSubmit={(e) => void handlePublishNotice(e)}
-              className="hst-form-grid"
-              style={{ maxWidth: 720 }}
-            >
+              className="hst-form-grid hst-u-25"
+
+>
               <div className="hst-field">
                 <label className="hst-label" htmlFor="not-aud">
                   Audience *
@@ -488,14 +488,14 @@ export function OperationsConsole() {
                 </label>
                 <textarea
                   id="not-body"
-                  className="hst-textarea"
-                  style={{ minHeight: 120 }}
+                  className="hst-textarea hst-u-26"
+
                   required
                   minLength={3}
                   maxLength={1000}
                   value={nBody}
                   onChange={(e) => setNBody(e.target.value)}
-                />
+ />
               </div>
               <div className="hst-form-full">
                 <button
@@ -577,7 +577,7 @@ export function OperationsConsole() {
               onChange={(e) => setRDesc(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -621,7 +621,7 @@ export function OperationsConsole() {
               onChange={(e) => setDeskTicketId(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -671,7 +671,7 @@ export function OperationsConsole() {
               onChange={(e) => setResNote(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"

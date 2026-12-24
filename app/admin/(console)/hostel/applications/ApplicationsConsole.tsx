@@ -286,11 +286,11 @@ export function ApplicationsConsole() {
           />
           <select
             aria-label="Filter by status"
-            className="hst-select"
-            style={{ width: "auto" }}
+            className="hst-select hst-u-1"
+
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as "" | ApplicationStatus)}
-          >
+>
             <option value="">All statuses</option>
             <option value="submitted">Submitted</option>
             <option value="approved">Approved</option>
@@ -340,7 +340,7 @@ export function ApplicationsConsole() {
                 {apps.map((app) => (
                   <tr key={app.id}>
                     <td>
-                      <div style={{ fontWeight: 600 }}>
+                      <div className="hst-u-2">
                         {app.student_name ?? app.student_id ?? "Student"}
                       </div>
                       <div className="hst-hint">
@@ -352,7 +352,7 @@ export function ApplicationsConsole() {
                       {app.hostel_id ? hostelNameMap[app.hostel_id] ?? app.hostel_id : "Any eligible"}
                     </td>
                     <td>
-                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      <div className="hst-u-8">
                         <StatusBadge value={app.status} />
                         {app.status === "waitlisted" && app.waitlist_position ? (
                           <StatusBadge
@@ -363,7 +363,7 @@ export function ApplicationsConsole() {
                         ) : null}
                       </div>
                       {app.decision_note ? (
-                        <div className="hst-hint" style={{ marginTop: 4 }}>
+                        <div className="hst-hint hst-u-9">
                           {app.decision_note}
                         </div>
                       ) : null}
@@ -523,7 +523,7 @@ export function ApplicationsConsole() {
               onChange={(e) => setFNote(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -590,7 +590,7 @@ export function ApplicationsConsole() {
               onChange={(e) => setDNote(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -662,7 +662,7 @@ export function ApplicationsConsole() {
               onChange={(e) => setOExpires(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"

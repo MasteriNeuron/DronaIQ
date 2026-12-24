@@ -208,11 +208,11 @@ export function HostelDashboardConsole() {
           </label>
           <select
             id="hst-kind-filter"
-            className="hst-select"
-            style={{ width: "auto" }}
+            className="hst-select hst-u-1"
+
             value={kindFilter}
             onChange={(e) => setKindFilter(e.target.value)}
-          >
+>
             <option value="all">All types</option>
             <option value="boys">Boys</option>
             <option value="girls">Girls</option>
@@ -224,11 +224,11 @@ export function HostelDashboardConsole() {
           </label>
           <select
             id="hst-status-filter"
-            className="hst-select"
-            style={{ width: "auto" }}
+            className="hst-select hst-u-1"
+
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-          >
+>
             <option value="all">All statuses</option>
             <option value="active">Active</option>
             <option value="closed">Closed</option>
@@ -291,20 +291,20 @@ export function HostelDashboardConsole() {
                 {filtered.map((h) => (
                   <tr key={h.id}>
                     <td>
-                      <div style={{ fontWeight: 700, color: "var(--hst-navy)" }}>
+                      <div className="hst-u-12">
                         {h.name}{" "}
-                        <span className="hst-mono" style={{ color: "var(--hst-subtle)" }}>
+                        <span className="hst-mono hst-u-16">
                           {h.code}
                         </span>
                       </div>
-                      <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
+                      <div className="hst-u-17">
                         <StatusBadge value={h.kind} />
                         <StatusBadge value={h.status} />
                       </div>
                     </td>
-                    <td style={{ minWidth: 220 }}>
+                    <td className="hst-u-18">
                       <OccupancyBar occupancy={h.occupancy} />
-                      <div className="hst-hint hst-num" style={{ marginTop: 2 }}>
+                      <div className="hst-hint hst-num hst-u-19">
                         {occupancyPct(h.occupancy)}% full · {h.occupancy.upcoming} upcoming
                       </div>
                     </td>
@@ -318,7 +318,7 @@ export function HostelDashboardConsole() {
                       <div>
                         {h.on_leave} away · {h.leaves_waiting} pending
                       </div>
-                      <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
+                      <div className="hst-u-17">
                         {h.overdue > 0 ? (
                           <StatusBadge value="overdue" label={`${h.overdue} overdue`} />
                         ) : null}

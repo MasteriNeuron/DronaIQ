@@ -219,30 +219,30 @@ export function ReportsAuditConsole() {
               <input
                 type="date"
                 aria-label="Report start date"
-                className="hst-input"
-                style={{ width: "auto" }}
+                className="hst-input hst-u-1"
+
                 value={fromDate}
                 onChange={(e) => setFromDate(e.target.value)}
-              />
+ />
               <span className="hst-hint">to</span>
               <input
                 type="date"
                 aria-label="Report end date"
-                className="hst-input"
-                style={{ width: "auto" }}
+                className="hst-input hst-u-1"
+
                 value={toDate}
                 onChange={(e) => setToDate(e.target.value)}
-              />
+ />
             </>
           ) : (
             <input
               aria-label="Filter audit action prefix"
-              className="hst-input hst-mono"
-              style={{ width: 220 }}
+              className="hst-input hst-mono hst-u-27"
+
               placeholder="Action prefix (e.g. leave.)"
               value={actionFilter}
               onChange={(e) => setActionFilter(e.target.value)}
-            />
+ />
           )}
         </div>
 
@@ -272,7 +272,7 @@ export function ReportsAuditConsole() {
         <section className="hst-card">
           <div className="hst-card-head">
             <div>
-              <h2 className="hst-card-title" style={{ textTransform: "capitalize" }}>
+              <h2 className="hst-card-title hst-u-13">
                 {reportKind} Report
               </h2>
               <p className="hst-card-sub">

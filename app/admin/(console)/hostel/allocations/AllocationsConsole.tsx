@@ -336,11 +336,11 @@ export function AllocationsConsole() {
           {tab === "allocations" ? (
             <select
               aria-label="Filter allocations"
-              className="hst-select"
-              style={{ width: "auto" }}
+              className="hst-select hst-u-1"
+
               value={allocStatus}
               onChange={(e) => setAllocStatus(e.target.value as "" | AllocationStatus)}
-            >
+>
               <option value="">All statuses</option>
               <option value="offered">Offered</option>
               <option value="accepted">Accepted</option>
@@ -354,11 +354,11 @@ export function AllocationsConsole() {
           {tab === "transfers" ? (
             <select
               aria-label="Filter transfers"
-              className="hst-select"
-              style={{ width: "auto" }}
+              className="hst-select hst-u-1"
+
               value={transferStatus}
               onChange={(e) => setTransferStatus(e.target.value as "" | TransferStatus)}
-            >
+>
               <option value="">All statuses</option>
               <option value="pending">Pending</option>
               <option value="completed">Completed</option>
@@ -423,7 +423,7 @@ export function AllocationsConsole() {
                   {allocations.map((a) => (
                     <tr key={a.id}>
                       <td>
-                        <div style={{ fontWeight: 600 }}>{a.student_name ?? a.student_id}</div>
+                        <div className="hst-u-2">{a.student_name ?? a.student_id}</div>
                         <div className="hst-hint">{a.class_label ?? "—"}</div>
                       </td>
                       <td className="hst-mono">
@@ -582,7 +582,7 @@ export function AllocationsConsole() {
                 <tbody>
                   {transfers.map((t) => (
                     <tr key={t.id}>
-                      <td style={{ fontWeight: 600 }}>{t.student_name ?? t.student_id}</td>
+                      <td className="hst-u-2">{t.student_name ?? t.student_id}</td>
                       <td className="hst-mono">{t.to_bed_id}</td>
                       <td>{t.reason ?? "—"}</td>
                       <td>
@@ -631,23 +631,23 @@ export function AllocationsConsole() {
           <div className="hst-card-body">
             <form
               onSubmit={(e) => void handleLookupStudent(e)}
-              style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16 }}
+              className="hst-u-3"
             >
               <input
                 aria-label="Student UUID"
-                className="hst-input hst-mono"
-                style={{ maxWidth: 380 }}
+                className="hst-input hst-mono hst-u-4"
+
                 placeholder="Enter student UUID"
                 value={lookupStudentId}
                 onChange={(e) => setLookupStudentId(e.target.value)}
-              />
+ />
               <button type="submit" className="hst-btn hst-btn-primary" disabled={busy}>
                 {busy ? "Looking up..." : "Lookup Student"}
               </button>
             </form>
 
             {overview ? (
-              <div className="hst-banner" data-tone="info" style={{ marginBottom: 14 }}>
+              <div className="hst-banner hst-u-5" data-tone="info">
                 <span>
                   Family Overview: {overview.allocation ? `${overview.allocation.hostel} · Room ${overview.allocation.room_no} / ${overview.allocation.bed_no} (${overview.allocation.status})` : "No active allocation"} · {overview.open_leaves.length} open leave(s) · {overview.visible_incidents.length} guardian-visible incident(s).
                 </span>
@@ -657,7 +657,7 @@ export function AllocationsConsole() {
             {history ? (
               <div className="hst-grid-2">
                 <div>
-                  <h3 className="hst-card-title" style={{ marginBottom: 8 }}>
+                  <h3 className="hst-card-title hst-u-6">
                     Allocations ({history.allocations.length})
                   </h3>
                   {history.allocations.length === 0 ? (
@@ -690,7 +690,7 @@ export function AllocationsConsole() {
                   )}
                 </div>
                 <div>
-                  <h3 className="hst-card-title" style={{ marginBottom: 8 }}>
+                  <h3 className="hst-card-title hst-u-6">
                     Transfers ({history.transfers.length})
                   </h3>
                   {history.transfers.length === 0 ? (
@@ -751,7 +751,7 @@ export function AllocationsConsole() {
               onChange={(e) => setReasonText(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -799,7 +799,7 @@ export function AllocationsConsole() {
               onChange={(e) => setRenewExpires(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -847,7 +847,7 @@ export function AllocationsConsole() {
               onChange={(e) => setTransferReason(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -897,7 +897,7 @@ export function AllocationsConsole() {
               onChange={(e) => setDtNote(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"

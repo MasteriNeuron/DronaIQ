@@ -429,11 +429,11 @@ export function IncidentsVisitorsConsole() {
             <>
               <select
                 aria-label="Filter incident status"
-                className="hst-select"
-                style={{ width: "auto" }}
+                className="hst-select hst-u-1"
+
                 value={incStatus}
                 onChange={(e) => setIncStatus(e.target.value as "" | IncidentStatus)}
-              >
+>
                 <option value="">All statuses</option>
                 <option value="open">Open</option>
                 <option value="under_review">Under Review</option>
@@ -443,11 +443,11 @@ export function IncidentsVisitorsConsole() {
               </select>
               <select
                 aria-label="Filter incident severity"
-                className="hst-select"
-                style={{ width: "auto" }}
+                className="hst-select hst-u-1"
+
                 value={incSeverity}
                 onChange={(e) => setIncSeverity(e.target.value as "" | IncidentSeverity)}
-              >
+>
                 <option value="">All severities</option>
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -458,11 +458,11 @@ export function IncidentsVisitorsConsole() {
           ) : (
             <select
               aria-label="Filter visitor status"
-              className="hst-select"
-              style={{ width: "auto" }}
+              className="hst-select hst-u-1"
+
               value={visStatus}
               onChange={(e) => setVisStatus(e.target.value as "" | VisitorStatus)}
-            >
+>
               <option value="">All statuses</option>
               <option value="requested">Requested</option>
               <option value="approved">Approved</option>
@@ -539,7 +539,7 @@ export function IncidentsVisitorsConsole() {
                       <tr key={inc.id}>
                         <td className="hst-num">{formatDateTime(inc.occurred_at)}</td>
                         <td>
-                          <div style={{ display: "flex", gap: 6 }}>
+                          <div className="hst-u-20">
                             <StatusBadge value={inc.kind} tone="neutral" />
                             <StatusBadge value={inc.severity} />
                           </div>
@@ -606,12 +606,12 @@ export function IncidentsVisitorsConsole() {
                   {visitors.map((v) => (
                     <tr key={v.id}>
                       <td>
-                        <div style={{ fontWeight: 600 }}>{v.visitor_name}</div>
+                        <div className="hst-u-2">{v.visitor_name}</div>
                         <div className="hst-hint">
                           {v.relationship} · {v.purpose}
                         </div>
                         {v.guardian_match ? (
-                          <div style={{ marginTop: 4 }}>
+                          <div className="hst-u-9">
                             <StatusBadge value="approved" label="Guardian Match" />
                           </div>
                         ) : null}
@@ -689,27 +689,19 @@ export function IncidentsVisitorsConsole() {
       >
         {incidentDetail ? (
           <>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <div className="hst-u-21">
               <StatusBadge value={incidentDetail.severity} />
               <StatusBadge value={incidentDetail.status} />
               <span className="hst-hint">{formatDateTime(incidentDetail.occurred_at)}</span>
             </div>
             <div>
               <div className="hst-label">Summary</div>
-              <div style={{ marginTop: 4 }}>{incidentDetail.summary}</div>
+              <div className="hst-u-9">{incidentDetail.summary}</div>
             </div>
             <div>
               <div className="hst-label">Restricted Details</div>
               <div
-                style={{
-                  marginTop: 4,
-                  padding: 12,
-                  borderRadius: 9,
-                  background: "#f8fafc",
-                  border: "1px solid var(--hst-border)",
-                  whiteSpace: "pre-wrap",
-                  fontSize: 13,
-                }}
+                className="hst-u-22"
               >
                 {incidentDetail.details ?? "No extended narrative recorded."}
               </div>
@@ -719,7 +711,7 @@ export function IncidentsVisitorsConsole() {
               {incidentDetail.students.length === 0 ? (
                 <div className="hst-hint">No individual students linked.</div>
               ) : (
-                <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 13 }}>
+                <ul className="hst-u-23">
                   {incidentDetail.students.map((s) => (
                     <li key={s.student_id}>
                       {s.student_name} ({s.role})
@@ -783,7 +775,7 @@ export function IncidentsVisitorsConsole() {
                   />
                 </div>
                 <div className="hst-field hst-form-full">
-                  <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+                  <label className="hst-u-24">
                     <input
                       type="checkbox"
                       checked={uGuardianVis}
@@ -792,7 +784,7 @@ export function IncidentsVisitorsConsole() {
                     Allow guardians of linked students to see summary once resolved/closed
                   </label>
                 </div>
-                <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+                <div className="hst-form-full hst-u-7">
                   <button type="submit" className="hst-btn hst-btn-primary" disabled={busy}>
                     Save Incident Update
                   </button>
@@ -910,7 +902,7 @@ export function IncidentsVisitorsConsole() {
             />
           </div>
           <div className="hst-field hst-form-full">
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+            <label className="hst-u-24">
               <input
                 type="checkbox"
                 checked={iGuardianVis}
@@ -919,7 +911,7 @@ export function IncidentsVisitorsConsole() {
               Guardian-visible summary once resolved/closed
             </label>
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -1047,7 +1039,7 @@ export function IncidentsVisitorsConsole() {
               onChange={(e) => setVPurpose(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -1097,7 +1089,7 @@ export function IncidentsVisitorsConsole() {
               onChange={(e) => setDvNote(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
@@ -1131,7 +1123,7 @@ export function IncidentsVisitorsConsole() {
               onChange={(e) => setGateVisitorId(e.target.value)}
             />
           </div>
-          <div className="hst-form-full" style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <div className="hst-form-full hst-u-7">
             <button
               type="button"
               className="hst-btn hst-btn-ghost"
