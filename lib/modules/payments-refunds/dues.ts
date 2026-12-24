@@ -61,9 +61,14 @@ export function createDuesService(db: SupabaseClient, deps: { payments: OrderCre
   const now = () => (deps.now ?? (() => new Date()))();
   const env = () => deps.env ?? (process.env as DuesEnv);
 
-  /** Office roles may see any student in their school; a parent only their own linked children. Anything else looks like "not found". */
+  /** Office roles may see any student at their campuses (all campuses when school-wide); a parent only their own linked children. Anything else looks like "not found". */
   async function assertCanSee(c: Ctx, studentId: string): Promise<void> {
-    if (OFFICE.has(c.role)) return;
+    if (OFFICE.has(c.role)) {
+      // S13: office staff are limited to the campuses they work at (school-wide staff are not limited). Out of scope looks like "not found".
+      const ok = await call<boolean>(rpc, "sis_student_in_scope_v1", { p_tenant_id: c.tenantId, p_actor_id: c.userId, p_student_id: studentId });
+      if (ok === true) return;
+      throw new ApiError(404, "not_found");
+    }
     if (c.role === "parent") {
       const kids = await call<Row[]>(rpc, "sis_children_for_user", { p_tenant_id: c.tenantId, p_user_id: c.userId, p_category: "fees" });
       if (kids.some((k) => String(k.id) === studentId)) return;

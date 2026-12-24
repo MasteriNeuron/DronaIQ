@@ -126,12 +126,22 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
     return data ?? null;
   }
 
+  /** S13: staff act only on students at their own campuses (school-wide staff on all). A student outside that scope answers like a missing one. */
+  async function assertStaffStudentScope(actor: LifecycleActor, studentId: string) {
+    const { data, error } = await db.rpc("sis_student_in_scope_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_student_id: studentId });
+    if (error) throw new ApiError(500, "server_error");
+    if (data !== true) throw new ApiError(404, "not_found");
+  }
+
   async function assertSubjectAuthority(actor: LifecycleActor, subjectType: string, studentId?: string, staffId?: string) {
-    if (actor.role === "super_admin" || actor.role === "principal" || actor.role === "admin_staff") return;
+    if (actor.role === "super_admin" || actor.role === "principal" || actor.role === "admin_staff") {
+      if (subjectType === "student" && studentId) await assertStaffStudentScope(actor, studentId);
+      return;
+    }
     if (subjectType === "student" && studentId) {
       if (actor.role === "parent" && (await isGuardianOfStudent(db, actor.tenantId, actor.userId, studentId))) return;
       if (actor.role === "student" && (await isSelfStudent(db, actor.tenantId, actor.userId, studentId))) return;
-      if (actor.role === "teacher") return;
+      if (actor.role === "teacher") { await assertStaffStudentScope(actor, studentId); return; }
     }
     if (subjectType === "staff" && staffId && actor.role !== "parent" && actor.role !== "student") {
       const { data } = await db
@@ -159,7 +169,10 @@ export function createCertificateLifecycleService(db: SupabaseClient, deps: Life
   }
 
   async function assertRequestReadAccess(actor: LifecycleActor, req: Record<string, unknown>) {
-    if (["super_admin", "principal", "admin_staff"].includes(actor.role)) return;
+    if (["super_admin", "principal", "admin_staff"].includes(actor.role)) {
+      if (req.student_id) await assertStaffStudentScope(actor, String(req.student_id));
+      return;
+    }
     if (actor.role === "accountant" && (req.category === "financial" || req.status === "awaiting_clearance")) return;
     if (req.requested_by_user_id === actor.userId) return;
     if (req.student_id && actor.role === "parent" && (await isGuardianOfStudent(db, actor.tenantId, actor.userId, String(req.student_id)))) return;
