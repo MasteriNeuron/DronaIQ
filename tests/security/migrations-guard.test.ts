@@ -57,6 +57,7 @@ describe("migration source guard", () => {
       "fam_contact_changes", "fam_contact_change_events", "fam_contact_outbox", "fam_settings", "fam_adapters", "fam_link_events", "fam_relationship_evidence", "fam_access_grants", "fam_custody_orders", "fam_custody_restrictions", "fam_households", "fam_household_members", "fam_student_relations", "fam_emergency_contacts", "fam_pickup_authorizations", "fam_cases", "fam_case_events", "fam_access_log", "fam_consent_notices", "fam_consent_requests", "fam_consents", "fam_consent_state", "fam_comm_prefs", "fam_dispatches", "fam_duplicate_candidates", "fam_merge_requests",
       "site_assets", "site_asset_references", "site_asset_history", "site_circular_publications", "site_disclosure_publications", "site_publication_settings", "site_page_revisions", "site_publication_history", "site_redirects", "site_form_submissions",
       "site_forms", "site_form_versions", "site_campaigns", "site_form_submission_data", "site_form_consents", "site_legacy_cutovers", "site_domains", "site_domain_events", "site_analytics_settings", "site_analytics_daily", "site_analytics_daily_totals", "site_analytics_visitors",
+      "admission_applicant_access", "admission_application_counters", "admission_application_documents", "admission_application_guardians", "admission_application_history", "admission_application_submissions", "admission_approval_consumption", "admission_approvals", "admission_assessment_bookings", "admission_assessments", "admission_call_logs", "admission_comms_outbox", "admission_counsellors", "admission_document_requirements", "admission_fee_charges", "admission_followups", "admission_form_versions", "admission_handoffs", "admission_lead_assignments", "admission_lead_duplicates", "admission_lead_sources", "admission_merit_entries", "admission_merit_lists", "admission_merit_policies", "admission_offers", "admission_score_log", "admission_seat_matrix", "admission_settings", "admission_waitlist",
     ];
     expect(tables.map((t) => t.name).sort()).toEqual([...expected].sort());
   });
@@ -68,7 +69,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "trusts", "trust_memberships", "trust_change_requests", "multicampus_audit_events", "comms_system_templates", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(582);
+    expect(scoped.length).toBe(611);
     for (const t of scoped) {
       // the tenant reference is in the table, or added by a later migration (school_support_messages, migration 060)
       const laterFk = new RegExp(`alter\\s+table\\s+public\\.${t.name}\\s+add\\s+constraint\\s+\\w+\\s+foreign\\s+key\\s*\\(\\s*tenant_id\\s*\\)\\s+references\\s+public\\.tenants\\s*\\(\\s*id\\s*\\)`, "i");
