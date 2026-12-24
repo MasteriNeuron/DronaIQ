@@ -115,9 +115,9 @@ export function EvBanner({
           : Info;
   return (
     <div className={`ev-banner ev-banner-${tone}`} role={tone === "danger" ? "alert" : "status"}>
-      <Icon size={18} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden />
-      <div style={{ minWidth: 0, flex: 1 }}>
-        {title ? <div style={{ fontWeight: 700, marginBottom: 2 }}>{title}</div> : null}
+      <Icon size={18} className="ev-u-79" aria-hidden />
+      <div className="ev-u-80">
+        {title ? <div className="ev-u-81">{title}</div> : null}
         <div>{children}</div>
       </div>
     </div>
@@ -143,7 +143,7 @@ export function EvErrorNotice({ error, onRetry }: { error: unknown; onRetry?: ()
 
   return (
     <EvBanner tone={tone} title={title}>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
+      <div className="ev-u-13">
         <span>{msg}</span>
         {onRetry ? (
           <button type="button" className="ev-btn ev-btn-secondary ev-btn-sm" onClick={onRetry}>
@@ -168,12 +168,12 @@ export function EvEmptyState({
 }) {
   return (
     <div className="ev-empty">
-      {icon ? <div style={{ color: "var(--ev-navy)", opacity: 0.7 }}>{icon}</div> : null}
-      <div className="ev-display" style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--ev-navy)" }}>
+      {icon ? <div className="ev-u-82">{icon}</div> : null}
+      <div className="ev-display ev-u-83">
         {title}
       </div>
-      <div style={{ maxWidth: "34rem", fontSize: "0.84rem", lineHeight: 1.5 }}>{description}</div>
-      {action ? <div style={{ marginTop: "0.35rem" }}>{action}</div> : null}
+      <div className="ev-u-84">{description}</div>
+      {action ? <div className="ev-u-85">{action}</div> : null}
     </div>
   );
 }
@@ -191,19 +191,11 @@ export function EvKpiCard({
   icon?: ReactNode;
   tone?: "navy" | "teal" | "amber" | "coral" | "blue" | "gold";
 }) {
-  const accent: Record<typeof tone, string> = {
-    navy: "var(--ev-navy)",
-    teal: "var(--ev-teal)",
-    amber: "var(--ev-amber)",
-    coral: "var(--ev-coral)",
-    blue: "var(--ev-blue)",
-    gold: "var(--ev-gold)",
-  };
   return (
-    <div className="ev-kpi-card" style={{ borderTop: `3px solid ${accent[tone]}` }}>
+    <div className={`ev-kpi-card ev-kpi-tone-${tone}`}>
       <div className="ev-kpi-label">
         <span>{label}</span>
-        {icon ? <span style={{ color: accent[tone] }}>{icon}</span> : null}
+        {icon ? <span className={`ev-tone-${tone}`}>{icon}</span> : null}
       </div>
       <div className="ev-kpi-value ev-display ev-tabular">{value}</div>
       {hint ? <div className="ev-kpi-hint">{hint}</div> : null}

@@ -262,19 +262,19 @@ export default function RegistrationsConsole() {
         </div>
       </section>
 
-      <div className="ev-card" style={{ padding: "0.95rem 1.25rem" }}>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.75rem", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.6rem", flex: "1 1 320px" }}>
+      <div className="ev-card ev-u-12">
+        <div className="ev-u-64">
+          <div className="ev-u-65">
             <label className="ev-label" htmlFor="reg-ev-sel">
               Active Event:
             </label>
             <select
               id="reg-ev-sel"
-              className="ev-select"
-              style={{ maxWidth: "420px" }}
+              className="ev-select ev-u-66"
+
               value={eventId}
               onChange={(e) => handleSelectEvent(e.target.value)}
-            >
+>
               <option value="">Choose an event…</option>
               {events.map((ev) => (
                 <option key={ev.id} value={ev.id}>
@@ -288,7 +288,7 @@ export default function RegistrationsConsole() {
           </div>
 
           {selectedEvent ? (
-            <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", flexWrap: "wrap" }}>
+            <div className="ev-u-67">
               <EvBadge tone="blue">Registered: {registeredCount}{capacity ? ` / ${capacity}` : ""}</EvBadge>
               <EvBadge tone="amber">Waitlisted: {waitlistedCount}</EvBadge>
               {selectedEvent.requires_guardian_consent ? <EvBadge tone="navy">Consent Required</EvBadge> : null}
@@ -296,15 +296,17 @@ export default function RegistrationsConsole() {
           ) : null}
         </div>
         {fillPct !== null ? (
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.3rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.78rem", color: "var(--ev-muted)" }}>
+          <div className="ev-u-68">
+            <div className="ev-u-69">
               <span>Capacity Utilisation</span>
-              <span className="ev-tabular" style={{ fontWeight: 700, color: "var(--ev-navy)" }}>
+              <span className="ev-tabular ev-u-3">
                 {fillPct}%
               </span>
             </div>
             <div className="ev-bar-track">
-              <div className="ev-bar-fill" style={{ width: `${fillPct}%` }} />
+              <svg viewBox="0 0 100 10" preserveAspectRatio="none" className="block h-full w-full" aria-hidden="true">
+                <rect x={0} y={0} width={fillPct} height={10} className="fill-[var(--ev-navy,#10243d)]" />
+              </svg>
             </div>
           </div>
         ) : null}
@@ -322,7 +324,7 @@ export default function RegistrationsConsole() {
             </div>
           </div>
           {loading ? (
-            <div className="ev-skeleton" style={{ height: 190 }} />
+            <div className="ev-skeleton ev-u-70" />
           ) : roster.length === 0 ? (
             <EvEmptyState icon={<ClipboardCheck size={22} aria-hidden />} title="No participants yet" description="Register students or staff using the form on the right." />
           ) : (
@@ -340,10 +342,10 @@ export default function RegistrationsConsole() {
                   {roster.map((p) => (
                     <tr key={p.id}>
                       <td>
-                        <div style={{ fontWeight: 700, color: "var(--ev-navy)", fontSize: "0.81rem" }}>
+                        <div className="ev-u-71">
                           {p.student_id ? `Student ${p.student_id.slice(0, 8)}…` : p.staff_id ? `Staff ${p.staff_id.slice(0, 8)}…` : p.id.slice(0, 8)}
                         </div>
-                        <div style={{ fontSize: "0.74rem", color: "var(--ev-muted)" }}>
+                        <div className="ev-u-35">
                           {p.role_or_category || "Participant"}
                           {p.position_awarded && p.position_awarded !== "participant" ? ` · Award: ${p.position_awarded.replace(/_/g, " ")}` : ""}
                         </div>
@@ -354,19 +356,19 @@ export default function RegistrationsConsole() {
                           {p.waitlist_position ? ` #${p.waitlist_position}` : ""}
                         </EvBadge>
                         {p.checked_in_at ? (
-                          <div style={{ fontSize: "0.71rem", color: "var(--ev-muted)", marginTop: 2 }}>
+                          <div className="ev-u-72">
                             {formatEvDateTime(p.checked_in_at)}
                           </div>
                         ) : null}
                       </td>
                       <td>
-                        <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
+                        <div className="ev-u-73">
                           {p.consent_status ? <EvBadge tone={statusTone(p.consent_status)}>consent: {p.consent_status}</EvBadge> : null}
                           {p.fee_status ? <EvBadge tone={statusTone(p.fee_status)}>fee: {p.fee_status}</EvBadge> : null}
                         </div>
                       </td>
                       <td>
-                        <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+                        <div className="ev-u-51">
                           {p.status === "registered" ? (
                             <button type="button" className="ev-btn ev-btn-primary ev-btn-sm" disabled={submitting} onClick={() => void handleCheckIn(p, true)}>
                               <CheckCircle2 size={13} aria-hidden />
@@ -398,7 +400,7 @@ export default function RegistrationsConsole() {
           )}
         </section>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+        <div className="ev-u-8">
           <section className="ev-card">
             <div className="ev-card-header">
               <div>

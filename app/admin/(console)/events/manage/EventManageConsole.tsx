@@ -314,7 +314,7 @@ export default function EventManageConsole() {
             </button>
           </div>
           {loading ? (
-            <div className="ev-skeleton" style={{ height: 200 }} />
+            <div className="ev-skeleton ev-u-53" />
           ) : events.length === 0 ? (
             <EvEmptyState title="No events created yet" description="Use the form on the right to schedule a new event." />
           ) : (
@@ -332,17 +332,17 @@ export default function EventManageConsole() {
                   {events.map((ev) => (
                     <tr
                       key={ev.id}
-                      style={{ cursor: "pointer", background: selected?.id === ev.id ? "rgba(210,166,74,0.08)" : undefined }}
+                      className={selected?.id === ev.id ? "cursor-pointer bg-[rgba(210,166,74,0.08)]" : "cursor-pointer"}
                       onClick={() => void inspectEvent(ev.id)}
                     >
                       <td>
-                        <div style={{ fontWeight: 700, color: "var(--ev-navy)" }}>{ev.title}</div>
-                        <div style={{ fontSize: "0.74rem", color: "var(--ev-muted)" }}>
+                        <div className="ev-u-3">{ev.title}</div>
+                        <div className="ev-u-35">
                           <EvBadge tone={categoryTone(ev.category)}>{ev.category.replace(/_/g, " ")}</EvBadge>{" "}
                           {ev.venue ? `· ${ev.venue}` : ""}
                         </div>
                       </td>
-                      <td className="ev-tabular" style={{ whiteSpace: "nowrap" }}>
+                      <td className="ev-tabular ev-u-22">
                         {formatEvDate(ev.starts_on)}
                       </td>
                       <td>
@@ -359,7 +359,7 @@ export default function EventManageConsole() {
           )}
         </section>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+        <div className="ev-u-8">
           {selected ? (
             <section className="ev-card">
               <div className="ev-card-header">
@@ -375,7 +375,7 @@ export default function EventManageConsole() {
               </div>
 
               {selected.approval_status === "pending" && selected.status !== "cancelled" ? (
-                <div style={{ padding: "0.8rem", borderRadius: "0.8rem", background: "var(--ev-surface-warm)", border: "1px solid var(--ev-border)", display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+                <div className="ev-u-54">
                   <div className="ev-label">Principal Approval Decision</div>
                   <input
                     className="ev-input"
@@ -383,7 +383,7 @@ export default function EventManageConsole() {
                     value={approvalComment}
                     onChange={(e) => setApprovalComment(e.target.value)}
                   />
-                  <div style={{ display: "flex", gap: "0.5rem" }}>
+                  <div className="ev-u-55">
                     <button type="button" className="ev-btn ev-btn-primary ev-btn-sm" disabled={submitting} onClick={() => void handleApproval("approved")}>
                       <Check size={14} aria-hidden />
                       Approve Event
@@ -398,7 +398,7 @@ export default function EventManageConsole() {
 
               {selected.access === "manage" && selected.status !== "cancelled" ? (
                 <>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                  <div className="ev-u-56">
                     {selected.approval_status === "approved" && selected.status === "planned" ? (
                       <button type="button" className="ev-btn ev-btn-primary ev-btn-sm" disabled={submitting} onClick={() => void handleStatus("registration_open")}>
                         Open Registration
@@ -456,7 +456,7 @@ export default function EventManageConsole() {
                     </div>
                   </form>
 
-                  <form onSubmit={(e) => void handleCancel(e)} style={{ display: "flex", gap: "0.5rem", borderTop: "1px solid rgba(16,36,61,0.08)", paddingTop: "0.75rem" }}>
+                  <form onSubmit={(e) => void handleCancel(e)} className="ev-u-57">
                     <input
                       className="ev-input"
                       placeholder="Cancellation reason (min 3 chars)…"
@@ -471,14 +471,14 @@ export default function EventManageConsole() {
               ) : null}
 
               {historyRows.length > 0 || approvalRows.length > 0 ? (
-                <div style={{ borderTop: "1px solid rgba(16,36,61,0.08)", paddingTop: "0.75rem", fontSize: "0.79rem" }}>
-                  <div className="ev-label" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.4rem" }}>
+                <div className="ev-u-58">
+                  <div className="ev-label ev-u-59">
                     <History size={14} aria-hidden />
                     Recent History &amp; Approvals ({historyRows.length + approvalRows.length})
                   </div>
                   {historyRows.slice(0, 5).map((h, i) => (
-                    <div key={`h-${i}`} style={{ display: "flex", justifyContent: "space-between", padding: "0.2rem 0", color: "var(--ev-muted)" }}>
-                      <span style={{ color: "var(--ev-ink)", fontWeight: 600 }}>{String(h.action ?? "event")}</span>
+                    <div key={`h-${i}`} className="ev-u-60">
+                      <span className="ev-u-61">{String(h.action ?? "event")}</span>
                       <span>{formatEvDateTime(String(h.created_at ?? ""))}</span>
                     </div>
                   ))}
@@ -615,7 +615,7 @@ export default function EventManageConsole() {
               </div>
               <div className="ev-field ev-field-full">
                 <span className="ev-label">Reminder Days Before Event (max 5)</span>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
+                <div className="ev-u-62">
                   {REMINDER_DAY_OPTIONS.map((d) => (
                     <button
                       key={d}
@@ -628,7 +628,7 @@ export default function EventManageConsole() {
                   ))}
                 </div>
               </div>
-              <div className="ev-field ev-field-full" style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
+              <div className="ev-field ev-field-full ev-u-63">
                 <label className="ev-checkbox-row">
                   <input type="checkbox" checked={waitlistEnabled} onChange={(e) => setWaitlistEnabled(e.target.checked)} />
                   Enable waitlist when full

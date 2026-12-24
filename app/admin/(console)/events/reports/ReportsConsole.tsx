@@ -187,10 +187,10 @@ export default function ReportsConsole() {
 
       {tab === "analytics" ? (
         <>
-          <div className="ev-card ev-no-print" style={{ padding: "0.9rem 1.2rem" }}>
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.55rem" }}>
-              <input type="date" className="ev-input" style={{ width: "auto" }} aria-label="From date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
-              <input type="date" className="ev-input" style={{ width: "auto" }} aria-label="To date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
+          <div className="ev-card ev-no-print ev-u-74">
+            <div className="ev-u-44">
+              <input type="date" className="ev-input ev-u-1"  aria-label="From date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
+              <input type="date" className="ev-input ev-u-1"  aria-label="To date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
               <button type="button" className="ev-btn ev-btn-secondary ev-btn-sm" onClick={() => void loadAnalytics()}>
                 <RefreshCw size={14} aria-hidden />
                 Apply Range
@@ -203,7 +203,7 @@ export default function ReportsConsole() {
           </div>
 
           {loading ? (
-            <div className="ev-skeleton" style={{ height: 180 }} />
+            <div className="ev-skeleton ev-u-75" />
           ) : analytics ? (
             <>
               <div className="ev-kpi-grid">
@@ -240,7 +240,7 @@ export default function ReportsConsole() {
                         <tbody>
                           {analytics.trends.map((t) => (
                             <tr key={t.month}>
-                              <td className="ev-tabular" style={{ fontWeight: 700, color: "var(--ev-navy)" }}>
+                              <td className="ev-tabular ev-u-3">
                                 {t.month}
                               </td>
                               <td className="ev-tabular">{t.events}</td>
@@ -260,14 +260,14 @@ export default function ReportsConsole() {
                       <h2 className="ev-card-title ev-display">Breakdown by Category &amp; Calendar</h2>
                     </div>
                   </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
+                  <div className="ev-u-46">
                     {Object.entries(analytics.by_calendar).map(([k, v]) => (
                       <EvBadge key={`cal-${k}`} tone="navy">
                         {k}: {v}
                       </EvBadge>
                     ))}
                   </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
+                  <div className="ev-u-46">
                     {Object.entries(analytics.by_category).map(([k, v]) => (
                       <EvBadge key={`cat-${k}`} tone={categoryTone(k)}>
                         {k.replace(/_/g, " ")}: {v}
@@ -290,16 +290,16 @@ export default function ReportsConsole() {
               <h2 className="ev-card-title ev-display">Per-Event Participation Report</h2>
               <p className="ev-card-desc">Select an event to inspect its verified summary and participant roster.</p>
             </div>
-            <div className="ev-no-print" style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
+            <div className="ev-no-print ev-u-38">
               <select
-                className="ev-select"
-                style={{ width: "auto", maxWidth: "320px" }}
+                className="ev-select ev-u-76"
+
                 value={selectedEventId}
                 onChange={(e) => {
                   setSelectedEventId(e.target.value);
                   if (e.target.value) void loadEventReport(e.target.value);
                 }}
-              >
+>
                 <option value="">Select event…</option>
                 {events.map((ev) => (
                   <option key={ev.id} value={ev.id}>
@@ -312,7 +312,7 @@ export default function ReportsConsole() {
 
           {eventReport ? (
             <>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.55rem" }}>
+              <div className="ev-u-77">
                 <EvBadge tone="navy">Total: {eventReport.summary?.total_participants ?? eventReport.participants.length}</EvBadge>
                 <EvBadge tone="blue">Registered: {eventReport.summary?.registered ?? 0}</EvBadge>
                 <EvBadge tone="teal">Checked In: {eventReport.summary?.checked_in ?? 0}</EvBadge>
@@ -364,14 +364,14 @@ export default function ReportsConsole() {
               <h2 className="ev-card-title ev-display">Event-Wide Audit Trail</h2>
               <p className="ev-card-desc">Campus-scoped chronological log of event creations, approvals, edits, and roster actions.</p>
             </div>
-            <div className="ev-no-print" style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
+            <div className="ev-no-print ev-u-38">
               <input
-                className="ev-input"
-                style={{ width: "180px" }}
+                className="ev-input ev-u-78"
+
                 placeholder="Filter by action…"
                 value={auditAction}
                 onChange={(e) => setAuditAction(e.target.value)}
-              />
+ />
               <button type="button" className="ev-btn ev-btn-secondary ev-btn-sm" onClick={() => void loadAudit()}>
                 Filter
               </button>
@@ -397,10 +397,10 @@ export default function ReportsConsole() {
                 <tbody>
                   {auditItems.map((a) => (
                     <tr key={a.id}>
-                      <td className="ev-tabular" style={{ whiteSpace: "nowrap" }}>
+                      <td className="ev-tabular ev-u-22">
                         {formatEvDateTime(a.created_at)}
                       </td>
-                      <td style={{ fontWeight: 700, color: "var(--ev-navy)" }}>{a.title || a.event_id}</td>
+                      <td className="ev-u-3">{a.title || a.event_id}</td>
                       <td>{a.action}</td>
                       <td>
                         <EvBadge tone="neutral">{a.actor_role || "system"}</EvBadge>

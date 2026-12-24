@@ -644,3 +644,108 @@
     break-inside: avoid;
   }
 }
+
+/* CSP-safe extracted utility classes */
+.ev-kpi-tone-navy { border-top: 3px solid var(--ev-navy); }
+.ev-kpi-tone-teal { border-top: 3px solid var(--ev-teal); }
+.ev-kpi-tone-amber { border-top: 3px solid var(--ev-amber); }
+.ev-kpi-tone-coral { border-top: 3px solid var(--ev-coral); }
+.ev-kpi-tone-blue { border-top: 3px solid var(--ev-blue); }
+.ev-kpi-tone-gold { border-top: 3px solid var(--ev-gold); }
+.ev-tone-navy { color: var(--ev-navy); }
+.ev-tone-teal { color: var(--ev-teal); }
+.ev-tone-amber { color: var(--ev-amber); }
+.ev-tone-coral { color: var(--ev-coral); }
+.ev-tone-blue { color: var(--ev-blue); }
+.ev-tone-gold { color: var(--ev-gold); }
+.ev-chip-blue { background: var(--ev-blue-bg); color: var(--ev-blue); }
+.ev-chip-teal { background: var(--ev-teal-bg); color: var(--ev-teal); }
+.ev-chip-plum { background: var(--ev-plum-bg); color: var(--ev-plum); }
+.ev-chip-gold { background: var(--ev-gold-soft); color: #8b6514; }
+.ev-chip-amber { background: var(--ev-amber-bg); color: var(--ev-amber); }
+.ev-chip-navy { background: rgba(16,36,61,0.1); color: var(--ev-navy); }
+.ev-u-1 { width: auto; }
+.ev-u-2 { height: 160px; }
+.ev-u-3 { font-weight: 700; color: var(--ev-navy); }
+.ev-u-4 { display: flex; gap: 0.4rem; }
+.ev-u-5 { width: 185px; }
+.ev-u-6 { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; }
+.ev-u-7 { font-weight: 700; }
+.ev-u-8 { display: flex; flex-direction: column; gap: 1.2rem; }
+.ev-u-9 { height: 38px; padding: 4px; }
+.ev-u-10 { font-weight: 600; }
+.ev-u-11 { color: var(--ev-muted); white-space: nowrap; }
+.ev-u-12 { padding: 0.95rem 1.25rem; }
+.ev-u-13 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.ev-u-14 { display: flex; align-items: center; gap: 0.45rem; }
+.ev-u-15 { min-width: 155px; text-align: center; color: var(--ev-navy); }
+.ev-u-16 { display: flex; gap: 0.35rem; }
+.ev-u-17 { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.ev-u-18 { width: 175px; }
+.ev-u-19 { width: 210px; }
+.ev-u-20 { height: 320px; }
+.ev-u-21 { cursor: pointer; }
+.ev-u-22 { white-space: nowrap; }
+.ev-u-23 { font-size: 0.75rem; color: var(--ev-muted); }
+.ev-u-24 { margin-top: 0.2rem; display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.ev-u-25 { padding: 1rem; }
+.ev-u-26 { font-size: 0.7rem; color: var(--ev-muted); font-weight: 600; }
+.ev-u-27 { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.ev-u-28 { margin: 0; font-size: 0.87rem; line-height: 1.55; }
+.ev-u-29 { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.83rem; color: var(--ev-muted); }
+.ev-u-30 { display: inline; margin-right: 4px; }
+.ev-u-31 { color: var(--ev-ink); }
+.ev-u-32 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+.ev-u-33 { max-width: 440px; }
+.ev-u-34 { height: 150px; }
+.ev-u-35 { font-size: 0.74rem; color: var(--ev-muted); }
+.ev-u-36 { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.ev-u-37 { display: flex; flex-direction: column; gap: 0.55rem; border-top: 1px solid rgba(16,36,61,0.08); padding-top: 0.75rem; }
+.ev-u-38 { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+.ev-u-39 { font-size: 0.73rem; color: var(--ev-muted); }
+.ev-u-40 { font-size: 0.81rem; }
+.ev-u-41 { border-top: 1px solid rgba(16,36,61,0.08); padding-top: 0.85rem; }
+.ev-u-42 { font-size: 0.8rem; color: var(--ev-muted); }
+.ev-u-43 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem; }
+.ev-u-44 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+.ev-u-45 { width: 235px; max-width: 100%; }
+.ev-u-46 { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.ev-u-47 { height: 108px; }
+.ev-u-48 { display: flex; flex-direction: column; gap: 0.7rem; }
+.ev-u-49 { padding: 0.82rem 0.95rem; border-radius: 0.85rem; border: 1px solid var(--ev-border); background: var(--ev-surface-warm); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.ev-u-50 { font-size: 0.78rem; color: var(--ev-muted); margin-top: 0.18rem; }
+.ev-u-51 { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.ev-u-52 { display: inline; margin-right: 5px; }
+.ev-u-53 { height: 200px; }
+.ev-u-54 { padding: 0.8rem; border-radius: 0.8rem; background: var(--ev-surface-warm); border: 1px solid var(--ev-border); display: flex; flex-direction: column; gap: 0.55rem; }
+.ev-u-55 { display: flex; gap: 0.5rem; }
+.ev-u-56 { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ev-u-57 { display: flex; gap: 0.5rem; border-top: 1px solid rgba(16,36,61,0.08); padding-top: 0.75rem; }
+.ev-u-58 { border-top: 1px solid rgba(16,36,61,0.08); padding-top: 0.75rem; font-size: 0.79rem; }
+.ev-u-59 { display: inline-flex; align-items: center; gap: 0.35rem; margin-bottom: 0.4rem; }
+.ev-u-60 { display: flex; justify-content: space-between; padding: 0.2rem 0; color: var(--ev-muted); }
+.ev-u-61 { color: var(--ev-ink); font-weight: 600; }
+.ev-u-62 { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ev-u-63 { display: flex; gap: 1rem; flex-wrap: wrap; }
+.ev-u-64 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; justify-content: space-between; }
+.ev-u-65 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; flex: 1 1 320px; }
+.ev-u-66 { max-width: 420px; }
+.ev-u-67 { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+.ev-u-68 { display: flex; flex-direction: column; gap: 0.3rem; }
+.ev-u-69 { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--ev-muted); }
+.ev-u-70 { height: 190px; }
+.ev-u-71 { font-weight: 700; color: var(--ev-navy); font-size: 0.81rem; }
+.ev-u-72 { font-size: 0.71rem; color: var(--ev-muted); margin-top: 2px; }
+.ev-u-73 { display: flex; flex-direction: column; gap: 0.25rem; }
+.ev-u-74 { padding: 0.9rem 1.2rem; }
+.ev-u-75 { height: 180px; }
+.ev-u-76 { width: auto; max-width: 320px; }
+.ev-u-77 { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+.ev-u-78 { width: 180px; }
+.ev-u-79 { flex-shrink: 0; margin-top: 2px; }
+.ev-u-80 { min-width: 0; flex: 1; }
+.ev-u-81 { font-weight: 700; margin-bottom: 2px; }
+.ev-u-82 { color: var(--ev-navy); opacity: 0.7; }
+.ev-u-83 { font-weight: 700; font-size: 0.95rem; color: var(--ev-navy); }
+.ev-u-84 { max-width: 34rem; font-size: 0.84rem; line-height: 1.5; }
+.ev-u-85 { margin-top: 0.35rem; }

@@ -274,12 +274,12 @@ export default function ActivitiesConsole() {
                 <p className="ev-card-desc">Active co-curricular programmes and member caps.</p>
               </div>
               <select
-                className="ev-select"
-                style={{ width: "auto" }}
+                className="ev-select ev-u-1"
+
                 aria-label="Filter clubs by category"
                 value={clubCategoryFilter}
                 onChange={(e) => setClubCategoryFilter(e.target.value)}
-              >
+>
                 <option value="">All categories</option>
                 {CLUB_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -289,7 +289,7 @@ export default function ActivitiesConsole() {
               </select>
             </div>
             {loading ? (
-              <div className="ev-skeleton" style={{ height: 160 }} />
+              <div className="ev-skeleton ev-u-2" />
             ) : clubs.length === 0 ? (
               <EvEmptyState title="No clubs registered" description="Create a STEM, arts, sports, debate, or music club." />
             ) : (
@@ -306,7 +306,7 @@ export default function ActivitiesConsole() {
                   <tbody>
                     {clubs.map((c) => (
                       <tr key={c.id}>
-                        <td style={{ fontWeight: 700, color: "var(--ev-navy)" }}>{c.name}</td>
+                        <td className="ev-u-3">{c.name}</td>
                         <td>
                           <EvBadge tone={categoryTone(c.category)}>{c.category}</EvBadge>
                         </td>
@@ -380,14 +380,14 @@ export default function ActivitiesConsole() {
                 <h2 className="ev-card-title ev-display">House Leaderboard</h2>
                 <p className="ev-card-desc">Live competition standings ranked by net house points.</p>
               </div>
-              <div style={{ display: "flex", gap: "0.4rem" }}>
+              <div className="ev-u-4">
                 <input
-                  className="ev-input"
-                  style={{ width: "185px" }}
+                  className="ev-input ev-u-5"
+
                   placeholder="Session UUID (optional)"
                   value={sessionFilter}
                   onChange={(e) => setSessionFilter(e.target.value)}
-                />
+ />
                 <button type="button" className="ev-btn ev-btn-secondary ev-btn-sm" onClick={() => void loadAll()}>
                   Filter
                 </button>
@@ -409,16 +409,16 @@ export default function ActivitiesConsole() {
                   <tbody>
                     {standings.map((s) => (
                       <tr key={s.house_id}>
-                        <td className="ev-tabular" style={{ fontWeight: 700, color: "var(--ev-navy)" }}>
+                        <td className="ev-tabular ev-u-3">
                           #{s.rank}
                         </td>
                         <td>
-                          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", fontWeight: 700 }}>
-                            <span style={{ width: 12, height: 12, borderRadius: 999, background: s.color_hex, border: "1px solid rgba(0,0,0,0.15)" }} />
+                          <span className="ev-u-6">
+                            <svg width={12} height={12} viewBox="0 0 12 12" aria-hidden="true"><circle cx={6} cy={6} r={5.5} fill={s.color_hex} stroke="rgba(0,0,0,0.15)" strokeWidth={1} /></svg>
                             {s.name}
                           </span>
                         </td>
-                        <td className="ev-tabular" style={{ fontWeight: 700 }}>
+                        <td className="ev-tabular ev-u-7">
                           {s.total_points}
                         </td>
                         <td className="ev-tabular">{s.entries_count}</td>
@@ -430,7 +430,7 @@ export default function ActivitiesConsole() {
             )}
           </section>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+          <div className="ev-u-8">
             <section className="ev-card">
               <div className="ev-card-header">
                 <div>
@@ -448,7 +448,7 @@ export default function ActivitiesConsole() {
                   <label className="ev-label" htmlFor="hs-col">
                     Color (#RRGGBB) *
                   </label>
-                  <input id="hs-col" type="color" className="ev-input" style={{ height: 38, padding: 4 }} value={houseColor} onChange={(e) => setHouseColor(e.target.value)} />
+                  <input id="hs-col" type="color" className="ev-input ev-u-9"  value={houseColor} onChange={(e) => setHouseColor(e.target.value)} />
                 </div>
                 <div className="ev-field ev-field-full">
                   <label className="ev-label" htmlFor="hs-motto">
@@ -554,8 +554,8 @@ export default function ActivitiesConsole() {
                             {pt.points > 0 ? `+${pt.points}` : pt.points}
                           </EvBadge>
                         </td>
-                        <td style={{ fontWeight: 600 }}>{pt.reason}</td>
-                        <td className="ev-tabular" style={{ color: "var(--ev-muted)", whiteSpace: "nowrap" }}>
+                        <td className="ev-u-10">{pt.reason}</td>
+                        <td className="ev-tabular ev-u-11">
                           {formatEvDateTime(pt.awarded_at)}
                         </td>
                       </tr>

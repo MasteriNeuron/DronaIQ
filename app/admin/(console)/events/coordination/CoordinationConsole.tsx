@@ -341,12 +341,12 @@ export default function CoordinationConsole() {
         </div>
       </section>
 
-      <div className="ev-card" style={{ padding: "0.95rem 1.25rem" }}>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.65rem" }}>
+      <div className="ev-card ev-u-12">
+        <div className="ev-u-32">
           <label className="ev-label" htmlFor="coord-ev-sel">
             Active Event:
           </label>
-          <select id="coord-ev-sel" className="ev-select" style={{ maxWidth: "440px" }} value={eventId} onChange={(e) => handleSelectEvent(e.target.value)}>
+          <select id="coord-ev-sel" className="ev-select ev-u-33"  value={eventId} onChange={(e) => handleSelectEvent(e.target.value)}>
             <option value="">Select an event…</option>
             {events.map((ev) => (
               <option key={ev.id} value={ev.id}>
@@ -396,7 +396,7 @@ export default function CoordinationConsole() {
               onChange={(e) => setResDecisionNote(e.target.value)}
             />
             {loading ? (
-              <div className="ev-skeleton" style={{ height: 150 }} />
+              <div className="ev-skeleton ev-u-34" />
             ) : resources.length === 0 ? (
               <EvEmptyState title="No resources requested" description="Request a campus room (M23), library item (M16), or equipment." />
             ) : (
@@ -414,8 +414,8 @@ export default function CoordinationConsole() {
                     {resources.map((r) => (
                       <tr key={r.id}>
                         <td>
-                          <div style={{ fontWeight: 700, color: "var(--ev-navy)" }}>{r.label}</div>
-                          <div style={{ fontSize: "0.74rem", color: "var(--ev-muted)" }}>
+                          <div className="ev-u-3">{r.label}</div>
+                          <div className="ev-u-35">
                             {r.kind.replace(/_/g, " ")} · v{r.version}
                             {r.facility_location_id ? " · M23 Room" : ""}
                             {r.library_book_id ? " · M16 Library" : ""}
@@ -426,7 +426,7 @@ export default function CoordinationConsole() {
                           <EvBadge tone={statusTone(r.status)}>{r.status.replace(/_/g, " ")}</EvBadge>
                         </td>
                         <td>
-                          <div style={{ display: "flex", gap: "0.3rem", flexWrap: "wrap" }}>
+                          <div className="ev-u-36">
                             {r.status === "requested" || r.status === "needs_review" ? (
                               <>
                                 <button type="button" className="ev-btn ev-btn-primary ev-btn-sm" disabled={submitting} onClick={() => void handleResourceDecision(r.id, "confirm")}>
@@ -544,12 +544,12 @@ export default function CoordinationConsole() {
                     {budget.lines.map((l) => (
                       <tr key={l.id}>
                         <td>
-                          <div style={{ fontWeight: 700, color: "var(--ev-navy)" }}>{l.category}</div>
-                          {l.description ? <div style={{ fontSize: "0.75rem", color: "var(--ev-muted)" }}>{l.description}</div> : null}
+                          <div className="ev-u-3">{l.category}</div>
+                          {l.description ? <div className="ev-u-23">{l.description}</div> : null}
                         </td>
                         <td className="ev-tabular">{formatPaiseInr(l.planned_paise)}</td>
                         <td className="ev-tabular">{l.actual_paise != null ? formatPaiseInr(l.actual_paise) : "—"}</td>
-                        <td className="ev-tabular" style={{ color: (l.variance_paise ?? 0) > 0 ? "var(--ev-coral)" : "var(--ev-teal)" }}>
+                        <td className={`ev-tabular ${(l.variance_paise ?? 0) > 0 ? "text-[var(--ev-coral)]" : "text-[var(--ev-teal)]"}`}>
                           {l.variance_paise != null ? formatPaiseInr(l.variance_paise) : "—"}
                         </td>
                       </tr>
@@ -561,14 +561,14 @@ export default function CoordinationConsole() {
               <EvEmptyState title="No budget lines yet" description="Add planned expense lines and submit for principal approval." />
             )}
 
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem", borderTop: "1px solid rgba(16,36,61,0.08)", paddingTop: "0.75rem" }}>
+            <div className="ev-u-37">
               <input
                 className="ev-input"
                 placeholder="Approval / rejection note (min 5 chars when rejecting)"
                 value={budDecisionNote}
                 onChange={(e) => setBudDecisionNote(e.target.value)}
               />
-              <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
+              <div className="ev-u-38">
                 {budget && ["draft", "rejected"].includes(budget.budget_status) ? (
                   <button type="button" className="ev-btn ev-btn-primary ev-btn-sm" disabled={submitting} onClick={() => void handleBudgetDecision("submit")}>
                     Submit Budget
@@ -588,7 +588,7 @@ export default function CoordinationConsole() {
             </div>
           </section>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "1.2rem" }}>
+          <div className="ev-u-8">
             <section className="ev-card">
               <div className="ev-card-header">
                 <div>
@@ -690,16 +690,16 @@ export default function CoordinationConsole() {
                   <tbody>
                     {support.map((s) => (
                       <tr key={s.id}>
-                        <td style={{ fontWeight: 700, color: "var(--ev-navy)" }}>
+                        <td className="ev-u-3">
                           {s.kind === "facilities" ? "M23 Facilities" : "M22 Medical"}
-                          <div style={{ fontSize: "0.73rem", color: "var(--ev-muted)" }}>{formatEvDateTime(s.created_at)}</div>
+                          <div className="ev-u-39">{formatEvDateTime(s.created_at)}</div>
                         </td>
                         <td>
                           <EvBadge tone={statusTone(s.status)}>
                             {s.status === "delivered" ? "delivered" : "not delivered"}
                           </EvBadge>
                         </td>
-                        <td style={{ fontSize: "0.81rem" }}>{s.delivered_ref || s.detail || s.note || "—"}</td>
+                        <td className="ev-u-40">{s.delivered_ref || s.detail || s.note || "—"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -709,7 +709,7 @@ export default function CoordinationConsole() {
               <EvEmptyState title="No support requests" description="Request facilities setup (M23) or medical cover (M22) for this event." />
             )}
 
-            <form onSubmit={(e) => void handleRequestSupport(e)} className="ev-form-grid" style={{ borderTop: "1px solid rgba(16,36,61,0.08)", paddingTop: "0.85rem" }}>
+            <form onSubmit={(e) => void handleRequestSupport(e)} className="ev-form-grid ev-u-41">
               <div className="ev-field">
                 <label className="ev-label" htmlFor="sup-kind">
                   Support Type
@@ -780,15 +780,15 @@ export default function CoordinationConsole() {
                     {guests.map((g) => (
                       <tr key={g.id}>
                         <td>
-                          <div style={{ fontWeight: 700, color: "var(--ev-navy)" }}>{g.full_name}</div>
-                          {g.organisation ? <div style={{ fontSize: "0.75rem", color: "var(--ev-muted)" }}>{g.organisation}</div> : null}
+                          <div className="ev-u-3">{g.full_name}</div>
+                          {g.organisation ? <div className="ev-u-23">{g.organisation}</div> : null}
                         </td>
                         <td>
                           <EvBadge tone={statusTone(g.reception_status)}>
                             {g.reception_status === "created" ? "appointment created" : "not delivered"}
                           </EvBadge>
                         </td>
-                        <td style={{ fontSize: "0.8rem", color: "var(--ev-muted)" }}>{g.reception_detail || "—"}</td>
+                        <td className="ev-u-42">{g.reception_detail || "—"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -798,7 +798,7 @@ export default function CoordinationConsole() {
               <EvEmptyState title="No guests invited" description="Invite chief guests or external judges and coordinate gate entry via M21." />
             )}
 
-            <form onSubmit={(e) => void handleInviteGuest(e)} className="ev-form-grid" style={{ borderTop: "1px solid rgba(16,36,61,0.08)", paddingTop: "0.85rem" }}>
+            <form onSubmit={(e) => void handleInviteGuest(e)} className="ev-form-grid ev-u-41">
               <div className="ev-field">
                 <label className="ev-label" htmlFor="gst-name">
                   Full Name *

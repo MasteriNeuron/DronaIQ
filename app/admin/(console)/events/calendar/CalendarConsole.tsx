@@ -105,28 +105,9 @@ export default function CalendarConsole() {
     setMonth(d.getUTCMonth());
   };
 
-  const chipStyleFor = (cat: string) => {
+  const chipClassFor = (cat: string) => {
     const tone = categoryTone(cat);
-    const bgMap: Record<string, string> = {
-      blue: "var(--ev-blue-bg)",
-      teal: "var(--ev-teal-bg)",
-      plum: "var(--ev-plum-bg)",
-      gold: "var(--ev-gold-soft)",
-      amber: "var(--ev-amber-bg)",
-      navy: "rgba(16,36,61,0.1)",
-    };
-    const colorMap: Record<string, string> = {
-      blue: "var(--ev-blue)",
-      teal: "var(--ev-teal)",
-      plum: "var(--ev-plum)",
-      gold: "#8b6514",
-      amber: "var(--ev-amber)",
-      navy: "var(--ev-navy)",
-    };
-    return {
-      background: bgMap[tone] ?? "rgba(16,36,61,0.08)",
-      color: colorMap[tone] ?? "var(--ev-navy)",
-    };
+    return `ev-cal-chip ev-chip-${tone}`;
   };
 
   return (
@@ -152,13 +133,13 @@ export default function CalendarConsole() {
         </div>
       </section>
 
-      <div className="ev-card" style={{ padding: "0.95rem 1.25rem" }}>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.45rem" }}>
+      <div className="ev-card ev-u-12">
+        <div className="ev-u-13">
+          <div className="ev-u-14">
             <button type="button" className="ev-btn ev-btn-secondary ev-btn-sm" aria-label="Previous month" onClick={() => shiftMonth(-1)}>
               <ChevronLeft size={15} aria-hidden />
             </button>
-            <strong className="ev-display" style={{ minWidth: "155px", textAlign: "center", color: "var(--ev-navy)" }}>
+            <strong className="ev-display ev-u-15">
               {monthLabel}
             </strong>
             <button type="button" className="ev-btn ev-btn-secondary ev-btn-sm" aria-label="Next month" onClick={() => shiftMonth(1)}>
@@ -166,7 +147,7 @@ export default function CalendarConsole() {
             </button>
           </div>
 
-          <div style={{ display: "flex", gap: "0.35rem" }} role="tablist" aria-label="Calendar layout">
+          <div className="ev-u-16" role="tablist" aria-label="Calendar layout">
             {(["month", "week", "agenda"] as const).map((m) => (
               <button
                 key={m}
@@ -182,13 +163,13 @@ export default function CalendarConsole() {
           </div>
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
-          <select className="ev-select" style={{ width: "auto" }} aria-label="Calendar type" value={calendarType} onChange={(e) => setCalendarType(e.target.value)}>
+        <div className="ev-u-17">
+          <select className="ev-select ev-u-1"  aria-label="Calendar type" value={calendarType} onChange={(e) => setCalendarType(e.target.value)}>
             <option value="">All calendars</option>
             <option value="academic">Academic</option>
             <option value="cultural">Cultural</option>
           </select>
-          <select className="ev-select" style={{ width: "auto" }} aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
+          <select className="ev-select ev-u-1"  aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
             <option value="">All categories</option>
             {EVENT_CATEGORIES.map((c) => (
               <option key={c} value={c}>
@@ -196,7 +177,7 @@ export default function CalendarConsole() {
               </option>
             ))}
           </select>
-          <select className="ev-select" style={{ width: "auto" }} aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select className="ev-select ev-u-1"  aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All statuses</option>
             <option value="planned">Planned</option>
             <option value="registration_open">Registration open</option>
@@ -204,19 +185,19 @@ export default function CalendarConsole() {
             <option value="cancelled">Cancelled</option>
           </select>
           <input
-            className="ev-input"
-            style={{ width: "175px" }}
+            className="ev-input ev-u-18"
+
             placeholder="Filter by venue…"
             value={venueQuery}
             onChange={(e) => setVenueQuery(e.target.value)}
-          />
+ />
           <input
-            className="ev-input"
-            style={{ width: "210px" }}
+            className="ev-input ev-u-19"
+
             placeholder="Campus UUID (optional)"
             value={campusId}
             onChange={(e) => setCampusId(e.target.value)}
-          />
+ />
           <button type="button" className="ev-btn ev-btn-secondary ev-btn-sm" onClick={() => void loadEvents()}>
             <RefreshCw size={14} aria-hidden />
             Refresh
@@ -227,7 +208,7 @@ export default function CalendarConsole() {
       <EvErrorNotice error={error} onRetry={() => void loadEvents()} />
 
       {loading ? (
-        <div className="ev-skeleton" style={{ height: 320 }} />
+        <div className="ev-skeleton ev-u-20" />
       ) : mode === "agenda" ? (
         <section className="ev-card">
           <div className="ev-card-header">
@@ -252,14 +233,14 @@ export default function CalendarConsole() {
                 </thead>
                 <tbody>
                   {filteredEvents.map((ev) => (
-                    <tr key={ev.id} style={{ cursor: "pointer" }} onClick={() => setSelectedEvent(ev)}>
-                      <td className="ev-tabular" style={{ whiteSpace: "nowrap" }}>
-                        <div style={{ fontWeight: 700, color: "var(--ev-navy)" }}>{formatEvDate(ev.starts_on)}</div>
-                        <div style={{ fontSize: "0.75rem", color: "var(--ev-muted)" }}>{formatEvTimeRange(ev.starts_at, ev.ends_at)}</div>
+                    <tr key={ev.id} className="ev-u-21" onClick={() => setSelectedEvent(ev)}>
+                      <td className="ev-tabular ev-u-22">
+                        <div className="ev-u-3">{formatEvDate(ev.starts_on)}</div>
+                        <div className="ev-u-23">{formatEvTimeRange(ev.starts_at, ev.ends_at)}</div>
                       </td>
                       <td>
-                        <div style={{ fontWeight: 700 }}>{ev.title}</div>
-                        <div style={{ marginTop: "0.2rem", display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+                        <div className="ev-u-7">{ev.title}</div>
+                        <div className="ev-u-24">
                           <EvBadge tone={categoryTone(ev.category)}>{ev.category.replace(/_/g, " ")}</EvBadge>
                           <EvBadge tone="neutral">{ev.calendar_type}</EvBadge>
                         </div>
@@ -279,7 +260,7 @@ export default function CalendarConsole() {
           )}
         </section>
       ) : (
-        <section className="ev-card" style={{ padding: "1rem" }}>
+        <section className="ev-card ev-u-25">
           <div className="ev-cal-grid">
             {WEEKDAYS.map((wd) => (
               <div key={wd} className="ev-cal-head">
@@ -300,8 +281,7 @@ export default function CalendarConsole() {
                     <button
                       key={ev.id}
                       type="button"
-                      className="ev-cal-chip"
-                      style={chipStyleFor(ev.category)}
+                      className={chipClassFor(ev.category)}
                       onClick={() => setSelectedEvent(ev)}
                       title={`${ev.title} (${formatEvTimeRange(ev.starts_at, ev.ends_at)})`}
                     >
@@ -309,7 +289,7 @@ export default function CalendarConsole() {
                     </button>
                   ))}
                   {dayEvents.length > 3 ? (
-                    <span style={{ fontSize: "0.7rem", color: "var(--ev-muted)", fontWeight: 600 }}>
+                    <span className="ev-u-26">
                       +{dayEvents.length - 3} more
                     </span>
                   ) : null}
@@ -331,23 +311,23 @@ export default function CalendarConsole() {
                 {formatEvTimeRange(selectedEvent.starts_at, selectedEvent.ends_at)}
               </p>
             </div>
-            <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
+            <div className="ev-u-27">
               <EvBadge tone={categoryTone(selectedEvent.category)}>{selectedEvent.category.replace(/_/g, " ")}</EvBadge>
               <EvBadge tone={statusTone(selectedEvent.approval_status)}>approval: {selectedEvent.approval_status}</EvBadge>
               <EvBadge tone={statusTone(selectedEvent.status)}>{selectedEvent.status.replace(/_/g, " ")}</EvBadge>
             </div>
           </div>
-          {selectedEvent.description ? <p style={{ margin: 0, fontSize: "0.87rem", lineHeight: 1.55 }}>{selectedEvent.description}</p> : null}
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", fontSize: "0.83rem", color: "var(--ev-muted)" }}>
+          {selectedEvent.description ? <p className="ev-u-28">{selectedEvent.description}</p> : null}
+          <div className="ev-u-29">
             <span>
-              <MapPin size={14} style={{ display: "inline", marginRight: 4 }} aria-hidden />
-              Venue: <strong style={{ color: "var(--ev-ink)" }}>{selectedEvent.venue || "Not specified"}</strong>
+              <MapPin size={14} className="ev-u-30" aria-hidden />
+              Venue: <strong className="ev-u-31">{selectedEvent.venue || "Not specified"}</strong>
             </span>
             <span>
-              Visibility: <strong style={{ color: "var(--ev-ink)" }}>{selectedEvent.visibility ?? "school"}</strong>
+              Visibility: <strong className="ev-u-31">{selectedEvent.visibility ?? "school"}</strong>
             </span>
             <span>
-              Capacity: <strong style={{ color: "var(--ev-ink)" }}>{selectedEvent.max_participants ?? "Unlimited"}</strong>
+              Capacity: <strong className="ev-u-31">{selectedEvent.max_participants ?? "Unlimited"}</strong>
             </span>
           </div>
         </section>
