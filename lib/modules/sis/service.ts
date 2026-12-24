@@ -30,6 +30,7 @@ export function createSisService(db: Rpc) {
       if (scope.assignedToUser) f.assigned_to_user = scope.assignedToUser;
       return call<Paged<Row>>(db, "sis_list_students_scoped_v1", { p_tenant_id: tenantId, p_actor_id: actorUserId, p_filters: f, p_limit: page.limit, p_offset: page.offset });
     },
+    /** Unscoped detail: for system use only (no person-facing route calls it). Use getStudentFor. */
     async getStudent(tenantId: string, studentId: string, scope: { assignedToUser?: string } = {}) {
       if (scope.assignedToUser) {
         const visible = await call<Paged<Row>>(db, "sis_list_students", { p_tenant_id: tenantId, p_filters: { student_id: studentId, assigned_to_user: scope.assignedToUser }, p_limit: 1, p_offset: 0 });
@@ -37,10 +38,26 @@ export function createSisService(db: Rpc) {
       }
       return call<Row | null>(db, "sis_get_student", { p_tenant_id: tenantId, p_student_id: studentId, p_include_medical: true });
     },
+    /** Student detail for a named person (campus-scoped in SQL). Returns null for a student outside their scope, exactly as for one that does not exist. */
+    async getStudentFor(tenantId: string, actorUserId: string, studentId: string, scope: { assignedToUser?: string } = {}) {
+      if (scope.assignedToUser) {
+        const visible = await call<Paged<Row>>(db, "sis_list_students_scoped_v1", { p_tenant_id: tenantId, p_actor_id: actorUserId, p_filters: { student_id: studentId, assigned_to_user: scope.assignedToUser }, p_limit: 1, p_offset: 0 });
+        if (visible.total === 0) return null;
+      }
+      return call<Row | null>(db, "sis_get_student_scoped_v1", { p_tenant_id: tenantId, p_actor_id: actorUserId, p_student_id: studentId, p_include_medical: true });
+    },
+    /** True when this person may see this student (school-wide, or the student's current campus is one of theirs). Guards the writes and nested reads that take a student id. */
+    studentInScope: async (tenantId: string, actorUserId: string, studentId: string) =>
+      (await call<boolean>(db, "sis_student_in_scope_v1", { p_tenant_id: tenantId, p_actor_id: actorUserId, p_student_id: studentId })) === true,
+    guardianInScope: async (tenantId: string, actorUserId: string, guardianId: string) =>
+      (await call<boolean>(db, "sis_guardian_in_scope_v1", { p_tenant_id: tenantId, p_actor_id: actorUserId, p_guardian_id: guardianId })) === true,
     myStudentRecord: async (tenantId: string, userId: string) => call<Row | null>(db, "sis_student_for_user", { p_tenant_id: tenantId, p_user_id: userId }),
     myChildren: async (tenantId: string, userId: string) => call<Row[]>(db, "sis_children_for_user", { p_tenant_id: tenantId, p_user_id: userId }),
+    /** Unscoped directory: system use only. Use listGuardiansFor. */
     listGuardians: async (tenantId: string, q: string | undefined, page = { limit: 50, offset: 0 }) =>
       call<Paged<Row>>(db, "sis_list_guardians", { p_tenant_id: tenantId, p_q: q ?? null, p_limit: page.limit, p_offset: page.offset }),
+    listGuardiansFor: async (tenantId: string, actorUserId: string, q: string | undefined, page = { limit: 50, offset: 0 }) =>
+      call<Paged<Row>>(db, "sis_list_guardians_scoped_v1", { p_tenant_id: tenantId, p_actor_id: actorUserId, p_q: q ?? null, p_limit: page.limit, p_offset: page.offset }),
   };
 }
 export type SisService = ReturnType<typeof createSisService>;
