@@ -371,7 +371,7 @@ export function OperationsConsole() {
       </div>
 
       {tab === "trips" ? (
-        <div style={{ display: "grid", gap: "1.25rem" }}>
+        <div className="grid gap-5">
           <div className="trn-grid-2">
             <TrnCard title="Start New Trip" subtitle="Launch a pickup or drop run for an active route">
               <form onSubmit={handleStartTrip} className="trn-form-grid">
@@ -607,9 +607,9 @@ export function OperationsConsole() {
                   <tbody>
                     {trips.map((t) => (
                       <tr key={t.id}>
-                        <td style={{ fontWeight: 600 }}>{t.route_code}</td>
+                        <td className="font-semibold">{t.route_code}</td>
                         <td>
-                          {t.trip_date} · <span style={{ textTransform: "capitalize" }}>{t.direction}</span>
+                          {t.trip_date} · <span className="capitalize">{t.direction}</span>
                         </td>
                         <td>
                           <TrnBadge
@@ -872,17 +872,13 @@ export function OperationsConsole() {
             {notices.length === 0 ? (
               <TrnEmpty title="No active notices" />
             ) : (
-              <div style={{ display: "grid", gap: "0.75rem" }}>
+              <div className="grid gap-3">
                 {notices.map((n) => (
                   <div
                     key={n.id}
-                    style={{
-                      border: "1px solid var(--trn-border)",
-                      borderRadius: "0.6rem",
-                      padding: "0.75rem",
-                    }}
+                    className="rounded-[0.6rem] border border-[var(--trn-border)] p-3"
                   >
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
+                    <div className="flex justify-between gap-2">
                       <strong>{n.title}</strong>
                       <TrnBadge
                         tone={
@@ -896,7 +892,7 @@ export function OperationsConsole() {
                         {n.severity}
                       </TrnBadge>
                     </div>
-                    <p style={{ margin: "0.35rem 0", fontSize: "0.8125rem", color: "var(--trn-ink-muted)" }}>
+                    <p className="my-[0.35rem] text-[0.8125rem] text-[var(--trn-ink-muted)]">
                       {n.body}
                     </p>
                     <div className="trn-help">Expires {formatDateTime(n.expires_at)}</div>
@@ -915,19 +911,19 @@ export function OperationsConsole() {
             subtitle="Live vehicle pings arrive exclusively from signed hardware devices at /api/device/transport-gps"
           >
             {gpsStatus ? (
-              <div style={{ display: "grid", gap: "0.75rem" }}>
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <div className="grid gap-3">
+                <div className="flex justify-between">
                   <span>Mode</span>
                   <TrnGpsStatusBadge status={gpsStatus} />
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <div className="flex justify-between">
                   <span>Configured Provider</span>
                   <strong className="trn-mono">{gpsStatus.provider}</strong>
                 </div>
                 {gpsStatus.reason ? (
                   <TrnBanner tone="warning">{gpsStatus.reason}</TrnBanner>
                 ) : null}
-                <p className="trn-help" style={{ margin: 0 }}>
+                <p className="trn-help m-0">
                   When no external GPS provider is configured, DronaIQ never fabricates vehicle coordinates or simulated map pins.
                 </p>
               </div>
@@ -965,7 +961,7 @@ export function OperationsConsole() {
             </form>
 
             {trackingResult ? (
-              <div style={{ marginTop: "1rem", display: "grid", gap: "0.5rem" }}>
+              <div className="mt-4 grid gap-2">
                 {trackingResult.student_status ? (
                   <TrnBanner tone="info">
                     Tracking paused — student status on current trip: <strong>{trackingResult.student_status}</strong>.
@@ -974,12 +970,7 @@ export function OperationsConsole() {
                   <TrnEmpty title="No active trip in progress for this student" />
                 ) : (
                   <div
-                    style={{
-                      border: "1px solid var(--trn-border)",
-                      borderRadius: "0.6rem",
-                      padding: "0.85rem",
-                      fontSize: "0.875rem",
-                    }}
+                    className="rounded-[0.6rem] border border-[var(--trn-border)] p-[0.85rem] text-sm"
                   >
                     <div>
                       <strong>Active Trip:</strong> {trackingResult.active_trip.direction} (
@@ -990,13 +981,13 @@ export function OperationsConsole() {
                       {formatDateTime(trackingResult.active_trip.last_ping_at)}
                     </div>
                     {trackingResult.latest_ping ? (
-                      <div className="trn-mono" style={{ marginTop: "0.5rem", fontSize: "0.8125rem" }}>
+                      <div className="trn-mono mt-2 text-[0.8125rem]">
                         Lat {trackingResult.latest_ping.latitude.toFixed(5)}, Lng{" "}
                         {trackingResult.latest_ping.longitude.toFixed(5)} ·{" "}
                         {trackingResult.latest_ping.speed_kmph ?? 0} km/h
                       </div>
                     ) : (
-                      <div className="trn-help" style={{ marginTop: "0.5rem" }}>
+                      <div className="trn-help mt-2">
                         No unexpired signed device ping available (fail-safe: no coordinates fabricated).
                       </div>
                     )}

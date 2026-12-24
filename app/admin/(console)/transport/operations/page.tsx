@@ -1,5 +1,7 @@
+import { requireAdmin } from "@/lib/admin/server";
 import { OperationsConsole } from "./OperationsConsole";
 
-export default function TransportOperationsPage() {
+export default async function TransportOperationsPage() {
+  await requireAdmin("/admin/transport/operations");
   return <OperationsConsole />;
 }

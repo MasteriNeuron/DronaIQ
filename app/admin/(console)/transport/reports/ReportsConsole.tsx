@@ -189,7 +189,7 @@ export function ReportsConsole() {
       </div>
 
       {analytics ? (
-        <div style={{ marginBottom: "1.25rem" }}>
+        <div className="mb-5">
           <TrnCard
             title="Capacity & Compliance Visual Breakdown"
             subtitle="Computed live from active assignments, configured bus seating, and statutory documents"
@@ -249,10 +249,10 @@ export function ReportsConsole() {
           title="Exportable Registers (CSV)"
           subtitle="Formula-safe CSV exports for school administration, compliance audits, and transport offices"
         >
-          <div style={{ display: "grid", gap: "0.85rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div className="grid gap-[0.85rem]">
+            <div className="flex items-center justify-between">
               <div>
-                <div style={{ fontWeight: 650 }}>Route Roster &amp; Capacity</div>
+                <div className="font-[650]">Route Roster &amp; Capacity</div>
                 <div className="trn-help">{snapshot?.routes.length ?? 0} routes with crew and stop counts</div>
               </div>
               <button
@@ -264,9 +264,9 @@ export function ReportsConsole() {
                 Download CSV
               </button>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div className="flex items-center justify-between">
               <div>
-                <div style={{ fontWeight: 650 }}>Student Transport Allocations</div>
+                <div className="font-[650]">Student Transport Allocations</div>
                 <div className="trn-help">{snapshot?.assignments.length ?? 0} pickup/drop assignments</div>
               </div>
               <button
@@ -278,9 +278,9 @@ export function ReportsConsole() {
                 Download CSV
               </button>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div className="flex items-center justify-between">
               <div>
-                <div style={{ fontWeight: 650 }}>Trip Execution Register</div>
+                <div className="font-[650]">Trip Execution Register</div>
                 <div className="trn-help">{snapshot?.trips.length ?? 0} logged pickup/drop trips</div>
               </div>
               <button
@@ -292,9 +292,9 @@ export function ReportsConsole() {
                 Download CSV
               </button>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div className="flex items-center justify-between">
               <div>
-                <div style={{ fontWeight: 650 }}>Distance &amp; Fee Zones</div>
+                <div className="font-[650]">Distance &amp; Fee Zones</div>
                 <div className="trn-help">{zones.length} configured distance slabs</div>
               </div>
               <button

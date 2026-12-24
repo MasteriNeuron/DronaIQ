@@ -120,7 +120,7 @@ export function TransportOverviewConsole() {
           <span>
             <strong>Route Conflict Detected:</strong> {analytics.route_conflicts_count} active vehicle or driver
             schedule overlap(s) need attention.{" "}
-            <Link href="/admin/transport/reports" style={{ textDecoration: "underline", fontWeight: 650 }}>
+            <Link href="/admin/transport/reports" className="underline font-[650]">
               Inspect conflict report
             </Link>
           </span>
@@ -195,10 +195,10 @@ export function TransportOverviewConsole() {
                   {snapshot.trips.slice(0, 8).map((trip) => (
                     <tr key={trip.id}>
                       <td>
-                        <div style={{ fontWeight: 650 }}>{trip.route_code}</div>
+                        <div className="font-[650]">{trip.route_code}</div>
                         <div className="trn-help">{trip.trip_date}</div>
                       </td>
-                      <td style={{ textTransform: "capitalize" }}>{trip.direction}</td>
+                      <td className="capitalize">{trip.direction}</td>
                       <td>
                         <TrnBadge
                           tone={
@@ -234,14 +234,14 @@ export function TransportOverviewConsole() {
           }
         >
           {analytics ? (
-            <div style={{ display: "grid", gap: "1.25rem" }}>
+            <div className="grid gap-5">
               <TrnUtilizationMeter
                 assigned={analytics.active_assigned_students}
                 capacity={analytics.total_capacity_seats}
                 utilizationPct={analytics.utilization_pct}
               />
               <div>
-                <div style={{ fontSize: "0.82rem", fontWeight: 650, color: "var(--trn-deep-navy)", marginBottom: "0.45rem" }}>
+                <div className="text-[0.82rem] font-[650] text-[var(--trn-deep-navy)] mb-[0.45rem]">
                   Document Compliance Health
                 </div>
                 <TrnComplianceMeter
@@ -250,8 +250,8 @@ export function TransportOverviewConsole() {
                   expired={analytics.compliance.expired}
                 />
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: "0.4rem", borderTop: "1px solid var(--trn-border)" }}>
-                <span style={{ fontSize: "0.84rem", color: "var(--trn-ink-muted)" }}>Active route schedule conflicts</span>
+              <div className="flex items-center justify-between pt-[0.4rem] border-t border-[var(--trn-border)]">
+                <span className="text-[0.84rem] text-[var(--trn-ink-muted)]">Active route schedule conflicts</span>
                 <TrnBadge tone={analytics.route_conflicts_count > 0 ? "warning" : "success"}>
                   {analytics.route_conflicts_count}
                 </TrnBadge>
@@ -289,7 +289,7 @@ export function TransportOverviewConsole() {
                   {routeSummaries.slice(0, 8).map((item) => (
                     <tr key={item.route.id}>
                       <td>
-                        <div style={{ fontWeight: 650 }}>
+                        <div className="font-[650]">
                           {item.route.route_code} — {item.route.name}
                         </div>
                         <TrnBadge tone={item.route.status === "active" ? "success" : "neutral"}>
@@ -326,19 +326,14 @@ export function TransportOverviewConsole() {
           {!snapshot || snapshot.notices.length === 0 ? (
             <TrnEmpty title="No active transport notices" detail="Publish route delays or advisories from Live Operations." />
           ) : (
-            <div style={{ display: "grid", gap: "0.75rem" }}>
+            <div className="grid gap-3">
               {snapshot.notices.slice(0, 5).map((notice) => (
                 <div
                   key={notice.id}
-                  style={{
-                    border: "1px solid var(--trn-border)",
-                    borderRadius: "0.75rem",
-                    padding: "0.85rem",
-                    background: "var(--trn-warm-white)",
-                  }}
+                  className="rounded-xl border border-[var(--trn-border)] bg-[var(--trn-warm-white)] p-[0.85rem]"
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem" }}>
-                    <strong style={{ fontSize: "0.875rem", color: "var(--trn-deep-navy)" }}>{notice.title}</strong>
+                  <div className="flex justify-between gap-2">
+                    <strong className="text-sm text-[var(--trn-deep-navy)]">{notice.title}</strong>
                     <TrnBadge
                       tone={
                         notice.severity === "urgent"
@@ -351,7 +346,7 @@ export function TransportOverviewConsole() {
                       {notice.severity}
                     </TrnBadge>
                   </div>
-                  <p style={{ margin: "0.35rem 0", fontSize: "0.8125rem", color: "var(--trn-ink-muted)" }}>
+                  <p className="my-[0.35rem] text-[0.8125rem] text-[var(--trn-ink-muted)]">
                     {notice.body}
                   </p>
                   <div className="trn-help">Expires {formatDateTime(notice.expires_at)}</div>

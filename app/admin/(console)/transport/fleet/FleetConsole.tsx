@@ -319,7 +319,7 @@ export function FleetConsole() {
                     {vehicles.map((v) => (
                       <tr key={v.id}>
                         <td>
-                          <div style={{ fontWeight: 600 }}>{v.reg_no}</div>
+                          <div className="font-semibold">{v.reg_no}</div>
                           <div className="trn-help trn-mono">{v.id.slice(0, 8)}</div>
                         </td>
                         <td>{v.route_label ?? "—"}</td>
@@ -473,8 +473,8 @@ export function FleetConsole() {
                 />
               </label>
 
-              <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap" }}>
-                <label style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", fontSize: "0.875rem" }}>
+              <div className="flex flex-wrap gap-5">
+                <label className="inline-flex items-center gap-[0.45rem] text-sm">
                   <input
                     type="checkbox"
                     checked={wheelchairAccessible}
@@ -482,7 +482,7 @@ export function FleetConsole() {
                   />
                   Wheelchair Accessible
                 </label>
-                <label style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", fontSize: "0.875rem" }}>
+                <label className="inline-flex items-center gap-[0.45rem] text-sm">
                   <input
                     type="checkbox"
                     checked={cctvInstalled}
@@ -525,7 +525,7 @@ export function FleetConsole() {
                     );
                     return (
                       <tr key={member.id}>
-                        <td style={{ fontWeight: 600 }}>{member.full_name}</td>
+                        <td className="font-semibold">{member.full_name}</td>
                         <td>
                           <TrnBadge tone={member.role === "driver" ? "info" : "neutral"}>
                             {member.role}
@@ -787,7 +787,7 @@ export function FleetConsole() {
             </form>
 
             {lastFuelResult ? (
-              <div style={{ marginTop: "1rem" }}>
+              <div className="mt-4">
                 <TrnBanner tone="info">
                   <div>
                     <strong>Computed Fuel Efficiency:</strong>{" "}
@@ -811,11 +811,11 @@ export function FleetConsole() {
         >
           {issuedCredential ? (
             <TrnBanner tone="warning" onDismiss={() => setIssuedCredential(null)}>
-              <div style={{ display: "grid", gap: "0.35rem" }}>
+              <div className="grid gap-[0.35rem]">
                 <strong>
                   One-Time Device Credential (Key Version {issuedCredential.key_version})
                 </strong>
-                <div className="trn-mono" style={{ wordBreak: "break-all", fontSize: "0.8125rem" }}>
+                <div className="trn-mono break-all text-[0.8125rem]">
                   {issuedCredential.credential}
                 </div>
                 <span className="trn-help">
@@ -841,7 +841,7 @@ export function FleetConsole() {
                   {vehicles.map((v) => (
                     <tr key={v.id}>
                       <td>
-                        <div style={{ fontWeight: 600 }}>{v.reg_no}</div>
+                        <div className="font-semibold">{v.reg_no}</div>
                         <div className="trn-help trn-mono">{v.id}</div>
                       </td>
                       <td>{v.route_label ?? "—"}</td>

@@ -299,18 +299,18 @@ export function RoutesConsole() {
         >
           <div className="trn-toolbar">
             <input
-              type="search"
-              className="trn-input"
-              style={{ maxWidth: "20rem" }}
-              placeholder="Search routes, vehicles, drivers, stops…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
+ type="search"
+ className="trn-input max-w-[20rem]"
+
+ placeholder="Search routes, vehicles, drivers, stops…"
+ value={search}
+ onChange={(e) => setSearch(e.target.value)}
             />
             <select
-              className="trn-select"
-              style={{ maxWidth: "11rem" }}
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}
+ className="trn-select max-w-[11rem]"
+
+ value={statusFilter}
+ onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}
               aria-label="Filter by route status"
             >
               <option value="all">All statuses</option>
@@ -343,7 +343,7 @@ export function RoutesConsole() {
                     return (
                       <tr key={route.id}>
                         <td>
-                          <div style={{ fontWeight: 600 }}>
+                          <div className="font-semibold">
                             {route.route_code} — {route.name}
                           </div>
                           <div className="trn-help trn-mono">{route.id.slice(0, 8)}</div>
@@ -435,7 +435,7 @@ export function RoutesConsole() {
                     {filteredZones.map((z) => (
                       <tr key={z.id}>
                         <td>
-                          <div style={{ fontWeight: 600 }}>{z.code}</div>
+                          <div className="font-semibold">{z.code}</div>
                           <div className="trn-help">{z.name}</div>
                         </td>
                         <td>
@@ -635,7 +635,7 @@ export function RoutesConsole() {
               />
             </label>
           </div>
-          <div className="trn-actions" style={{ justifyContent: "flex-end", marginTop: "0.5rem" }}>
+          <div className="trn-actions justify-end mt-2">
             <button type="button" className="trn-btn trn-btn-secondary" onClick={() => setRouteModalOpen(false)}>
               Cancel
             </button>
@@ -659,16 +659,10 @@ export function RoutesConsole() {
             editableStops.map((stop, idx) => (
               <div
                 key={stop.id ?? `new-${idx}`}
-                style={{
-                  border: "1px solid var(--trn-border)",
-                  borderRadius: "0.6rem",
-                  padding: "0.75rem",
-                  display: "grid",
-                  gap: "0.5rem",
-                }}
+                className="grid gap-2 rounded-[0.6rem] border border-[var(--trn-border)] p-3"
               >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <strong style={{ fontSize: "0.85rem" }}>Stop #{idx + 1}</strong>
+                <div className="flex items-center justify-between">
+                  <strong className="text-[0.85rem]">Stop #{idx + 1}</strong>
                   <div className="trn-actions">
                     <button
                       type="button"
@@ -754,7 +748,7 @@ export function RoutesConsole() {
             ))
           )}
 
-          <div className="trn-actions" style={{ justifyContent: "space-between", marginTop: "0.5rem" }}>
+          <div className="trn-actions justify-between mt-2">
             <button
               type="button"
               className="trn-btn trn-btn-secondary"

@@ -89,8 +89,8 @@ export function TrnBanner({
 export function TrnEmpty({ title, detail }: { title: string; detail?: string }) {
   return (
     <div className="trn-empty">
-      <div style={{ fontWeight: 650, color: "var(--trn-deep-navy)" }}>{title}</div>
-      {detail ? <div style={{ marginTop: "0.3rem" }}>{detail}</div> : null}
+      <div className="font-[650] text-[var(--trn-deep-navy)]">{title}</div>
+      {detail ? <div className="mt-[0.3rem]">{detail}</div> : null}
     </div>
   );
 }
@@ -155,21 +155,23 @@ export function TrnComplianceMeter({
   return (
     <div>
       <div className="trn-meter-track" role="img" aria-label={`${compliant} compliant, ${expiringSoon} expiring soon, ${expired} expired`}>
-        <div className="trn-meter-fill" style={{ width: `${okPct}%`, background: "#0f766e" }} />
-        <div className="trn-meter-fill" style={{ width: `${warnPct}%`, background: "#d2a64a" }} />
-        <div className="trn-meter-fill" style={{ width: `${expPct}%`, background: "#be123c" }} />
+        <svg viewBox="0 0 100 10" preserveAspectRatio="none" className="block h-full w-full" aria-hidden="true">
+          <rect x={0} y={0} width={okPct} height={10} fill="#0f766e" />
+          <rect x={okPct} y={0} width={warnPct} height={10} fill="#d2a64a" />
+          <rect x={okPct + warnPct} y={0} width={expPct} height={10} fill="#be123c" />
+        </svg>
       </div>
       <div className="trn-meter-legend">
         <span>
-          <span className="trn-meter-dot" style={{ background: "#0f766e" }} />
+          <span className="trn-meter-dot bg-[#0f766e]" />
           Compliant ({compliant})
         </span>
         <span>
-          <span className="trn-meter-dot" style={{ background: "#d2a64a" }} />
+          <span className="trn-meter-dot bg-[#d2a64a]" />
           Expiring Soon ({expiringSoon})
         </span>
         <span>
-          <span className="trn-meter-dot" style={{ background: "#be123c" }} />
+          <span className="trn-meter-dot bg-[#be123c]" />
           Expired ({expired})
         </span>
       </div>
@@ -191,14 +193,16 @@ export function TrnUtilizationMeter({
   const fillColor = clamped >= 95 ? "#be123c" : clamped >= 80 ? "#d2a64a" : "#10243d";
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem", marginBottom: "0.4rem" }}>
-        <span style={{ fontWeight: 650, color: "var(--trn-deep-navy)" }}>Seat Utilization</span>
-        <span className="trn-mono" style={{ fontWeight: 700 }}>
+      <div className="flex justify-between text-[0.82rem] mb-[0.4rem]">
+        <span className="font-[650] text-[var(--trn-deep-navy)]">Seat Utilization</span>
+        <span className="trn-mono font-bold">
           {assigned} / {capacity} seats ({utilizationPct}%)
         </span>
       </div>
       <div className="trn-meter-track" role="progressbar" aria-valuenow={clamped} aria-valuemin={0} aria-valuemax={100}>
-        <div className="trn-meter-fill" style={{ width: `${clamped}%`, background: fillColor }} />
+        <svg viewBox="0 0 100 10" preserveAspectRatio="none" className="block h-full w-full" aria-hidden="true">
+          <rect x={0} y={0} width={clamped} height={10} fill={fillColor} />
+        </svg>
       </div>
     </div>
   );

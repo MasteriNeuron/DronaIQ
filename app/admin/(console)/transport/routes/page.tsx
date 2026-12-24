@@ -1,5 +1,7 @@
+import { requireAdmin } from "@/lib/admin/server";
 import { RoutesConsole } from "./RoutesConsole";
 
-export default function TransportRoutesPage() {
+export default async function TransportRoutesPage() {
+  await requireAdmin("/admin/transport/routes");
   return <RoutesConsole />;
 }

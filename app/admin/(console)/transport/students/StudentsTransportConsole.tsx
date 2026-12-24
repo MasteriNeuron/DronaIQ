@@ -377,7 +377,7 @@ export function StudentsTransportConsole() {
       </div>
 
       {tab === "allocations" ? (
-        <div style={{ display: "grid", gap: "1.25rem" }}>
+        <div className="grid gap-5">
           <TrnCard title="Assign Student to Route" subtitle="Direct staff route & stop allocation">
             <form onSubmit={handleCreateAssignment} className="trn-form-grid trn-form-grid-2">
               <label className="trn-field">
@@ -459,18 +459,18 @@ export function StudentsTransportConsole() {
           <TrnCard title="Route-Wise Student Directory" subtitle="Filter active, paused, or ended student transport assignments">
             <div className="trn-toolbar">
               <input
-                type="search"
-                className="trn-input"
-                style={{ maxWidth: "18rem" }}
-                placeholder="Search student, class, stop…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
+ type="search"
+ className="trn-input max-w-[18rem]"
+
+ placeholder="Search student, class, stop…"
+ value={search}
+ onChange={(e) => setSearch(e.target.value)}
               />
               <select
-                className="trn-select"
-                style={{ maxWidth: "14rem" }}
-                value={routeFilter}
-                onChange={(e) => setRouteFilter(e.target.value)}
+ className="trn-select max-w-[14rem]"
+
+ value={routeFilter}
+ onChange={(e) => setRouteFilter(e.target.value)}
                 aria-label="Filter by route"
               >
                 <option value="all">All routes</option>
@@ -481,10 +481,10 @@ export function StudentsTransportConsole() {
                 ))}
               </select>
               <select
-                className="trn-select"
-                style={{ maxWidth: "11rem" }}
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "paused" | "ended")}
+ className="trn-select max-w-[11rem]"
+
+ value={statusFilter}
+ onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "paused" | "ended")}
                 aria-label="Filter by assignment status"
               >
                 <option value="all">All statuses</option>
@@ -515,11 +515,11 @@ export function StudentsTransportConsole() {
                     {filteredAssignments.map((a) => (
                       <tr key={a.id}>
                         <td>
-                          <div style={{ fontWeight: 600 }}>{a.student_name}</div>
+                          <div className="font-semibold">{a.student_name}</div>
                           <div className="trn-help">{a.class_name ?? "—"}</div>
                         </td>
                         <td>
-                          <div style={{ fontWeight: 600 }}>{a.route_code}</div>
+                          <div className="font-semibold">{a.route_code}</div>
                           <div className="trn-help">{a.route_name}</div>
                         </td>
                         <td>
@@ -667,7 +667,7 @@ export function StudentsTransportConsole() {
                   </select>
                 </label>
               </div>
-              <label style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", fontSize: "0.875rem" }}>
+              <label className="inline-flex items-center gap-[0.45rem] text-sm">
                 <input
                   type="checkbox"
                   checked={appAccessibility}
@@ -697,7 +697,7 @@ export function StudentsTransportConsole() {
                   placeholder="Paste application UUID"
                 />
               </label>
-              <label style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", fontSize: "0.875rem" }}>
+              <label className="inline-flex items-center gap-[0.45rem] text-sm">
                 <input
                   type="checkbox"
                   checked={allowWaitlist}
@@ -939,7 +939,7 @@ export function StudentsTransportConsole() {
             </form>
           </TrnCard>
 
-          <div style={{ display: "grid", gap: "1.25rem" }}>
+          <div className="grid gap-5">
             <TrnCard
               title="Checker Step: Decide Clearance Proposal"
               subtitle="Must be executed by a different authorized staff member than the proposer"
@@ -1019,15 +1019,7 @@ export function StudentsTransportConsole() {
               </form>
               {noDuesResult ? (
                 <pre
-                  className="trn-mono"
-                  style={{
-                    marginTop: "0.75rem",
-                    padding: "0.75rem",
-                    borderRadius: "0.5rem",
-                    background: "var(--trn-surface-alt)",
-                    fontSize: "0.75rem",
-                    overflowX: "auto",
-                  }}
+                  className="trn-mono mt-3 overflow-x-auto rounded-lg bg-[var(--trn-surface-alt)] p-3 text-xs"
                 >
                   {JSON.stringify(noDuesResult, null, 2)}
                 </pre>
