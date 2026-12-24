@@ -102,6 +102,10 @@ Open findings are in section 10.
 | Security suites | `npx vitest run tests/security` | 817 passed |
 | Build | `npm run build` | passes, **with two local changes**: Google fonts swapped for a local font (no network access to them here; file restored) and `NODE_OPTIONS` unset. The unmodified build was not completed here. |
 
+**CI did not run.** GitHub's `Verify branch` run on the pushed branch shows as failed because the job was never
+started: GitHub reports that recent account payments have failed or the spending limit must be raised. So CI has
+verified nothing here, including an unmodified build.
+
 Earlier baseline report: 4,085 passed, 3 failed, 200 skipped. The counts are not directly comparable, since this branch
 has far more tests.
 
@@ -160,4 +164,5 @@ Separate concurrency scripts (`tests/db/*.pg.mjs`):
 4. Merge the other frontend branches in module order (M1 to M38), running typecheck, tests and build after each batch.
    Their backends are already here, so keep this branch's version of any backend file they touch.
 5. Wire the missing contracts (M11 to M12, M35 billing, M33) as separate, reviewed changes.
-6. Run the build on a machine that can fetch Google Fonts, then a staging rehearsal on a copy of production.
+6. Fix GitHub Actions billing and rerun `Verify branch`.
+7. Confirm the unmodified build passes there, then a staging rehearsal on a copy of production.
