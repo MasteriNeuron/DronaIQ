@@ -258,9 +258,12 @@ export function AcademicsOverviewConsole({
                           {count} snapshots ({pct}%)
                         </span>
                       </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-                        <div className={`h-full rounded-full ${band.color} transition-all`} style={{ width: `${pct}%` }} />
-                      </div>
+                      <progress
+                        className="h-2.5 w-full overflow-hidden rounded-full accent-[#0B1B3B]"
+                        value={pct}
+                        max={100}
+                        aria-label={`${band.label} ${pct}%`}
+                      />
                     </div>
                   );
                 })}
