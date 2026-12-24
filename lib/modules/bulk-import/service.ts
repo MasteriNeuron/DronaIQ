@@ -108,6 +108,9 @@ export function createBulkImportService(deps: { db: Rpc; academics: AcademicsSer
           const payload = studentPayload(data, st!);
           const id = existing.get(data.admission_no!.toLowerCase());
           if (id) {
+            // An existing admission number is an update, so the uploader must be allowed to act on that student's campus.
+            if ((await call<boolean>(db, "sis_student_in_scope_v1", { p_tenant_id: a.tenantId, p_actor_id: a.userId, p_student_id: id })) !== true)
+              throw new Error(`admission_no "${data.admission_no}" belongs to a record outside your campuses`);
             const patch = studentPatchFrom(data);
             const { studentPatch, enrollmentInput } = await import("../sis/schemas");
             studentPatch.parse(patch); enrollmentInput.parse({ ...payload.enrollment, roll_no: payload.enrollment.roll_no });
