@@ -307,15 +307,20 @@ describe("7. welfare referral and restricted case access", () => {
     expect(await code(t("welfare_case_get_v1", PG1, { p_case_id: cs.id }))).toBe("P0404");
     expect(await code(t("welfare_notes_list_v1", PG1, { p_case_id: cs.id }))).toBe("P0404");
   });
-  it("escalation moves the case to safeguarding at once, and the counsellor loses sight of it", async () => {
+  it("escalation to safeguarding is no longer done in M22: it is refused with a pointer to the safeguarding module, and the case is unchanged (platform hardening)", async () => {
     expect(await code(t("welfare_escalate_v1", COUNS, { p_case_id: cs.id, p: { reason: "short" } }))).toBe("22023");
-    const e = await t("welfare_escalate_v1", COUNS, { p_case_id: cs.id, p: { reason: "Disclosure that suggests risk of harm at home" } });
-    expect(e.kind).toBe("safeguarding");
-    expect((await t("welfare_escalate_v1", SAFE, { p_case_id: cs.id, p: {} })).replay).toBe(true);
+    expect(await code(t("welfare_escalate_v1", COUNS, { p_case_id: cs.id, p: { reason: "Disclosure that suggests risk of harm at home" } }))).toBe("22023");
+    expect((await t("welfare_case_get_v1", COUNS, { p_case_id: cs.id })).kind).toBe("counselling");
+    // A historical safeguarding case (created before the boundary) is simulated by switching the guard off for one statement. It is never created through a function any more.
+    await q(`alter table public.wel_cases disable trigger wel_cases_no_new_safeguarding`);
+    await q(`update public.wel_cases set kind = 'safeguarding', status = 'escalated', assigned_to = null, version = version + 1 where id = '${cs.id}'`);
+    await q(`alter table public.wel_cases enable trigger wel_cases_no_new_safeguarding`);
+    await q(`insert into public.wel_case_notes (tenant_id, campus_id, case_id, author_id, body) select tenant_id, campus_id, id, '${COUNS}', 'Escalated to safeguarding: historical' from public.wel_cases where id = '${cs.id}'`);
     expect(await code(t("welfare_case_get_v1", COUNS, { p_case_id: cs.id }))).toBe("P0404");
     expect((await t("welfare_notes_list_v1", SAFE, { p_case_id: cs.id })).items.length).toBe(2);
-    expect((await t("welfare_notes_list_v1", U.pA, { p_case_id: cs.id })).items.length).toBe(2);
-    expect((await q(`select 1 from public.in_app_notifications where user_id = '${SAFE}' and title = 'Safeguarding escalation'`)).length).toBe(1);
+    // A principal no longer reads safeguarding case content through the general medical-lead path.
+    expect(await code(t("welfare_notes_list_v1", U.pA, { p_case_id: cs.id }))).toBe("P0404");
+    expect(await code(t("welfare_case_get_v1", U.pA, { p_case_id: cs.id }))).toBe("P0404");
   });
   it("follow-ups, update with version, closing needs a note and no open follow-ups", async () => {
     const f = await t("welfare_followup_save_v1", SAFE, { p_case_id: cs.id, p: { due_on: inDays(7), purpose: "Check in with the child" } });
@@ -330,17 +335,14 @@ describe("7. welfare referral and restricted case access", () => {
     expect((await t("welfare_case_close_v1", SAFE, { p_case_id: cs.id, p_note: "Resolved with family and agency" })).replay).toBe(true);
     expect(await code(t("welfare_note_add_v1", SAFE, { p_case_id: cs.id, p_body: "late note here" }))).toBe("P0409");
     const events = await q<{ kind: string }>(`select kind from public.wel_case_events where case_id = '${cs.id}' order by seq`);
-    expect(events.map((x) => x.kind)).toEqual(expect.arrayContaining(["opened", "escalated", "closed"]));
+    expect(events.map((x) => x.kind)).toEqual(expect.arrayContaining(["opened", "closed"]));
     expect(await code(q(`delete from public.wel_case_notes`))).toMatch(/append-only/);
   });
-  it("a safeguarding referral goes straight to the safeguarding team and is urgent", async () => {
-    const r = await t("welfare_refer_v1", TEACH, { p_student_id: S1, p: { route: "safeguarding", reason: "Unexplained bruising on the arms observed today" } });
-    expect(r.urgency).toBe("urgent");
-    expect((await t("welfare_referral_list_v1", COUNS, { p: { status: "submitted" } })).items.length).toBe(0);
-    expect((await t("welfare_referral_list_v1", SAFE, { p: { status: "submitted" } })).items.length).toBe(1);
-    const c = await t("welfare_case_open_v1", SAFE, { p_student_id: S1, p: { kind: "safeguarding", referral_id: r.id, severity: "high" } });
-    expect(c.case_no).toMatch(/^SG\//);
-    expect(await code(t("welfare_referral_decline_v1", COUNS, { p_referral_id: r.id, p_note: "not mine to decline" }))).toBe("P0404");
+  it("a new safeguarding referral or case is refused in M22 (platform hardening); safeguarding concerns go to the safeguarding module", async () => {
+    expect(await code(t("welfare_refer_v1", TEACH, { p_student_id: S1, p: { route: "safeguarding", reason: "Unexplained bruising on the arms observed today" } }))).toBe("22023");
+    expect(await code(t("welfare_case_open_v1", SAFE, { p_student_id: S1, p: { kind: "safeguarding", severity: "high" } }))).toBe("22023");
+    const r = await t("welfare_refer_v1", TEACH, { p_student_id: S1, p: { route: "counselling", reason: "Withdrawn since the start of term and sleeping in class" } });
+    expect(r.referral_no).toBeTruthy();
   });
 });
 
