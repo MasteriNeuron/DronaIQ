@@ -79,11 +79,11 @@ export function createDocumentsService(db: Rpc, storage: DocumentStorage) {
 
   /** Authorises a read and returns a short-lived signed URL. `preview` opens inline, `download` saves. The URL is the only thing that leaves. */
   async function fileUrl(x: Actor, id: string, opts: { purpose: "preview" | "download"; version?: number | null; ttlSeconds?: number } & Audit) {
-    const r = await call<{ found: boolean; storage_key: string; mime_type: string; filename: string; version_no: number; certificate_revoked: boolean }>(db, "docs_file_authorize_v1", {
+    const r = await call<{ found: boolean; storage_key: string; mime_type: string; filename: string; version_no: number; certificate_revoked: boolean; restricted?: boolean }>(db, "docs_file_authorize_v1", {
       ...a(x), p_document_id: id, p_version_no: opts.version ?? null, p_purpose: opts.purpose, p_ip_hash: opts.ipHash ?? null, p_ua: opts.userAgent ?? null,
     });
     if (!r.found) throw notFound();
-    const signed = await storage.presignRead({ tenantId: x.tenantId, key: r.storage_key, ttlSeconds: clampReadTtl(opts.ttlSeconds), filename: r.filename, disposition: opts.purpose === "preview" ? "inline" : "attachment", mime: r.mime_type });
+    const signed = await storage.presignRead({ tenantId: x.tenantId, key: r.storage_key, ttlSeconds: clampReadTtl(opts.ttlSeconds), restricted: r.restricted === true, filename: r.filename, disposition: opts.purpose === "preview" ? "inline" : "attachment", mime: r.mime_type });
     return { url: signed.url, expires_in_seconds: signed.expiresInSeconds, mime_type: r.mime_type, filename: r.filename, version_no: r.version_no, certificate_revoked: r.certificate_revoked };
   }
 

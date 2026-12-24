@@ -24,12 +24,13 @@ Two are **inherited from M35's frontend**, merged in unchanged and not editable 
 
 | File | Tests | Covers |
 | --- | --- | --- |
-| `platform-document-gate.test.ts` | 7 | M25 honours M34 case and support documents, M38 restricted, M37 confidential; grant/revoke immediacy; shares cannot widen; refusal logged |
+| `platform-document-gate.test.ts` | 11 | M25 honours M34 case and support documents, M38 restricted, M37 confidential; grant/revoke immediacy; shares cannot widen; refusal logged |
 | `platform-facilities-helpdesk.test.ts` | 6 | M23 link/create, idempotency, statuses independent, cross-campus, duplicate, made-up id, no service configured |
 | `platform-it-assets-helpdesk.test.ts` | 5 | M36 link/create, no device data in the ticket, authorisation, duplicate, DB guard |
 | `platform-m35-m4-pickup.test.ts` | 5 | custody no-pickup (direct and via authorisation, audited), lifted restriction, disputed/suspended link, protective hold |
 | `platform-sensitive-events.test.ts` | 4 | sensitive event families cannot feed M30 or M29 |
 | `platform-document-link-guard.test.ts` | 3 | M33, M36, M37 document links |
+| `platform-safeguarding-references.test.ts` | 2 | no function outside M34 reads `sg_*`/`sup_*` except reviewed contracts; M34 notices carry no narrative |
 | `platform-permission-sweep.test.ts` | 7 | every read function of 16 module prefixes as 6 roles without a duty (see limits in the security review) |
 
 ## Existing tests changed (why)
@@ -43,3 +44,7 @@ Each changed because the behaviour it described is now stricter or because M4 is
 The ten requested journeys were **not all built end to end**. Covered across success, invalid input, unauthorised actor, duplicate and retry by the new tests: facility request to helpdesk ticket; IT fault to helpdesk ticket;
 safeguarding document confidentiality; extended-day pickup against custody; sensitive events; document linking. Cross-campus is covered for facilities, IT, documents and pickup. Partial failure (for example the helpdesk having no service) is covered for M23 and M36.
 Not driven as joint journeys: hostel to mess, student support to compliance evidence, alumni giving to finance, admissions to fees, report card to documents.
+
+## Update after the P0 follow-up
+
+Re-run after adding migration `20261231000320`: `tsc` PASS; version check PASS (111 distinct); documents, unit, security, M34 and M17-M28 suites 1430 passed, 2 failed (the two inherited M35 frontend guards). The 7-failure full-suite figure above was taken before this follow-up; the full suite was not re-run end to end afterwards.

@@ -6,8 +6,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { createDb } from "./harness";
 import { pgliteRpc } from "./rpcAdapter";
-import { seedMulticampus, T, U } from "./multicampus-fixture";
+import { seedMulticampus, T, U, C } from "./multicampus-fixture";
 import { call, type Rpc } from "@/lib/db/rpc";
+import { createDocumentsService } from "@/lib/modules/documents/service";
+import { createMemoryDocumentStorage } from "@/lib/modules/documents/storage";
 
 type Any = ReturnType<typeof JSON.parse>;
 let db: PGlite, rpc: Rpc;
@@ -95,3 +97,71 @@ describe("the gate is closed to clients", () => {
     expect(r[0]).toEqual({ a: false, b: false });
   });
 });
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// Adversarial cases requested for the safeguarding document path: break-glass, the named person, another campus, guessed ids, and the life of a signed link.
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+describe("break-glass, the named person, other campuses and guessed ids", () => {
+  const newCase = async (reporter = X.reporter) => {
+    const r = await h("sg_concern_submit_v1", reporter, { p: { student_id: stu(3), body: "Synthetic second concern for adversarial tests", idempotency_key: key() } });
+    const id = (await q<{ id: string }>(`select id from public.sg_cases where case_no = '${r.case_no}'`))[0]!.id;
+    const d = await mkdoc("Synthetic second evidence", reporter);
+    await h("sg_document_link_v1", X.lead, { p_case_id: id, p_document_id: d, p_kind: "evidence" });
+    return { id, d };
+  };
+  it("break-glass opens exactly one case, read-only, until it expires; it never opens another case and never allows manage or share", async () => {
+    const other = await newCase();
+    expect(await allowed(U.pA, doc, "view")).toBe(false);
+    const bg = await h("sg_breakglass_request_v1", U.pA, { p_case_id: caseId, p_reason: "Synthetic urgent justification for the test", p_hours: 1, p_idempotency_key: key() });
+    expect(bg.id).toBeTruthy();
+    expect(await allowed(U.pA, doc, "view")).toBe(true); expect(await allowed(U.pA, doc, "download")).toBe(true);
+    expect(await allowed(U.pA, doc, "manage")).toBe(false); expect(await allowed(U.pA, doc, "share")).toBe(false);
+    expect(await allowed(U.pA, other.d, "download")).toBe(false);                      // another case stays closed
+    expect((await h("docs_file_authorize_v1", U.pA, { p_document_id: doc, p_version_no: 1, p_purpose: "download" })).found).toBe(false);   // history is for those who manage
+    await db.exec(`update public.sg_breakglass set expires_at = now() - interval '1 minute' where id = '${bg.id}'`);
+    expect(await allowed(U.pA, doc, "view")).toBe(false); expect(await allowed(U.pA, doc, "download")).toBe(false);
+  });
+  it("the reporter and the person the concern is about cannot request break-glass or open the case", async () => {
+    const { id, d } = await newCase();
+    await expect(h("sg_breakglass_request_v1", X.reporter, { p_case_id: id, p_reason: "Synthetic reporter wants to see the case", p_hours: 1, p_idempotency_key: key() })).rejects.toMatchObject({ code: "42501" });
+    await db.exec(`update public.sg_cases set subject_user_id = '${X.lead}' where id = '${id}'`);          // the lead is now the person named
+    expect(await allowed(X.lead, d, "view")).toBe(false); expect(await allowed(X.lead, d, "download")).toBe(false);
+    expect((await h("docs_get_v1", X.lead, { p_document_id: d })).found).toBe(false);
+  });
+  it("a safeguarding lead of another campus cannot open this campus's case document; a guessed id answers exactly like a missing one", async () => {
+    const north = uid(40);
+    await db.exec(`insert into auth.users (id) values ('${north}');
+      insert into public.tenant_memberships (tenant_id, user_id, role, status) values ('${A}', '${north}', 'admin_staff', 'active');
+      insert into public.membership_scopes (tenant_id, membership_id, kind, ref_id) select '${A}', m.id, 'campus', '${C.north}' from public.tenant_memberships m where m.tenant_id = '${A}' and m.user_id = '${north}';
+      insert into public.staff_profiles (tenant_id, user_id, employee_code, full_name, designation, department, staff_category, joining_date, status) values ('${A}', '${north}', 'GT-N', 'Synthetic North', 'Officer', 'Admin', 'teaching', '2024-04-01', 'active')`);
+    await h("sp_duty_assign_v1", U.pA, { p_user_id: north, p_role: "safeguarding_lead", p_campus_id: C.north });
+    const { d } = await newCase();
+    expect(await allowed(north, d, "view")).toBe(false);
+    const missing = await h("docs_get_v1", north, { p_document_id: "00000000-0000-4000-8000-00000000dead" });
+    const guessed = await h("docs_get_v1", north, { p_document_id: d });
+    expect(guessed).toEqual(missing);
+  });
+});
+
+describe("the signed link for a restricted document is short, and a revoked person cannot obtain another", () => {
+  it("the link lives 60 seconds (an ordinary document keeps its 5 to 15 minutes); after revocation the next request is refused", async () => {
+    const svc = createDocumentsService(rpc, createMemoryDocumentStorage());
+    const mkVersion = async (d: string, n: number) => {
+      const v = (await q<{ id: string }>(`insert into public.document_versions (tenant_id, document_id, version_no, storage_provider, storage_key, mime_type, size_bytes, sha256_hash, status, uploaded_by, confirmed_at)
+        values ('${A}', '${d}', 1, 'local_mock', 'tenants/${A}/private/syn-${n}-${++seqk}.pdf', 'application/pdf', 100, '${"a".repeat(64)}', 'active', '${X.reporter}', now()) returning id`))[0]!.id;
+      await db.exec(`update public.documents set current_version_id = '${v}' where id = '${d}'`);
+    };
+    const plain = await mkdoc("Plain with file", X.reporter); await mkVersion(plain, 1);
+    const restricted = await mkdoc("Restricted with file", X.reporter); await mkVersion(restricted, 2);
+    const g = await h("sg_access_grant_v1", X.lead, { p_case_id: caseId, p_user_id: X.teach, p_role: "investigator", p_expires_at: null, p_note: "Synthetic grant for link test" });
+    await h("sg_document_link_v1", X.lead, { p_case_id: caseId, p_document_id: restricted, p_kind: "evidence" });
+    const asTeach = { tenantId: A, userId: X.teach }, asReporter = { tenantId: A, userId: X.reporter };
+    expect((await svc.fileUrl(asReporter, plain, { purpose: "download", ttlSeconds: 900 })).expires_in_seconds).toBe(900);
+    expect((await svc.fileUrl(asTeach, restricted, { purpose: "download", ttlSeconds: 900 })).expires_in_seconds).toBe(60);
+    await h("sg_access_end_v1", X.lead, { p_case_id: caseId, p_access_id: g.id, p_note: "Synthetic end of link test" });
+    await expect(svc.fileUrl(asTeach, restricted, { purpose: "download" })).rejects.toBeTruthy();
+    const log = await q<{ n: string }>(`select count(*) n from public.document_access_log where document_id = '${restricted}' and actor_user_id = '${X.teach}' and outcome = 'denied'`);
+    expect(Number(log[0]!.n)).toBeGreaterThan(0);
+  });
+});
+let seqk = 0;
