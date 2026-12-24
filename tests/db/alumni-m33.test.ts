@@ -351,7 +351,7 @@ describe("9 documents (M25 owns files) and announcements (M18 owns delivery)", (
   it("an acknowledgement can only be attached to a confirmed contribution", async () => {
     const camp = (await q<Any>(`select id from public.alu_campaigns limit 1`))[0].id;
     const ctr = (await q<Any>(`select id from public.alu_contributions where state = 'reversed' limit 1`))[0].id;
-    const doc = (await q<Any>(`insert into public.documents (tenant_id, title, category, created_by) values ('${A}', 'Thank you letter', 'certificate', '${U.pA}') returning id`))[0].id;
+    const doc = (await q<Any>(`insert into public.documents (tenant_id, title, category, created_by) values ('${A}', 'Thank you letter', 'certificate', '${ST.fund}') returning id`))[0].id;
     expect(await code(h("alu_document_link_v1", U.pA, { p_ref_type: "contribution", p_ref_id: ctr, p_document_id: doc, p_kind: "acknowledgement" }))).toBe("P0409");
     const link = await h("alu_document_link_v1", ST.fund, { p_ref_type: "campaign", p_ref_id: camp, p_document_id: doc, p_kind: "campaign_doc" });
     expect(link.kind).toBe("campaign_doc");

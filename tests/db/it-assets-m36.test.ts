@@ -51,7 +51,7 @@ beforeAll(async () => {
   roomMain = await loc(C.main, "R101"); roomMain2 = await loc(C.main, "R102"); roomNorth = await loc(C.north, "N101");
   vendor = (await q<{ id: string }>(`insert into public.vendors (tenant_id, vendor_code, name, is_approved) values ('${A}', 'V-IT1', 'Synthetic IT Vendor', true) returning id`))[0]!.id;
   fixed = (await q<{ id: string }>(`insert into public.fixed_assets (tenant_id, asset_tag, name, category, location_label, serial_no, campus_id, purchase_cost_paise) values ('${A}', 'FA-900', 'Synthetic finance laptop', 'it_hardware', 'Main', 'FASN900', '${C.main}', 5000000) returning id`))[0]!.id;
-  doc = (await q<{ id: string }>(`insert into public.documents (tenant_id, title, category, created_by) values ('${A}', 'Synthetic invoice', 'general', '${U.pA}') returning id`))[0]!.id;
+  doc = (await q<{ id: string }>(`insert into public.documents (tenant_id, title, category, created_by) values ('${A}', 'Synthetic invoice', 'general', '${X.mgr}') returning id`))[0]!.id;
   conn = (await q<{ id: string }>(`insert into public.int_connections (tenant_id, provider_key, kind, owner_module, environment, label, status, created_by) values ('${A}', 'mock_mdm', 'http_api', 'M36', 'sandbox', 'Mock endpoint feed', 'active', '${U.pA}') returning id`))[0]!.id;
   connOff = (await q<{ id: string }>(`insert into public.int_connections (tenant_id, provider_key, kind, owner_module, environment, label, status, created_by) values ('${A}', 'mock_off', 'http_api', 'M36', 'sandbox', 'Mock inactive feed', 'draft', '${U.pA}') returning id`))[0]!.id;
 }, 600_000);
