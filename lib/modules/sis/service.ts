@@ -24,6 +24,12 @@ export function createSisService(db: Rpc) {
       if (scope.assignedToUser) f.assigned_to_user = scope.assignedToUser;
       return call<Paged<Row>>(db, "sis_list_students", { p_tenant_id: tenantId, p_filters: f, p_limit: page.limit, p_offset: page.offset });
     },
+    /** Campus-aware list for a named person: the database resolves their campus scope (M27 and M28) and returns only the students they may see. Use this for every person-facing list and export. */
+    listStudentsFor: async (tenantId: string, actorUserId: string, filters: unknown, page = { limit: 50, offset: 0 }, scope: { assignedToUser?: string } = {}) => {
+      const f = compact(studentFilters.parse(filters ?? {}));
+      if (scope.assignedToUser) f.assigned_to_user = scope.assignedToUser;
+      return call<Paged<Row>>(db, "sis_list_students_scoped_v1", { p_tenant_id: tenantId, p_actor_id: actorUserId, p_filters: f, p_limit: page.limit, p_offset: page.offset });
+    },
     async getStudent(tenantId: string, studentId: string, scope: { assignedToUser?: string } = {}) {
       if (scope.assignedToUser) {
         const visible = await call<Paged<Row>>(db, "sis_list_students", { p_tenant_id: tenantId, p_filters: { student_id: studentId, assigned_to_user: scope.assignedToUser }, p_limit: 1, p_offset: 0 });

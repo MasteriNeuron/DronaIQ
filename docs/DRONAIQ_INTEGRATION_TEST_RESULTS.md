@@ -157,3 +157,24 @@ Database: PGlite (PostgreSQL 17 compiled to WebAssembly), single connection. The
 * Real Supabase session, JWT expiry and Supabase MFA; hosted Storage; RLS evaluated against the Supabase `authenticated` role through PostgREST (service-role RPCs are what the routes use, which is also what the tests use).
 * Real SMS, e-mail and WhatsApp providers.
 * M35 frontend, M35 billing with M11, and M33 and M24 contracts: not implemented, nothing to test.
+
+
+## S13 fix: campus-scoped student list and export
+
+Migration `20261231000360_platform_student_list_campus_scoped.sql` (adds one function; recovery notes in its header). Version check: 115 distinct versions, 0 problems.
+
+| Check | Result |
+| --- | --- |
+| Reproduction before the fix (first pass, `platform-http-exports`): main-campus principal's file held A-13 to A-16 | reproduced |
+| `platform-http-student-campus.test.ts` (13 tests: 9 over HTTP on `/exports/students` and `/students`, 4 on the SQL function directly; two schools, two campuses in A, school-wide principal, main and north principals, teacher, parent, accountant, outsider) | PASS |
+| `platform-http-exports.test.ts` S13 test flipped from "gap recorded" to "no north student in a main principal's file" (10 tests) | PASS |
+| M3 student tests (`sprint1.test.ts`; its two `exportStudents` calls now pass the actor, every assertion kept), M27, M28, routes, multicampus suites (8 files, 139 tests, run together) | PASS |
+| Real PostgreSQL 17, clean build and out-of-order upgrade, plus the new function on a populated two-school database (`platform-upgrade-path.pg`, 3 tests) | PASS |
+| All real-PG files, serially, with a blanket empty M4 directory override: 25 files and 196 tests passed, 1 failed (`family-m04-concurrency`, phone race). The override is only meant for three files; the file alone without it: 15 of 15 PASS | PASS (see note) |
+| `tsc --noEmit`, ESLint on changed files (0 errors) | PASS |
+| full suite | 4094 passed, the 7 baseline failures only (see below) |
+
+Cases proven: main cannot export north and north cannot export main; school-wide gets all 17 including the unplaced one; no B or C row for anyone; guessed campus ids (other campus, school B's campus, another school's campus, a made-up id, a non-uuid) never widen access; paging of 5 sums to exactly the 12 own rows with total 12; search for a north student looks identical to a search that found nothing; teacher, parent, accountant 403, no session 401; formula cells defused; no medical text or APAAR number in any file; direct RPC calls give the same results and the empty answer for another school, no membership, parent, null actor and an unmapped legacy scope; a suspended membership loses access on the next call; a student whose placement ended leaves the north principal's list.
+Not changed or proven: student detail and guardian reads (still school-level, listed as open in the security review).
+
+**Full suite (second run, quiet machine):** 4094 passed, 7 failed, 201 skipped (4302). The 7 failures are the unchanged baseline (SLA overdue in `desk-modules-services`, `hero-studio`, `site-nonce-navigation`, 2x `site-phone-header`, M35 frontend `admin-core`, M35 frontend `site` inline styles). No new failure. The first full run was starved by other processes on the machine (seven database suites hit their 1000-second hook timeouts); those seven files (140 tests) pass when run alone, and the second full run is clean apart from the baseline.

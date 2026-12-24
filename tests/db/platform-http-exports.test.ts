@@ -117,12 +117,12 @@ describe("CSV over HTTP: campus bounds on exports", () => {
     const m = await hit(extReports, httpReq("GET", "/api/v1/extended-day/reports?kind=participation&format=csv", { user: EXTM, tenant: A }));
     expect(m.text).toContain("MAINPROG"); expect(m.text, "a main-campus coordinator can read the north campus programme list").not.toContain("NORTHPROG");
   });
-  it("CONFIRMED GAP (documented, not fixed): the core student export is tenant-wide, so a principal limited to the main campus receives north-campus students too", async () => {
-    // Core SIS (students, exports) predates M28 and has no campus awareness in its service or SQL. Fixing it needs a campus-aware listing RPC and a migration, which is
-    // a design change to a tenant-level module, so it is recorded in the security review instead. When it is fixed this assertion must flip to "not.toContain".
+  it("S13 (fixed): the student export is campus-scoped, so a principal limited to the main campus receives no north-campus student", async () => {
+    // Was recorded as a confirmed gap in the first pass (the file held A-13..A-16). The campus-aware list now filters in SQL; the full matrix is in platform-http-student-campus.test.ts.
     const r = await hit(exportEntity, httpReq("GET", "/api/v1/exports/students", { user: U.cpMain, tenant: A }), E("students"));
     expect(r.status).toBe(200);
-    expect(r.text).toContain("A-13,");                       // a north-campus student is in a main-campus principal's file
-    expect(r.text).not.toMatch(/(^|\r\n)B-\d|(^|\r\n)C-\d/);  // but never another school
+    expect(r.text).not.toMatch(/(^|\r\n)A-1[3-6],/);
+    expect(r.text).toContain("A-1,");
+    expect(r.text).not.toMatch(/(^|\r\n)B-\d|(^|\r\n)C-\d/);
   });
 });
