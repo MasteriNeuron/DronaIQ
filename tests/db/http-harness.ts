@@ -21,6 +21,7 @@ export const signInAs = (userId: string | null, aal: "aal1" | "aal2" = "aal1") =
 
 class Builder implements PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }> {
   private cols = "*"; private filters: Filter[] = []; private lim: number | null = null; private ord: string | null = null; private mode: "many" | "maybe" | "single" = "many";
+  private off = 0; private conflict = "";
   constructor(private table: string) {}
   private op: "select" | "insert" | "update" = "select"; private payload: Record<string, unknown> = {}; private returning = false;
   select(c = "*") { this.cols = c; if (this.op !== "select") this.returning = true; return this; }
@@ -33,6 +34,8 @@ class Builder implements PromiseLike<{ data: unknown; error: { message: string; 
   not(col: string, op: string, v: unknown) { if (op === "is" && v === null) this.filters.push({ sql: () => `${col} is not null` }); else throw new Error(`unsupported not(${op})`); return this; }
   order(col: string, o: { ascending?: boolean } = {}) { this.ord = `${col} ${o.ascending === false ? "desc" : "asc"}`; return this; }
   limit(n: number) { this.lim = n; return this; }
+  range(from: number, to: number) { this.off = from; this.lim = to - from + 1; return this; }
+  upsert(row: Record<string, unknown>, o: { onConflict: string }) { this.op = "insert"; this.payload = row; this.conflict = o.onConflict; return this; }
   maybeSingle() { this.mode = "maybe"; return this; }
   single() { this.mode = "single"; return this; }
   then<R1 = unknown, R2 = never>(ok?: ((v: { data: unknown; error: { message: string; code?: string } | null }) => R1 | PromiseLike<R1>) | null, bad?: ((e: unknown) => R2 | PromiseLike<R2>) | null) {
@@ -45,6 +48,7 @@ class Builder implements PromiseLike<{ data: unknown; error: { message: string; 
     if (this.op === "insert") {
       const keys = Object.keys(this.payload); keys.forEach((k) => params.push(val(this.payload[k])));
       write = `insert into public.${this.table} (${keys.join(", ")}) values (${keys.map((_, i) => `$${i + 1}`).join(", ")})`;
+      if (this.conflict) write += ` on conflict (${this.conflict}) do update set ${keys.map((k) => `${k} = excluded.${k}`).join(", ")}`;
     } else if (this.op === "update") {
       const keys = Object.keys(this.payload); keys.forEach((k) => params.push(val(this.payload[k])));
       write = `update public.${this.table} set ${keys.map((k, i) => `${k} = $${i + 1}`).join(", ")}`;
@@ -53,7 +57,7 @@ class Builder implements PromiseLike<{ data: unknown; error: { message: string; 
     const whereSql = where.length ? ` where ${where.join(" and ")}` : "";
     const sql = write
       ? `${write}${whereSql}${this.returning ? ` returning ${this.cols}` : ""}`
-      : `select ${this.cols} from public.${this.table}${whereSql}${this.ord ? ` order by ${this.ord}` : ""}${this.lim ? ` limit ${this.lim}` : ""}`;
+      : `select ${this.cols} from public.${this.table}${whereSql}${this.ord ? ` order by ${this.ord}` : ""}${this.lim ? ` limit ${this.lim}` : ""}${this.off ? ` offset ${this.off}` : ""}`;
     try {
       const res = await as(state.db!, { role: "service_role" }, () => state.db!.query(sql, params));
       const rows = res.rows as unknown[];

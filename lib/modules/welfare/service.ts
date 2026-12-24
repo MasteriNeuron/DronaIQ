@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
+import { assertCampusScope } from "@/lib/modules/campus-scope";
 import { writeCampusAuditLog, type CampusOpsActor } from "@/lib/modules/campus-ops/shared";
 import {
   calculateBmi,
@@ -19,26 +20,42 @@ import {
 } from "./schemas";
 
 const OFFICE_ROLES = new Set(["super_admin", "principal", "admin_staff"]);
+const LIST_LIMIT = 200;
 const SCHOLARSHIP_OFFICE_ROLES = new Set(["super_admin", "principal", "admin_staff", "accountant"]);
 
 export function createWelfareService(db: SupabaseClient) {
-  async function getLinkedWardIds(tenantId: string, userId: string): Promise<string[]> {
-    const { data: guardian } = await db
-      .from("guardians")
-      .select("id")
-      .eq("tenant_id", tenantId)
-      .eq("user_id", userId)
-      .maybeSingle();
+  /** Children this guardian may see now, by the Module 4 rule (verified link, not suspended or restricted, category granted). */
+  async function getLinkedWardIds(tenantId: string, userId: string, category: "basic" | "health"): Promise<string[]> {
+    const { data, error } = await db.rpc("welfare_family_student_ids_v1", { p_tenant_id: tenantId, p_actor_id: userId, p_category: category });
+    if (error) throw new ApiError(500, "server_error");
+    return (data ?? []) as string[];
+  }
 
-    if (!guardian) return [];
-
-    const { data: links } = await db
-      .from("student_guardians")
-      .select("student_id")
-      .eq("tenant_id", tenantId)
-      .eq("guardian_id", guardian.id as string);
-
-    return (links ?? []).map((l) => l.student_id as string);
+  /**
+   * The newest 200 records the caller's campuses allow. Filtering happens before the limit is applied, so newer records of another
+   * campus never push the caller's own out of the list.
+   */
+  async function inCampus<T extends { student_id: string }>(
+    actor: CampusOpsActor,
+    page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>,
+  ): Promise<T[]> {
+    const out: T[] = [];
+    for (let from = 0; out.length < LIST_LIMIT; from += LIST_LIMIT) {
+      const { data, error } = await page(from, from + LIST_LIMIT - 1);
+      if (error) throw new ApiError(500, "server_error");
+      const rows = (data ?? []) as T[];
+      if (rows.length === 0) break;
+      const scope = await db.rpc("sis_students_in_scope_v1", {
+        p_tenant_id: actor.tenantId,
+        p_actor_id: actor.userId,
+        p_student_ids: [...new Set(rows.map((r) => r.student_id))],
+      });
+      if (scope.error) throw new ApiError(500, "server_error");
+      const allowed = new Set((scope.data ?? []) as string[]);
+      out.push(...rows.filter((r) => allowed.has(r.student_id)));
+      if (rows.length < LIST_LIMIT) break;
+    }
+    return out.slice(0, LIST_LIMIT);
   }
 
   return {
@@ -47,9 +64,9 @@ export function createWelfareService(db: SupabaseClient) {
     // -----------------------------------------------------------------------
     async getHealthProfile(actor: CampusOpsActor, studentId: string) {
       if (OFFICE_ROLES.has(actor.role)) {
-        // allowed
+        await assertCampusScope(db, actor, "student", studentId);
       } else if (actor.role === "parent") {
-        const wards = await getLinkedWardIds(actor.tenantId, actor.userId);
+        const wards = await getLinkedWardIds(actor.tenantId, actor.userId, "health");
         if (!wards.includes(studentId)) {
           throw new ApiError(403, "forbidden", "Parents may only access linked child health records");
         }
@@ -78,6 +95,7 @@ export function createWelfareService(db: SupabaseClient) {
 
     async upsertHealthProfile(actor: CampusOpsActor, studentId: string, input: unknown, ipHash?: string) {
       const parsed = upsertHealthProfileSchema.parse(input);
+      await assertCampusScope(db, actor, "student", studentId);
       const nowIso = new Date().toISOString();
 
       const { data, error } = await db
@@ -137,13 +155,12 @@ export function createWelfareService(db: SupabaseClient) {
         .from("infirmary_visits")
         .select("*")
         .eq("tenant_id", actor.tenantId)
-        .order("visited_at", { ascending: false })
-        .limit(200);
+        .order("visited_at", { ascending: false });
 
       if (OFFICE_ROLES.has(actor.role)) {
         if (filters.student_id) query = query.eq("student_id", filters.student_id);
       } else if (actor.role === "parent") {
-        const wards = await getLinkedWardIds(actor.tenantId, actor.userId);
+        const wards = await getLinkedWardIds(actor.tenantId, actor.userId, "health");
         if (wards.length === 0) return [];
         const scoped = filters.student_id ? wards.filter((id) => id === filters.student_id) : wards;
         if (scoped.length === 0) return [];
@@ -152,13 +169,17 @@ export function createWelfareService(db: SupabaseClient) {
         throw new ApiError(403, "forbidden", "Infirmary logs are restricted");
       }
 
-      const { data, error } = await query;
-      if (error) throw new ApiError(500, "server_error");
-      return data ?? [];
+      if (actor.role === "parent") {
+        const { data, error } = await query.limit(LIST_LIMIT);
+        if (error) throw new ApiError(500, "server_error");
+        return data ?? [];
+      }
+      return inCampus(actor, (from, to) => query.range(from, to));
     },
 
     async createInfirmaryVisit(actor: CampusOpsActor, input: unknown, ipHash?: string) {
       const parsed = createInfirmaryVisitSchema.parse(input);
+      await assertCampusScope(db, actor, "student", parsed.student_id);
       const triage = evaluateInfirmaryTriage({
         temperatureC: parsed.temperature_c ?? null,
         outcome: parsed.outcome,
@@ -218,8 +239,7 @@ export function createWelfareService(db: SupabaseClient) {
         .from("student_discipline_records")
         .select("*")
         .eq("tenant_id", actor.tenantId)
-        .order("incident_date", { ascending: false })
-        .limit(200);
+        .order("incident_date", { ascending: false });
 
       if (OFFICE_ROLES.has(actor.role)) {
         if (filters.student_id) query = query.eq("student_id", filters.student_id);
@@ -227,7 +247,7 @@ export function createWelfareService(db: SupabaseClient) {
         query = query.eq("reported_by", actor.userId);
         if (filters.student_id) query = query.eq("student_id", filters.student_id);
       } else if (actor.role === "parent") {
-        const wards = await getLinkedWardIds(actor.tenantId, actor.userId);
+        const wards = await getLinkedWardIds(actor.tenantId, actor.userId, "basic");
         if (wards.length === 0) return [];
         const scoped = filters.student_id ? wards.filter((id) => id === filters.student_id) : wards;
         if (scoped.length === 0) return [];
@@ -238,13 +258,17 @@ export function createWelfareService(db: SupabaseClient) {
 
       if (filters.status) query = query.eq("status", filters.status);
 
-      const { data, error } = await query;
-      if (error) throw new ApiError(500, "server_error");
-      return data ?? [];
+      if (actor.role === "parent") {
+        const { data, error } = await query.limit(LIST_LIMIT);
+        if (error) throw new ApiError(500, "server_error");
+        return data ?? [];
+      }
+      return inCampus(actor, (from, to) => query.range(from, to));
     },
 
     async createDisciplineRecord(actor: CampusOpsActor, input: unknown, ipHash?: string) {
       const parsed = createDisciplineSchema.parse(input);
+      await assertCampusScope(db, actor, "student", parsed.student_id);
       const initialStatus = initialDisciplineStatus(parsed.severity);
 
       const { data, error } = await db
@@ -296,6 +320,7 @@ export function createWelfareService(db: SupabaseClient) {
 
       if (fetchErr) throw new ApiError(500, "server_error");
       if (!current) throw new ApiError(404, "not_found");
+      await assertCampusScope(db, actor, "student", current.student_id);
 
       const guard = validateDisciplineReview({
         currentStatus: current.status as string,
@@ -358,13 +383,12 @@ export function createWelfareService(db: SupabaseClient) {
         .from("student_scholarships")
         .select("*")
         .eq("tenant_id", actor.tenantId)
-        .order("created_at", { ascending: false })
-        .limit(200);
+        .order("created_at", { ascending: false });
 
       if (SCHOLARSHIP_OFFICE_ROLES.has(actor.role)) {
         if (filters.student_id) query = query.eq("student_id", filters.student_id);
       } else if (actor.role === "parent") {
-        const wards = await getLinkedWardIds(actor.tenantId, actor.userId);
+        const wards = await getLinkedWardIds(actor.tenantId, actor.userId, "basic");
         if (wards.length === 0) return [];
         const scoped = filters.student_id ? wards.filter((id) => id === filters.student_id) : wards;
         if (scoped.length === 0) return [];
@@ -376,13 +400,17 @@ export function createWelfareService(db: SupabaseClient) {
       if (filters.academic_session_id) query = query.eq("academic_session_id", filters.academic_session_id);
       if (filters.status) query = query.eq("status", filters.status);
 
-      const { data, error } = await query;
-      if (error) throw new ApiError(500, "server_error");
-      return data ?? [];
+      if (actor.role === "parent") {
+        const { data, error } = await query.limit(LIST_LIMIT);
+        if (error) throw new ApiError(500, "server_error");
+        return data ?? [];
+      }
+      return inCampus(actor, (from, to) => query.range(from, to));
     },
 
     async createScholarship(actor: CampusOpsActor, input: unknown, ipHash?: string) {
       const parsed = createScholarshipSchema.parse(input);
+      await assertCampusScope(db, actor, "student", parsed.student_id);
 
       const { data, error } = await db
         .from("student_scholarships")
@@ -431,6 +459,7 @@ export function createWelfareService(db: SupabaseClient) {
 
       if (fetchErr) throw new ApiError(500, "server_error");
       if (!current) throw new ApiError(404, "not_found");
+      await assertCampusScope(db, actor, "student", current.student_id);
 
       const guard = validateScholarshipDecision({
         currentStatus: current.status as string,
