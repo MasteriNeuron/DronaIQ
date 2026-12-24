@@ -19,6 +19,11 @@ import { POST as openCase } from "@/app/api/v1/family/guardians/cases/route";
 import { POST as consentRequest } from "@/app/api/v1/family/guardians/consent-requests/route";
 import { POST as consentOffline } from "@/app/api/v1/family/guardians/consents/offline/route";
 import { POST as custody } from "@/app/api/v1/family/guardians/custody-orders/route";
+import { POST as participation } from "@/app/api/v1/activities/events/[id]/participations/route";
+import { POST as eventConsent } from "@/app/api/v1/activities/events/[id]/consents/route";
+import { POST as housePoints } from "@/app/api/v1/activities/houses/points/route";
+import { POST as reservation } from "@/app/api/v1/library/reservations/route";
+import { POST as member } from "@/app/api/v1/family/guardians/households/[id]/members/route";
 
 let db: PGlite;
 const A = T.A;
@@ -65,5 +70,34 @@ describe("guardian actions naming a student in the body", () => {
   it.each(cases)("%s for their own campus is not refused as out of scope", async (name, handler, path) => {
     const r = (await hit(handler as never, httpReq("POST", `/api/v1/${path}`, { user: U.cpMain, tenant: A }, body(st(1))[name]), { params: Promise.resolve({}) } as never)) as { status: number; text: string };
     expect(r.status, r.text).not.toBe(404);
+  });
+});
+
+describe("other writes that name a student in the body", () => {
+  const OTHER = "e0000000-0000-4000-8000-0000000000e1";
+  const writes = [
+    ["event participation", participation, "activities/events/x/participations", (s: string) => ({ student_id: s })],
+    ["event award", participation, "activities/events/x/participations", (s: string) => ({ student_id: s, position_awarded: "first" })],
+    ["event consent", eventConsent, "activities/events/x/consents", (s: string) => ({ student_id: s, action: "granted" })],
+    ["house points", housePoints, "activities/houses/points", (s: string) => ({ academic_session_id: OTHER, house_id: OTHER, student_id: s, points: 5, reason: "Synthetic points", category: "sports" })],
+    ["library reservation", reservation, "library/reservations", (s: string) => ({ book_id: OTHER, borrower_type: "student", student_id: s })],
+    ["household member", member, "family/guardians/households/x/members", (s: string) => ({ student_id: s })],
+  ] as const;
+  beforeAll(async () => {
+    // a real open event, so an in-scope request is answered by the event rules rather than "not found"
+    await db.exec("set session_replication_role = replica");
+    await db.exec(`insert into public.school_events (id, tenant_id, academic_session_id, title, event_type, starts_on, ends_on, status, approval_status, approval_basis)
+      values ('${OTHER}', '${A}', '${OTHER}', 'Synthetic event', 'competition', current_date + 10, current_date + 10, 'registration_open', 'approved', 'legacy_unverified')`);
+    await db.exec("set session_replication_role = origin");
+  });
+  const send = async (handler: unknown, path: string, body: unknown) =>
+    (await hit(handler as never, httpReq("POST", `/api/v1/${path.replace("/x/", `/${OTHER}/`)}`, { user: U.cpMain, tenant: A }, body), { params: Promise.resolve({ id: OTHER }) } as never)) as { status: number; text: string };
+  it.each(writes)("%s: another campus's student is out of scope before anything is written", async (_n, handler, path, body) => {
+    const r = await send(handler, path, body(st(14)));
+    expect({ status: r.status, text: r.text }).toEqual({ status: 404, text: '{"error":"not_found"}' });
+  });
+  it.each(writes)("%s: their own campus's student gets past the campus check", async (_n, handler, path, body) => {
+    const r = await send(handler, path, body(st(1)));
+    expect(r.text).not.toBe('{"error":"not_found"}');
   });
 });

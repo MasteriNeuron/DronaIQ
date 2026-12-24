@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { assertStaffStudents } from "@/lib/modules/campus-scope";
 import { ApiError } from "@/lib/api/errors";
 import { writeCampusAuditLog, type CampusOpsActor } from "@/lib/modules/campus-ops/shared";
 import {
@@ -128,6 +129,7 @@ export function createActivitiesService(db: SupabaseClient) {
 
     async awardHousePoints(actor: CampusOpsActor, input: unknown, ipHash?: string) {
       const parsed = awardHousePointsSchema.parse(input);
+      await assertStaffStudents(db, actor, parsed);
 
       const { data, error } = await db
         .from("house_points_ledger")

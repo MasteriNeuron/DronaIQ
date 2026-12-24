@@ -1,6 +1,7 @@
 import { createScope } from "@/lib/modules/scope";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { assertStaffStudents } from "@/lib/modules/campus-scope";
 import { ApiError } from "@/lib/api/errors";
 import type { CampusOpsActor } from "@/lib/modules/campus-ops/shared";
 import { createEventCertificateAdapterV1 } from "./certificates";
@@ -197,6 +198,7 @@ export function createActivitiesEventsV1(db: SupabaseClient) {
 
     async registerEventParticipation(actor: CampusOpsActor, eventId: string, input: unknown) {
       const parsed = recordParticipationSchema.parse(input);
+      await assertStaffStudents(db, actor, parsed);
       let staffId = parsed.staff_id ?? null;
       if (!parsed.student_id && !staffId && actor.role === "teacher") {
         const { data, error } = await db.from("staff_profiles").select("id").eq("tenant_id", actor.tenantId).eq("user_id", actor.userId).maybeSingle();
@@ -222,6 +224,7 @@ export function createActivitiesEventsV1(db: SupabaseClient) {
 
     async recordEventParticipation(actor: CampusOpsActor, eventId: string, input: unknown) {
       const parsed = recordParticipationSchema.parse(input);
+      await assertStaffStudents(db, actor, parsed);
       if (parsed.position_awarded && parsed.position_awarded !== "participant") {
         if (!parsed.student_id) throw new ApiError(422, "invalid_request", "Awards require a student participant");
         return rpc<Record<string, unknown>>("activities_event_award_v1", {
@@ -238,6 +241,7 @@ export function createActivitiesEventsV1(db: SupabaseClient) {
 
     async recordEventConsent(actor: CampusOpsActor, eventId: string, input: unknown) {
       const parsed = eventConsentSchema.parse(input);
+      await assertStaffStudents(db, actor, parsed);
       return rpc<Record<string, unknown>>("activities_event_consent_v1", {
         p_tenant_id: actor.tenantId,
         p_actor_id: actor.userId,
