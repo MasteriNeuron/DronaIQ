@@ -35,14 +35,19 @@ import {
   type SupportProfileView,
 } from "../../_lib/api";
 import {
+  ConfirmDialog,
+  ConflictBanner,
   DutyChipBar,
   EmptyState,
   ErrorBanner,
   GlassCard,
+  JourneyStepper,
   NoticeBanner,
+  RestrictedAccessNotice,
   StatusBadge,
   SupportBoundaryBanner,
   SupportHero,
+  type JourneyStep,
 } from "../../_components/SupportUI";
 
 type TabKey = "overview" | "plans" | "accommodations" | "meetings" | "consents" | "documents";
@@ -63,6 +68,8 @@ export default function SupportProfileWorkspacePage() {
   const [selectedPlanId, setSelectedPlanId] = useState(initialPlanId);
   const [planDetail, setPlanDetail] = useState<SupportPlanDetail | null>(null);
   const [accommodations, setAccommodations] = useState<AccommodationRecord[]>([]);
+  const [conflictMsg, setConflictMsg] = useState<string | null>(null);
+  const [confirmApprovePlanOpen, setConfirmApprovePlanOpen] = useState(false);
   const [meetings, setMeetings] = useState<SupportMeeting[]>([]);
   const [consents, setConsents] = useState<ConsentsPayload | null>(null);
   const [docs, setDocs] = useState<LinkedDocument[]>([]);
@@ -210,13 +217,18 @@ export default function SupportProfileWorkspacePage() {
   async function runAction(fn: () => Promise<void>, successMessage: string) {
     setBusy(true);
     setError(null);
+    setConflictMsg(null);
     setNotice(null);
     try {
       await fn();
       setNotice(successMessage);
       await loadAll();
     } catch (e) {
-      setError(e instanceof M34ApiError ? e.message : "Action failed.");
+      if (e instanceof M34ApiError && e.status === 409) {
+        setConflictMsg(e.message || "This record changed concurrently. Reload the latest version before retrying.");
+      } else {
+        setError(e instanceof M34ApiError ? e.message : "Action failed.");
+      }
     } finally {
       setBusy(false);
     }
@@ -235,15 +247,14 @@ export default function SupportProfileWorkspacePage() {
     return (
       <div className="sup-stack">
         <SupportHero
-          title="Support Profile Unavailable"
-          subtitle="This profile is outside your duty scope or you are not assigned to this student's team."
-          actions={
-            <Link href="/admin/student-support/profiles" className="sup-btn sup-btn-gold">
-              Back to Profiles
-            </Link>
-          }
+          title="Student Support Workspace"
+          subtitle="Server-enforced authorization boundary."
         />
-        <ErrorBanner message={error} />
+        <RestrictedAccessNotice
+          backHref="/admin/student-support/profiles"
+          backLabel="Return to Support Profiles"
+          onRetry={() => void loadAll()}
+        />
       </div>
     );
   }
@@ -332,6 +343,49 @@ export default function SupportProfileWorkspacePage() {
   // Full Authorised Support Team View
   const activePlan = planDetail;
   const isDraft = activePlan?.status === "draft";
+  const hasApprovedPlan = plans.some((p) => p.status === "approved");
+  const hasTeam = (profile.participants ?? []).length > 0;
+  const hasAccommodations = accommodations.length > 0;
+  const hasProgressOrMeetings = meetings.length > 0 || (activePlan?.progress ?? []).length > 0;
+
+  const supportSteps: JourneyStep[] = [
+    {
+      id: "profile",
+      label: "Profile",
+      description: `v${profile.version} · ${formatLabel(profile.status)}`,
+      state: "done",
+    },
+    {
+      id: "team",
+      label: "Support Team",
+      description: hasTeam ? `${(profile.participants ?? []).length} team member(s)` : "Assign educators / specialists",
+      state: hasTeam ? "done" : "current",
+    },
+    {
+      id: "plan",
+      label: "Plan & Goals",
+      description: hasApprovedPlan ? "Approved plan active" : plans.length > 0 ? `${plans.length} draft/pending` : "Create draft plan",
+      state: hasApprovedPlan ? "done" : hasTeam ? "current" : "upcoming",
+    },
+    {
+      id: "accommodations",
+      label: "Accommodations",
+      description: hasAccommodations ? `${accommodations.length} recorded` : "Record adjustments",
+      state: hasAccommodations ? "done" : hasApprovedPlan ? "current" : "upcoming",
+    },
+    {
+      id: "progress",
+      label: "Progress & Meetings",
+      description: hasProgressOrMeetings ? `${meetings.length} meeting(s)` : "Log progress & reviews",
+      state: hasProgressOrMeetings ? "done" : hasApprovedPlan ? "current" : "upcoming",
+    },
+    {
+      id: "review",
+      label: "Review & Next Version",
+      description: profile.review_due ? `Due ${profile.review_due}` : "Set review date",
+      state: profile.review_due ? "current" : "upcoming",
+    },
+  ];
 
   return (
     <div className="sup-stack">
@@ -346,6 +400,8 @@ export default function SupportProfileWorkspacePage() {
       />
 
       <DutyChipBar duties={duties} />
+      <JourneyStepper label="Student support planning journey" steps={supportSteps} />
+      <ConflictBanner message={conflictMsg} onReload={() => void loadAll()} />
       <ErrorBanner message={error} />
       <NoticeBanner message={notice} />
 
@@ -808,7 +864,19 @@ export default function SupportProfileWorkspacePage() {
                       type="button"
                       className="sup-btn sup-btn-primary sup-btn-sm"
                       disabled={busy}
-                      onClick={() =>
+                      onClick={() => setConfirmApprovePlanOpen(true)}
+                    >
+                      Review & Approve Plan
+                    </button>
+                    <ConfirmDialog
+                      open={confirmApprovePlanOpen}
+                      title={`Confirm Approval of Support Plan v${activePlan.version_no}`}
+                      body="Approving this support plan enforces maker-checker authorization, locks the version as immutable, and automatically supersedes any previously approved plan version."
+                      confirmLabel="Confirm & Approve Plan"
+                      busy={busy}
+                      onCancel={() => setConfirmApprovePlanOpen(false)}
+                      onConfirm={() => {
+                        setConfirmApprovePlanOpen(false);
                         void runAction(
                           async () => {
                             await m34SupportApi.decidePlan(activePlan.id, {
@@ -818,11 +886,9 @@ export default function SupportProfileWorkspacePage() {
                             setPlanDecisionNote("");
                           },
                           "Plan approved (maker-checker enforced; prior approved version superseded).",
-                        )
-                      }
-                    >
-                      Approve Plan
-                    </button>
+                        );
+                      }}
+                    />
                     <button
                       type="button"
                       className="sup-btn sup-btn-danger sup-btn-sm"

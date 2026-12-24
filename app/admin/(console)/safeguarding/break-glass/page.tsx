@@ -14,12 +14,25 @@ import {
   type PendingBreakGlass,
 } from "../../student-support/_lib/api";
 import {
+  SgConfirmDialog,
   SgDutyStrip,
   SgEmptyState,
   SgErrorBanner,
+  SgJourneyStepper,
   SgNoticeBanner,
   SgPanel,
+  type SgJourneyStep,
 } from "../_components/SafeguardingUI";
+
+function formatRemainingWindow(expiresAt: string, nowMs: number): string {
+  const diffMs = new Date(expiresAt).getTime() - nowMs;
+  if (Number.isNaN(diffMs)) return "Unknown";
+  if (diffMs <= 0) return "Expired";
+  const mins = Math.ceil(diffMs / 60000);
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return h > 0 ? `${h}h ${m}m remaining` : `${m}m remaining`;
+}
 
 export default function SafeguardingBreakGlassPage() {
   const [duties, setDuties] = useState<MyDuty[]>([]);
@@ -42,6 +55,8 @@ export default function SafeguardingBreakGlassPage() {
 
   // Review notes per pending break-glass entry
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
+  const [confirmRequestOpen, setConfirmRequestOpen] = useState(false);
+  const [nowMs, setNowMs] = useState<number>(() => new Date().getTime());
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -70,10 +85,49 @@ export default function SafeguardingBreakGlassPage() {
     return () => clearTimeout(timer);
   }, [load]);
 
+  useEffect(() => {
+    const id = setInterval(() => {
+      setNowMs(Date.now());
+    }, 30000);
+    return () => clearInterval(id);
+  }, []);
+
   const caps = deriveM34Capabilities(duties);
 
-  async function handleRequest(e: React.FormEvent) {
+  const bgSteps: SgJourneyStep[] = [
+    {
+      id: "justify",
+      label: "Written Justification",
+      description: "Minimum 20 characters for single-case governance need",
+      state: grantedSession ? "done" : "current",
+    },
+    {
+      id: "grant",
+      label: "Read-Only Grant",
+      description: "Single case only, 1–4 hours max, all writes disabled",
+      state: grantedSession ? "current" : "upcoming",
+    },
+    {
+      id: "expiry",
+      label: "Auto-Expiry",
+      description: grantedSession ? formatRemainingWindow(grantedSession.expires_at, nowMs) : "Expires automatically at deadline",
+      state: grantedSession && new Date(grantedSession.expires_at).getTime() <= nowMs ? "done" : "upcoming",
+    },
+    {
+      id: "review",
+      label: "Independent Review",
+      description: "Different Safeguarding Lead reviews & ends access",
+      state: pending.length > 0 ? "current" : "upcoming",
+    },
+  ];
+
+  function handleRequestSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setError(null);
+    if (!caseId.trim()) {
+      setError("Target Case UUID is required.");
+      return;
+    }
     if (hours < 1 || hours > 4) {
       setError("Break-glass duration must be between 1 and 4 hours.");
       return;
@@ -82,6 +136,11 @@ export default function SafeguardingBreakGlassPage() {
       setError("Break-glass justification must be at least 20 characters.");
       return;
     }
+    setConfirmRequestOpen(true);
+  }
+
+  async function executeBreakGlassRequest() {
+    setConfirmRequestOpen(false);
     setBusy(true);
     setError(null);
     setNotice(null);
@@ -139,17 +198,24 @@ export default function SafeguardingBreakGlassPage() {
   return (
     <div className="sg-stack">
       <SgDutyStrip duties={duties} />
+      <SgJourneyStepper label="Break-glass emergency access workflow" steps={bgSteps} />
       <SgErrorBanner message={error} />
       <SgNoticeBanner message={notice} />
 
-      <div className="sg-banner sg-banner-glass">
+      <div className="sg-banner sg-banner-glass" role="note">
         <strong>Strict Break-Glass Policy:</strong> Break-glass emergency access is strictly <strong>read-only</strong>, limited to <strong>one single case</strong>, and expires after <strong>1 to 4 hours</strong>. It cannot be used by the subject or reporter of a concern, alerts all campus safeguarding leads immediately, writes <code className="sg-mono">case.breakglass_opened</code> to <code className="sg-mono">sg_audit</code>, and must be reviewed by a <strong>different Safeguarding Lead</strong> (review ends access at once).
       </div>
 
       {grantedSession ? (
-        <SgPanel title="Active Break-Glass Session" subtitle={`Expires at ${formatDateTime(grantedSession.expires_at)}`}>
+        <SgPanel
+          title="Active Break-Glass Session"
+          subtitle={`Expires at ${formatDateTime(grantedSession.expires_at)} (${formatRemainingWindow(grantedSession.expires_at, nowMs)})`}
+        >
           <div className="sg-row-actions">
-            <span className="sg-badge sg-badge-glass">Read-Only · Single Case</span>
+            <span className="sg-badge sg-badge-glass">
+              <span aria-hidden="true">⏱</span> {formatRemainingWindow(grantedSession.expires_at, nowMs)}
+            </span>
+            <span className="sg-badge sg-badge-deep">Read-Only · Single Case</span>
             <Link
               href={`/admin/safeguarding/cases/${encodeURIComponent(grantedSession.caseId)}`}
               className="sg-btn sg-btn-primary sg-btn-sm"
@@ -164,7 +230,7 @@ export default function SafeguardingBreakGlassPage() {
         title="Request Single-Case Break-Glass Access (Principal / Super Admin Only)"
         subtitle={`Idempotency Key: ${idemKey}`}
       >
-        <form onSubmit={(e) => void handleRequest(e)} className="sg-stack">
+        <form onSubmit={handleRequestSubmit} className="sg-stack">
           <div className="sg-form-grid">
             <div className="sg-field">
               <label className="sg-label" htmlFor="bg-case-id">
@@ -215,10 +281,20 @@ export default function SafeguardingBreakGlassPage() {
 
           <div className="sg-row-actions">
             <button type="submit" className="sg-btn sg-btn-gold" disabled={busy}>
-              {busy ? "Requesting…" : "Request Read-Only Break-Glass"}
+              {busy ? "Requesting…" : "Review & Request Break-Glass"}
             </button>
           </div>
         </form>
+        <SgConfirmDialog
+          open={confirmRequestOpen}
+          title="Confirm Exceptional Break-Glass Request"
+          body={`You are requesting ${hours}-hour strictly read-only access to single Case ${shortId(caseId.trim())}. Campus Safeguarding Leads will be alerted immediately, every read is recorded in sg_audit, and a different Safeguarding Lead must independently review this access.`}
+          confirmLabel="Confirm Break-Glass Request"
+          busy={busy}
+          danger
+          onCancel={() => setConfirmRequestOpen(false)}
+          onConfirm={() => void executeBreakGlassRequest()}
+        />
       </SgPanel>
 
       <SgPanel

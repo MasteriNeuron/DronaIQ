@@ -37,11 +37,16 @@ import {
   AccessLevelBadge,
   BreakGlassReadOnlyBanner,
   CaseStatusBadge,
+  SgConfirmDialog,
+  SgConflictBanner,
   SgEmptyState,
   SgErrorBanner,
+  SgJourneyStepper,
   SgNoticeBanner,
   SgPanel,
+  SgRestrictedAccessNotice,
   UrgencyBadge,
+  type SgJourneyStep,
 } from "../../_components/SafeguardingUI";
 
 export default function RestrictedSafeguardingCaseDetailPage() {
@@ -55,7 +60,10 @@ export default function RestrictedSafeguardingCaseDetailPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [conflictMsg, setConflictMsg] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [entryFilter, setEntryFilter] = useState<"all" | EntryKind>("all");
+  const [confirmCloseOpen, setConfirmCloseOpen] = useState(false);
 
   // Triage state
   const [triCat, setTriCat] = useState("");
@@ -149,13 +157,18 @@ export default function RestrictedSafeguardingCaseDetailPage() {
   async function run(fn: () => Promise<void>, success: string) {
     setBusy(true);
     setError(null);
+    setConflictMsg(null);
     setNotice(null);
     try {
       await fn();
       setNotice(success);
       await load();
     } catch (e) {
-      setError(e instanceof M34ApiError ? e.message : "Action could not be completed.");
+      if (e instanceof M34ApiError && e.status === 409) {
+        setConflictMsg(e.message || "This case was updated concurrently. Reload the latest version before retrying.");
+      } else {
+        setError(e instanceof M34ApiError ? e.message : "Action could not be completed.");
+      }
     } finally {
       setBusy(false);
     }
@@ -172,10 +185,7 @@ export default function RestrictedSafeguardingCaseDetailPage() {
   if (!detail) {
     return (
       <div className="sg-stack">
-        <SgErrorBanner message={error || "Not permitted."} />
-        <Link href="/admin/safeguarding" className="sg-btn sg-btn-outline sg-btn-sm" style={{ alignSelf: "flex-start" }}>
-          Return to Case Queue
-        </Link>
+        <SgRestrictedAccessNotice />
       </div>
     );
   }
@@ -189,11 +199,60 @@ export default function RestrictedSafeguardingCaseDetailPage() {
   const openActionsCount = detail.actions.filter((a) => a.status === "open").length;
   const canCloseThisCase = canWrite && detail.status !== "new" && (!highPriority || isLead);
 
+  const journeySteps: SgJourneyStep[] = [
+    {
+      id: "intake",
+      label: "Intake Receipt",
+      description: `Case ${detail.case_no} recorded`,
+      state: "done",
+    },
+    {
+      id: "triage",
+      label: "Triage & Risk",
+      description: detail.status === "new" ? "Awaiting classification" : `${formatLabel(detail.urgency)} urgency`,
+      state: detail.status === "new" ? "current" : "done",
+    },
+    {
+      id: "lead",
+      label: "Lead & Team",
+      description: detail.lead_user_id ? `Lead ${shortId(detail.lead_user_id)}` : "Unassigned",
+      state: detail.lead_user_id ? "done" : detail.status === "new" ? "upcoming" : "current",
+    },
+    {
+      id: "chronology",
+      label: "Chronology",
+      description: `${detail.entries.length} immutable entr${detail.entries.length === 1 ? "y" : "ies"}`,
+      state: detail.status === "closed" ? "done" : detail.entries.length > 0 ? "current" : "upcoming",
+    },
+    {
+      id: "actions",
+      label: "Actions / Escalation",
+      description: openActionsCount > 0 ? `${openActionsCount} open action(s)` : detail.status === "escalated" ? "Escalated" : "Clear",
+      state: detail.status === "closed" ? "done" : openActionsCount > 0 || detail.status === "escalated" ? "current" : "upcoming",
+    },
+    {
+      id: "closure",
+      label: "Review & Closure",
+      description: detail.status === "closed" ? "Closed with authority" : highPriority ? "Lead-only closure" : "Pending review",
+      state: detail.status === "closed" ? "done" : "upcoming",
+    },
+  ];
+
+  const filteredEntries =
+    entryFilter === "all" ? detail.entries : detail.entries.filter((e) => e.kind === entryFilter);
+
   return (
     <div className="sg-stack">
       {isGlass ? <BreakGlassReadOnlyBanner /> : null}
+      <SgConflictBanner message={conflictMsg} onReload={() => void load()} />
       <SgErrorBanner message={error} />
       <SgNoticeBanner message={notice} />
+
+      <SgJourneyStepper label="Safeguarding case management lifecycle" steps={journeySteps} />
+
+      <div className="sg-banner sg-banner-neutral" role="note">
+        <strong>Privacy & Authorization Boundary:</strong> Backend RLS and RPC rules enforce every read and write. Named subjects are excluded from all views. Notification previews never include case narratives or student identities.
+      </div>
 
       <SgPanel
         title={`Case ${detail.case_no}`}
@@ -263,33 +322,78 @@ export default function RestrictedSafeguardingCaseDetailPage() {
 
       {/* Append-Only Case Entries Timeline */}
       <SgPanel
-        title={`Append-Only Case Record (${detail.entries.length} entries)`}
-        subtitle="Historical disclosures and observations are never edited or deleted. Use 'Append Correction' to add an attributed correction entry linked to the original."
+        title={`Investigation Chronology (${detail.entries.length} immutable entries)`}
+        subtitle="Time-stamped, attributed chronology distinguishing reported facts, observations, external agency contacts, and appended corrections. Historical entries are never silently edited."
       >
         <div className="sg-stack">
-          {detail.entries.length === 0 ? (
-            <SgEmptyState message="No entries recorded." />
+          <div className="sg-filter-pills" role="group" aria-label="Filter chronology by entry kind">
+            <button
+              type="button"
+              className={`sg-pill ${entryFilter === "all" ? "sg-pill-active" : ""}`}
+              aria-pressed={entryFilter === "all"}
+              onClick={() => setEntryFilter("all")}
+            >
+              All ({detail.entries.length})
+            </button>
+            {ENTRY_KINDS.map((k) => {
+              const count = detail.entries.filter((e) => e.kind === k).length;
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  className={`sg-pill ${entryFilter === k ? "sg-pill-active" : ""}`}
+                  aria-pressed={entryFilter === k}
+                  onClick={() => setEntryFilter(k)}
+                >
+                  {formatLabel(k)} ({count})
+                </button>
+              );
+            })}
+          </div>
+
+          {filteredEntries.length === 0 ? (
+            <SgEmptyState message="No chronology entries match the selected filter." />
           ) : (
-            detail.entries.map((e) => (
-              <div
+            <div className="sg-timeline" role="list" aria-label="Case investigation chronology">
+              {filteredEntries.map((e) => {
+                const kindClass =
+                  e.kind === "correction"
+                    ? "sg-entry-correction"
+                    : e.kind === "disclosure" || e.kind === "concern_statement"
+                      ? "sg-entry-disclosure"
+                      : e.kind === "observation"
+                        ? "sg-entry-observation"
+                        : e.kind === "referral"
+                          ? "sg-entry-agency"
+                          : e.kind === "review_outcome" || e.kind === "action_taken"
+                            ? "sg-entry-decision"
+                            : "";
+                const kindLabel =
+                  e.kind === "disclosure" ? "Reported Fact · Disclosure" : formatLabel(e.kind);
+                return (
+              <article
                 key={e.id}
-                className={`sg-entry ${e.kind === "correction" ? "sg-entry-correction" : ""}`}
+                role="listitem"
+                className={`sg-timeline-item sg-entry ${kindClass}`}
               >
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.5rem", marginBottom: "0.45rem" }}>
                   <div className="sg-row-actions">
-                    <span className="sg-badge sg-badge-deep">{formatLabel(e.kind)}</span>
-                    <span className="sg-badge sg-badge-closed">Source: {formatLabel(e.source)}</span>
+                    <span className="sg-badge sg-badge-deep">{kindLabel}</span>
+                    <span className="sg-badge sg-badge-closed">Provenance: {formatLabel(e.source)}</span>
+                    <span className="sg-badge sg-badge-closed" title="Append-only record">
+                      <span aria-hidden="true">■</span> Immutable
+                    </span>
                     {e.corrects_entry_id ? (
                       <span className="sg-badge sg-badge-glass">
-                        Corrects entry {shortId(e.corrects_entry_id)}
+                        Appended correction for {shortId(e.corrects_entry_id)}
                       </span>
                     ) : null}
                   </div>
-                  <div style={{ fontSize: "0.75rem", color: "#64748b" }}>
-                    Author <span className="sg-mono">{shortId(e.author_user_id)}</span> · {formatDateTime(e.created_at)}
+                  <div style={{ fontSize: "0.75rem", color: "#475569" }}>
+                    Author <span className="sg-mono">{shortId(e.author_user_id)}</span> · <time dateTime={e.created_at}>{formatDateTime(e.created_at)}</time>
                   </div>
                 </div>
-                <p style={{ margin: 0, fontSize: "0.86rem", whiteSpace: "pre-wrap", lineHeight: 1.5 }}>{e.body}</p>
+                <p style={{ margin: 0, fontSize: "0.86rem", whiteSpace: "pre-wrap", lineHeight: 1.55 }}>{e.body}</p>
                 {canWrite && e.kind !== "correction" ? (
                   <div style={{ marginTop: "0.55rem" }}>
                     {correctingId === e.id ? (
@@ -344,8 +448,10 @@ export default function RestrictedSafeguardingCaseDetailPage() {
                     )}
                   </div>
                 ) : null}
-              </div>
-            ))
+              </article>
+                );
+              })}
+            </div>
           )}
 
           {canWrite ? (
@@ -681,7 +787,20 @@ export default function RestrictedSafeguardingCaseDetailPage() {
                   type="button"
                   className="sg-btn sg-btn-primary sg-btn-sm"
                   disabled={busy || openActionsCount > 0 || closeNote.trim().length < 10}
-                  onClick={() =>
+                  onClick={() => setConfirmCloseOpen(true)}
+                >
+                  Review & Close Case
+                </button>
+                <SgConfirmDialog
+                  open={confirmCloseOpen}
+                  title={highPriority ? "Confirm High-Priority Safeguarding Closure (Lead Only)" : "Confirm Safeguarding Case Closure"}
+                  body={`You are closing Case ${detail.case_no} with reason "${formatLabel(closeReason)}". All active investigator grants will end immediately and this decision will be permanently recorded in sg_decisions and sg_audit.`}
+                  confirmLabel="Confirm & Close Case"
+                  busy={busy}
+                  danger={highPriority}
+                  onCancel={() => setConfirmCloseOpen(false)}
+                  onConfirm={() => {
+                    setConfirmCloseOpen(false);
                     void run(
                       async () => {
                         await m34SafeguardingApi.closeCase(detail.id, {
@@ -691,11 +810,9 @@ export default function RestrictedSafeguardingCaseDetailPage() {
                         setCloseNote("");
                       },
                       "Case closed and active investigator grants ended.",
-                    )
-                  }
-                >
-                  Close Case
-                </button>
+                    );
+                  }}
+                />
               </div>
             )}
           </SgPanel>

@@ -20,6 +20,7 @@ import {
   SgEmptyState,
   SgErrorBanner,
   SgKpi,
+  SgMetricBarList,
   SgNoticeBanner,
   SgPanel,
 } from "../_components/SafeguardingUI";
@@ -179,50 +180,18 @@ export default function SafeguardingReportsAuditOptionsPage() {
 
             <div className="sg-grid-2">
               <div>
-                <h3 style={{ margin: "0 0 0.5rem", fontSize: "0.88rem" }}>Cases by Status</h3>
-                {Object.keys(report.by_status).length === 0 ? (
-                  <SgEmptyState message="No status counts in scope." />
-                ) : (
-                  <table className="sg-table">
-                    <thead>
-                      <tr>
-                        <th>Status</th>
-                        <th>Count</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {Object.entries(report.by_status).map(([k, v]) => (
-                        <tr key={k}>
-                          <td>{formatLabel(k)}</td>
-                          <td className="sg-tabular">{String(v)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
+                <h3 style={{ margin: "0 0 0.65rem", fontSize: "0.88rem" }}>Cases by Status</h3>
+                <SgMetricBarList
+                  label="Safeguarding cases by status"
+                  entries={Object.entries(report.by_status)}
+                />
               </div>
               <div>
-                <h3 style={{ margin: "0 0 0.5rem", fontSize: "0.88rem" }}>Open Cases by Urgency</h3>
-                {Object.keys(report.by_urgency).length === 0 ? (
-                  <SgEmptyState message="No open urgency counts in scope." />
-                ) : (
-                  <table className="sg-table">
-                    <thead>
-                      <tr>
-                        <th>Urgency</th>
-                        <th>Count</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {Object.entries(report.by_urgency).map(([k, v]) => (
-                        <tr key={k}>
-                          <td>{formatLabel(k)}</td>
-                          <td className="sg-tabular">{String(v)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
+                <h3 style={{ margin: "0 0 0.65rem", fontSize: "0.88rem" }}>Open Cases by Urgency</h3>
+                <SgMetricBarList
+                  label="Open safeguarding cases by urgency"
+                  entries={Object.entries(report.by_urgency)}
+                />
               </div>
             </div>
           </div>

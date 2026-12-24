@@ -457,3 +457,223 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.78rem;
 }
+
+/* === M34 God-Level Accessibility, Journey Stepper, Confirmation Modal, Data Viz & Responsive === */
+.sup-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 60;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  background: #10243d;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-decoration: none;
+  border: 2px solid #d2a64a;
+}
+
+.sup-skip-link:focus {
+  left: 0.75rem;
+}
+
+.sup-shell :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #d2a64a;
+  outline-offset: 2px;
+}
+
+.sup-badge {
+  gap: 0.3rem;
+  border: 1px solid transparent;
+}
+
+.sup-badge-green {
+  border-color: rgba(22, 101, 52, 0.28);
+}
+
+.sup-badge-amber {
+  border-color: rgba(146, 64, 14, 0.32);
+}
+
+.sup-badge-red {
+  border-color: rgba(153, 27, 27, 0.35);
+  border-style: double;
+  border-width: 2px;
+}
+
+.sup-badge-gold {
+  border-color: rgba(124, 91, 20, 0.35);
+  border-style: dashed;
+}
+
+.sup-stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.6rem;
+  border-radius: 14px;
+  background: var(--sup-card);
+  border: 1px solid var(--sup-border);
+}
+
+.sup-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--sup-border);
+  background: var(--sup-surface);
+}
+
+.sup-step-done {
+  border-color: rgba(22, 101, 52, 0.32);
+  background: rgba(22, 163, 74, 0.06);
+}
+
+.sup-step-current {
+  border-color: #10243d;
+  border-width: 2px;
+  background: rgba(16, 36, 61, 0.05);
+}
+
+.sup-step-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--sup-navy);
+}
+
+.sup-step-desc {
+  font-size: 0.72rem;
+  color: var(--sup-muted);
+  line-height: 1.35;
+}
+
+.sup-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(10, 33, 66, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.sup-modal {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(210, 166, 74, 0.45);
+  box-shadow: 0 22px 48px rgba(10, 33, 66, 0.28);
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.sup-modal-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--sup-navy);
+}
+
+.sup-modal-body {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--sup-ink);
+  line-height: 1.5;
+}
+
+.sup-bar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.sup-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sup-bar-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--sup-navy);
+}
+
+.sup-bar-track {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(16, 36, 61, 0.08);
+  overflow: hidden;
+}
+
+.sup-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10243d 0%, #d2a64a 100%);
+}
+
+.sup-bar-suppressed {
+  height: 100%;
+  width: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(100, 116, 139, 0.2),
+    rgba(100, 116, 139, 0.2) 6px,
+    rgba(100, 116, 139, 0.08) 6px,
+    rgba(100, 116, 139, 0.08) 12px
+  );
+}
+
+.sup-restricted-box {
+  padding: 1.25rem 1.35rem;
+  border-radius: 14px;
+  background: rgba(16, 36, 61, 0.04);
+  border: 1px solid rgba(16, 36, 61, 0.18);
+  color: var(--sup-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+@media (max-width: 1024px) {
+  .sup-hero {
+    padding: 1.15rem 1.2rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .sup-subnav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sup-hero-actions,
+  .sup-row-actions {
+    width: 100%;
+  }
+  .sup-table-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sup-shell * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

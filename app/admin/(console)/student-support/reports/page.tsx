@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   deriveM34Capabilities,
   formatDateTime,
-  formatLabel,
   m34SupportApi,
   M34ApiError,
   shortId,
@@ -19,6 +18,7 @@ import {
   ErrorBanner,
   GlassCard,
   KpiTile,
+  MetricBarList,
   NoticeBanner,
   SupportHero,
 } from "../_components/SupportUI";
@@ -141,50 +141,18 @@ export default function SupportReportsAndAuditPage() {
 
             <div className="sup-grid-2">
               <div>
-                <h3 style={{ margin: "0 0 0.5rem", fontSize: "0.9rem" }}>Approved Accommodations by Kind</h3>
-                {Object.keys(report.accommodations_by_kind).length === 0 ? (
-                  <EmptyState message="No approved accommodations in scope." />
-                ) : (
-                  <table className="sup-table">
-                    <thead>
-                      <tr>
-                        <th>Kind</th>
-                        <th>Count</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {Object.entries(report.accommodations_by_kind).map(([k, v]) => (
-                        <tr key={k}>
-                          <td>{formatLabel(k)}</td>
-                          <td className="sup-tabular">{String(v)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
+                <h3 style={{ margin: "0 0 0.65rem", fontSize: "0.9rem" }}>Approved Accommodations by Kind</h3>
+                <MetricBarList
+                  label="Approved accommodations breakdown by kind"
+                  entries={Object.entries(report.accommodations_by_kind)}
+                />
               </div>
               <div>
-                <h3 style={{ margin: "0 0 0.5rem", fontSize: "0.9rem" }}>Referrals by Status</h3>
-                {Object.keys(report.referrals_by_status).length === 0 ? (
-                  <EmptyState message="No referrals in scope." />
-                ) : (
-                  <table className="sup-table">
-                    <thead>
-                      <tr>
-                        <th>Status</th>
-                        <th>Count</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {Object.entries(report.referrals_by_status).map(([k, v]) => (
-                        <tr key={k}>
-                          <td>{formatLabel(k)}</td>
-                          <td className="sup-tabular">{String(v)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
+                <h3 style={{ margin: "0 0 0.65rem", fontSize: "0.9rem" }}>Referrals by Status</h3>
+                <MetricBarList
+                  label="Support referrals breakdown by status"
+                  entries={Object.entries(report.referrals_by_status)}
+                />
               </div>
             </div>
           </div>

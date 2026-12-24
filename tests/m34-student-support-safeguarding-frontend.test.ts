@@ -325,3 +325,139 @@ describe("M34 Frontend — CSV Formula Safety & Export Privacy", () => {
     expect(sgRep).not.toContain("student_name");
   });
 });
+
+describe("M34 God-Level Product Quality Gates — Synthetic Identities, Accessibility, Chronology & Privacy", () => {
+  it("verifies synthetic identity capability matrix across all 7 duty roles and implicit school roles", () => {
+    const syntheticRoles = [
+      { label: "principal_no_duties", duties: [], expectSupport: false, expectSg: false, expectAudit: false },
+      { label: "super_admin_no_duties", duties: [], expectSupport: false, expectSg: false, expectAudit: false },
+      { label: "teacher_no_duties", duties: [], expectSupport: false, expectSg: false, expectAudit: false },
+      {
+        label: "support_coordinator",
+        duties: [{ role: "support_coordinator" as const, campus_id: "c-1" }],
+        expectSupport: true,
+        expectSg: false,
+        expectAudit: false,
+      },
+      {
+        label: "special_educator",
+        duties: [{ role: "special_educator" as const, campus_id: "c-1" }],
+        expectSupport: true,
+        expectSg: false,
+        expectAudit: false,
+      },
+      {
+        label: "counsellor",
+        duties: [{ role: "counsellor" as const, campus_id: "c-1" }],
+        expectSupport: true,
+        expectSg: false,
+        expectAudit: false,
+      },
+      {
+        label: "support_auditor",
+        duties: [{ role: "support_auditor" as const, campus_id: null }],
+        expectSupport: false,
+        expectSg: false,
+        expectAudit: true,
+      },
+      {
+        label: "safeguarding_lead",
+        duties: [{ role: "safeguarding_lead" as const, campus_id: "c-1" }],
+        expectSupport: false,
+        expectSg: true,
+        expectAudit: false,
+      },
+      {
+        label: "safeguarding_officer",
+        duties: [{ role: "safeguarding_officer" as const, campus_id: "c-1" }],
+        expectSupport: false,
+        expectSg: true,
+        expectAudit: false,
+      },
+      {
+        label: "safeguarding_auditor",
+        duties: [{ role: "safeguarding_auditor" as const, campus_id: null }],
+        expectSupport: false,
+        expectSg: false,
+        expectAudit: true,
+      },
+    ];
+
+    for (const s of syntheticRoles) {
+      const caps = deriveM34Capabilities(s.duties);
+      expect(caps.canCreateProfiles, s.label).toBe(s.expectSupport);
+      expect(caps.canManageSafeguardingCases, s.label).toBe(s.expectSg);
+      expect(caps.canViewSupportAudit || caps.canViewSafeguardingAudit, s.label).toBe(s.expectAudit);
+    }
+  });
+
+  it("renders privacy-first restricted-access notices without disclosing case existence or named-person association", () => {
+    const sgUi = fs.readFileSync(path.join(SG_DIR, "_components", "SafeguardingUI.tsx"), "utf8");
+    const sgCase = fs.readFileSync(path.join(SG_DIR, "cases", "[id]", "page.tsx"), "utf8");
+    const supUi = fs.readFileSync(path.join(SUP_DIR, "_components", "SupportUI.tsx"), "utf8");
+    const supProfile = fs.readFileSync(path.join(SUP_DIR, "profiles", "[id]", "page.tsx"), "utf8");
+
+    expect(sgUi).toContain("SgRestrictedAccessNotice");
+    expect(sgUi).toContain("does not confirm whether a case exists");
+    expect(sgCase).toContain("SgRestrictedAccessNotice");
+    expect(sgCase).toContain("Notification previews never include case narratives");
+    expect(supUi).toContain("RestrictedAccessNotice");
+    expect(supUi).toContain("does not confirm whether a record exists");
+    expect(supProfile).toContain("RestrictedAccessNotice");
+  });
+
+  it("provides full investigation chronology provenance, journey steppers, 409 conflict recovery, and accessible confirmation dialogs", () => {
+    const sgCase = fs.readFileSync(path.join(SG_DIR, "cases", "[id]", "page.tsx"), "utf8");
+    const bgPage = fs.readFileSync(path.join(SG_DIR, "break-glass", "page.tsx"), "utf8");
+    const supProfile = fs.readFileSync(path.join(SUP_DIR, "profiles", "[id]", "page.tsx"), "utf8");
+
+    expect(sgCase).toContain("SgJourneyStepper");
+    expect(sgCase).toContain("SgConflictBanner");
+    expect(sgCase).toContain("SgConfirmDialog");
+    expect(sgCase).toContain("sg-timeline");
+    expect(sgCase).toContain("Reported Fact · Disclosure");
+    expect(sgCase).toContain("Immutable");
+
+    expect(bgPage).toContain("SgJourneyStepper");
+    expect(bgPage).toContain("SgConfirmDialog");
+    expect(bgPage).toContain("formatRemainingWindow");
+
+    expect(supProfile).toContain("JourneyStepper");
+    expect(supProfile).toContain("ConflictBanner");
+    expect(supProfile).toContain("ConfirmDialog");
+  });
+
+  it("enforces WCAG accessibility, non-colour-only indicators, skip links, focus-visible rings, and responsive breakpoints", () => {
+    const supLayout = fs.readFileSync(path.join(SUP_DIR, "layout.tsx"), "utf8");
+    const sgLayout = fs.readFileSync(path.join(SG_DIR, "layout.tsx"), "utf8");
+    const supCss = fs.readFileSync(path.join(SUP_DIR, "support.css"), "utf8");
+    const sgCss = fs.readFileSync(path.join(SG_DIR, "safeguarding.css"), "utf8");
+    const supUi = fs.readFileSync(path.join(SUP_DIR, "_components", "SupportUI.tsx"), "utf8");
+    const sgUi = fs.readFileSync(path.join(SG_DIR, "_components", "SafeguardingUI.tsx"), "utf8");
+
+    expect(supLayout).toContain("sup-skip-link");
+    expect(supLayout).toContain("<main");
+    expect(sgLayout).toContain("sg-skip-link");
+    expect(sgLayout).toContain("<main");
+
+    expect(supCss).toContain(":focus-visible");
+    expect(supCss).toContain("@media (max-width: 1024px)");
+    expect(supCss).toContain("@media (max-width: 720px)");
+    expect(supCss).toContain("prefers-reduced-motion");
+
+    expect(sgCss).toContain(":focus-visible");
+    expect(sgCss).toContain("@media (max-width: 1024px)");
+    expect(sgCss).toContain("@media (max-width: 720px)");
+    expect(sgCss).toContain("prefers-reduced-motion");
+
+    expect(supUi).toContain('role="dialog"');
+    expect(supUi).toContain('aria-modal="true"');
+    expect(supUi).toContain("MetricBarList");
+    expect(supUi).toContain("aria-hidden=\"true\"");
+
+    expect(sgUi).toContain('role="dialog"');
+    expect(sgUi).toContain('aria-modal="true"');
+    expect(sgUi).toContain("SgMetricBarList");
+    expect(sgUi).toContain("aria-hidden=\"true\"");
+  });
+});
