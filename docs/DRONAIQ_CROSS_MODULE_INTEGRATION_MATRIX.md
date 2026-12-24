@@ -64,6 +64,7 @@ orders, disputes, suspended links and protective holds were never consulted**. M
 | # | Source → Consumer | Status | Note |
 | --- | --- | --- | --- |
 | 25 | M19/M21/M22 ↔ M4 `fam_access_reason` | **VERIFIED_CONNECTED — newly completed** by merging M4 | M4 suite (`family-m04-*`) passes on the integration line; the M21 pickup test now asserts `guardian_verified`. |
+| 25b | M4 contact-change outbox → M18 delivery | **MISSING_CONTRACT** | `claim_fam_contact_outbox` is exposed for a communication worker, and the service and API route exist, but no worker in the repository drives them and M18 drains `comms_outbox` instead; verification codes are queued, never delivered. (Counted in the MISSING_CONTRACT total below.) |
 | 26 | M4 concurrency (real PostgreSQL) | **NOT RUN** here | `family-m04-concurrency.pg.test.ts` needs a local server; the helper now reads `FAM_PG_URL`. |
 | 27 | M10 report card → M25 | **IMPLEMENTED_NOT_INTEGRATION_TESTED** | Not re-driven in this pass. |
 | 28 | M14 adapters, M15 emergency events, M2/M3 status | **IMPLEMENTED_NOT_INTEGRATION_TESTED** | Not inspected in depth; no change made. |
@@ -74,7 +75,7 @@ orders, disputes, suspended links and protective holds were never consulted**. M
 
 ## Counts
 
-Dependencies inspected: **32 rows** (some rows cover several module pairs).
+Dependencies inspected: **33 rows** (some rows cover several module pairs).
 Newly completed or fixed in this pass: **11** (rows 1–10 and 25; row 18 is covered by rows 4 and 5).
 `VERIFIED_CONNECTED`: **15** (rows 1–10, 18, 20, 24, 25, 31). `IMPLEMENTED_NOT_INTEGRATION_TESTED`: **11** (rows 11, 13, 14, 16, 17, 19, 21, 27, 28, 29, 30). `CONTRACT_ONLY`: **1** (row 15).
-`MISSING_CONTRACT`: **3** (rows 12, 22, 23). `BLOCKED_EXTERNAL_DEPENDENCY`: **1** (row 32). `SECURITY_REMEDIATION_REQUIRED`: **0**. Not run: **1** (row 26).
+`MISSING_CONTRACT`: **4** (rows 12, 22, 23, 25b). `BLOCKED_EXTERNAL_DEPENDENCY`: **1** (row 32). `SECURITY_REMEDIATION_REQUIRED`: **0**. Not run: **1** (row 26).
