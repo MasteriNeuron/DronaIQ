@@ -186,12 +186,12 @@ export function HrOverviewConsole({ directory }: { directory: HrDirectory }) {
                         {count} staff ({pct}%)
                       </span>
                     </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-                      <div
-                        className="h-full rounded-full bg-[#0f1e3c]"
-                        style={{ width: `${Math.max(pct, 4)}%` }}
-                      />
-                    </div>
+                    <progress
+                      className="h-2.5 w-full overflow-hidden rounded-full accent-[#0f1e3c]"
+                      value={Math.max(pct, 4)}
+                      max={100}
+                      aria-label={`${dept} ${pct}%`}
+                    />
                   </div>
                 );
               })}
