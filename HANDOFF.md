@@ -4,7 +4,18 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 23 Dec 2026 (Module 37 Accreditation & Compliance completed)._
+_Last updated: 24 Dec 2026 (Module 38 Campus Helpdesk & Service Desk completed)._
+
+## Branch `feat/m38-campus-helpdesk-service-desk-claude`: Module 38 Campus Helpdesk & Service Desk (24 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
+- Built on the M37 branch (`62bec888`). Backend only; Gemini Neon builds the screens (handover in section 12 of `docs/MODULE_38_FINAL_REPORT.md`, with every route, who gets through, schemas, states and limitations).
+- Migration `20261230000240_campus_helpdesk_service_desk_m38.sql` (sorts after M37 and Neon's M35 file): 27 `hdk_*` tables (RLS forced, service role only; audit, events, messages, assignments, escalations, SLA events, article versions and ratings append-only; tickets state-machine guarded in the database), 74 public functions, 58 route files (72 handlers) under `/api/v1/helpdesk`, cron `/api/cron/helpdesk` (**every 15 minutes**, row added to `docs/DEPLOY_MILESWEB.md`).
+- **Roles are M38 duties** (helpdesk admin, service manager, campus manager, queue manager, agent, specialist, auditor, document reviewer), given only by a principal or super admin; no principal, admin or teacher role gives access. Requester kind (staff, guardian, student) comes from school records; another guardian of the same child cannot see a ticket.
+- Lifecycle of 12 states, rejected at the server and the database; stale `expected_version` is 409. SLA: policy snapshot per ticket (edits never rewrite running tickets), business-minute calendars (Asia/Kolkata, holidays), pause rules, at-risk and breached states, three escalation stages once per cycle, recorded results never rewritten, idempotent sweep.
+- Internal notes never reach a requester. Attachments are M25 references (student, staff and medical documents refused; restricted files only for a document reviewer, reads logged). Approvals and knowledge-base publication are maker-checker. M22 and M34 records are refused outright; free text refuses secrets, safeguarding disclosures and medical detail.
+- **Contracts**: M23 owns `desk_ticket_id` (back-reference reported as matches, not set or other ticket; linked status read-only, never resolves a ticket); `hdk_ticket_lookup_v1` and `hdk_refs_for_v1` are built but **M23 and M36 do not call them yet, and M36 has no `desk_ticket_id`**. M21 and M35 have no contract. M29 has no adapter (events carry `{id}` only). M26 not integrated. M30 has no inbound email, so **there is no email ingestion**. M18 is in-app only (queued is not delivered).
+- Shared test edit: migration guard scoped count 494 to 521.
+- Tests: PGlite 68, unit 10, real PG17 concurrency 8, guard 549, versions (96), tsc, ESLint, `next build` PASS; full suite 5 failures, all known baseline, none from M38.
+- Needs the owner: apply the migration to staging, add the cron line, give the first two duties (admin and service manager) to different people, create categories, calendars, SLA policies, teams, queues and services, and ask M23 and M36 to adopt the lookup.
 
 ## Branch `feat/m37-accreditation-compliance-claude`: Module 37 Accreditation & Compliance (23 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
 - Built on the M36 branch (`5eed2b2b`). Backend only; Gemini Neon builds the screens (handover in section 12 of `docs/MODULE_37_FINAL_REPORT.md`, with every route, who gets through, schemas and states).
