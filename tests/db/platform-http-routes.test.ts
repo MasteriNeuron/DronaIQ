@@ -45,7 +45,7 @@ const withFile = async (d: string, by: string, k: number) => {
     values ('${A}', '${d}', 1, 'local_mock', 'tenants/${A}/private/http-${k}.pdf', 'application/pdf', 100, '${"c".repeat(64)}', 'active', '${by}', now()) returning id`))[0]!.id;
   await db.exec(`update public.documents set current_version_id = '${v}' where id = '${d}'`);
 };
-const as = (user: string | null, tenant?: string) => { current = user; return tenant ? { "x-tenant-id": tenant, origin: "http://localhost", host: "localhost" } : { origin: "http://localhost", host: "localhost" }; };
+const as = (user: string | null, tenant?: string): Record<string, string> => { current = user; return tenant ? { "x-tenant-id": tenant, origin: "http://localhost", host: "localhost" } : { origin: "http://localhost", host: "localhost" }; };
 const get = (path: string, user: string | null, tenant?: string) => new Request(`http://localhost${path}`, { headers: as(user, tenant) });
 const idp = (id: string) => ({ params: Promise.resolve({ id }) });
 let caseId: string, secret: string, plain: string; let grantId: string;

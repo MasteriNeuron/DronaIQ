@@ -48,3 +48,49 @@ Not driven as joint journeys: hostel to mess, student support to compliance evid
 ## Update after the P0 follow-up
 
 Re-run after adding migration `20261231000320`: `tsc` PASS; version check PASS (111 distinct); documents, unit, security, M34 and M17-M28 suites 1430 passed, 2 failed (the two inherited M35 frontend guards). The 7-failure full-suite figure above was taken before this follow-up; the full suite was not re-run end to end afterwards.
+
+## Second remediation pass (from `ddb80aa8`)
+
+| Check | Result |
+| --- | --- |
+| `tsc --noEmit` | **PASS** |
+| Migration versions | **PASS**: 114 distinct, 0 problems (new: `…000330` document ref guard, `…000340` attachment open, `…000350` M4 contact outbox to M18) |
+| Full suite (`vitest run`, no database URL) | 191 files passed, 6 failed, 26 skipped; **4016 tests passed, 7 failed, 200 skipped**. The 7 failures are exactly the same as before this pass: 5 from the baseline (`desk-modules-services` SLA overdue, `hero-studio`, `site-nonce-navigation`, two in `site-phone-header`) and 2 inherited from M35's frontend (`admin-core`, `site`). Nothing new fails. |
+| Real PostgreSQL 17 suites | **PASS: all 25 `*.pg.test.ts` files, 194 tests, 0 skipped** (see commands below) |
+| Clean build and Module 4 upgrade on real PostgreSQL | **PASS** (`platform-upgrade-path.pg.test.ts`, 2 tests) |
+| Cron schedule and secret check | **PASS** (`tests/unit/platform-cron-schedule.test.ts`, 37 tests) |
+| Browser / frontend QA | **NOT RUN** |
+
+### Real PostgreSQL 17: exact commands
+
+A disposable cluster inside the session scratch folder, on port 55432 (the user's own PostgreSQL on 5432 was not touched, and no hosted database was contacted):
+`initdb -D <scratch>/pgdata17p2 -U postgres -A trust --no-locale -E UTF8`, then `pg_ctl start -D <scratch>/pgdata17p2 -o "-p 55432"`.
+Run, with `U=postgres://postgres@127.0.0.1:55432/postgres`:
+
+1. `LIB_PG_URL=$U FAM_PG_URL=$U M9_PG_URL=$U npx vitest run --no-file-parallelism tests/db/*.pg.test.ts`: **20 files passed, 5 skipped; 166 tests passed, 28 skipped.**
+2. `LIB_PG_URL=$U FAM_PG_URL=$U M04_MIGRATIONS_DIR=<empty folder> npx vitest run --no-file-parallelism` on `medical-m22-module4`, `library-m16-module4`, `family-m19-module4`: **3 files, 12 tests passed.** These three suites used to layer Module 4's migrations on top of the chain. Module 4 is now part of the chain, so pointing the variable at the real M4 folder fails with "function already exists"; an empty folder makes them run against the chain as it is.
+3. `DATABASE_URL=$U npx vitest run --no-file-parallelism tests/db/m17-m28-campus-concurrency.pg.test.ts tests/db/module17-concurrency.pg.test.ts`: **2 files, 16 tests passed.**
+4. `LIB_PG_URL=$U npx vitest run tests/db/platform-upgrade-path.pg.test.ts`: **2 tests passed.**
+
+Total: 166 + 12 + 16 = **194 tests passed, 0 skipped** across the 25 real-database files. These include the M4 concurrency suite, M18, M25 and M27 and the M31 to M38 suites.
+
+Two things found on the way: (a) the first attempt ran the files in parallel and 15 tests failed with `duplicate key value violates unique constraint "pg_authid_rolname_index"`: the suites create the cluster-wide roles at the same moment. This is a test-harness race, not a product defect; run these files with `--no-file-parallelism`. (b) The earlier scratch cluster from the previous pass had been damaged by cleanup (`pg_notify` missing); a new one was created.
+
+### New tests in this pass (all PASS)
+
+| File | Tests | What it proves |
+| --- | --- | --- |
+| `platform-document-link-guard.test.ts` | 4 (+1) | M23 text references and M31 id lists follow the M25 view rule; one unviewable id refuses the whole list |
+| `platform-document-gate.test.ts` | 12 (+1) | an attachment link to a restricted document opens with a 60-second URL; ending the person's access stops the next open (`access_withdrawn`) |
+| `platform-m4-contact-delivery.test.ts` | 9 | M4 code and notices go through the real M18 outbox and worker; retry; permanent failure; withdrawal on cancel; SMS stop; fail-closed adapter; queueing never activates a change |
+| `platform-http-routes.test.ts` | 5 | HTTP boundary: real route handlers, real permission wrapper and service, real SQL on a multi-campus database |
+| `platform-upgrade-path.pg.test.ts` | 2 | clean build and M4 out-of-order upgrade on real PostgreSQL 17 |
+| `tests/unit/platform-cron-schedule.test.ts` | 37 | every cron route is in the deploy guide, behind the secret, and the outbox job runs every minute |
+
+Existing tests changed (none loosened): `facilities-m23.test.ts` (the compliance record and the linked service sheet are now made by a person who can see the document, which is the new rule).
+
+### What the HTTP-level tests do and do not cover
+
+Covered over HTTP: M25 document list and search, detail and file download for a restricted M34 document: no session (401); a person from the other school (refused, nothing leaked); the person on the case (200, 60-second link); the reporter, an admin (identical answer to a missing id); search and listing do not reveal the title; ending the grant closes the next request; the denial is logged with no file name or case text.
+Replaced in these tests: the signed-in user, the membership lookup (read from the same database), the school record and plugin flag, MFA, and private storage (in memory). So the real session, hosted storage and the real MFA check are not exercised here.
+**NOT written in this pass** (still covered only at the database or service level): CSV export permissions, global search, M18 notification status routes, M27 permission and revocation routes, M28 tenant and campus isolation routes, M35 pickup against M4 over HTTP, M38 requester and internal-note privacy over HTTP.

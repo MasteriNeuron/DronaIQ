@@ -47,3 +47,21 @@ Hosted RLS behaviour, hosted `pg_cron`/network settings and real secrets are unv
 
 Five failures existed before this pass and are unrelated to it: `desk-modules-services` (SLA overdue), `hero-studio`, `site-nonce-navigation`, and two in `site-phone-header`. The time-dependent
 `financial-intelligence-3b` refund test is flaky by date. Two **new, inherited** failures come from M35's frontend: `tests/unit/admin-core.test.ts` (console pages) and `tests/unit/site.test.ts` (inline styles). See the test results.
+
+## Second remediation pass: what changed for release
+
+New migrations, all after `20261231000320`, all additive, none applied anywhere hosted:
+`20261231000330_platform_document_ref_guard.sql` (recovery: drop the five `*_doc_guard` triggers and `private.doc_ref_guard`),
+`20261231000340_platform_attachment_open_restricted.sql` (recovery: re-apply the function body from `20261219025003_documents_vault.sql`),
+`20261231000350_platform_m4_contact_outbox_to_m18.sql` (recovery: drop trigger `fam_contact_changes_closed`, `private.fam_contact_change_closed`, `public.fam_contact_outbox_pump_v1`, the `comms_outbox_id` column and the queued index; restore the status check without `queued`; the six system templates are append-only by design and may stay).
+114 distinct versions, 0 problems.
+
+**Database upgrade order.** Module 4's six migrations (`20261221000070` to `…75`) are older than the other migrations on this line. A database that already ran the later ones must apply them out of order (`supabase db push --include-all`, or applying the six files by hand before the newer ones). This was tested on real PostgreSQL 17: everything except M4 first, then M4, then the newer migrations gives the same platform objects and the same table protection as a clean build (`platform-upgrade-path.pg.test.ts`). A clean build on an empty database also passes.
+
+**Rollback.** Migrations here are forward-only. To undo this pass: drop the objects listed above, then the earlier passes' objects in reverse order of version, and restore the previous application build. Data written meanwhile in `fam_contact_outbox` with status `queued` should be set back to `failed` before the status check is restored.
+
+**Cron.** No new route. The existing `comms-outbox` job (every minute) now also moves Module 4 codes and notices to the M18 outbox and copies the outcome back; if that job stops, guardian verification codes stop arriving and changes simply expire after 24 hours. All 17 cron routes are in `docs/DEPLOY_MILESWEB.md`, are behind `CRON_SECRET` and are checked by `tests/unit/platform-cron-schedule.test.ts`. Required settings for delivery: `CRON_SECRET`, `AUDIT_IP_HASH_SECRET`, the email provider variables (`EMAIL_PROVIDER`, `EMAIL_API_KEY`, `EMAIL_FROM`; without them email messages wait in the outbox, nothing is marked sent), and the SMS provider setup with a registered DLT template for `family.contact_verification`, `family.contact_old_notice` and `family.contact_activated`.
+
+**Real PostgreSQL.** All 25 real-database test files pass (194 tests, 0 skipped); commands are in the test results. Earlier statements in this file that these suites were not run are superseded.
+
+**Still not release-ready on this line:** Neon's M35 frontend fails two repository guards; no browser QA; real SMS/email delivery, storage and payment providers are untested; M35 billing and M33 RSVP and consent have no contract.

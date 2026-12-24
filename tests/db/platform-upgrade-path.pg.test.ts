@@ -26,8 +26,8 @@ async function fresh() {
   const c = new pg.Client({ connectionString: urlFor(name) }); await c.connect(); await c.query(boot);
   return c;
 }
-const apply = async (c: pg.Client, list: string[]) => { for (const f of list) { try { await c.query(readFileSync(join(MIG, f), "utf8")); } catch (e) { throw new Error(`${f}: ${(e as Error).message}`); } } };
-const facts = async (c: pg.Client) => (await c.query(`select
+const apply = async (c: InstanceType<typeof pg.Client>, list: string[]) => { for (const f of list) { try { await c.query(readFileSync(join(MIG, f), "utf8")); } catch (e) { throw new Error(`${f}: ${(e as Error).message}`); } } };
+const facts = async (c: InstanceType<typeof pg.Client>) => (await c.query(`select
   (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'private' and p.proname = 'doc_parent_gate') gate,
   (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'fam_contact_outbox_pump_v1') pump,
   (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'private' and p.proname = 'ext_m4_pickup_block') pickup,
