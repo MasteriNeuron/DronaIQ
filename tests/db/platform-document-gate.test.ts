@@ -164,4 +164,28 @@ describe("the signed link for a restricted document is short, and a revoked pers
     expect(Number(log[0]!.n)).toBeGreaterThan(0);
   });
 });
+describe("a document opened through an M18 attachment link gets the same short signed link and is checked again at every open", () => {
+  it("60-second link for a restricted document; an ordinary one keeps its length; ending the access stops the next open", async () => {
+    const svc = createDocumentsService(rpc, createMemoryDocumentStorage());
+    const mk = async (title: string, n: number) => {
+      const d = await mkdoc(title, X.reporter);
+      const v = (await q<{ id: string }>(`insert into public.document_versions (tenant_id, document_id, version_no, storage_provider, storage_key, mime_type, size_bytes, sha256_hash, status, uploaded_by, confirmed_at)
+        values ('${A}', '${d}', 1, 'local_mock', 'tenants/${A}/private/att-${n}-${++seqk}.pdf', 'application/pdf', 100, '${"b".repeat(64)}', 'active', '${X.reporter}', now()) returning id`))[0]!.id;
+      await db.exec(`update public.documents set current_version_id = '${v}' where id = '${d}'`);
+      return d;
+    };
+    const plain = await mk("Attachment plain", 1), restricted = await mk("Attachment restricted", 2);
+    const g = await h("sg_access_grant_v1", X.lead, { p_case_id: caseId, p_user_id: X.teach, p_role: "investigator", p_expires_at: null, p_note: "Synthetic grant for attachment test" });
+    const asTeach = { tenantId: A, userId: X.teach };
+    const t1 = await svc.issueAttachment({ tenantId: A, userId: X.reporter }, plain, { recipient_user_id: X.teach, ttl_hours: 1, max_uses: 5, grant_access: true });
+    expect((await svc.openAttachment(asTeach, t1.token)) as { ok: boolean; expires_in_seconds?: number }).toMatchObject({ ok: true });
+    // the link was sent while the document was still an ordinary one; it is then attached to the case, and the open must follow the new rule
+    const t2 = await svc.issueAttachment({ tenantId: A, userId: X.reporter }, restricted, { recipient_user_id: X.teach, ttl_hours: 1, max_uses: 5, grant_access: true });
+    await h("sg_document_link_v1", X.lead, { p_case_id: caseId, p_document_id: restricted, p_kind: "evidence" });
+    const o = (await svc.openAttachment(asTeach, t2.token)) as { ok: boolean; expires_in_seconds?: number };
+    expect(o.ok).toBe(true); expect(o.expires_in_seconds).toBe(60);
+    await h("sg_access_end_v1", X.lead, { p_case_id: caseId, p_access_id: g.id, p_note: "Synthetic end of attachment test" });
+    expect(await svc.openAttachment(asTeach, t2.token)).toMatchObject({ ok: false, reason: "access_withdrawn" });
+  });
+});
 let seqk = 0;

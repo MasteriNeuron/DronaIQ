@@ -111,12 +111,12 @@ export function createDocumentsService(db: Rpc, storage: DocumentStorage) {
   async function openAttachment(x: Actor, tokenOrRef: string, audit: Audit = {}) {
     const token = tokenOrRef.startsWith("m25:att:") ? tokenOrRef.slice(8) : tokenOrRef;
     if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return { ok: false as const, reason: "not_found" };
-    const r = await call<{ ok: boolean; reason?: string; tenant_id?: string; storage_key?: string; mime_type?: string; filename?: string; title?: string; uses_left?: number }>(db, "docs_attachment_open_v1", {
+    const r = await call<{ ok: boolean; reason?: string; tenant_id?: string; storage_key?: string; mime_type?: string; filename?: string; title?: string; uses_left?: number; restricted?: boolean }>(db, "docs_attachment_open_v1", {
       p_actor_id: x.userId, p_token_digest: hashToken(token), p_ip_hash: audit.ipHash ?? null, p_ua: audit.userAgent ?? null,
     });
     if (!r.ok) return { ok: false as const, reason: r.reason ?? "not_found" };
     if (r.tenant_id !== x.tenantId) return { ok: false as const, reason: "not_found" };   // a token from another school never opens here
-    const signed = await storage.presignRead({ tenantId: x.tenantId, key: r.storage_key!, filename: r.filename, disposition: "attachment", mime: r.mime_type! });
+    const signed = await storage.presignRead({ tenantId: x.tenantId, key: r.storage_key!, restricted: r.restricted === true, filename: r.filename, disposition: "attachment", mime: r.mime_type! });
     return { ok: true as const, url: signed.url, expires_in_seconds: signed.expiresInSeconds, title: r.title!, mime_type: r.mime_type!, uses_left: r.uses_left! };
   }
 
