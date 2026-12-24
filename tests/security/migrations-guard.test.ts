@@ -68,6 +68,7 @@ describe("migration source guard", () => {
       "result_policy_versions", "result_handoff_ingestions", "result_batches", "result_student_records", "result_moderation_proposals", "result_approvals", "result_batch_history", "result_published_snapshots", "report_card_versions",
       "fee_heads", "fee_plan_installments", "fee_assignments", "fee_concession_policies", "fee_waiver_requests", "fee_adjustments", "fee_receipts", "fee_ledger_entries", "fee_reconciliation_runs", "fee_reconciliation_items",
       "cost_centres", "tax_codes", "finance_vouchers", "period_reopen_requests", "recurring_journal_templates", "finance_event_postings",
+      "hr_statutory_policies", "hr_work_shifts", "hr_employee_records", "hr_employment_events", "hr_loans", "hr_loan_repayments", "hr_reimbursements", "hr_payroll_adjustments", "hr_fnf_settlements", "hr_employee_documents",
     ];
     expect(tables.map((t) => t.name).sort()).toEqual([...expected].sort());
   });
@@ -79,7 +80,7 @@ describe("migration source guard", () => {
 
   it("tenant-scoped tables have tenant_id NOT NULL REFERENCES tenants and a tenant-leading index/PK", () => {
     const scoped = tables.filter((t) => !["tenants", "trusts", "trust_memberships", "trust_change_requests", "multicampus_audit_events", "comms_system_templates", "plugin_catalog", "platform_admins", "platform_billing_config", "platform_plans", "platform_plan_prices", "platform_webhook_events", "platform_billing_audit", "eklavya_conversations", "eklavya_tickets", "eklavya_blocklist"].includes(t.name));
-    expect(scoped.length).toBe(698);
+    expect(scoped.length).toBe(708);
     for (const t of scoped) {
       // the tenant reference is in the table, or added by a later migration (school_support_messages, migration 060)
       const laterFk = new RegExp(`alter\\s+table\\s+public\\.${t.name}\\s+add\\s+constraint\\s+\\w+\\s+foreign\\s+key\\s*\\(\\s*tenant_id\\s*\\)\\s+references\\s+public\\.tenants\\s*\\(\\s*id\\s*\\)`, "i");
