@@ -419,8 +419,7 @@ export function PosConsole() {
               subtitle="Tap any portion button to add to cart."
               actions={
                 <input
-                  className="caf-input"
-                  style={{ minWidth: "200px" }}
+                  className="caf-input min-w-[200px]"
                   placeholder="Search item or code..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}

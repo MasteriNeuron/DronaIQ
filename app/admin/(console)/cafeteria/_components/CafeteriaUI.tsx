@@ -37,21 +37,21 @@ export function MetricCard({
   hint?: string;
   tone?: "default" | "gold" | "success" | "warning" | "danger";
 }) {
-  const toneColor =
+  const toneClass =
     tone === "danger"
-      ? "#b91c1c"
+      ? "text-[#b91c1c]"
       : tone === "warning"
-        ? "#b45309"
+        ? "text-[#b45309]"
         : tone === "success"
-          ? "#0f766e"
+          ? "text-[#0f766e]"
           : tone === "gold"
-            ? "#8a6416"
-            : "#10243d";
+            ? "text-[#8a6416]"
+            : "text-[#10243d]";
 
   return (
     <div className="caf-kpi-card">
       <div className="caf-kpi-label">{label}</div>
-      <div className="caf-kpi-value" style={{ color: toneColor }}>
+      <div className={`caf-kpi-value ${toneClass}`}>
         {value}
       </div>
       {hint ? <div className="caf-kpi-hint">{hint}</div> : null}
@@ -245,8 +245,7 @@ export function FacilitySelector({
       </label>
       <select
         id="caf-facility-select"
-        className="caf-select"
-        style={{ minWidth: "220px", maxWidth: "300px" }}
+        className="caf-select min-w-[220px] max-w-[300px]"
         value={selectedId}
         onChange={(e) => onChange(e.target.value)}
       >
