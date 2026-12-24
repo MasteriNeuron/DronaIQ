@@ -138,7 +138,7 @@ export default function ExtendedDayPortalPage() {
   const upcoming = overview?.upcoming_sessions ?? [];
 
   return (
-    <div className="ext-shell" style={{ maxWidth: 1180, margin: "0 auto" }}>
+    <div className="ext-shell ext-portal-wrap">
       <div className="ext-stack">
         <PageHero
           eyebrow="DronaIQ Family Portal · Extended Day & Clubs"
@@ -186,8 +186,8 @@ export default function ExtendedDayPortalPage() {
                   {published.map((p) => (
                     <tr key={p.id}>
                       <td>
-                        <div style={{ fontWeight: 600 }}>{p.title}</div>
-                        <div className="ext-muted" style={{ fontSize: "0.78rem" }}>
+                        <div className="ext-strong">{p.title}</div>
+                        <div className="ext-muted ext-text-078">
                           {p.code} {p.venue_label ? `· ${p.venue_label}` : ""}
                         </div>
                       </td>
@@ -256,7 +256,7 @@ export default function ExtendedDayPortalPage() {
                 onChange={(e) => setNotes(e.target.value)}
               />
             </div>
-            <div className="ext-field" style={{ justifyContent: "flex-end" }}>
+            <div className="ext-field ext-field-end">
               <button type="submit" className="ext-btn ext-btn-primary" disabled={busy || published.length === 0}>
                 {busy ? "Submitting..." : "Submit Registration"}
               </button>
@@ -288,7 +288,7 @@ export default function ExtendedDayPortalPage() {
                         {formatTime(s.starts_at)} – {formatTime(s.ends_at)}
                       </td>
                       <td>{s.programme_title}</td>
-                      <td style={{ fontWeight: 600 }}>{s.title}</td>
+                      <td className="ext-strong">{s.title}</td>
                       <td>{s.venue_label ?? "—"}</td>
                       <td>
                         <StatusPill status={s.status} />
@@ -307,7 +307,7 @@ export default function ExtendedDayPortalPage() {
             message="For student safety, staff can only release students to verified guardians or pre-authorised pickup persons listed here. Custody restrictions can only be modified by school administrators."
           />
 
-          <form onSubmit={handleAddPickup} className="ext-form-grid" style={{ marginTop: "1rem", marginBottom: "1rem" }}>
+          <form onSubmit={handleAddPickup} className="ext-form-grid ext-form-my">
             <div className="ext-field">
               <label className="ext-label" htmlFor="pk-student">Student UUID</label>
               <input
@@ -373,7 +373,7 @@ export default function ExtendedDayPortalPage() {
                 onChange={(e) => setIdDocRef(e.target.value)}
               />
             </div>
-            <div className="ext-field" style={{ justifyContent: "flex-end" }}>
+            <div className="ext-field ext-field-end">
               <button type="submit" className="ext-btn ext-btn-gold" disabled={busy}>
                 Add Authorised Person
               </button>
@@ -396,7 +396,7 @@ export default function ExtendedDayPortalPage() {
                 <tbody>
                   {pickups.map((p) => (
                     <tr key={p.id}>
-                      <td style={{ fontWeight: 600 }}>{p.person_name}</td>
+                      <td className="ext-strong">{p.person_name}</td>
                       <td>{p.relationship}</td>
                       <td className="ext-tabular">{p.phone ?? "—"}</td>
                       <td>

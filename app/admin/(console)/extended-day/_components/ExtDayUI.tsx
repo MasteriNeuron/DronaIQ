@@ -37,14 +37,14 @@ export function KpiCard({
   note?: string;
   accent?: "default" | "danger" | "gold";
 }) {
-  const borderColor =
+  const accentClass =
     accent === "danger"
-      ? "rgba(180, 35, 24, 0.35)"
+      ? " ext-kpi-accent-danger"
       : accent === "gold"
-        ? "rgba(210, 166, 74, 0.55)"
-        : undefined;
+        ? " ext-kpi-accent-gold"
+        : "";
   return (
-    <div className="ext-kpi-card" style={borderColor ? { borderColor } : undefined}>
+    <div className={`ext-kpi-card${accentClass}`}>
       <div className="ext-kpi-label">{label}</div>
       <div className="ext-kpi-value ext-tabular">{value}</div>
       {note ? <div className="ext-kpi-note">{note}</div> : null}
