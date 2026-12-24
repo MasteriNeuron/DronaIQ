@@ -34,3 +34,17 @@ export async function assertStudentsInCampusScope(db: SupabaseClient, caller: Ca
   if (!ids.every((x) => typeof x === "string" && UUID.test(x))) throw notFound();
   await check(db, "platform_students_in_scope_v1", { p_tenant_id: caller.tenantId, p_actor_id: caller.userId, p_student_ids: ids });
 }
+
+/**
+ * A list of student rows, narrowed to the caller's campuses. Teachers are left to the module's teaching-assignment rule (they may teach at a second campus);
+ * parents and students to their own-link rules.
+ */
+export async function rowsInCampus<T extends object>(db: unknown, caller: Caller, rows: T[], studentKey: keyof T & string): Promise<T[]> {
+  if (OWN_ACCESS.has(caller.role) || caller.role === "teacher" || rows.length === 0) return rows;
+  const ids = [...new Set(rows.map((r) => r[studentKey]).filter(Boolean).map(String))];
+  if (ids.length === 0) return rows;
+  const { data, error } = await (db as SupabaseClient).rpc("sis_students_in_scope_v1", { p_tenant_id: caller.tenantId, p_actor_id: caller.userId, p_student_ids: ids });
+  if (error) throw new ApiError(500, "server_error");
+  const allowed = new Set((data as string[] | null) ?? []);
+  return rows.filter((r) => !r[studentKey] || allowed.has(String(r[studentKey])));
+}

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
 import { writeAuditLog } from "@/lib/modules/audit";
 import { createScope, sectionKey } from "@/lib/modules/scope";
+import { assertCampusScope, rowsInCampus } from "@/lib/modules/campus-scope";
 import {
   computeCompletionSummary,
   evaluateSubmissionTiming,
@@ -310,7 +311,7 @@ export function createHomeworkService(db: SupabaseClient) {
           .order("submitted_at", { ascending: false }),
         db
           .from("student_enrollments")
-          .select("id", { count: "exact", head: true })
+          .select("student_id", { count: "exact" })
           .eq("tenant_id", actor.tenantId)
           .eq("academic_session_id", assignment.academic_session_id)
           .eq("section_id", assignment.section_id)
@@ -319,10 +320,16 @@ export function createHomeworkService(db: SupabaseClient) {
 
       if (subsRes.error || enrolledRes.error) throw new ApiError(500, "server_error");
 
-      const submissions = (subsRes.data ?? []) as HomeworkSubmissionSummaryInput[];
-      const summary = computeCompletionSummary(enrolledRes.count ?? 0, submissions);
+      // A section has no campus of its own, so a campus-limited principal or admin sees only the students of their campuses, in the list and in the counts.
+      const items = await rowsInCampus(db, actor, (subsRes.data ?? []) as Array<HomeworkSubmissionSummaryInput & { student_id?: string }>, "student_id");
+      let enrolled = enrolledRes.count ?? 0;
+      if (actor.role !== "teacher") {
+        const roster = (enrolledRes.data ?? []) as Array<{ student_id: string }>;
+        if (roster.length > 0) enrolled = (await rowsInCampus(db, actor, roster, "student_id")).length;
+      }
+      const summary = computeCompletionSummary(enrolled, items);
 
-      return { assignment, summary, items: subsRes.data ?? [] };
+      return { assignment, summary, items };
     },
 
     async submit(actor: HomeworkActor, assignmentId: string, input: unknown) {
@@ -464,6 +471,12 @@ export function createHomeworkService(db: SupabaseClient) {
       const marksCheck = validateMarksAwarded(parsed.marks_awarded, maxMarks);
       if (!marksCheck.valid) {
         throw new ApiError(422, "invalid_marks", marksCheck.reason);
+      }
+
+      if (actor.role !== "teacher") {
+        const { data: sub } = await db.from("homework_submissions").select("student_id").eq("tenant_id", actor.tenantId).eq("assignment_id", assignmentId).eq("id", submissionId).maybeSingle();
+        if (!sub) throw new ApiError(404, "not_found");
+        await assertCampusScope(db as never, actor, "student", (sub as { student_id: string }).student_id);
       }
 
       const nowIso = new Date().toISOString();

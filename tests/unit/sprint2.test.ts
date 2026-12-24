@@ -146,7 +146,7 @@ describe("service behaviour (no database)", () => {
   it("passes the thresholds through to the chronic-absentee detector and defaults reconcile to today at 09:15", async () => {
     const att = createAttendanceService({ async rpc(fn, args = {}) { calls.push({ fn, args }); return { data: fn === "attendance_chronic_absentees" ? [] : { ok: true }, error: null }; } }, { now: () => NOW });
     calls.length = 0;
-    await att.chronicAbsentees(ctx.tenantId, { academic_session_id: id() });
+    await att.chronicAbsentees(ctx, { academic_session_id: id() });
     expect(calls[0]).toMatchObject({ fn: "attendance_chronic_absentees", args: { p_threshold: 75, p_run: 3, p_min_days: 5, p_as_of: "2026-12-02" } });
     await att.reconcileBiometricPunches(ctx, {});
     expect(calls[1]).toMatchObject({ fn: "attendance_reconcile_biometric", args: { p_date: "2026-12-02", p_cutoff: "09:15" } });
