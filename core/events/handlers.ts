@@ -30,6 +30,26 @@ export function buildHandlers(deps: { db: Rpc; notify: Notify; captureLead: (ten
       await notify({ tenantId: ev.tenant_id, eventType: "fee.payment.received", audience: "parent", recipientPhone: str(ev.payload.guardian_phone), studentId: str(ev.payload.student_id),
         variables: [str(ev.payload.guardian_name, "Parent"), str(ev.payload.student_name), formatPaise(Number(ev.payload.amount_paise ?? 0))], idempotencyKey: `event:${ev.id}` });
     },
+    "fee.demand.generated": async (ev) => {
+      await notify({ tenantId: ev.tenant_id, eventType: "fee.demand.generated", audience: "principal",
+        variables: [str(ev.payload.period_label), String(ev.payload.created ?? 0)], idempotencyKey: `event:${ev.id}` });
+    },
+    "fee.payment.reversed": async (ev) => {
+      await notify({ tenantId: ev.tenant_id, eventType: "fee.payment.reversed", audience: "principal",
+        variables: [str(ev.payload.payment_id), formatPaise(Number(ev.payload.amount_paise ?? 0))], idempotencyKey: `event:${ev.id}` });
+    },
+    "fee.waiver.applied": async (ev) => {
+      await notify({ tenantId: ev.tenant_id, eventType: "fee.waiver.applied", audience: "principal",
+        variables: [str(ev.payload.waiver_type), formatPaise(Number(ev.payload.amount_paise ?? 0))], idempotencyKey: `event:${ev.id}` });
+    },
+    "fee.adjustment.applied": async (ev) => {
+      await notify({ tenantId: ev.tenant_id, eventType: "fee.adjustment.applied", audience: "principal",
+        variables: [str(ev.payload.adjustment_type), formatPaise(Number(ev.payload.amount_paise ?? 0))], idempotencyKey: `event:${ev.id}` });
+    },
+    "fee.reconciliation.completed": async (ev) => {
+      await notify({ tenantId: ev.tenant_id, eventType: "fee.reconciliation.completed", audience: "principal",
+        variables: [str(ev.payload.provider), String(ev.payload.discrepancies ?? 0)], idempotencyKey: `event:${ev.id}` });
+    },
 
     // Biometric punches are already stored and attendance marked inside the database; the event exists for downstream plugins.
     "attendance.punch.received": async () => undefined,
