@@ -159,10 +159,10 @@ export function VarianceBar({
   const pctWidth = Math.min(v.utilizationPct ?? 0, 100);
   const barColor =
     v.status === "over_budget"
-      ? "bg-rose-600"
+      ? "accent-rose-600"
       : v.status === "watch"
-        ? "bg-amber-500"
-        : "bg-emerald-600";
+        ? "accent-amber-500"
+        : "accent-emerald-600";
 
   return (
     <div className="space-y-1">
@@ -173,12 +173,12 @@ export function VarianceBar({
           {v.utilizationPct != null ? `${v.utilizationPct}%` : "—"})
         </span>
       </div>
-      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-        <div
-          className={`h-full rounded-full transition-all duration-300 ${barColor}`}
-          style={{ width: `${pctWidth}%` }}
-        />
-      </div>
+      <progress
+        className={`h-2.5 w-full overflow-hidden rounded-full ${barColor}`}
+        value={pctWidth}
+        max={100}
+        aria-label={`${label} utilization ${pctWidth}%`}
+      />
     </div>
   );
 }
