@@ -290,6 +290,67 @@ export function formatTime(t: string | null | undefined): string {
   return t.slice(0, 5);
 }
 
+export type ExtCheckoutResponse =
+  | { attendance: ExtAttendanceRow; pickup_event: ExtPickupEvent }
+  | ExtAttendanceRow;
+
+export type ExtCheckoutOutcome =
+  | { kind: "fresh_handover"; attendance: ExtAttendanceRow; pickupEvent: ExtPickupEvent }
+  | { kind: "already_checked_out"; attendance: ExtAttendanceRow }
+  | { kind: "unconfirmed"; reason: string };
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+function isNonEmptyString(v: unknown): v is string {
+  return typeof v === "string" && v.trim().length > 0;
+}
+
+/**
+ * S15: Never equate HTTP 201 alone with a fresh physical child handover.
+ * `ext_checkout_v1` returns `{ attendance, pickup_event }` ONLY for a new handover,
+ * and returns a bare `ExtAttendanceRow` (without `pickup_event`) when the student
+ * was already checked out — even when called by a different or restricted guardian.
+ */
+export function classifyCheckoutOutcome(res: unknown): ExtCheckoutOutcome {
+  if (!isRecord(res)) {
+    return { kind: "unconfirmed", reason: "Empty or non-object checkout response." };
+  }
+
+  if ("pickup_event" in res || "attendance" in res) {
+    const att = res.attendance;
+    const ev = res.pickup_event;
+    if (
+      isRecord(att) &&
+      isNonEmptyString(att.id) &&
+      isNonEmptyString(att.checked_out_at) &&
+      isRecord(ev) &&
+      isNonEmptyString(ev.id) &&
+      isNonEmptyString(ev.picked_up_by_name)
+    ) {
+      return {
+        kind: "fresh_handover",
+        attendance: att as unknown as ExtAttendanceRow,
+        pickupEvent: ev as unknown as ExtPickupEvent,
+      };
+    }
+    return {
+      kind: "unconfirmed",
+      reason: "Checkout response did not include a verified pickup event record.",
+    };
+  }
+
+  if (isNonEmptyString(res.id) && isNonEmptyString(res.checked_out_at)) {
+    return {
+      kind: "already_checked_out",
+      attendance: res as unknown as ExtAttendanceRow,
+    };
+  }
+
+  return { kind: "unconfirmed", reason: "Unexpected checkout payload shape." };
+}
+
 export const extApi = {
   access: () => request<{ duties: ExtDuty[]; is_admin: boolean }>("/access"),
   dashboard: (campusId?: string) => request<ExtDashboard>(`/dashboard${qs({ campus_id: campusId })}`),
@@ -352,7 +413,7 @@ export const extApi = {
   checkIn: (payload: Record<string, unknown>) =>
     request<ExtAttendanceRow>("/checkin", { method: "POST", body: JSON.stringify(payload) }),
   checkOut: (payload: Record<string, unknown>) =>
-    request<{ attendance: ExtAttendanceRow; pickup_event: ExtPickupEvent }>("/checkout", {
+    request<ExtCheckoutResponse>("/checkout", {
       method: "POST",
       body: JSON.stringify(payload),
     }),

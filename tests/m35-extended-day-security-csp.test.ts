@@ -136,3 +136,76 @@ describe("M35 Extended Day & Clubs — Content Security Policy (CSP) Compliance"
     }
   });
 });
+
+describe("M35 Extended Day & Clubs — S15 Replayed Checkout Verification", () => {
+  it("recognises a fresh handover ONLY when both attendance and pickup_event are present", async () => {
+    const { classifyCheckoutOutcome } = await import("../app/admin/(console)/extended-day/_lib/api");
+    const fresh = classifyCheckoutOutcome({
+      attendance: {
+        id: "att-1",
+        session_id: "sess-1",
+        student_id: "stu-1",
+        status: "checked_out",
+        checked_in_at: "2026-12-24T10:00:00Z",
+        checked_out_at: "2026-12-24T11:30:00Z",
+        notes: null,
+        correction_reason: null,
+      },
+      pickup_event: {
+        id: "ev-1",
+        session_id: "sess-1",
+        student_id: "stu-1",
+        picked_up_by_name: "Asha Verma",
+        verification_method: "guardian_id_check",
+        id_last4: "4219",
+        early_departure: false,
+        picked_up_at: "2026-12-24T11:30:00Z",
+        notes: null,
+      },
+    });
+    expect(fresh.kind).toBe("fresh_handover");
+    if (fresh.kind === "fresh_handover") {
+      expect(fresh.pickupEvent.picked_up_by_name).toBe("Asha Verma");
+    }
+  });
+
+  it("classifies a bare HTTP 201 attendance row as already_checked_out (never a fresh pickup)", async () => {
+    const { classifyCheckoutOutcome } = await import("../app/admin/(console)/extended-day/_lib/api");
+    const replay = classifyCheckoutOutcome({
+      id: "att-1",
+      session_id: "sess-1",
+      student_id: "stu-1",
+      status: "checked_out",
+      checked_in_at: "2026-12-24T10:00:00Z",
+      checked_out_at: "2026-12-24T11:30:00Z",
+      notes: null,
+      correction_reason: null,
+    });
+    expect(replay.kind).toBe("already_checked_out");
+  });
+
+  it("fails safely (unconfirmed) on missing pickup_event, malformed payloads, or null responses", async () => {
+    const { classifyCheckoutOutcome } = await import("../app/admin/(console)/extended-day/_lib/api");
+    expect(classifyCheckoutOutcome(null).kind).toBe("unconfirmed");
+    expect(classifyCheckoutOutcome("ok").kind).toBe("unconfirmed");
+    expect(classifyCheckoutOutcome({}).kind).toBe("unconfirmed");
+    expect(
+      classifyCheckoutOutcome({
+        attendance: { id: "att-1", checked_out_at: "2026-12-24T11:30:00Z" },
+      }).kind,
+    ).toBe("unconfirmed");
+    expect(
+      classifyCheckoutOutcome({
+        attendance: { id: "att-1", checked_out_at: "2026-12-24T11:30:00Z" },
+        pickup_event: { id: "", picked_up_by_name: "" },
+      }).kind,
+    ).toBe("unconfirmed");
+  });
+
+  it("CheckInOutClient classifies checkout responses instead of dereferencing res.pickup_event blindly", () => {
+    const src = readFileSync(join(M35_ADMIN_DIR, "_components/CheckInOutClient.tsx"), "utf8");
+    expect(src).toContain("classifyCheckoutOutcome(res)");
+    expect(src).toContain('outcome.kind === "already_checked_out"');
+    expect(src).not.toContain("res.pickup_event.");
+  });
+});
