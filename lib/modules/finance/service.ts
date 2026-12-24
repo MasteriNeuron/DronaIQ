@@ -1,3 +1,4 @@
+import { rowsInCampus } from "../campus-scope";
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { call, type Rpc } from "@/lib/db/rpc";
@@ -170,7 +171,8 @@ export function createFinanceService(db: Rpc, opts: { now?: () => Date } = {}) {
       const q = z.object({ as_of: isoDate.optional(), format: z.enum(["json", "csv"]).default("json") }).parse(raw), asOf = q.as_of ?? today();
       const d = await call<{ invoices: InvoiceRow[]; signals: Array<{ student_id: string; failed_recent: number; has_dispute: boolean; unreconciled: number }> }>(db, "fin_revenue_data", { p_tenant_id: c.tenantId, p_as_of: asOf, p_from: asOf, p_to: asOf });
       const analytics = computeRevenueAnalytics({ invoices: d.invoices, as_of: asOf, orders: { total: 0, failed: 0 }, refunds_processed_paise: 0 });
-      const accounts = classifyCollectionAccounts(buildAccountRecords(d.invoices, d.signals, asOf));
+      // Totals and ageing are the school's books. The per-student list is narrowed to the caller's campuses.
+      const accounts = await rowsInCampus(db, c, classifyCollectionAccounts(buildAccountRecords(d.invoices, d.signals, asOf)), "student_id");
       const held = accounts.filter((a) => !a.send_reminder && a.classification !== null).length;
       return { format: q.format, data: { as_of: asOf, total_pending_paise: analytics.total_pending_paise, aging: analytics.aging, accounts, held_back_from_reminders: held },
         csv: () => toCsv(["student_id", "balance_paise", "days_past_due", "classification", "send_reminder"], accounts.map((a) => [a.student_id, a.balance_paise, a.days_past_due, a.classification ?? "", a.send_reminder])) };
