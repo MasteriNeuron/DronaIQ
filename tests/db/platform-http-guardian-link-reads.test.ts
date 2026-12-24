@@ -82,3 +82,50 @@ describe("report cards, activity participation and bus alerts", () => {
     await db.exec(`update public.student_guardians set receives_alerts = true where guardian_id = '${G}'`);
   });
 });
+
+describe("database functions apply the same rule", () => {
+  const one = async (sql: string) => (await db.query<{ r: unknown }>(`select ${sql} r`)).rows[0]!.r;
+  const yes: Array<[string, () => Promise<boolean>]> = [
+    ["exam result requests", async () => (await one(`private.exam_acts_for_student('${A}', '${st(1)}', '${U.parent}')`)) === true],
+    ["helpdesk student link", async () => (await one(`private.hdk_student_link_ok('${A}', '${U.parent}', 'guardian', '${st(1)}')`)) === true],
+    ["student support guardian", async () => (await one(`private.sup_guardian_of('${A}', '${U.parent}', '${st(1)}')`)) !== null],
+    ["event family", async () => ((await one(`private.m24_my_students('${A}', '${U.parent}')`)) as string[]).length === 1],
+    ["assistant context", async () => ((await one(`public.ai_context('${A}', '${U.parent}')`)) as { students: unknown[] }).students.length === 1],
+    ["library message recipients", async () => {
+      const r = await db.query<{ n: number }>(`select jsonb_array_length(private.library_borrower_recipients('${A}', '${st(1)}', null)) n`);
+      return r.rows[0]!.n > 0;
+    }],
+  ];
+  for (const [name, sees] of yes) {
+    it(name, async () => {
+      if (name === "library message recipients") await db.exec(`insert into public.library_adapters (tenant_id, adapter_key, status) values ('${A}', 'guardian_access', 'available') on conflict (tenant_id, adapter_key) do update set status = 'available'`);
+      await link("active"); expect(await sees()).toBe(true);
+      await link("suspended"); expect(await sees()).toBe(false);
+      await link("pending"); expect(await sees()).toBe(false);
+    });
+  }
+  it("a suspended guardian cannot register a child for an event, give consent or start a conversation", async () => {
+    await link("suspended");
+    for (const sql of [
+      `public.activities_event_register_v1('${A}', '${U.parent}', '00000000-0000-4000-8000-0000000000f1', '${st(1)}', null, 'syn-register-1', null, null, null, null)`,
+      `public.activities_event_consent_v1('${A}', '${U.parent}', '00000000-0000-4000-8000-0000000000f1', '${st(1)}', 'granted')`,
+      `public.messaging_create_conversation('${A}', '${U.parent}', 'parent', '{"student_id":"${st(1)}","subject":"synthetic","body":"synthetic"}'::jsonb, now(), 21, 7)`,
+    ]) await expect(one(sql)).rejects.toThrow(/not|guardian|allowed/i);
+  });
+  it("a suspended guardian cannot read, list or post in a thread opened before the suspension, and is not notified of replies", async () => {
+    await link("active");
+    const thread = "00000000-0000-4000-8000-0000000000f7", teacher = { id: "00000000-0000-4000-8000-0000000000f8", user_id: U.teacher };
+    await db.exec(`insert into public.staff_profiles (id, tenant_id, user_id, employee_code, full_name) values ('${teacher.id}', '${A}', '${teacher.user_id}', 'SYN-T1', 'Synthetic Teacher') on conflict do nothing`);
+    await db.exec(`insert into public.pt_conversations (id, tenant_id, student_id, guardian_id, staff_id, subject, last_message_at) values ('${thread}', '${A}', '${st(1)}', '${G}', '${teacher.id}', 'synthetic', now())`);
+    const list = async () => ((await one(`public.messaging_list_conversations('${A}', '${U.parent}', 'parent', 30, 0)`)) as { items: unknown[] }).items.length;
+    const notices = async () => Number(await one(`(select count(*)::int from public.in_app_notifications where tenant_id = '${A}' and user_id = '${U.parent}')`));
+    const reply = () => one(`private.pt_insert_message('${A}', (select c from public.pt_conversations c where c.id = '${thread}'), '${teacher.user_id}', 'teacher', 'synthetic reply', null, now(), 21, 7)`);
+    expect(await list()).toBe(1);
+    let before = await notices(); await reply(); expect(await notices()).toBe(before + 1);
+    await link("suspended");
+    expect(await list()).toBe(0);
+    before = await notices(); await reply(); expect(await notices()).toBe(before);
+    await expect(one(`public.messaging_get_conversation('${A}', '${U.parent}', 'parent', '${thread}', 50)`)).rejects.toThrow(/not allowed/);
+    await expect(one(`public.messaging_post_message('${A}', '${U.parent}', 'parent', '${thread}', 'synthetic', null, now(), 21, 7)`)).rejects.toThrow(/not part/);
+  });
+});
