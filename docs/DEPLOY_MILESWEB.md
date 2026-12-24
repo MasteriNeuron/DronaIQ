@@ -110,6 +110,7 @@ Required:
 | `PLATFORM_ROOT_DOMAIN` | `dronaiq.in` |
 | `SCHOOL_SUBDOMAINS` | leave unset on MilesWeb: school websites are served at `dronaiq.in/s/<school>` because shared hosting has no wildcard subdomain. Set `1` only on hosting with `*.dronaiq.in` pointed at the app, to use `<school>.dronaiq.in` instead. |
 | `NEXT_PUBLIC_PLATFORM_URL` | `https://dronaiq.in` (build time) |
+| `FEE_OFFICE_POSTING` | leave unset. Posting of office receipts, reversals and refunds stays off until the school's accountant approves (`docs/DRONAIQ_ACCOUNTING_POSTING_REVIEW.md`). Then `<tenant-id>:YYYY-MM-DD`. |
 | `NEXT_PUBLIC_DEMO_URL` | `https://demo-cbse.dronaiq.in` (build time) |
 | `TRUSTED_PROXY_HOPS` | `1`. Requires that a proxy in front of Node **appends** the real client IP to `X-Forwarded-For`. If none does, rate limits and audit IP hashes fall into one shared "unknown" bucket (safe but coarse). Never set it higher than the number of proxies you really have. |
 | `TRUST_CLOUDFLARE_IP` | `false`. `true` only if **all** traffic comes through Cloudflare. |
