@@ -4,7 +4,14 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 24 Dec 2026 (Module 38 Campus Helpdesk & Service Desk completed)._
+_Last updated: 24 Dec 2026 (master cross-module integration and security hardening)._
+
+## Branch `integration/dronaiq-platform-hardening-claude`: master cross-module integration and security hardening (24 Dec 2026, pushed, NO PR, NOT merged, migrations NOT applied anywhere real)
+- Built on M38 (`48448c6d`) with **M35 and M4 merged in** (neither was in the M29-M38 lineage; M4's `private.fam_access_reason` was missing, so M19/M21/M22/M35 ran without custody data). Integration and hardening only; no module was rebuilt.
+- Migrations `20261231000250` to `20261231000310` (7): M25 parent-record gate (M34 case and support documents, M38 restricted attachments, M37 confidential evidence); M22 can no longer hold safeguarding; M23, M31 and M36 desk-ticket links checked against M38 with link and create-from-request functions; M35 check-out consults M4 (custody, dispute, suspension, protective hold); sensitive events cannot feed M30 webhooks or M29 workflow triggers; M33, M36 and M37 document links need M25 view rights. Recovery notes are in each file's header and in `docs/DRONAIQ_RELEASE_READINESS.md`.
+- New tests: `tests/db/platform-*.test.ts` (document gate, facilities and IT helpdesk links, M35 pickup, sensitive events, document link guard, permission sweep). Existing tests changed because the behaviour they described is now stricter: `medical-m22` (escalation now refused), `reception-m21` (`guardian_verified`), `hostel-m31` (a made-up desk ticket is refused), `library-m16-remediation` and `family-m19-portals` (stand-ins set the real M4 function aside), `alumni-m33` and `it-assets-m36` (the linker owns the document).
+- Reports: `docs/DRONAIQ_CROSS_MODULE_INTEGRATION_MATRIX.md`, `docs/DRONAIQ_PLATFORM_SECURITY_REVIEW.md`, `docs/DRONAIQ_INTEGRATION_TEST_RESULTS.md`, `docs/DRONAIQ_RELEASE_READINESS.md`. The platform is NOT declared fully integrated; the matrix lists what is connected and what is not.
+- **Open for the owner or Neon:** M35 frontend uses inline `style=` and its admin pages lack `requireAdmin` (two repo guards fail); M34 and M38 frontends do not exist; M4 contact-change codes are queued but no worker delivers them; M35 billing has no M11 invoice contract; M33 RSVP and consent have no M24 or M18 contract; M23 and M31 document links are not covered by the M25 link guard; migration runner must apply M4's older versions out of order on any database that already ran M29+.
 
 ## Branch `feat/m38-campus-helpdesk-service-desk-claude`: Module 38 Campus Helpdesk & Service Desk (24 Dec 2026, pushed, NO PR, NOT merged, migration NOT applied anywhere real)
 - Built on the M37 branch (`62bec888`). Backend only; Gemini Neon builds the screens (handover in section 12 of `docs/MODULE_38_FINAL_REPORT.md`, with every route, who gets through, schemas, states and limitations).
