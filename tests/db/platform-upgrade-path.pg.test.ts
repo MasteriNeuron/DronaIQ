@@ -87,4 +87,32 @@ describe.skipIf(!pgEnabled)("migration construction paths (real PostgreSQL)", ()
     expect((await list(u(4)))).toEqual({ total: 0, items: [] });
     await c.end();
   }, 600_000);
+
+  it("S13 follow-up: detail, guardian directory and the Module 4 listing are campus-scoped on real PostgreSQL", async () => {
+    const c = await fresh(); await apply(c, files);
+    const T = "00000000-0000-4000-8000-0000000000a1";
+    const u = (n: number) => `10000000-0000-4000-8000-00000000000${n}`, cm = "30000000-0000-4000-8000-000000000001", cn = "30000000-0000-4000-8000-000000000002";
+    const s1 = "50000000-0000-4000-8000-000000000001", s2 = "50000000-0000-4000-8000-000000000002", gShared = "60000000-0000-4000-8000-000000000001", gNorth = "60000000-0000-4000-8000-000000000002";
+    await c.query(`insert into auth.users (id) values ('${u(1)}'), ('${u(2)}'), ('${u(3)}');
+      insert into public.tenants (id, slug, board, name) values ('${T}', 'school-a', 'CBSE', 'School A');
+      insert into public.tenant_memberships (id, tenant_id, user_id, role, status) values ('40000000-0000-4000-8000-000000000001', '${T}', '${u(1)}', 'principal', 'active'), ('40000000-0000-4000-8000-000000000002', '${T}', '${u(2)}', 'principal', 'active'), ('40000000-0000-4000-8000-000000000003', '${T}', '${u(3)}', 'parent', 'active');
+      insert into public.campuses (id, tenant_id, code, name, status, is_primary) values ('${cm}', '${T}', 'main', 'Main', 'active', true), ('${cn}', '${T}', 'north', 'North', 'active', false);
+      insert into public.membership_scopes (tenant_id, membership_id, kind, ref_id, ref_label) values ('${T}', '40000000-0000-4000-8000-000000000001', 'campus', null, '*'), ('${T}', '40000000-0000-4000-8000-000000000002', 'campus', '${cm}', null);
+      insert into public.students (id, tenant_id, admission_no, full_name, class_label, status) values ('${s1}', '${T}', 'M-1', 'Synthetic Main One', '5', 'active'), ('${s2}', '${T}', 'N-1', 'Synthetic North One', '5', 'active');
+      insert into public.student_campus_placements (tenant_id, student_id, campus_id, valid_from) values ('${T}', '${s1}', '${cm}', '2026-04-01'), ('${T}', '${s2}', '${cn}', '2026-04-01');
+      insert into public.guardians (id, tenant_id, full_name, phone) values ('${gShared}', '${T}', 'Synthetic Shared Guardian', '+919800000011'), ('${gNorth}', '${T}', 'Synthetic North Guardian', '+919800000012');
+      insert into public.student_guardians (tenant_id, student_id, guardian_id, relationship) values ('${T}', '${s1}', '${gShared}', 'mother'), ('${T}', '${s2}', '${gShared}', 'mother'), ('${T}', '${s2}', '${gNorth}', 'father');`);
+    const one = async (sql: string) => (await c.query(sql)).rows[0].r;
+    expect(await one(`select public.sis_get_student_scoped_v1('${T}', '${u(2)}', '${s2}', false) r`)).toBeNull();
+    expect((await one(`select public.sis_get_student_scoped_v1('${T}', '${u(2)}', '${s1}', false) r`)).admission_no).toBe("M-1");
+    expect((await one(`select public.sis_get_student_scoped_v1('${T}', '${u(1)}', '${s2}', false) r`)).admission_no).toBe("N-1");
+    expect(await one(`select public.sis_get_student_scoped_v1('${T}', '${u(3)}', '${s1}', false) r`)).toBeNull();
+    const dir = await one(`select public.sis_list_guardians_scoped_v1('${T}', '${u(2)}', null, 50, 0) r`);
+    expect(dir.total).toBe(1); expect(dir.items[0].children).toBe(1);
+    expect((await one(`select public.sis_list_guardians_scoped_v1('${T}', '${u(1)}', null, 50, 0) r`)).total).toBe(2);
+    const m4 = await one(`select public.list_fam_guardians('${T}', '${u(2)}', null, 'all', 50, 0) r`); expect(m4.total).toBe(1);
+    expect((await one(`select public.fam_list_scoped_v1('${T}', '${u(2)}', 'links', '{}'::jsonb, 100) r`)).items).toHaveLength(1);
+    expect((await one(`select public.fam_list_scoped_v1('${T}', '${u(1)}', 'links', '{}'::jsonb, 100) r`)).items).toHaveLength(3);
+    await c.end();
+  }, 600_000);
 });

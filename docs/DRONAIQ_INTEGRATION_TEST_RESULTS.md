@@ -178,3 +178,17 @@ Cases proven: main cannot export north and north cannot export main; school-wide
 Not changed or proven: student detail and guardian reads (still school-level, listed as open in the security review).
 
 **Full suite (second run, quiet machine):** 4094 passed, 7 failed, 201 skipped (4302). The 7 failures are the unchanged baseline (SLA overdue in `desk-modules-services`, `hero-studio`, `site-nonce-navigation`, 2x `site-phone-header`, M35 frontend `admin-core`, M35 frontend `site` inline styles). No new failure. The first full run was starved by other processes on the machine (seven database suites hit their 1000-second hook timeouts); those seven files (140 tests) pass when run alone, and the second full run is clean apart from the baseline.
+
+
+## S13 follow-up: student detail, guardian and Module 4 reads (branch `fix/s13-campus-scoped-related-reads`)
+
+Migration `20261231000370_platform_student_related_reads_campus_scoped.sql`; details, routes and remaining paths in `S13_CAMPUS_SCOPED_READ_SECURITY.md`.
+
+| Check | Result |
+| --- | --- |
+| `platform-http-student-reads.test.ts` (15) and `tests/unit/s13-scoped-reads-guard.test.ts` (3) | PASS |
+| M3 `sprint1`, M4 (access, consent, contact change, directory, service, M19 portals, contact delivery), M27 and M28 HTTP, S13 list and export, M18 HTTP, run together | PASS (223 tests) |
+| Real PostgreSQL 17, all `*.pg.test.ts` serially | PASS: 26 files, 198 tests, 0 skipped (23 files plus the 3 Module 4 files that need the empty M4 directory override); `platform-upgrade-path.pg` re-run after the last migration edit: 4 of 4 |
+| `tsc --noEmit`, ESLint on changed files, migration versions (116, 0 problems) | PASS |
+| Migration source guard (`migrations-guard`, 588 tests) | PASS. It first failed because the new migration revoked and granted five functions in one statement; the guard requires one statement per function, so the migration was changed (and one later run timed out under load, then passed) |
+| Full suite (final run) | 4112 passed, 7 failed, 202 skipped (4321). Compared with the earlier 4094 passed, 201 skipped, 7 failed: +18 passed (the new tests), +1 skipped (the added real-PG test, which skips without a server), and the same 7 failures |

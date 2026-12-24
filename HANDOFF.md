@@ -211,6 +211,7 @@ Leads, versioned application forms, applications, documents, assessments, merit 
 
 | PR | What |
 |---|---|
+| 24 Dec 2026 | S13 follow-up (branch fix/s13-campus-scoped-related-reads): student detail, guardian directory, M4 listings and student/guardian-id guards are campus-scoped in SQL (migration 20261231000370); routes call `getStudentFor`, `listGuardiansFor`, `fam_list_scoped_v1`; guard test keeps routes off the unscoped service methods; remaining unscoped paths in `docs/S13_CAMPUS_SCOPED_READ_SECURITY.md` |
 | #38 | School sites: academics, notice and gallery tabs swap their section in place (`components/site/SoftSwap.tsx`, `data-soft="<key>"`), no page reload |
 | #37 | Aira: end chat and new chat, idle question at 3 min and close 2 min later, personal questions become requests with a reference (`R-XXXXXXXX`), tricolour ribbon |
 | #36 | School sites: header drop-downs, Mission and vision (`mv`) and News and achievements (`achv`) sections; migration 054 (applied 12 Dec 2026) |
