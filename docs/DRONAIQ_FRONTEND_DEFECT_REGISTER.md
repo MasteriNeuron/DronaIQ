@@ -43,10 +43,10 @@
 - **Expected Result:** Production build completes offline using self-hosted `.woff2` font files in `app/fonts/` without external requests to `fonts.googleapis.com` and without weakening CSP.
 - **Actual Result:** Build hangs/fails with `Error: getaddrinfo ENOTFOUND fonts.googleapis.com` while fetching 6 optional school-website fonts (`Baloo_2`, `DM_Serif_Display`, `Montserrat`, `Outfit`, `Plus_Jakarta_Sans`, `Space_Grotesk`). Core app fonts (`Inter`, `Manrope`, `Poppins`, `Cormorant`, `Fraunces`, `NotoSansDevanagari`, `NotoSerifDevanagari`) already load locally from `app/fonts/*.woff2`.
 - **Root Cause:** Six optional school-website fonts remain imported from `next/font/google` instead of `next/font/local`.
-- **Owner:** Shared Platform / Gemini Neon (requires authorization to modify shared `app/layout.tsx` and bundle licensed `.woff2` files in `app/fonts/`)
+- **Owner:** Shared Platform / Gemini Neon (isolated proposal written in `docs/PROPOSAL_DEF_SHARED_001_LOCAL_FONTS.md`; `app/layout.tsx` untouched)
 - **Fix Commit:** Pending shared-file authorization
 - **Regression Test:** Offline `next build` verification
-- **Verification State:** **OPEN — AWAITING SHARED-FILE AUTHORIZATION**
+- **Verification State:** **OPEN — PROPOSAL DOCUMENTED, AWAITING SHARED-FILE AUTHORIZATION**
 
 ### DEF-M34-001 (P0) — M34 Admin Pages Lacked Server-Side Auth & Contained 16 CSP Inline-Style Files
 - **Module / Route:** M34 Special Education & Safeguarding — `app/admin/(console)/student-support/**` and `app/admin/(console)/safeguarding/**` (12 admin pages + 2 layouts + 2 portal pages)
@@ -79,10 +79,34 @@
 ### DEF-M28-001 (P1) — M28 Multi-Campus & Trust Frontend Console Missing
 - **Module / Route:** M28 Multi-Campus & Trust — `app/admin/(console)/multicampus/**` (layout + 6 pages + server actions)
 - **User Role:** Trust Member / School-Wide Principal / Campus-Scoped Manager
-- **Fix Summary:** Verified that `4bbab270` exposes M28 via `lib/modules/multicampus/{contract.ts,access.ts,service.ts}` PostgreSQL RPCs rather than standalone REST routes; built complete server-guarded Multi-Campus & Trust console (`Overview`, `Campuses`, `Scopes & Placements`, `Change Requests`, `Trust & Grants`, `Reports & Audit`) calling `createMulticampusService` / `createTrustService` directly with `tenantId` and `userId` strictly derived from `requireAdmin(...)`, explicit fail-closed exception states (`unresolved` / `none`), zero inline styles, and aggregate-only trust report privacy guard (`min_group_size >= 5`, zero student PII).
-- **Owner:** Gemini Neon (Frontend — Phase 3)
-- **Fix Commit:** `4dbc4ff08065bac3189bb63d26de50f13737bb8a` on `feat/m28-multicampus-frontend-neon`
-- **Regression Test:** `tests/m28-multicampus-frontend.test.ts` (**9/9 PASS**), `tsc=0`, `eslint --max-warnings 0 = 0`, `git diff --check = 0`.
+- **Fix Summary:** Built complete server-guarded Multi-Campus & Trust console calling `createMulticampusService` / `createTrustService` directly with `tenantId` and `userId` derived from `requireAdmin(...)`, hardened all raw UUID Server Action inputs with `validUuid`, gated `legacyCodes`, and verified direct Server Action invocation on real PostgreSQL (PGlite).
+- **Owner:** Gemini Neon (Frontend)
+- **Fix Commit:** `2679f43e851b979c3867afc2199c6b0048715633` (parent `4dbc4ff0`) on `feat/m28-multicampus-frontend-neon`
+- **Regression Test:** `tests/m28-multicampus-frontend.test.ts` (9/9) + `tests/m28-multicampus-server-actions.test.ts` (7/7 PGlite) = **16/16 PASS**, `tsc=0`, `eslint=0`, `git diff --check=0`.
+- **Verification State:** **FIXED & UNIT/PGLITE-VERIFIED** (Browser QA pending; remote push awaiting authenticated terminal)
+
+### DEF-M28-SEC-001 (P1) — `campus_legacy_code_audit_v1` Lacks `p_actor` Parameter Under Service-Role Access
+- **Module / Route:** M28 Multi-Campus — `lib/modules/multicampus/service.ts:53` & `app/admin/(console)/multicampus/campuses/page.tsx`
+- **User Role:** Campus-scoped principal / non-principal admin / unresolved-campus member
+- **Fix Summary:** Frontend gated `mc.legacyCodes(tenantCtx)` strictly behind `access !== null && isSchoolWide(access) && ctx.role === "principal"` in `2679f43e`. **Backend Handoff (Claude Code):** Add server-side `p_actor` capability & school-wide scope enforcement inside `campus_legacy_code_audit_v1` in PostgreSQL.
+- **Owner:** Gemini Neon (Frontend — Fixed) / Claude Code (Backend — Handoff Open)
+- **Fix Commit:** `2679f43e851b979c3867afc2199c6b0048715633` on `feat/m28-multicampus-frontend-neon`
+- **Verification State:** **FRONTEND MITIGATED; BACKEND DEFENSE-IN-DEPTH HANDOFF OPEN**
+
+### DEF-M26-001 (P1) — M26 Analytics & Reporting Frontend Console Missing
+- **Module / Route:** M26 Analytics & Reporting — `app/admin/(console)/analytics/**` (layout + 5 pages mapping all **17/17** `/api/v1/reports/**` & `/api/v1/mis/**` routes)
+- **Fix Summary:** Built CSP-safe, server-guarded (`requireAdmin`) Analytics & Reporting console with campus-scoped dashboard, MIS summaries, catalog runner, CSV/XLSX export, saved reports, schedules, run history, audit log, and explicit `withheld` suppression badges (zero M22/M34 student PII).
+- **Owner:** Gemini Neon (Frontend)
+- **Fix Commit:** `a8425b3e668b5548c33ce0641bdfd0928d2c728c` on `feat/m26-analytics-frontend-neon`
+- **Regression Test:** `tests/m26-analytics-frontend.test.ts` (**6/6 PASS**), `tsc=0`, `eslint=0`, `git diff --check=0`.
+- **Verification State:** **FIXED & UNIT-VERIFIED** (Browser QA pending; remote push awaiting authenticated terminal)
+
+### DEF-M30-001 (P1) — M30 Integrations & External Services Frontend Console Missing
+- **Module / Route:** M30 Integrations & External Services — `app/admin/(console)/integrations/**` (layout + 5 pages mapping all **29/29** `/api/v1/integrations/**` routes)
+- **Fix Summary:** Built CSP-safe, server-guarded (`requireAdmin`) Integrations console covering health, usage, provider catalogue, connections, write-only credentials (`type="password"` + immediate clear + `redactSecrets()` UI sanitizer), webhooks/deliveries, sync jobs, mapping preview, incidents, and audit events.
+- **Owner:** Gemini Neon (Frontend)
+- **Fix Commit:** `3598166418559285fd9b9f0a9d80546e867985fe` on `feat/m30-integrations-frontend-neon`
+- **Regression Test:** `tests/m30-integrations-frontend.test.ts` (**5/5 PASS**), `tsc=0`, `eslint=0`, `git diff --check=0`.
 - **Verification State:** **FIXED & UNIT-VERIFIED** (Browser QA pending; remote push awaiting authenticated terminal)
 
 ### DEF-M22-001 (P1) — M22 Medical & Welfare CSP Inline Styles (10 Files) & S2 Safeguarding UI Alignment
@@ -111,11 +135,11 @@
 - **Verification State:** **FIXED & LINT-VERIFIED**
 
 ### DEF-BATCH4-5-001 (P0) — Confirmed Server-Side Auth & CSP Gaps on M15, M36, M37, M38 (and Layout-Only Auth on M23, M24, M29, M31, M32, M33)
-- **Module / Route:** M15 (6 pages), M36 (11 pages), M37 (11/12 pages), M38 (11 pages) — plus per-route `requireAdmin` + CSP inline styles on M23, M24, M29, M31, M32, M33, and missing frontends on M26 & M30.
+- **Module / Route:** M15 (6 pages), M36 (11 pages), M37 (11/12 pages), M38 (11 pages) — plus per-route `requireAdmin` + CSP inline styles on M23, M24, M29, M31, M32, M33 (M26 & M30 frontends now implemented locally).
 - **User Role:** Unauthenticated user / unauthorised staff
 - **Reproduction Steps:** Verified by `deep_auth_check.mjs` across all 38 module worktrees.
-- **Expected Result:** Every admin console route enforces server-side `requireAdmin("<exact-route>")` + module duty check and zero inline styles; M26 and M30 have complete frontend consoles.
-- **Actual Result:** Confirmed `"use client"` admin pages without server auth on M15, M36, M37, M38; inline `style={` across 24 modules; missing frontends on M26 and M30.
+- **Expected Result:** Every admin console route enforces server-side `requireAdmin("<exact-route>")` + module duty check and zero inline styles.
+- **Actual Result:** Confirmed `"use client"` admin pages without server auth on M15, M36, M37, M38; inline `style={` across 20 remaining modules.
 - **Root Cause:** Module branches built prior to unified `admin-core` and strict CSP audit.
 - **Owner:** Gemini Neon (Frontend — Batches 2–5)
 - **Fix Commit:** Pending (Batches 2–5)
