@@ -108,11 +108,12 @@ describe("RBAC regression", () => {
     expect(can("trustee", "campus:request")).toBe(false);
   });
   it("leaves every pre-existing grant exactly as it was", () => {
-    // Pinned from lib/auth/rbac.ts at the baseline dfc9a2f (length and a hash of the sorted grant list, duplicates included):
-    // with the four campus permissions removed, every role holds exactly what it held before this module.
+    // Pinned from lib/auth/rbac.ts as it was in the backend trial immediately before Module 28 was merged (commit 0469029f): that file and the
+    // merged one were compared role by role and differ only in campus:* grants. (The module branch pinned its own older base, dfc9a2f.)
+    // With the four campus permissions removed, every role holds exactly what it held before this module.
     const BASELINE: Record<string, [number, string]> = {
-      super_admin: [120, "1815a2ae5274ce42"], trustee: [23, "111b647c4d9c8af6"], principal: [120, "1815a2ae5274ce42"], admin_staff: [90, "a17de18d8a07e699"],
-      accountant: [39, "bfcaac13ba069a5b"], teacher: [35, "7320ebfd6515cb07"], parent: [22, "5044bf8b7fa43b4d"], student: [19, "69e140e91480fda1"],
+      super_admin: [155, "04c1f63c0ec3291c"], trustee: [23, "111b647c4d9c8af6"], principal: [155, "04c1f63c0ec3291c"], admin_staff: [115, "d78724c612312226"],
+      accountant: [43, "56cea4f561dff28a"], teacher: [38, "26b2455ff95df925"], parent: [31, "a5c7160cf807a5a6"], student: [22, "62ae22c44591e299"],
     };
     for (const r of ROLES) {
       const list = RBAC_MATRIX[r].filter((p) => !p.startsWith("campus:")).sort();
