@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  classifyCheckoutOutcome,
   extApi,
   formatLabel,
   formatTime,
@@ -126,7 +127,7 @@ export default function CheckInOutClient() {
 
   async function handleCheckOut(e: React.FormEvent) {
     e.preventDefault();
-    if (!coRow || !selectedAuthId) return;
+    if (!coRow || !selectedAuthId || processing) return;
     setProcessing(true);
     setError(null);
     setNotice(null);
@@ -141,9 +142,24 @@ export default function CheckInOutClient() {
         notes: coNotes.trim() || null,
         idempotency_key: makeIdempotencyKey("checkout"),
       });
-      setNotice(
-        `Pickup verified & student checked out to ${res.pickup_event.picked_up_by_name}. Immutable handover record saved and guardian notice queued.`
-      );
+      const outcome = classifyCheckoutOutcome(res);
+      if (outcome.kind === "fresh_handover") {
+        setNotice(
+          `Pickup verified & student checked out to ${outcome.pickupEvent.picked_up_by_name} (handover ${outcome.pickupEvent.id.slice(0, 8)}). Immutable handover record saved; guardian notice queued (not yet delivered).`
+        );
+      } else if (outcome.kind === "already_checked_out") {
+        const prevTime = new Date(outcome.attendance.checked_out_at ?? "").toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        setError(
+          `No new handover recorded: this student was already checked out earlier (${prevTime}). Do not treat this attempt as a fresh collection — inspect the immutable Pickup Events log below for the original verified handover.`
+        );
+      } else {
+        setError(
+          `Checkout response could not be confirmed as a fresh handover (${outcome.reason}). Refresh the roll call and inspect the Pickup Events log before releasing the child.`
+        );
+      }
       setCoRow(null);
       setStudentPickups([]);
       void loadSessionData();
