@@ -7,7 +7,7 @@ import { createAcademicsService } from "@/lib/modules/academics/service";
 import { createSisService } from "@/lib/modules/sis/service";
 import { createFinanceService } from "@/lib/modules/finance/service";
 import { processEvents, type EventHandler } from "@/core/events/processor";
-import { businessDay, ledgerHandlers, type LedgerReaders } from "@/lib/modules/finance/fee-ledger-events";
+import { businessDay, cutoverFromEnv, ledgerHandlers, type LedgerReaders } from "@/lib/modules/finance/fee-ledger-events";
 import { createPaymentCapturedAccountingHandler } from "@/lib/modules/finance/payment-captured-event";
 
 const TA = "00000000-0000-4000-8000-0000000000a1", TB = "00000000-0000-4000-8000-0000000000b1";
@@ -26,8 +26,10 @@ const readers: LedgerReaders = {
 };
 const notices: string[] = [];
 const notify: EventHandler = async (e) => { notices.push(e.event_type); };
+// What a school gets only after its accountant has approved a cutover date; `cutover` is null until a test says otherwise.
+let cutover: string | null = "2000-01-01";
 const handlers = () => ({
-  ...ledgerHandlers(rpc, readers, { "fee.payment.received": notify, "fee.payment.reversed": notify }),
+  ...ledgerHandlers(rpc, readers, { "fee.payment.received": notify, "fee.payment.reversed": notify }, () => cutover),
   "payment.captured": createPaymentCapturedAccountingHandler(rpc, async (t, id) => (await q<never>("select id, student_id, amount_paise, status, fee_payment_id, captured_at from public.payment_gateway_orders where tenant_id=$1 and id=$2", [t, id]))[0] ?? null),
 });
 const drain = () => processEvents(rpc, handlers(), 100);
@@ -148,5 +150,30 @@ describe("M11 to M12 posting", () => {
     const other = await pay("cash", 10_000, "b-cash", TB, studentB);
     expect(await drain()).toMatchObject({ failed: 0 });
     expect(await q("select id from public.journal_entries where tenant_id=$1 or source_id=$2", [TB, other])).toEqual([]);
+  });
+
+  it("posts nothing until a cutover date is set, and nothing dated before it, while online captures and notices carry on", async () => {
+    const tomorrow = businessDay(new Date(Date.now() + 86_400_000));
+    for (const [from, key, paise] of [[null, "off-1", 11_100], [tomorrow, "before-1", 22_200]] as const) {
+      cutover = from;
+      const before = notices.length;
+      const id = await pay("cash", paise, key);
+      expect(await drain()).toMatchObject({ failed: 0 });
+      expect(await linesFor(id)).toHaveLength(0);
+      expect(notices.length).toBeGreaterThan(before);
+      // reversing a receipt that was never posted is not an error either
+      await call(rpc, "fee_reverse_payment", { p_tenant_id: TA, p_payment_id: id, p_reason: "synthetic reversal", p_actor_user_id: U.accountant });
+      expect(await drain()).toMatchObject({ failed: 0 });
+      expect(await linesFor(id)).toHaveLength(0);
+    }
+    cutover = "2000-01-01";
+  });
+
+  it("is off for every school unless the setting names it with a valid date", () => {
+    expect(cutoverFromEnv(undefined)(TA)).toBeNull();
+    expect(cutoverFromEnv(`${TA}`)(TA)).toBeNull();
+    expect(cutoverFromEnv(`*:2027-04-01`)(TA)).toBeNull();
+    expect(cutoverFromEnv(`${TB}:2027-04-01, ${TA.toUpperCase()}:2027-05-01`)(TA)).toBe("2027-05-01");
+    expect(cutoverFromEnv(`${TB}:2027-04-01`)(TA)).toBeNull();
   });
 });

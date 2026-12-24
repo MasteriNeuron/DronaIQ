@@ -44,12 +44,15 @@ async function post(db: Rpc, tenantId: string, j: { entry_date: string; source_t
   });
 }
 
-export function createFeeReceiptPostingHandler(db: Rpc, read: LedgerReaders): EventHandler {
+export function createFeeReceiptPostingHandler(db: Rpc, read: LedgerReaders, cutover: Cutover): EventHandler {
   return async (event: DomainEventRow) => {
+    const from = cutover(event.tenant_id);
+    if (!from) return;
     const chart = await chartOf(db, event.tenant_id);
     if (!chart) return;
     const p = await read.payment(event.tenant_id, id(event.payload.payment_id, "payment_id"));
     if (!p) throw new Error("fee payment not found");
+    if (businessDay(p.received_at) < from) return;
     const debit = DEBIT_BY_METHOD[p.method];
     const rules = debit ? chart.rules.map((r) => (r.event_type === "fee.payment_captured" ? { ...r, debit_account_code: debit } : r)) : chart.rules;
     const processed = processFinanceEvent(
@@ -61,14 +64,35 @@ export function createFeeReceiptPostingHandler(db: Rpc, read: LedgerReaders): Ev
   };
 }
 
+/**
+ * The date from which a school's receipts, reversals and refunds are posted by these handlers, or null while it is off (the default).
+ * Nothing posts until the school's accountant has approved the posting rules and a cutover date; earlier records are never backfilled here.
+ */
+export type Cutover = (tenantId: string) => string | null;
+
+/** `FEE_OFFICE_POSTING="<tenant-id>:2027-04-01,<tenant-id>:2027-05-01"`. Anything that does not match exactly stays off. */
+export function cutoverFromEnv(value: string | undefined): Cutover {
+  const dates = new Map<string, string>();
+  for (const part of (value ?? "").split(",")) {
+    const m = /^\s*([0-9a-f-]{36}):(\d{4}-\d{2}-\d{2})\s*$/i.exec(part);
+    if (m) dates.set(m[1]!.toLowerCase(), m[2]!);
+  }
+  return (tenantId) => dates.get(tenantId.toLowerCase()) ?? null;
+}
+
 /** A reversed receipt (bounced cheque, wrong entry) is undone by mirroring the lines actually posted, so the pair nets to zero whatever the rules say today. */
-export function createFeeReversalPostingHandler(db: Rpc, read: LedgerReaders): EventHandler {
+export function createFeeReversalPostingHandler(db: Rpc, read: LedgerReaders, cutover: Cutover): EventHandler {
   return async (event: DomainEventRow) => {
-    if (!(await chartOf(db, event.tenant_id))) return;
+    const from = cutover(event.tenant_id);
+    if (!from || !(await chartOf(db, event.tenant_id))) return;
     const p = await read.payment(event.tenant_id, id(event.payload.payment_id, "payment_id"));
     if (!p || p.status !== "reversed") throw new Error("reversed fee payment not found");
     const original = await read.entry(event.tenant_id, `fee.payment_captured:${p.id}`);
-    if (!original) throw new Error("the receipt has not been posted yet");
+    if (!original) {
+      // A receipt this school never posted (off, or before its cutover) has nothing to undo. One that should be in the books is retried.
+      if (businessDay(p.received_at) < from) return;
+      throw new Error("the receipt has not been posted yet");
+    }
     await post(db, event.tenant_id, {
       entry_date: businessDay(p.reversed_at), source_type: "refund", source_id: p.id, idempotency_key: `fee.payment_reversed:${p.id}`,
       narration: `fee.payment_reversed ${p.id}`, rule_version_id: null,
@@ -77,12 +101,15 @@ export function createFeeReversalPostingHandler(db: Rpc, read: LedgerReaders): E
   };
 }
 
-export function createRefundPostingHandler(db: Rpc, read: LedgerReaders): EventHandler {
+export function createRefundPostingHandler(db: Rpc, read: LedgerReaders, cutover: Cutover): EventHandler {
   return async (event: DomainEventRow) => {
+    const from = cutover(event.tenant_id);
+    if (!from) return;
     const chart = await chartOf(db, event.tenant_id);
     if (!chart) return;
     const r = await read.refund(event.tenant_id, id(event.payload.refund_id, "refund_id"));
     if (!r || r.status !== "processed") throw new Error("processed refund not found");
+    if (businessDay(r.processed_at) < from) return;
     const processed = processFinanceEvent(
       { type: "fee.refund_processed", source_id: r.id, amount_paise: assertPaise(Number(r.amount_paise), "amount"), entry_date: businessDay(r.processed_at), student_id: r.student_id },
       chart.rules, new Map(chart.accounts.map((a) => [a.account_code, a.id])),
@@ -99,11 +126,11 @@ export const allOf = (...handlers: EventHandler[]): EventHandler => async (event
 };
 
 /** The ledger consumers, composed with whatever already listens (parent and principal notices). Used by the worker wiring and by the tests. */
-export function ledgerHandlers(db: Rpc, read: LedgerReaders, base: Record<string, EventHandler>): Record<string, EventHandler> {
+export function ledgerHandlers(db: Rpc, read: LedgerReaders, base: Record<string, EventHandler>, cutover: Cutover = () => null): Record<string, EventHandler> {
   const after = (type: string, handler: EventHandler) => (base[type] ? allOf(base[type], handler) : handler);
   return {
-    "fee.payment.received": after("fee.payment.received", createFeeReceiptPostingHandler(db, read)),
-    "fee.payment.reversed": after("fee.payment.reversed", createFeeReversalPostingHandler(db, read)),
-    "payment.refund_processed": after("payment.refund_processed", createRefundPostingHandler(db, read)),
+    "fee.payment.received": after("fee.payment.received", createFeeReceiptPostingHandler(db, read, cutover)),
+    "fee.payment.reversed": after("fee.payment.reversed", createFeeReversalPostingHandler(db, read, cutover)),
+    "payment.refund_processed": after("payment.refund_processed", createRefundPostingHandler(db, read, cutover)),
   };
 }
