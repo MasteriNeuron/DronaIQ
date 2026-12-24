@@ -1,5 +1,29 @@
 # DronaIQ — Integration Test Results
 
+## Candidate 1.2 (`integration/dronaiq-backend-trial-candidate-1-2`, 2026-12-24)
+
+Local machine, 2 cores, disposable PostgreSQL 16 on port 55432, synthetic data. No hosted service or provider call.
+
+| Check | Command | Result |
+|---|---|---|
+| Full suite, serial | `COMMS_PG_URL=… MC_PG_URL=… DATABASE_URL=… npx vitest run --no-file-parallelism` at `d8c1c9a2` | 298 files: 293 passed, 1 failed, 4 skipped. **5,493 passed, 1 failed, 22 skipped.** No unhandled errors |
+| The one failure | `phase7-launch` (new env var missing from the deploy guide) | Fixed in `06914c03`; that file 19/19. The full suite was **not** repeated after this documentation change |
+| Guardian-contract tests gated on `M04_MIGRATIONS_DIR` | module 16, 19, 22 | **Not applicable** here (they need a tree without Module 4); they skip |
+| Standalone scripts, fresh seeded database each | `node tests/db/<name>.pg.mjs` | module10, 11, 12, 15 (5/5), 25 pass |
+| Standalone, still failing (same as 1.1) | same | module13: cleanup blocked by `hr_loan_repayments` append-only. module15-remediation: 37/38 (tenant delete blocked). module15-guardian-rls-nom4: needs Module 4 absent |
+| Standalone, not run | module15-guardian-rls, -guardian-m4 | Not runnable on the combined tree |
+| Migrations | fresh; 1.1 (157) then 1.2 (6); same with synthetic legacy rows loaded in between; rerun | 163 applied; catalogs identical (functions, columns, relations, constraints, indexes, policies, triggers); rerun applies 0; 9 constraints unvalidated, as before |
+| TypeScript | `npx tsc --noEmit` | pass |
+| ESLint | `npx eslint .` | **1 error**, 29 warnings; the error is the old one in `teacher/student-details/page.tsx` |
+| ESLint with Neon's `b53e92d2` page overlaid | throwaway worktree | 0 errors, 29 warnings |
+| Production build, unmodified | `npm run build` | **Blocked**: Google Fonts returns 403 from this environment |
+| Build with `f2d30f79` fonts and `b53e92d2` page overlaid | `env -u NODE_OPTIONS npm run build`, synthetic public variables | exit 0. This is **not** the unmodified build |
+| GitHub CI | | not run (billing limit, per 1.1) |
+
+**For the frontend owner about `f2d30f79` (not merged here):** its two Baloo 2 files contain **no Devanagari glyphs**, so Hindi
+text on school sites using that layout would fall back to another font; the replaced families also ship only weights
+400 and 700. No visual check was done.
+
 Branch `integration/dronaiq-platform-hardening-claude`. All results are from this machine on PGlite unless stated. Nothing was run against a hosted database or a real provider.
 
 | Check | Result |

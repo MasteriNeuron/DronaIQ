@@ -1,5 +1,13 @@
 # DronaIQ backend integration: migration report (Trial Candidate 1)
 
+## Candidate 1.2 (2026-12-24)
+
+163 migration files, no duplicate versions. Added since 1.1: `000450` (S13, renumbered from `000400`), `000460` SLA
+seconds, `000470` welfare scope, `000480` guardian alert links, `000490` guardian link functions, `000500` exam record
+campus scope (all `20261231…`). Verified fresh, upgraded from 1.1, and upgraded over synthetic legacy rows: identical
+catalogs. Not applied to any hosted database. The S13 branches named `…360` and `…370` still collide with other
+branches.
+
 Dated 2026-12-24. Everything here ran on a disposable local PostgreSQL 16 with synthetic data, using the repo's runner
 (`scripts/apply-migrations.mjs`). **No hosted or production database was touched.**
 

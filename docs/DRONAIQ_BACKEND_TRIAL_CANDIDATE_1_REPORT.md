@@ -1,5 +1,21 @@
 # DronaIQ backend integration: Trial Candidate 1
 
+## Candidate 1.2 summary (2026-12-24)
+
+Branch `integration/dronaiq-backend-trial-candidate-1-2`, from 1.1 `92631eab` (unchanged). **Not a release candidate; no
+production approval is implied.**
+
+- **Fixed and tested:** M38 SLA seconds across midnight; campus boundary on welfare, guardian reads, certificates,
+  attendance, homework, exam records, transport staff screens, receivables list, gate visitor lists, bulk import and
+  writes naming a student; office receipt posting now off until a per-school cutover (1.1 posted it unconditionally);
+  date-dependent complaints test; database teardown errors.
+- **Merged:** S13 `f5e1d0bf`, M35 S15 `9b064836`.
+- **Blocked:** unmodified production build (Google Fonts). Lint error remains until Neon's `b53e92d2` is merged.
+- **Needs review:** accountant (`DRONAIQ_ACCOUNTING_POSTING_REVIEW.md`); legal and owner
+  (`DRONAIQ_TENANT_OFFBOARDING_SPEC.md`); independent review of the campus guards.
+- **Still incomplete:** open campus items (security review), 87 events without a handler (integration matrix), M35 to
+  M11, M33 to M24 and M33 to M18 contracts, tenant offboarding.
+
 Dated 2026-12-24. Branch `integration/dronaiq-backend-trial-candidate-1`.
 
 **This is an integration experiment. It is not a release candidate and not approved for production.** S13 is still open,

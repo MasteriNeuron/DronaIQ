@@ -492,4 +492,13 @@ a dedicated IP or answers for any host. Domain sales: ResellerClub API (sandbox 
 
 ## Remaining student-data access (branch `fix/s13-remaining-student-read-scope`)
 
-Code `d905bbea`; docs in `docs/DRONAIQ_REMAINING_STUDENT_DATA_ACCESS_INVENTORY.md` and `…_SECURITY_REPORT.md`. Migration `20261231000400` (additive, functions only). **Needs a decision before any merge:** migration versions `20261231000360` and `…370` on my S13 branches collide with `feat/dronaiq-platform-assurance-claude-code` and `integration/dronaiq-backend-trial-candidate-1` (different files, same versions). Nothing was applied to a hosted database. Not pushed to any other branch, no PR. Open items are listed in the report (certificate lists, RAG audience, `sis_children_for_user`, M4 mutations by id).
+Code `d905bbea`; docs in `docs/DRONAIQ_REMAINING_STUDENT_DATA_ACCESS_INVENTORY.md` and `…_SECURITY_REPORT.md`. Migration `20261231000400` (additive, functions only; **renumbered `20261231000450` on Candidate 1.2**). **Needs a decision before any merge:** migration versions `20261231000360` and `…370` on my S13 branches collide with `feat/dronaiq-platform-assurance-claude-code` and `integration/dronaiq-backend-trial-candidate-1` (different files, same versions). Nothing was applied to a hosted database. Not pushed to any other branch, no PR. Open items are listed in the report (certificate lists, RAG audience, `sis_children_for_user`, M4 mutations by id).
+
+## Backend trial Candidate 1.2 (branch `integration/dronaiq-backend-trial-candidate-1-2`, 24 Dec 2026)
+
+Not merged, no PR, not deployed, no hosted migration. Start with the 1.2 summary at the top of
+`docs/DRONAIQ_BACKEND_TRIAL_CANDIDATE_1_REPORT.md`; test evidence is in `docs/DRONAIQ_INTEGRATION_TEST_RESULTS.md`.
+
+**Waiting on the owner:** accountant sign-off before setting `FEE_OFFICE_POSTING`; retention schedule and legal review
+for offboarding; campus policy for whole-term school operations and board export; recipient policy for in-app events;
+frontend owner to fix Devanagari glyphs in `fix/def-shared-001-local-fonts` and to hand over Neon's lint fix.
