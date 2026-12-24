@@ -29,7 +29,7 @@ type Any = ReturnType<typeof JSON.parse>;
 let db: PGlite, rpc: Rpc;
 const A = T.A, B = T.B;
 const h = (fn: string, actor: string, args: Record<string, unknown> = {}, tenant = A) => call<Any>(rpc, fn, { p_tenant_id: tenant, p_actor_id: actor, ...args });
-const code = async (p: PromiseLike<unknown>) => { try { await p; } catch (e) { if (e instanceof RpcError) return e.code; return String((e as Error).message ?? e); } throw new Error("expected an error"); };
+const code = async (p: PromiseLike<unknown>) => { try { await p; } catch (e) { return String((e as { code?: string }).code ?? (e as Error).message ?? e); } throw new Error("expected an error"); };
 const q = async <R = Record<string, unknown>>(sql: string) => (await db.query<R>(sql)).rows;
 const sweep = () => call<Any>(rpc, "hdk_sweep_v1", { p_tenant_id: A });
 const uid = (n: number) => `f${String(n).padStart(7, "0")}-0000-4000-8000-0000000038a1`;
@@ -98,9 +98,8 @@ beforeAll(async () => {
 
 const NIL = "00000000-0000-4000-8000-0000000000aa";
 const at = (user: string, tenant = A) => ({ user, tenant });
-const T_ = (t: string) => ({ id: ctxId(t) });
 const noneOf = (text: string, ...words: string[]) => { for (const w of words) expect(text, `leaked "${w}"`).not.toContain(w); };
-let feeTicket = "", devTicket = "", northTicket = "", feeText = "Synthetic SECRETFEE question from guardian one";
+let feeTicket = "", devTicket = "", northTicket = ""; const feeText = "Synthetic SECRETFEE question from guardian one";
 
 describe("M38 over HTTP: ownership and isolation", () => {
   beforeAll(async () => {
@@ -188,8 +187,8 @@ describe("M38 over HTTP: conversation and attachments", () => {
 
   it("M22 medical and M34 safeguarding records cannot be attached or referenced, and their text cannot be typed into a ticket", async () => {
     const med = await hit(attPost, httpReq("POST", `/api/v1/helpdesk/tickets/${devTicket}/attachments`, at(X.ag1), { document_id: docMedical, visibility: "internal" }), ctxId(devTicket)); expect([403, 404, 409, 422]).toContain(med.status); noneOf(med.text, "Synthetic medical file");
-    for (const module of ["M22", "M34", "M35"]) {
-      const r = await hit(refPost, httpReq("POST", `/api/v1/helpdesk/tickets/${devTicket}/refs`, at(X.ag1), { module, ref_type: "fac_request", ref_id: NIL }), ctxId(devTicket)); expect([400, 422], module).toContain(r.status);
+    for (const mod of ["M22", "M34", "M35"]) {
+      const r = await hit(refPost, httpReq("POST", `/api/v1/helpdesk/tickets/${devTicket}/refs`, at(X.ag1), { module: mod, ref_type: "fac_request", ref_id: NIL }), ctxId(devTicket)); expect([400, 422], mod).toContain(r.status);
     }
     const bad = await hit(ticketCreate, httpReq("POST", "/api/v1/helpdesk/tickets", at(X.g1), { idempotency_key: key(), campus_id: C.main, service_id: svcFee, subject: "Synthetic urgent note", description: "My child told me someone is hurting them and the doctor diagnosed an illness" }));
     expect([400, 422]).toContain(bad.status);

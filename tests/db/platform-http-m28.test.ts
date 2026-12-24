@@ -32,7 +32,7 @@ const t = (fn: string, actor: string, args: Record<string, unknown> = {}, tenant
 const q = async <R = Record<string, unknown>>(sql: string, p: unknown[] = []) => (await db.query<R>(sql, p)).rows;
 let k = 0; const key = (p: string) => `${p}-${++k}-${Math.random().toString(36).slice(2, 8)}`;
 const NIL = "00000000-0000-4000-8000-0000000000aa";
-let mainLocs: string[] = [], northLocs: string[] = [], bLoc = "", woMain = "", woNorth = "";
+const mainLocs: string[] = [], northLocs: string[] = []; let bLoc = "", woMain = "", woNorth = "";
 
 beforeAll(async () => {
   db = await createDb(); rpc = pgliteRpc(db); setHttpDb(db);

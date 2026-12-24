@@ -93,4 +93,67 @@ Existing tests changed (none loosened): `facilities-m23.test.ts` (the compliance
 
 Covered over HTTP: M25 document list and search, detail and file download for a restricted M34 document: no session (401); a person from the other school (refused, nothing leaked); the person on the case (200, 60-second link); the reporter, an admin (identical answer to a missing id); search and listing do not reveal the title; ending the grant closes the next request; the denial is logged with no file name or case text.
 Replaced in these tests: the signed-in user, the membership lookup (read from the same database), the school record and plugin flag, MFA, and private storage (in memory). So the real session, hosted storage and the real MFA check are not exercised here.
-**NOT written in this pass** (still covered only at the database or service level): CSV export permissions, global search, M18 notification status routes, M27 permission and revocation routes, M28 tenant and campus isolation routes, M35 pickup against M4 over HTTP, M38 requester and internal-note privacy over HTTP.
+**Superseded:** the items listed here as not written were written in the second-pass HTTP verification below (M27, M28, M35, M38, CSV exports, M18 status and contact change). Global search and the cron routes over HTTP are still not covered.
+
+
+## Second-pass HTTP security verification (from `fd9cca94`)
+
+### How the HTTP harness works (`tests/db/http-harness.ts`)
+
+**Real:** the route handler, `tenantRoute` and its whole gate (same-origin write check, membership lookup, the `x-tenant-id` choice, role and designation check, M27 extra roles and grants through `iam_access_context_v1`, school suspension, plugin entitlement, MFA policy), the services, every SQL function, RLS-bearing tables and triggers, all on a PGlite database built from the real migrations.
+**Replaced, and only these:**
+
+| Replaced | By | What that means |
+| --- | --- | --- |
+| `createAdminClient()` | an adapter over PGlite: `.rpc()` through the same RPC path as the other DB tests, and a small `.from().select().eq()...` builder run as the service role | the hosted Supabase client, PostgREST and the network are not exercised |
+| `getAuthenticatedUser`, `getAssuranceLevel` | the test says which synthetic user is signed in and whether they are at aal1 or aal2 | the real session cookie, JWT check and Supabase MFA service are **not** exercised. The test never fakes a *permission*: the rest of the gate is real |
+| document storage | in-memory storage | no real Supabase Storage |
+| SMS and email providers (M18 tests) | recording test doubles through the real `runOutbox` worker | proves our hand-over, retry, failure and withdrawal; **not** that any provider delivers |
+
+Database: PGlite (PostgreSQL 17 compiled to WebAssembly), single connection. These six files were **not** also run on the PG17 server in this pass; the concurrency cases (M35) therefore prove serialisation inside one engine, and the real-server concurrency suites from the earlier pass still stand on their own.
+
+### New tests (65, all PASS)
+
+| File | Tests | Routes called (all through the real handler) |
+| --- | --- | --- |
+| `platform-http-m27.test.ts` | 10 | `GET /iam/members`, `GET /iam/me`, `POST /iam/members/[id]/status`, `PUT /iam/members/[id]/role`, `POST` and `GET /iam/grants`, `DELETE /iam/grants/[id]`, `PUT /iam/policy`, `GET /documents`, `GET /documents/report`, `GET /mis/academics-summary` |
+| `platform-http-m28.test.ts` | 11 | `GET` and `POST /facilities/locations`, `GET` and `PATCH /facilities/locations/[id]`, `POST .../condition`, `GET /facilities/work-orders`, `GET /work-orders/[id]`, `POST .../transition`, `GET /facilities/assets`, `GET /inventory/items?format=csv` |
+| `platform-http-m35.test.ts` | 11 | `POST /extended-day/checkin`, `/checkout`, `/pickups`, `/pickups/[id]/revoke` |
+| `platform-http-m38.test.ts` | 14 | `GET` and `POST /helpdesk/tickets`, `GET /tickets/[id]`, `GET` and `POST .../messages`, `.../attachments`, `.../attachments/[aid]/document`, `POST .../assign`, `.../status`, `.../refs`, `GET /helpdesk/reports`, `GET /helpdesk/audit-trail` |
+| `platform-http-exports.test.ts` | 10 | `GET /exports/students`, `/exports/staff`, `GET /inventory/items?format=csv`, `GET /extended-day/reports?format=csv`, `GET /payroll/runs/[id]/bank-csv` (no-session and permission only) |
+| `platform-http-m18.test.ts` | 9 | `POST /family/guardians/[id]/contact-changes`, `.../contact-changes/[id]/decision`, `/verify`, `/cancel`, `GET /comms/platform/outbox`, `POST /comms/platform/outbox/[id]/ack`, `/requeue` |
+
+### Identity and campus fixtures
+
+* **M27 and exports:** the multi-campus fixture: school A (main and north campuses, 17 students: 12 main, 4 north, 1 unplaced), school B, school C (no plugin entitlements on purpose). Users: school-wide principal, a second principal, a principal limited to the main campus, office staff, teacher, accountant, parent, school B principal, school C principal, and a person with no membership. The exports file adds 420 bulk students (more than two pages of 200), four hostile names (`=HYPERLINK(...)`, `+cmd|...`, `@SUM(...)`, a quoted comma name), hostile staff and inventory names, a school B student and staff member, and two extended-day programmes on different campuses.
+* **M28:** two campuses of school A and a campus of school B; a facility manager limited to each A campus; 6 main, 4 north and 1 school B location with marker words searched for in raw response text; work orders, assets and inventory on each.
+* **M35:** 10 students with 10 guardians with parent logins, a coordinator and an instructor, a published programme and session with all children checked in, and a school B principal.
+* **M38:** the full helpdesk fixture (administrator, service manager, two campus managers, queue manager, three agents, a specialist, an auditor, teacher and a second teacher, three guardians of whom two share a child, a student, a school B administrator, three services, documents of every sensitivity).
+* **M18:** the family fixture (principal, a second principal for approval, admin, teacher, four parents, a stranger, school B staff).
+
+### Cases covered
+
+**M27:** no session 401; authorised 200; teacher, accountant and parent 403 with no member data in the body; school B principal sees only school B, cannot choose school A with the header, cannot suspend an A membership (unchanged afterwards); a person with no membership refused; suspend then reactivate takes effect on the very next request; role promotion and demotion apply immediately; a temporary grant opens the gate and revoking it closes it on the next request; `invites:manage` is not grantable (403); a `documents:admin` grant does not override the SQL role check in `docs_report_v1`; MFA policy gives 403 `mfa_required` at aal1 and 200 at aal2, `/iam/me` stays reachable, school B unaffected; a cross-site write is refused and changes nothing.
+**M28:** list, filter by another campus, pagination (pages add up exactly to the caller's rows), search; guessed ids from another campus and school B answer exactly as a nonexistent id; cross-school principal refused; update, condition change and work-order transition on another campus refused with data unchanged, same call by the owning manager succeeds; create in another campus or in school B refused; inventory CSV is `text/csv`, attachment, named, free of school B, refused to a parent.
+**M35:** no session 401; parent on the staff route and another school's user refused; unauthorised person refused; custody restriction (direct and through an authorisation) refused with no order text, reference or issuer in the body, audited, and the override fields `override`, `skip_custody`, `m4_override`, `verified` ignored; disputed and suspended links refused; protective hold refused for delegate and guardian; revoked and expired authorisation refused; active guardian pickup 201; a custody order made just before checkout takes effect, lifting it restores the right; 6 concurrent checkouts give one check-out time and one pickup event; 6 concurrent attempts under an order all 403.
+**M38:** no session 401; requester reads their own; another guardian of the same child, another family, the student, and other staff get exactly the answer a guessed id gets, for the ticket, its messages and its attachments, and cannot post into it (no row written); lists and `q` search never contain another family's ticket, a description or a student name; a north manager cannot see or touch a main-campus ticket and the reverse; school B administrator gets nothing under either school header; internal notes never reach the requester (ticket, message list, refusals); internal and restricted attachments are hidden from the requester, a restricted attachment is refused on open and the refusal does not name the document; a medical document cannot be attached; M22, M34 and M35 references are refused; safeguarding-style text is refused at create and no ticket row exists; a requester cannot set priority or queue (ignored) or an intake channel (refused); replay with the same key returns the same ticket; a requester, an unrelated teacher, a plain agent and another campus manager cannot reassign (ticket unchanged); the right manager can; a requester cannot move a ticket; a stale version conflicts; report export refused to a campus manager and a requester, allowed to the administrator and audited, with counts only; the audit trail is refused to requester and agent and carries no ticket text.
+**Exports:** no session 401 on every export route; teacher, accountant and parent 403 with no record; unknown and `safeguarding` entities 404; students file has the exact column list, every one of 441 rows (more than a page), none from schools B or C, formula cells prefixed with `'`, commas and quotes escaped, no medical, allergy, Aadhaar or APAAR number column; content type `text/csv`, attachment filename, `no-store`; staff file has no salary, bank or identity column; an empty dataset is a header-only valid file; school B principal exports only school B; inventory CSV defuses `=1+1`; extended-day CSV is campus-bounded for a main-campus coordinator and refused to a parent.
+**M18 and contact change:** the whole flow over routes (request, approve, queue, send, wrong code, right code); a wrong code is answered `200 {verified:false, reason:"mismatch", attempts_left}` and changes nothing; non-digit code 400; another family's account with the right code refused; a used code cannot be reused; an unapproved request, a cancelled request and an expired code cannot complete even with the right code; the requester cannot approve their own request, a parent cannot request or decide, another school cannot decide; queued, sent and failed are visible to staff through `GET /comms/platform/outbox` and none of the responses contains the code, the address, the message text, the guardian name or the e-mail (and the row has no body, payload, variables or address field); parent, teacher, no session and another school's principal learn nothing; acknowledge of a guardian's message is refused to another family, a stranger, no session and another school's principal (row unchanged); transient failure keeps the message queued with one attempt, a later run sends it exactly once; a parent cannot requeue; requeue of a sent message is refused; cancelling withdraws a queued code (status `cancelled`, payload cleared, never sent).
+
+### Results
+
+| Check | Result |
+| --- | --- |
+| the six new files (65 tests) | PASS |
+| `tsc --noEmit` | PASS |
+| ESLint on the new files | PASS (0 errors) |
+| full suite | 4081 passed, 7 failed, 200 skipped (4288). The 7 failures are the same 7 as the baseline (SLA overdue in `desk-modules-services`, `hero-studio`, `site-nonce-navigation`, 2x `site-phone-header`, M35 frontend `admin-core`, M35 frontend `site` inline styles). No new failure. 4016 + 65 = 4081 |
+| the six new files on a real PG17 server | NOT RUN (PGlite only) |
+
+### What is still not covered over HTTP
+
+* Global search, notification preferences and quiet-hours routes, emergency broadcast routes, the cron routes (outbox, M31, aira) with the secret header.
+* Payroll bank CSV, library overdue CSV and student-intake CSV: permission and no-session checks only for payroll; library and intake not exercised (they use the same `tenantRoute` gate as the others, but no populated data was posted to them here).
+* Real Supabase session, JWT expiry and Supabase MFA; hosted Storage; RLS evaluated against the Supabase `authenticated` role through PostgREST (service-role RPCs are what the routes use, which is also what the tests use).
+* Real SMS, e-mail and WhatsApp providers.
+* M35 frontend, M35 billing with M11, and M33 and M24 contracts: not implemented, nothing to test.
