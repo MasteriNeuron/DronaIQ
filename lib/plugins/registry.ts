@@ -96,6 +96,9 @@ export const CORE_PLUGINS: readonly DronaPluginManifest[] = [
     permissions: ["ops:read", "ops:scan", "ops:alerts_manage", "ops:rules_manage"], emitsEvents: [] },
   { key: "core.portals", name: "Role portal summaries", tier: "core", dependencies: ["core.sis", "core.academics"],
     permissions: ["portal:read"], emitsEvents: [] },
+  // Campuses inside one school, campus-scoped roles, and trust (group) reporting. No entitlement: a school with one campus never notices it.
+  { key: "core.multicampus", name: "Campuses and trust groups", tier: "core", dependencies: ["core.rbac"],
+    permissions: ["campus:read", "campus:request", "campus:manage", "campus:approve"], emitsEvents: ["campus.created", "campus.status_changed", "campus.staff_reassigned", "campus.student_transferred"] },
 ];
 
 const ADDONS: readonly DronaPluginManifest[] = PLUGIN_KEYS.map((key) => ({

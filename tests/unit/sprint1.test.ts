@@ -60,7 +60,7 @@ describe("plugin registry", () => {
     expect(CORE_PLUGINS.map((p) => p.key)).toEqual([
       "core.rbac", "core.academics", "core.sis", "core.bulk_import", "core.admissions_enroll", "core.attendance",
       "core.calendar", "core.announcements", "core.certificates", "core.timetable", "core.homework", "core.exams", "core.promotion",
-      "core.payments_refunds", "core.messaging", "core.mis_reports", "core.academic_intelligence", "core.accounting", "core.reconciliation", "core.budgets", "core.procurement", "core.financial_intelligence", "core.campus_ops", "core.hr", "core.campus_life", "core.chatbot", "core.ai_orchestrator", "core.billing", "core.ops_intelligence", "core.portals",
+      "core.payments_refunds", "core.messaging", "core.mis_reports", "core.academic_intelligence", "core.accounting", "core.reconciliation", "core.budgets", "core.procurement", "core.financial_intelligence", "core.campus_ops", "core.hr", "core.campus_life", "core.chatbot", "core.ai_orchestrator", "core.billing", "core.ops_intelligence", "core.portals", "core.multicampus",
     ]);
     for (const p of CORE_PLUGINS) { expect(p.tier).toBe("core"); expect(reg.get(p.key)).toBeDefined(); }
     expect(reg.get("core.sis")!.emitsEvents).toContain("student.enrolled");

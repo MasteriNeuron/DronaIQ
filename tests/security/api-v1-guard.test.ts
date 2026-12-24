@@ -34,7 +34,11 @@ const PLATFORM = new Set([
   "hq/billing/trials/route.ts",
   "hq/seo/indexnow/route.ts",
   "hq/media/upload-url/route.ts", // the DronaIQ team uploading a school's website photos while setting it up
+  "hq/trusts/route.ts", "hq/trusts/[trustId]/owners/route.ts", // Module 28: DronaIQ staff create a trust and add owners
 ]);
+
+/** Trust (group) routes: the caller has no school membership. Each uses trustRoute, which needs a session; the database checks trust membership. */
+const TRUST = (rel: string) => rel === "trust/route.ts" || rel.startsWith("trust/[trustId]/");
 
 describe("every /api/v1 route is behind the canonical wrapper", () => {
   it("finds the routes", () => expect(routes.length).toBeGreaterThanOrEqual(80));
@@ -42,6 +46,12 @@ describe("every /api/v1 route is behind the canonical wrapper", () => {
   it("uses tenantRoute for every handler, except the documented public ones", () => {
     for (const r of routes) {
       if (PUBLIC.has(r.rel) || PLATFORM.has(r.rel)) continue;
+      if (TRUST(r.rel)) {
+        const hs = [...r.src.matchAll(/export const (GET|POST|PUT|PATCH|DELETE) = trustRoute/g)];
+        expect(hs.length, r.rel).toBeGreaterThan(0);
+        expect(r.src, r.rel).not.toMatch(/export async function|tenantRoute|createAdminClient/);
+        continue;
+      }
       const handlers = [...r.src.matchAll(/export (?:async function|const) (GET|POST|PUT|PATCH|DELETE)\b/g)].map((m) => m[1]);
       expect(handlers.length, r.rel).toBeGreaterThan(0);
       for (const h of handlers) expect(r.src, `${r.rel} ${h}`).toMatch(new RegExp(`export const ${h} = tenantRoute`));
