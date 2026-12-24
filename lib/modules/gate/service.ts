@@ -29,6 +29,14 @@ export function createGateService(db: SupabaseClient) {
     return (data?.id as string | undefined) ?? null;
   }
 
+  /** The campuses a staff member may act in: null for the whole school, [] for none. The database resolves it from their own membership. */
+  async function campusesOf(actor: CampusOpsActor): Promise<string[] | null> {
+    const { data, error } = await db.rpc("sis_campus_scope_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId });
+    if (error) throw new ApiError(500, "server_error");
+    const sc = (data ?? { mode: "none", campus_ids: [] }) as { mode: string; campus_ids: string[] };
+    return sc.mode === "school_wide" ? null : sc.mode === "scoped" ? sc.campus_ids : [];
+  }
+
   return {
     // -----------------------------------------------------------------------
     // Visitors
@@ -49,6 +57,10 @@ export function createGateService(db: SupabaseClient) {
         if (!staffId) return [];
         query = query.eq("host_staff_id", staffId);
       }
+
+      const campuses = await campusesOf(actor);
+      if (campuses?.length === 0) return [];
+      if (campuses) query = query.in("campus_id", campuses);
 
       if (filters.status) {
         query = query.eq("status", filters.status);
@@ -72,6 +84,10 @@ export function createGateService(db: SupabaseClient) {
         if (!staffId) return { items: [], overstay_count: 0 };
         query = query.eq("host_staff_id", staffId);
       }
+
+      const campuses = await campusesOf(actor);
+      if (campuses?.length === 0) return { items: [], overstay_count: 0 };
+      if (campuses) query = query.in("campus_id", campuses);
 
       const { data, error } = await query;
       if (error) throw new ApiError(500, "server_error");
