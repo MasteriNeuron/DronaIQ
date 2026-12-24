@@ -37,7 +37,7 @@ vi.mock("@/lib/supabase/admin", () => ({
           : { maybeSingle: async () => state.spec },
       }),
     }),
-    rpc: async (fn: string, args: Record<string, unknown> = {}) => { state.rpcCalls.push({ fn, args }); return state.rpcResult; },
+    rpc: async (fn: string, args: Record<string, unknown> = {}) => { if (fn !== "iam_access_context_v1") state.rpcCalls.push({ fn, args }); /* Module 27 resolves access before every route; these tests assert the transport calls */ return state.rpcResult; },
   }),
 }));
 

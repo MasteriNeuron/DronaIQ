@@ -227,7 +227,9 @@ describe("school transport operations", () => {
   });
 
   it("fails closed for parents while the Module 4 guardian-access decision is not installed (direct reads and the parent summary)", async () => {
-    // This database has no Module 4: private.fam_access_reason does not exist, so no guardian may read transport data (M15 acceptance fix F1).
+    // Simulate a database without Module 4 by moving its decision function aside (this tree has Module 4 installed), so
+    // no guardian may read transport data (M15 acceptance fix F1). The real M4 + M15 path: module15-guardian-m4.pg.mjs.
+    await db.exec("alter function private.fam_access_reason(uuid,uuid,uuid,text,text) rename to fam_access_reason_m4");
     expect((await db.query(`select to_regprocedure('private.fam_access_reason(uuid,uuid,uuid,text,text)') as fn`)).rows[0]).toEqual({ fn: null });
     for (const table of ["transport_routes", "transport_stops", "student_transport_assignments", "transport_trips", "transport_boarding_events"]) {
       const rows = await asUser(PA, () => db.query(`select 1 from public.${table}`));
@@ -279,5 +281,27 @@ describe("school transport operations", () => {
     const snapshot = await service.snapshot({ tenantId: TB, userId: UB, role: "principal" });
     expect(snapshot.routes.map((route) => route.id)).toEqual([RB]);
     expect(await failCode("transport_principal_summary", { p_tenant_id: TA, p_actor: UB })).toBe("42501");
+  });
+
+  it("gives a guardian blocked for transport no route or school notices, in the parent summary or the table (M15 gate survives M19)", async () => {
+    await db.query(
+      `insert into public.transport_notices (tenant_id, route_id, title, body, expires_at, created_by)
+       values ($1, $2, 'Route A diversion', 'Bus leaves from the back gate', now() + interval '1 day', $3),
+              ($1, null, 'All routes', 'Early dispersal', now() + interval '1 day', $3)`, [TA, RA, UA],
+    );
+    const service = createTransportOperationsService(rpc);
+    const before = await service.parentSummary({ tenantId: TA, userId: PA, role: "parent" });
+    expect(before.notices.map((n) => n.title).sort()).toEqual(["All routes", "Route A diversion"]);
+    // the Module 4 decision now blocks every guardian for every category (custody order, suspension, category_block)
+    await db.exec(`
+      create or replace function private.fam_access_reason(p_tenant uuid, p_student uuid, p_guardian uuid, p_category text, p_mode text)
+      returns text language sql stable security definer set search_path = '' as $$ select 'category_block'::text $$;
+    `);
+    const blocked = await service.parentSummary({ tenantId: TA, userId: PA, role: "parent" });
+    expect(blocked.children).toHaveLength(0);
+    expect(blocked.boarding_events).toHaveLength(0);
+    expect(blocked.notices).toHaveLength(0);
+    const direct = await asUser(PA, () => db.query(`select 1 from public.transport_notices`));
+    expect(direct.rows).toHaveLength(0);
   });
 });
