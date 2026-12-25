@@ -4,6 +4,8 @@ import { getAuthenticatedUser } from "@/lib/auth/session";
 import { tenantById } from "@/lib/tenant/memo";
 import { assertPermission, pickMembership, type Permission, type TenantContext, canAs } from "@/lib/auth/rbac";
 import { readMemberships } from "@/lib/auth/memberships";
+import { loadPrincipal } from "@/lib/authz/load";
+import { allows, type Principal } from "@/lib/authz/engine";
 import { assertPluginEnabled } from "@/lib/plugins/registry";
 import { createAcademicsService } from "@/lib/modules/academics/service";
 import { createStaffService } from "@/lib/modules/staff/service";
@@ -50,13 +52,37 @@ export async function requireTenantPermission(req: Request, permission: Permissi
   if (!m) throw new ApiError(mine.some((x) => x.status === "active") ? 400 : 403, mine.some((x) => x.status === "active") ? "tenant_required" : "forbidden");
   const ctx: TenantContext = { userId: user.id, tenantId: m.tenantId, role: m.role as TenantContext["role"], designation: m.designation ?? null };
   const wanted = Array.isArray(permission) ? (permission as readonly Permission[]) : [permission as Permission];
-  if (!wanted.some((p) => canAs(ctx, p))) assertPermission(ctx, wanted[0]!);
+  // Fast path: the main role decides exactly as before. Only when it says no are extra roles and temporary grants
+  // loaded (lib/authz): they can add rights, never remove the main role's.
+  if (!wanted.some((p) => canAs(ctx, p))) {
+    const principal = await principalFor(ctx, { id: m.id, tenantId: m.tenantId, role: m.role, status: m.status, designation: m.designation ?? null }).catch(() => null);
+    if (!principal || !wanted.some((p) => allows(principal, p))) assertPermission(ctx, wanted[0]!);
+  }
   // the school check and the plugin check are independent reads: run them together, then apply both
   const [tenant, plugin_] = await Promise.allSettled([tenantById(m.tenantId), assertPluginEnabled(ctx.tenantId, plugin ?? "core.rbac")]);
   if (tenant.status === "rejected") throw tenant.reason;
   if (!tenant.value || tenant.value.status === "suspended") throw new ApiError(403, "forbidden");
   if (plugin_.status === "rejected") throw plugin_.reason;
   return ctx;
+}
+
+const principals = new WeakMap<TenantContext, Promise<Principal>>();
+/**
+ * The caller's full principal (extra roles, grants, scopes), loaded once per request. Handlers that act on one record
+ * (a section, a student, a campus) pass it to `decide` with that record as the resource.
+ */
+export function principalFor(ctx: TenantContext, membership?: { id?: string; tenantId: string; role: string; status: string; designation: string | null }): Promise<Principal> {
+  let p = principals.get(ctx);
+  if (!p) {
+    p = (async () => {
+      const m = membership ?? (await readMemberships(ctx.userId)).rows.find((x) => x.tenantId === ctx.tenantId && x.status === "active");
+      if (!m) throw new ApiError(403, "forbidden");
+      const t = await tenantById(ctx.tenantId);
+      return loadPrincipal(createAdminClient(), ctx.userId, m, !!t && t.status !== "suspended");
+    })();
+    principals.set(ctx, p);
+  }
+  return p;
 }
 
 export interface RouteEnv<P> { req: Request; url: URL; ctx: TenantContext; svc: Services; params: P }

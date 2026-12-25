@@ -403,10 +403,10 @@ describe("secrets and wiring", () => {
       .toMatchObject({ keyId: "only-platform-id", keySecret: undefined });
     const source = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
     expect(source("app/portal/principal/billing/page.tsx")).toMatch(/billing:read/);
-    expect(source("app/hq/billing/page.tsx")).toMatch(/requirePlatformAdmin/);
+    expect(source("app/hq/billing/page.tsx")).toMatch(/requireHqPermission\("hq:billing\.read"\)/);
     expect(source("app/(marketing)/pricing/page.tsx")).toMatch(/billing_ready/);
     expect(source("app/portal/principal/billing/invoices/[id]/page.tsx")).toMatch(/billing_invoice_get/);
-    expect(source("app/api/v1/hq/billing/config/route.ts")).toMatch(/requirePlatformAdminApi/);
+    expect(source("app/api/v1/hq/billing/config/route.ts")).toMatch(/requireHqPermissionApi\("hq:billing\./);
     expect(source("app/api/v1/hq/billing/plans/[planKey]/route.ts")).toMatch(/billing_hq_plan_set/);
     expect(source("app/api/v1/hq/billing/trials/route.ts")).toMatch(/billing_create_trial/);
     expect(source("app/portal/principal/billing/invoices/[id]/page.tsx")).toMatch(/isPlatformAdminUser/);

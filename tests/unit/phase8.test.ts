@@ -68,9 +68,10 @@ describe("/hq gate", () => {
     expect(await run(null)).toBeNull();
   });
   it("every /hq page and action calls the gate, and none is reachable without it", () => {
-    for (const f of ["app/hq/layout.tsx", "app/hq/page.tsx", "app/hq/schools/page.tsx"]) expect(readFileSync(f, "utf8"), f).toMatch(/requirePlatformAdmin\(\)/);
+    expect(readFileSync("app/hq/layout.tsx", "utf8")).toMatch(/requirePlatformAdmin\(\)/);
+    for (const f of ["app/hq/page.tsx", "app/hq/schools/page.tsx"]) expect(readFileSync(f, "utf8"), f).toMatch(/requireHqPermission\("hq:schools\.read"\)/);
     const actions = readFileSync("app/hq/actions.ts", "utf8");
-    expect((actions.match(/export async function/g) ?? []).length).toBe((actions.match(/await requirePlatformAdmin\(\)/g) ?? []).length);
+    expect((actions.match(/export async function/g) ?? []).length).toBe((actions.match(/await requireHqPermission\(/g) ?? []).length);
     expect(readFileSync("lib/hq/server.ts", "utf8")).toMatch(/notFound\(\)/);
   });
   it("estimates MRR from active schools only", () => expect(estimateMrr(3, 1200)).toBe(3 * 1499 + 1200 * 10));

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, Card, Empty, PageHeader, Table, Td, inputCls, btnGhost } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/ActionForm";
-import { requirePlatformAdmin } from "@/lib/hq/server";
+import { requireHqPermission } from "@/lib/hq/server";
 import { CATEGORY_LABEL, TICKET_STATUSES, isTicketStatus } from "@/lib/eklavya/config";
 import { getStore } from "@/lib/eklavya/store";
 import { setTicketStatusAction } from "./actions";
@@ -15,7 +15,7 @@ const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: 
 
 /** Tickets raised through Eklavya (DronaIQ's support assistant), newest first. */
 export default async function HqSupport({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  await requirePlatformAdmin();
+  await requireHqPermission("hq:support.read");
   const sp = await searchParams;
   const status = isTicketStatus(sp.status) ? sp.status : undefined;
   const store = getStore();

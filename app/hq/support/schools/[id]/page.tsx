@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { Badge, Card, PageHeader, inputCls } from "@/components/admin/ui";
-import { requirePlatformAdmin } from "@/lib/hq/server";
+import { requireHqPermission } from "@/lib/hq/server";
 import { CATEGORY_LABEL, STATUSES, STATUS_LABEL, createSchoolSupport, statusTone } from "@/lib/modules/school-support/service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hqReplyAction, hqStatusAction } from "../actions";
@@ -14,7 +14,7 @@ const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: 
 
 /** One school ticket in Founder HQ: the conversation, a reply (with the status it leaves the ticket in), or a status change. */
 export default async function HqSchoolTicket({ params }: { params: Promise<{ id: string }> }) {
-  await requirePlatformAdmin();
+  await requireHqPermission("hq:support.read");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const db = createAdminClient();

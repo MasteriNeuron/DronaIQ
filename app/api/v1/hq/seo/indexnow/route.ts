@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ApiError, errorResponse, isSameOriginWrite, json, readJson } from "@/lib/api/errors";
-import { requirePlatformAdminApi } from "@/lib/hq/server";
+import { requireHqPermissionApi } from "@/lib/hq/server";
 import { createRateLimiter, getClientIp } from "@/lib/security/rateLimiter";
 import {
   INDEXNOW_MAX_URLS_PER_BATCH,
@@ -19,7 +19,7 @@ const requestSchema = z
 
 export async function POST(req: Request): Promise<Response> {
   try {
-    await requirePlatformAdminApi();
+    await requireHqPermissionApi("hq:site.edit");
     if (!isSameOriginWrite(req.headers)) throw new ApiError(403, "forbidden");
     if (!limiter.check(getClientIp(req.headers)).allowed) throw new ApiError(429, "rate_limited");
 

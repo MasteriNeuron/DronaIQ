@@ -38,6 +38,12 @@ export const PERMISSIONS = [
   "console:integrations.view", "console:integrations.manage", "console:transport.manage", "console:website.manage", "console:roles.manage", "console:support.use",
   // Student details forms (migration 056): class teachers verify; approving needs admissions:enroll.
   "student_intake:verify",
+  // Governance and workflows (migration 061, docs/architecture/authz-v2.md). Deciding is always someone else's job:
+  // the database refuses the requester and the person a request is about.
+  "workflows:request", "approvals:read", "approvals:decide",
+  "access:grant", "roles:assign_extra", "org:manage",
+  "transfers:request", "transfers:approve", "guardians:verify_request", "guardians:verify",
+  "substitutes:assign", "leave:approve", "payroll:approve", "promotion:request",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -70,15 +76,27 @@ const CONSOLE_ADMIN_STAFF: Permission[] = ["console:pulse.view", "console:attend
   "console:cbse.view", "console:cbse.write", "console:dpdp.view", "console:dpdp.write", "console:integrations.view", "console:transport.manage", "console:website.manage", "console:support.use"];
 const CONSOLE_ACCOUNTANT: Permission[] = ["console:pulse.view", "console:attendance.view", "console:fees.view", "console:fees.write", "console:integrations.view", "console:support.use"];
 
+/** Workflow grants (step 6). Raising requests is for staff; deciding is for the principal unless a grant delegates it. */
+export const WORKFLOW_GRANTS: Readonly<Record<Role, readonly Permission[]>> = {
+  super_admin: ["workflows:request", "approvals:read", "approvals:decide", "access:grant", "roles:assign_extra", "org:manage", "transfers:request", "transfers:approve", "guardians:verify_request", "guardians:verify", "substitutes:assign", "leave:approve", "payroll:approve", "promotion:request"],
+  principal: ["workflows:request", "approvals:read", "approvals:decide", "access:grant", "roles:assign_extra", "org:manage", "transfers:request", "transfers:approve", "guardians:verify_request", "guardians:verify", "substitutes:assign", "leave:approve", "payroll:approve", "promotion:request"],
+  admin_staff: ["workflows:request", "approvals:read", "transfers:request", "guardians:verify_request", "guardians:verify", "substitutes:assign", "promotion:request"],
+  accountant: ["workflows:request"],
+  teacher: ["workflows:request", "transfers:request", "guardians:verify_request", "promotion:request"],
+  trustee: ["approvals:read"],
+  parent: [],
+  student: [],
+};
+
 export const RBAC_MATRIX: Readonly<Record<Role, readonly Permission[]>> = {
-  super_admin: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify"],
-  principal: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify"],
-  admin_staff: [...ALL_MANAGEMENT, ...CONSOLE_ADMIN_STAFF, "student_intake:verify"],
-  trustee: [...CONSOLE_VIEW, "academics:read", "sis:read", "staff:read", "attendance:read", "calendar:read", "announcements:read", "timetable:read", "exams:read", "promotion:read", "notifications:read", "mis:read", "campus_ops:self_service", "chatbot:ask", "ai:orchestrate", "ops:read"],
-  accountant: [...CONSOLE_ACCOUNTANT, "academics:read", "sis:read", "calendar:read", "announcements:read", "payments:gateway_manage", "payments:refund_request", "notifications:read", "mis:read", ...FINANCE_DAILY,
+  super_admin: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify", ...WORKFLOW_GRANTS.super_admin],
+  principal: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify", ...WORKFLOW_GRANTS.principal],
+  admin_staff: [...ALL_MANAGEMENT, ...CONSOLE_ADMIN_STAFF, "student_intake:verify", ...WORKFLOW_GRANTS.admin_staff],
+  trustee: [...WORKFLOW_GRANTS.trustee, ...CONSOLE_VIEW, "academics:read", "sis:read", "staff:read", "attendance:read", "calendar:read", "announcements:read", "timetable:read", "exams:read", "promotion:read", "notifications:read", "mis:read", "campus_ops:self_service", "chatbot:ask", "ai:orchestrate", "ops:read"],
+  accountant: [...WORKFLOW_GRANTS.accountant, ...CONSOLE_ACCOUNTANT, "academics:read", "sis:read", "calendar:read", "announcements:read", "payments:gateway_manage", "payments:refund_request", "notifications:read", "mis:read", ...FINANCE_DAILY,
     "campus_ops:read", "campus_ops:write", "campus_ops:self_service", "hr:staff", "campus_life:read", "campus_life:record", "chatbot:ask", "ai:orchestrate", "ai:mis_query",
     "desk:submit", "lost_found:report", "classroom:read", "push:subscribe"],
-  teacher: [
+  teacher: [...WORKFLOW_GRANTS.teacher,
     "console:attendance.view", "student_intake:verify", "academics:read", "sis:read", "attendance:mark", "attendance:read", "calendar:read", "announcements:read", "timetable:read",
     "homework:read", "homework:manage", "exams:read", "exams:marks_read", "exams:marks_enter", "report_cards:read",
     "messaging:participate", "notifications:read", "portal:read",
@@ -132,7 +150,7 @@ export const designationHook: { allows(base: Role, designation: string, p: Permi
 /** True when the role may only see the students it teaches (RLS enforces the same rule for direct database reads). */
 export const isTeacherScoped = (role: Role) => role === "teacher";
 
-export interface MembershipRow { tenantId: string; role: string; status: string; designation?: string | null }
+export interface MembershipRow { id?: string; tenantId: string; role: string; status: string; designation?: string | null }
 
 /** Picks the school a request acts on: the one active membership, or the one the caller names and is actually a member of. */
 export function pickMembership(memberships: MembershipRow[], requestedTenantId: string | null): MembershipRow | null {
