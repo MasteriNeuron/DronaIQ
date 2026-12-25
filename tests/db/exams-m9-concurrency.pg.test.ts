@@ -196,6 +196,23 @@ describe.runIf(pgEnabled)("Module 9 concurrency on real PostgreSQL (separate con
     expect((await q(`select 1 from public.exam_event_inbox where handler='exam.conc' and status='processed'`)).length).toBe(20);
     expect((await q(`select source_event_id, registration_id, count(*) n from public.exam_reeval_queue group by 1,2 having count(*) > 1`)).length).toBe(0);
   });
+  it("a slow worker does not repeat events that another worker finished after its query started", async () => {
+    // The slow worker's query (and snapshot) starts first. It holds the first batch of rows while the fast worker
+    // finishes the rest, then reaches those rows with the old snapshot.
+    await q(`create function public.test_slow_inbox() returns trigger language plpgsql as $f$
+      begin if new.handler = 'exam.race' and current_setting('application_name') = 'slow' then
+        perform set_config('application_name', 'slept', false); perform pg_sleep(2); end if; return new; end $f$`);
+    await q(`create trigger test_slow_inbox before insert on public.exam_event_inbox for each row execute function public.test_slow_inbox()`);
+    const [{ n }] = await q<{ n: number }>(`select count(*)::int n from public.domain_events where tenant_id=$1 and event_type in ('attendance.absent_marked','fee.payment.received','dpdp.erasure.notice')`, [TA]);
+    expect(n).toBeGreaterThan(10);
+    await workers[0]!.query("set application_name = 'slow'");
+    const take = (i: number) => W[i]!<{ processed: number }>("consume_exam_events", { p_tenant_id: TA, p_handler: "exam.race", p_limit: 500 });
+    const slow = take(0);
+    await new Promise((r) => setTimeout(r, 500));
+    const fast = await take(1);
+    expect((await slow).processed + fast.processed).toBe(n);
+    await q(`drop trigger test_slow_inbox on public.exam_event_inbox`);
+  });
   it("parallel queue runners evaluate each queued registration once", async () => {
     const res = await par((_, R) => R<{ evaluated: number; skipped: number }>("run_exam_reeval_queue", { p_tenant_id: TA, p_actor_user_id: U.principal, p_limit: 50 }), 4);
     expect(res.map(codeOf)).toEqual(Array(4).fill("ok"));
