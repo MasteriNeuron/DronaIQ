@@ -1,0 +1,1520 @@
+
+> dronaiq@0.1.0 start
+> node scripts/start-server.mjs
+
+[start-server] DronaIQ on port 3000 (cores 0-1), heap 384 MB
+▲ Next.js 16.4.6
+- Local:         http://localhost:3000
+- Network:       http://10.1.0.196:3000
+✓ Ready in 70ms
+✓ Running next.config.ts took 35ms
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at g (.next/server/chunks/ssr/_19ejy6n_137wl._.js:1:407) {
+  digest: '3843234330'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}
+⨯ Error: Supabase admin credentials are not configured
+    at <unknown> (.next/server/chunks/ssr/[root-of-the-server]__1_vxbobl6iz1m._.js:1:2412)
+    at c (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1174)
+    at Object.findTenantBySlug (.next/server/chunks/ssr/lib_1d2xnd50g7i6v._.js:1:1793)
+    at <unknown> (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308173)
+    at c (.next/server/chunks/ssr/[root-of-the-server]__02okwmv6tggm-._.js:1:3784)
+    at cw (.next/server/chunks/ssr/components_site_0r6v0yq0j2jja._.js:1:308148)
+    at i (.next/server/chunks/ssr/[root-of-the-server]__1s69kpycrruxl._.js:1:1497) {
+  digest: '62609649'
+}

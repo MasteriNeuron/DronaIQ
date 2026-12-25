@@ -1,0 +1,4117 @@
+{
+ "base": "http://localhost:3000",
+ "pages": [
+  {
+   "view": "desktop",
+   "path": "/platform/role-portals",
+   "status": 200,
+   "finalUrl": "/platform/role-portals",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Principal, Teacher, Student & Parent Portals | DronaIQ",
+   "h1": "Four Dedicated Role Workspaces",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_role-portals.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/admission-management",
+   "status": 200,
+   "finalUrl": "/platform/admission-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Admission Management Software for Schools | DronaIQ",
+   "h1": "Admissions & One-Click Enrolment",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_admission-management.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform",
+   "status": 200,
+   "finalUrl": "/platform",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School ERP Software: All Modules for Indian Schools | DronaIQ",
+   "h1": "The complete DronaIQ platform",
+   "linkCount": 84,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/",
+   "status": 200,
+   "finalUrl": "/",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-saffron.dq-orb-lg right=1494",
+    "span.dq-hill.dq-hill-1 right=1503",
+    "span.dq-hill.dq-hill-2 right=1708",
+    "span.dq-sun-ring.left-1/2.top-[56%] right=1393"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "DronaIQ — School ERP, Management Software & Websites for Indian Schools",
+   "h1": "Honouring the wisdom of education. Empowering its future.",
+   "linkCount": 185,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_home.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/student-management",
+   "status": 200,
+   "finalUrl": "/platform/student-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Student Information System for Schools | DronaIQ",
+   "h1": "Student Records & Family Directory",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_student-management.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/attendance-management",
+   "status": 200,
+   "finalUrl": "/platform/attendance-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Attendance Management Software | DronaIQ",
+   "h1": "Student & Staff Attendance",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_attendance-management.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/academic-management",
+   "status": 200,
+   "finalUrl": "/platform/academic-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Academic Management: Classes, Sessions & Promotion | DronaIQ",
+   "h1": "Classes, Sessions & Promotion",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_academic-management.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/timetable-management",
+   "status": 200,
+   "finalUrl": "/platform/timetable-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Timetable Software & Substitution Planner | DronaIQ",
+   "h1": "Timetable & Substitute Cover",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_timetable-management.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/homework-and-academic-intel",
+   "status": 200,
+   "finalUrl": "/platform/homework-and-academic-intel",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Homework & Academic Progress Tracking for Schools | DronaIQ",
+   "h1": "Homework & Academic Progress",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_homework-and-academic-intel.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/assessment-management",
+   "status": 200,
+   "finalUrl": "/platform/assessment-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Exam Management & Marks Entry Software | DronaIQ",
+   "h1": "Exams & Marks Entry",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_assessment-management.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/report-cards",
+   "status": 200,
+   "finalUrl": "/platform/report-cards",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Report Card Software for CBSE & State Schools | DronaIQ",
+   "h1": "Published Report Cards & A4 Printouts",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_report-cards.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/certificate-management",
+   "status": 200,
+   "finalUrl": "/platform/certificate-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Transfer Certificate Software with Verification | DronaIQ",
+   "h1": "Transfer Certificates & Verification",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_certificate-management.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/fee-management",
+   "status": 200,
+   "finalUrl": "/platform/fee-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Fee Management Software with UPI Payments | DronaIQ",
+   "h1": "Fee Collection, Online Payments & ClearPay",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_fee-management.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/accounting",
+   "status": 200,
+   "finalUrl": "/platform/accounting",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "TallyPrime Integration for School Fees | DronaIQ",
+   "h1": "TallyPrime Connector",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_accounting.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/accounting-and-procurement",
+   "status": 200,
+   "finalUrl": "/platform/accounting-and-procurement",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Accounting Software: Budgets & Procurement | DronaIQ",
+   "h1": "Double-Entry Accounting, Budgets & Vendors",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_accounting-and-procurement.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/hr-and-payroll",
+   "status": 200,
+   "finalUrl": "/platform/hr-and-payroll",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School HR & Payroll Software: Leave, Hiring, Salary | DronaIQ",
+   "h1": "HR, Leave, Hiring & Payroll",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_hr-and-payroll.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/reports-and-mis",
+   "status": 200,
+   "finalUrl": "/platform/reports-and-mis",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School MIS Reports & Executive Dashboards | DronaIQ",
+   "h1": "Reports, MIS & Executive Insights",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_reports-and-mis.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/gate-and-assets",
+   "status": 200,
+   "finalUrl": "/platform/gate-and-assets",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Gate Pass, Visitor & Asset Management | DronaIQ",
+   "h1": "Gate Passes, Inventory & Campus Assets",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_gate-and-assets.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/library-management",
+   "status": 200,
+   "finalUrl": "/platform/library-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Library Management Software | DronaIQ",
+   "h1": "Library Management",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_library-management.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/inventory-management",
+   "status": 200,
+   "finalUrl": "/platform/inventory-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Inventory & Store Management Software | DronaIQ",
+   "h1": "Inventory & Store Operations",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_inventory-management.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/health-management",
+   "status": 200,
+   "finalUrl": "/platform/health-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Student Welfare, Infirmary & Scholarship Software | DronaIQ",
+   "h1": "Student Welfare, Infirmary & Scholarships",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_health-management.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/activities-and-houses",
+   "status": 200,
+   "finalUrl": "/platform/activities-and-houses",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School House Points, Clubs & Co-Curricular Software | DronaIQ",
+   "h1": "Houses, Clubs & Co-Curricular Life",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_activities-and-houses.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/transport-management",
+   "status": 200,
+   "finalUrl": "/platform/transport-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Transport Management & Bus Compliance | DronaIQ",
+   "h1": "Transport Compliance & Route Experience",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_transport-management.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/hostel-management",
+   "status": 200,
+   "finalUrl": "/platform/hostel-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Hostel Management (Planned) | DronaIQ",
+   "h1": "Hostel Management",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_hostel-management.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/school-magazine-studio",
+   "status": 200,
+   "finalUrl": "/platform/school-magazine-studio",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Magazine Design & Social Media Management for Schools | DronaIQ",
+   "h1": "Your school's year, beautifully published.",
+   "linkCount": 57,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_school-magazine-studio.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/school-ai-companion",
+   "status": 200,
+   "finalUrl": "/platform/school-ai-companion",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School AI Assistant for Parents, Teachers & Staff | DronaIQ",
+   "h1": "School AI Companion & Knowledge Studio",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_school-ai-companion.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/institutional-ai",
+   "status": 200,
+   "finalUrl": "/platform/institutional-ai",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Institutional AI Workspace for School Leaders | DronaIQ",
+   "h1": "Institutional AI Workspace",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_institutional-ai.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/ops-intelligence",
+   "status": 200,
+   "finalUrl": "/platform/ops-intelligence",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Campus Operational Intelligence & Health Checks | DronaIQ",
+   "h1": "Campus Operational Intelligence",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_ops-intelligence.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/principal-command-centre",
+   "status": 200,
+   "finalUrl": "/platform/principal-command-centre",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "span.dq-orb.dq-orb-saffron.absolute right=1375",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Principal Dashboard & Daily 9 AM Pulse | DronaIQ",
+   "h1": "Principal Command Centre & 9 AM Pulse",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_principal-command-centre.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/cbse-disclosure",
+   "status": 200,
+   "finalUrl": "/platform/cbse-disclosure",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "CBSE Appendix IX Mandatory Disclosure Software | DronaIQ",
+   "h1": "CBSE Appendix IX Public Disclosure",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_cbse-disclosure.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/dpdp-consent-vault",
+   "status": 200,
+   "finalUrl": "/platform/dpdp-consent-vault",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "DPDP Consent Vault for Schools | DronaIQ",
+   "h1": "DPDP Consent Vault & Privacy Safeguards",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_dpdp-consent-vault.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/platform/multi-campus",
+   "status": 200,
+   "finalUrl": "/platform/multi-campus",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Multi-Campus School ERP for Trusts (Planned) | DronaIQ",
+   "h1": "Multi-Campus Trust Roll-Up",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_platform_multi-campus.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/solutions/principals",
+   "status": 200,
+   "finalUrl": "/solutions/principals",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Software for Principals | DronaIQ",
+   "h1": "DronaIQ for Principals",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_solutions_principals.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/solutions/administrators",
+   "status": 200,
+   "finalUrl": "/solutions/administrators",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Administration Software for Office Staff | DronaIQ",
+   "h1": "DronaIQ for Administrators",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_solutions_administrators.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/solutions/teachers",
+   "status": 200,
+   "finalUrl": "/solutions/teachers",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Teacher App: Attendance, Homework & Marks | DronaIQ",
+   "h1": "DronaIQ for Teachers",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_solutions_teachers.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/solutions/accounts-teams",
+   "status": 200,
+   "finalUrl": "/solutions/accounts-teams",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Accounts Software: Fees, Tally & Audits | DronaIQ",
+   "h1": "DronaIQ for Accounts Teams",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_solutions_accounts-teams.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/solutions/parents",
+   "status": 200,
+   "finalUrl": "/solutions/parents",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Parent App for Schools: Fees, Attendance, Results | DronaIQ",
+   "h1": "DronaIQ for Parents",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_solutions_parents.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/solutions/students",
+   "status": 200,
+   "finalUrl": "/solutions/students",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Student App: Timetable, Homework & Results | DronaIQ",
+   "h1": "DronaIQ for Students",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_solutions_students.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/solutions/school-trusts",
+   "status": 200,
+   "finalUrl": "/solutions/school-trusts",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School ERP for Trusts & Management Boards | DronaIQ",
+   "h1": "DronaIQ for School Trusts",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_solutions_school-trusts.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/integrations",
+   "status": 200,
+   "finalUrl": "/integrations",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School ERP Integrations: WhatsApp, UPI, Tally, Biometric | DronaIQ",
+   "h1": "Integrations marketplace",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_integrations.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/integrations/whatsapp",
+   "status": 200,
+   "finalUrl": "/integrations/whatsapp",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "WhatsApp Business for Schools: Fees & Alerts | DronaIQ",
+   "h1": "WhatsApp Business",
+   "linkCount": 56,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_integrations_whatsapp.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/integrations/tallyprime",
+   "status": 200,
+   "finalUrl": "/integrations/tallyprime",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "TallyPrime Integration for Schools | DronaIQ",
+   "h1": "TallyPrime",
+   "linkCount": 56,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_integrations_tallyprime.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/integrations/payment-gateways",
+   "status": 200,
+   "finalUrl": "/integrations/payment-gateways",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "UPI, Razorpay & Cashfree Fee Payments for Schools | DronaIQ",
+   "h1": "Payment Gateways (Razorpay / Cashfree / UPI)",
+   "linkCount": 56,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_integrations_payment-gateways.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/integrations/biometric",
+   "status": 200,
+   "finalUrl": "/integrations/biometric",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "eSSL & ZKTeco Biometric Attendance for Schools | DronaIQ",
+   "h1": "Biometric Attendance (eSSL / ZKTeco)",
+   "linkCount": 56,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_integrations_biometric.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/integrations/vehicle-tracking",
+   "status": 200,
+   "finalUrl": "/integrations/vehicle-tracking",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Bus GPS & Vehicle Compliance | DronaIQ",
+   "h1": "Vehicle Compliance & GPS Connectivity Health",
+   "linkCount": 56,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_integrations_vehicle-tracking.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/integrations/sms-and-email",
+   "status": 200,
+   "finalUrl": "/integrations/sms-and-email",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "TRAI DLT SMS & Email Broadcasts for Schools | DronaIQ",
+   "h1": "TRAI DLT SMS & Broadcast Studio",
+   "linkCount": 56,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_integrations_sms-and-email.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/integrations/online-examinations",
+   "status": 200,
+   "finalUrl": "/integrations/online-examinations",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=1462"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Online Examinations for Schools | DronaIQ",
+   "h1": "Online Examinations",
+   "linkCount": 56,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_integrations_online-examinations.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/websites/school-website-builder",
+   "status": 200,
+   "finalUrl": "/websites/school-website-builder",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Website Builder with Admissions CMS | DronaIQ",
+   "h1": "School Website Builder",
+   "linkCount": 57,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_websites_school-website-builder.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/websites/themes",
+   "status": 200,
+   "finalUrl": "/websites/themes",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Website Themes: Aurora & 5 Classic Designs | DronaIQ",
+   "h1": "School Website Designs",
+   "linkCount": 229,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_websites_themes.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/websites/live-demos",
+   "status": 200,
+   "finalUrl": "/websites/live-demos",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Live School Website Demos | DronaIQ",
+   "h1": "Live Demos",
+   "linkCount": 229,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_websites_live-demos.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/websites/cbse-disclosure-websites",
+   "status": 200,
+   "finalUrl": "/websites/cbse-disclosure-websites",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "CBSE Mandatory Disclosure Website for Schools | DronaIQ",
+   "h1": "CBSE Disclosure Websites",
+   "linkCount": 57,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_websites_cbse-disclosure-websites.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/resources/product-tour",
+   "status": 200,
+   "finalUrl": "/resources/product-tour",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School ERP Product Tour: Portals, Fees, Exams & AI | DronaIQ",
+   "h1": "The AI-Native Operating System Built for Indian K-12 Schools.",
+   "linkCount": 78,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_resources_product-tour.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/philosophy/indian-educational-heritage",
+   "status": 200,
+   "finalUrl": "/philosophy/indian-educational-heritage",
+   "overflow": 0,
+   "wide": [
+    "img.dq-spin-slow.dq-mask-round.pointer-events-none right=1558"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Indian Educational Heritage | DronaIQ",
+   "h1": "Indian Educational Heritage",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_philosophy_indian-educational-heritage.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/philosophy/guru-shishya-tradition",
+   "status": 200,
+   "finalUrl": "/philosophy/guru-shishya-tradition",
+   "overflow": 0,
+   "wide": [
+    "img.dq-spin-slow.dq-mask-round.pointer-events-none right=1558"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "The Guru-Shishya Tradition | DronaIQ",
+   "h1": "The Guru-Shishya Tradition",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_philosophy_guru-shishya-tradition.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/philosophy/the-future-of-education",
+   "status": 200,
+   "finalUrl": "/philosophy/the-future-of-education",
+   "overflow": 0,
+   "wide": [
+    "img.dq-spin-slow.dq-mask-round.pointer-events-none right=1558"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "The Future of School Education in India | DronaIQ",
+   "h1": "The Future of Education",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_philosophy_the-future-of-education.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/resources/guides",
+   "status": 200,
+   "finalUrl": "/resources/guides",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Guides for School Leaders | DronaIQ",
+   "h1": "Guides",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_resources_guides.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/resources/cbse-disclosure-guide",
+   "status": 200,
+   "finalUrl": "/resources/cbse-disclosure-guide",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "CBSE Mandatory Public Disclosure: Appendix IX 2026 | DronaIQ",
+   "h1": "CBSE Mandatory Public Disclosure (Appendix IX): Format and Checklist",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_resources_cbse-disclosure-guide.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/resources/dpdp-privacy-guide",
+   "status": 200,
+   "finalUrl": "/resources/dpdp-privacy-guide",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "DPDP Act for Schools: Rules 2025 and Student Data | DronaIQ",
+   "h1": "DPDP Act for Schools: What the 2025 Rules Mean for Student Data",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_resources_dpdp-privacy-guide.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/resources/school-fee-collection-upi",
+   "status": 200,
+   "finalUrl": "/resources/school-fee-collection-upi",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Fee Collection by UPI: Guide for Schools | DronaIQ",
+   "h1": "School Fee Collection by UPI: A Practical Guide for Indian Schools",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_resources_school-fee-collection-upi.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/resources/cbse-affiliation-checklist",
+   "status": 200,
+   "finalUrl": "/resources/cbse-affiliation-checklist",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "CBSE Affiliation Checklist: Documents and Norms | DronaIQ",
+   "h1": "CBSE Affiliation and Renewal: Documents and Website Checklist",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_resources_cbse-affiliation-checklist.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/resources/help-centre",
+   "status": 200,
+   "finalUrl": "/resources/help-centre",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Help Centre | DronaIQ",
+   "h1": "Help Centre",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_resources_help-centre.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/company/about",
+   "status": 200,
+   "finalUrl": "/company/about",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "About DronaIQ | DronaIQ",
+   "h1": "About DronaIQ",
+   "linkCount": 59,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_company_about.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/company/why-dronaiq",
+   "status": 200,
+   "finalUrl": "/company/why-dronaiq",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Why Choose DronaIQ School ERP | DronaIQ",
+   "h1": "Why DronaIQ",
+   "linkCount": 59,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_company_why-dronaiq.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/company/our-approach",
+   "status": 200,
+   "finalUrl": "/company/our-approach",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Our Approach | DronaIQ",
+   "h1": "Our Approach",
+   "linkCount": 59,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_company_our-approach.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/company/security",
+   "status": 200,
+   "finalUrl": "/company/security",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Security & Data Privacy at DronaIQ | DronaIQ",
+   "h1": "Security & Privacy",
+   "linkCount": 59,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_company_security.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/company/partners",
+   "status": 200,
+   "finalUrl": "/company/partners",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Partner with DronaIQ | DronaIQ",
+   "h1": "Partners",
+   "linkCount": 59,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_company_partners.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/company/contact",
+   "status": 200,
+   "finalUrl": "/company/contact",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Contact DronaIQ: Book a School ERP Demo | DronaIQ",
+   "h1": "Contact",
+   "linkCount": 59,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_company_contact.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/pricing",
+   "status": 200,
+   "finalUrl": "/pricing",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School ERP Pricing India: Plans from ₹6,999/Year | DronaIQ",
+   "h1": "Plans for every school size",
+   "linkCount": 60,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_pricing.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/faq",
+   "status": 200,
+   "finalUrl": "/faq",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School ERP FAQ: Pricing, Trial, Portals & Support | DronaIQ",
+   "h1": "Frequently asked questions",
+   "linkCount": 76,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_faq.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/site-map",
+   "status": 200,
+   "finalUrl": "/site-map",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "DronaIQ Site Map | DronaIQ",
+   "h1": "Site map",
+   "linkCount": 131,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_site-map.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/support",
+   "status": 200,
+   "finalUrl": "/support",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "DronaIQ Support: Help for Schools in English & Hindi | DronaIQ",
+   "h1": "Support that understands schools",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_support.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/legal/privacy-policy",
+   "status": 200,
+   "finalUrl": "/legal/privacy-policy",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Privacy Policy | DronaIQ | DronaIQ",
+   "h1": "Privacy Policy",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_legal_privacy-policy.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/legal/terms",
+   "status": 200,
+   "finalUrl": "/legal/terms",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Terms of Service | DronaIQ | DronaIQ",
+   "h1": "Terms of Service",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_legal_terms.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/legal/refund-policy",
+   "status": 200,
+   "finalUrl": "/legal/refund-policy",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Refund & Cancellation Policy | DronaIQ | DronaIQ",
+   "h1": "Refund & Cancellation Policy",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_legal_refund-policy.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/legal/service-delivery",
+   "status": 200,
+   "finalUrl": "/legal/service-delivery",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Service Delivery Policy | DronaIQ | DronaIQ",
+   "h1": "Service Delivery Policy",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_legal_service-delivery.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/legal/grievance-redressal",
+   "status": 200,
+   "finalUrl": "/legal/grievance-redressal",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Grievance Redressal | DronaIQ | DronaIQ",
+   "h1": "Grievance Redressal",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_legal_grievance-redressal.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/legal/cookie-policy",
+   "status": 200,
+   "finalUrl": "/legal/cookie-policy",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Cookie Policy | DronaIQ | DronaIQ",
+   "h1": "Cookie Policy",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_legal_cookie-policy.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/dpdp-readiness-check",
+   "status": 200,
+   "finalUrl": "/dpdp-readiness-check",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Free DPDP Act Readiness Check for Indian Schools | DronaIQ",
+   "h1": "Are you ready for DPDP (May 2027) and CBSE disclosure?",
+   "linkCount": 52,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_dpdp-readiness-check.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/login",
+   "status": 200,
+   "finalUrl": "/login",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Sign in | DronaIQ",
+   "h1": "Welcome back",
+   "linkCount": 6,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_login.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/signup",
+   "status": 200,
+   "finalUrl": "/signup",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Start your free trial | DronaIQ",
+   "h1": "Start your 14-day free trial",
+   "linkCount": 5,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_signup.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/forgot-password",
+   "status": 200,
+   "finalUrl": "/forgot-password",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Forgot password | DronaIQ",
+   "h1": "Reset your password",
+   "linkCount": 4,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_forgot-password.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/reset-password",
+   "status": 200,
+   "finalUrl": "/reset-password",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Choose a new password | DronaIQ",
+   "h1": "Choose a new password",
+   "linkCount": 5,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_reset-password.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/demo",
+   "status": 500,
+   "finalUrl": "/demo",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "",
+   "h1": "This page couldn’t load",
+   "linkCount": 0,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Applying inline style violates the following Content Security Policy directive 'style-src 'self' 'nonce-eLwzGxBiIrznlqvdttsq7g==' 'unsafe-hashes' 'sha256-zlqnbDt84zf1iSefLU/ImC54isoprH/MRiVZGskwexk=' 'sha256-ZDrxqUOB4m/L0JWL/+gS52g1CRH0l/qwMhjTw5Z/Fsc=''. Either the 'unsafe-inline' keyword, a hash (",
+    "pageerror: Minified React error #441; visit https://react.dev/errors/441 for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "500 /demo"
+   ],
+   "shot": "desktop_demo.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/onboarding",
+   "status": 200,
+   "finalUrl": "/login?next=%2Fonboarding",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Sign in | DronaIQ",
+   "h1": "Welcome back",
+   "linkCount": 6,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_onboarding.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/hq",
+   "status": 404,
+   "finalUrl": "/hq",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Overview · Founder HQ | DronaIQ",
+   "h1": "Page not found",
+   "linkCount": 6,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "404 /hq"
+   ],
+   "shot": "desktop_hq.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/portal/principal",
+   "status": 200,
+   "finalUrl": "/login",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Sign in | DronaIQ",
+   "h1": "Welcome back",
+   "linkCount": 6,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_portal_principal.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/this-page-does-not-exist",
+   "status": 404,
+   "finalUrl": "/this-page-does-not-exist",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Page not found | DronaIQ",
+   "h1": "Page not found",
+   "linkCount": 6,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "404 /this-page-does-not-exist"
+   ],
+   "shot": "desktop_this-page-does-not-exist.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/dev/dock/principal",
+   "status": 200,
+   "finalUrl": "/dev/dock/principal",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Dock fixture | DronaIQ",
+   "h1": null,
+   "linkCount": 24,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_dev_dock_principal.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/dev/dock/console",
+   "status": 200,
+   "finalUrl": "/dev/dock/console",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Dock fixture | DronaIQ",
+   "h1": null,
+   "linkCount": 4,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_dev_dock_console.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/dashboard",
+   "status": 200,
+   "finalUrl": "/dashboard",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=1494"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Sign in | DronaIQ",
+   "h1": "Welcome back",
+   "linkCount": 6,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_dashboard.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/dev/dock/principal-more",
+   "status": 200,
+   "finalUrl": "/dev/dock/principal-more",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Dock fixture | DronaIQ",
+   "h1": null,
+   "linkCount": 24,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_dev_dock_principal-more.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/dev/dock/parent-more",
+   "status": 200,
+   "finalUrl": "/dev/dock/parent-more",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Dock fixture | DronaIQ",
+   "h1": null,
+   "linkCount": 14,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_dev_dock_parent-more.jpg"
+  },
+  {
+   "view": "desktop",
+   "path": "/dev/dock/console-more",
+   "status": 200,
+   "finalUrl": "/dev/dock/console-more",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Dock fixture | DronaIQ",
+   "h1": null,
+   "linkCount": 4,
+   "errors": [],
+   "failed": [],
+   "shot": "desktop_dev_dock_console-more.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/admission-management",
+   "status": 200,
+   "finalUrl": "/platform/admission-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Admission Management Software for Schools | DronaIQ",
+   "h1": "Admissions & One-Click Enrolment",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_admission-management.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/role-portals",
+   "status": 200,
+   "finalUrl": "/platform/role-portals",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Principal, Teacher, Student & Parent Portals | DronaIQ",
+   "h1": "Four Dedicated Role Workspaces",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_role-portals.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform",
+   "status": 200,
+   "finalUrl": "/platform",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School ERP Software: All Modules for Indian Schools | DronaIQ",
+   "h1": "The complete DronaIQ platform",
+   "linkCount": 84,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/",
+   "status": 200,
+   "finalUrl": "/",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-saffron.dq-orb-lg right=518",
+    "span.dq-glow-ring.absolute.inset-x-[-8%] right=398",
+    "span.dq-hill.dq-hill-1 right=429",
+    "span.dq-hill.dq-hill-2 right=488",
+    "span.dq-sun.left-1/2.top-[56%] right=419"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "DronaIQ — School ERP, Management Software & Websites for Indian Schools",
+   "h1": "Honouring the wisdom of education. Empowering its future.",
+   "linkCount": 185,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_home.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/student-management",
+   "status": 200,
+   "finalUrl": "/platform/student-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Student Information System for Schools | DronaIQ",
+   "h1": "Student Records & Family Directory",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_student-management.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/attendance-management",
+   "status": 200,
+   "finalUrl": "/platform/attendance-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Attendance Management Software | DronaIQ",
+   "h1": "Student & Staff Attendance",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_attendance-management.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/academic-management",
+   "status": 200,
+   "finalUrl": "/platform/academic-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Academic Management: Classes, Sessions & Promotion | DronaIQ",
+   "h1": "Classes, Sessions & Promotion",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_academic-management.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/timetable-management",
+   "status": 200,
+   "finalUrl": "/platform/timetable-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Timetable Software & Substitution Planner | DronaIQ",
+   "h1": "Timetable & Substitute Cover",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_timetable-management.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/homework-and-academic-intel",
+   "status": 200,
+   "finalUrl": "/platform/homework-and-academic-intel",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Homework & Academic Progress Tracking for Schools | DronaIQ",
+   "h1": "Homework & Academic Progress",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_homework-and-academic-intel.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/assessment-management",
+   "status": 200,
+   "finalUrl": "/platform/assessment-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Exam Management & Marks Entry Software | DronaIQ",
+   "h1": "Exams & Marks Entry",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_assessment-management.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/report-cards",
+   "status": 200,
+   "finalUrl": "/platform/report-cards",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Report Card Software for CBSE & State Schools | DronaIQ",
+   "h1": "Published Report Cards & A4 Printouts",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_report-cards.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/certificate-management",
+   "status": 200,
+   "finalUrl": "/platform/certificate-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Transfer Certificate Software with Verification | DronaIQ",
+   "h1": "Transfer Certificates & Verification",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_certificate-management.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/fee-management",
+   "status": 200,
+   "finalUrl": "/platform/fee-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Fee Management Software with UPI Payments | DronaIQ",
+   "h1": "Fee Collection, Online Payments & ClearPay",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_fee-management.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/accounting-and-procurement",
+   "status": 200,
+   "finalUrl": "/platform/accounting-and-procurement",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Accounting Software: Budgets & Procurement | DronaIQ",
+   "h1": "Double-Entry Accounting, Budgets & Vendors",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_accounting-and-procurement.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/accounting",
+   "status": 200,
+   "finalUrl": "/platform/accounting",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "TallyPrime Integration for School Fees | DronaIQ",
+   "h1": "TallyPrime Connector",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_accounting.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/hr-and-payroll",
+   "status": 200,
+   "finalUrl": "/platform/hr-and-payroll",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School HR & Payroll Software: Leave, Hiring, Salary | DronaIQ",
+   "h1": "HR, Leave, Hiring & Payroll",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_hr-and-payroll.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/reports-and-mis",
+   "status": 200,
+   "finalUrl": "/platform/reports-and-mis",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School MIS Reports & Executive Dashboards | DronaIQ",
+   "h1": "Reports, MIS & Executive Insights",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_reports-and-mis.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/gate-and-assets",
+   "status": 200,
+   "finalUrl": "/platform/gate-and-assets",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Gate Pass, Visitor & Asset Management | DronaIQ",
+   "h1": "Gate Passes, Inventory & Campus Assets",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_gate-and-assets.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/library-management",
+   "status": 200,
+   "finalUrl": "/platform/library-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Library Management Software | DronaIQ",
+   "h1": "Library Management",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_library-management.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/inventory-management",
+   "status": 200,
+   "finalUrl": "/platform/inventory-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Inventory & Store Management Software | DronaIQ",
+   "h1": "Inventory & Store Operations",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_inventory-management.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/health-management",
+   "status": 200,
+   "finalUrl": "/platform/health-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Student Welfare, Infirmary & Scholarship Software | DronaIQ",
+   "h1": "Student Welfare, Infirmary & Scholarships",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_health-management.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/activities-and-houses",
+   "status": 200,
+   "finalUrl": "/platform/activities-and-houses",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School House Points, Clubs & Co-Curricular Software | DronaIQ",
+   "h1": "Houses, Clubs & Co-Curricular Life",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_activities-and-houses.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/transport-management",
+   "status": 200,
+   "finalUrl": "/platform/transport-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Transport Management & Bus Compliance | DronaIQ",
+   "h1": "Transport Compliance & Route Experience",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_transport-management.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/school-magazine-studio",
+   "status": 200,
+   "finalUrl": "/platform/school-magazine-studio",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Magazine Design & Social Media Management for Schools | DronaIQ",
+   "h1": "Your school's year, beautifully published.",
+   "linkCount": 57,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_school-magazine-studio.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/hostel-management",
+   "status": 200,
+   "finalUrl": "/platform/hostel-management",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Hostel Management (Planned) | DronaIQ",
+   "h1": "Hostel Management",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_hostel-management.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/school-ai-companion",
+   "status": 200,
+   "finalUrl": "/platform/school-ai-companion",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School AI Assistant for Parents, Teachers & Staff | DronaIQ",
+   "h1": "School AI Companion & Knowledge Studio",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_school-ai-companion.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/institutional-ai",
+   "status": 200,
+   "finalUrl": "/platform/institutional-ai",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Institutional AI Workspace for School Leaders | DronaIQ",
+   "h1": "Institutional AI Workspace",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_institutional-ai.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/ops-intelligence",
+   "status": 200,
+   "finalUrl": "/platform/ops-intelligence",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Campus Operational Intelligence & Health Checks | DronaIQ",
+   "h1": "Campus Operational Intelligence",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_ops-intelligence.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/principal-command-centre",
+   "status": 200,
+   "finalUrl": "/platform/principal-command-centre",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "span.dq-orb.dq-orb-saffron.absolute right=410",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Principal Dashboard & Daily 9 AM Pulse | DronaIQ",
+   "h1": "Principal Command Centre & 9 AM Pulse",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_principal-command-centre.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/cbse-disclosure",
+   "status": 200,
+   "finalUrl": "/platform/cbse-disclosure",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "CBSE Appendix IX Mandatory Disclosure Software | DronaIQ",
+   "h1": "CBSE Appendix IX Public Disclosure",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_cbse-disclosure.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/dpdp-consent-vault",
+   "status": 200,
+   "finalUrl": "/platform/dpdp-consent-vault",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "DPDP Consent Vault for Schools | DronaIQ",
+   "h1": "DPDP Consent Vault & Privacy Safeguards",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_dpdp-consent-vault.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/platform/multi-campus",
+   "status": 200,
+   "finalUrl": "/platform/multi-campus",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Multi-Campus School ERP for Trusts (Planned) | DronaIQ",
+   "h1": "Multi-Campus Trust Roll-Up",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_platform_multi-campus.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/solutions/principals",
+   "status": 200,
+   "finalUrl": "/solutions/principals",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Software for Principals | DronaIQ",
+   "h1": "DronaIQ for Principals",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_solutions_principals.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/solutions/administrators",
+   "status": 200,
+   "finalUrl": "/solutions/administrators",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Administration Software for Office Staff | DronaIQ",
+   "h1": "DronaIQ for Administrators",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_solutions_administrators.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/solutions/teachers",
+   "status": 200,
+   "finalUrl": "/solutions/teachers",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Teacher App: Attendance, Homework & Marks | DronaIQ",
+   "h1": "DronaIQ for Teachers",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_solutions_teachers.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/solutions/accounts-teams",
+   "status": 200,
+   "finalUrl": "/solutions/accounts-teams",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Accounts Software: Fees, Tally & Audits | DronaIQ",
+   "h1": "DronaIQ for Accounts Teams",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_solutions_accounts-teams.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/solutions/parents",
+   "status": 200,
+   "finalUrl": "/solutions/parents",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Parent App for Schools: Fees, Attendance, Results | DronaIQ",
+   "h1": "DronaIQ for Parents",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_solutions_parents.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/solutions/students",
+   "status": 200,
+   "finalUrl": "/solutions/students",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Student App: Timetable, Homework & Results | DronaIQ",
+   "h1": "DronaIQ for Students",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_solutions_students.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/solutions/school-trusts",
+   "status": 200,
+   "finalUrl": "/solutions/school-trusts",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School ERP for Trusts & Management Boards | DronaIQ",
+   "h1": "DronaIQ for School Trusts",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_solutions_school-trusts.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/integrations",
+   "status": 200,
+   "finalUrl": "/integrations",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School ERP Integrations: WhatsApp, UPI, Tally, Biometric | DronaIQ",
+   "h1": "Integrations marketplace",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_integrations.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/integrations/whatsapp",
+   "status": 200,
+   "finalUrl": "/integrations/whatsapp",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "WhatsApp Business for Schools: Fees & Alerts | DronaIQ",
+   "h1": "WhatsApp Business",
+   "linkCount": 56,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_integrations_whatsapp.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/integrations/tallyprime",
+   "status": 200,
+   "finalUrl": "/integrations/tallyprime",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "TallyPrime Integration for Schools | DronaIQ",
+   "h1": "TallyPrime",
+   "linkCount": 56,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_integrations_tallyprime.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/integrations/payment-gateways",
+   "status": 200,
+   "finalUrl": "/integrations/payment-gateways",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "UPI, Razorpay & Cashfree Fee Payments for Schools | DronaIQ",
+   "h1": "Payment Gateways (Razorpay / Cashfree / UPI)",
+   "linkCount": 56,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_integrations_payment-gateways.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/integrations/biometric",
+   "status": 200,
+   "finalUrl": "/integrations/biometric",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "eSSL & ZKTeco Biometric Attendance for Schools | DronaIQ",
+   "h1": "Biometric Attendance (eSSL / ZKTeco)",
+   "linkCount": 56,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_integrations_biometric.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/integrations/vehicle-tracking",
+   "status": 200,
+   "finalUrl": "/integrations/vehicle-tracking",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Bus GPS & Vehicle Compliance | DronaIQ",
+   "h1": "Vehicle Compliance & GPS Connectivity Health",
+   "linkCount": 56,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_integrations_vehicle-tracking.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/integrations/sms-and-email",
+   "status": 200,
+   "finalUrl": "/integrations/sms-and-email",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "TRAI DLT SMS & Email Broadcasts for Schools | DronaIQ",
+   "h1": "TRAI DLT SMS & Broadcast Studio",
+   "linkCount": 56,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_integrations_sms-and-email.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/integrations/online-examinations",
+   "status": 200,
+   "finalUrl": "/integrations/online-examinations",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "div.dq-orb.dq-orb-saffron.dq-orb-md right=486"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Online Examinations for Schools | DronaIQ",
+   "h1": "Online Examinations",
+   "linkCount": 56,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_integrations_online-examinations.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/websites/school-website-builder",
+   "status": 200,
+   "finalUrl": "/websites/school-website-builder",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Website Builder with Admissions CMS | DronaIQ",
+   "h1": "School Website Builder",
+   "linkCount": 57,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_websites_school-website-builder.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/websites/themes",
+   "status": 200,
+   "finalUrl": "/websites/themes",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Website Themes: Aurora & 5 Classic Designs | DronaIQ",
+   "h1": "School Website Designs",
+   "linkCount": 229,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_websites_themes.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/websites/cbse-disclosure-websites",
+   "status": 200,
+   "finalUrl": "/websites/cbse-disclosure-websites",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "CBSE Mandatory Disclosure Website for Schools | DronaIQ",
+   "h1": "CBSE Disclosure Websites",
+   "linkCount": 57,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_websites_cbse-disclosure-websites.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/websites/live-demos",
+   "status": 200,
+   "finalUrl": "/websites/live-demos",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Live School Website Demos | DronaIQ",
+   "h1": "Live Demos",
+   "linkCount": 229,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_websites_live-demos.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/philosophy/indian-educational-heritage",
+   "status": 200,
+   "finalUrl": "/philosophy/indian-educational-heritage",
+   "overflow": 0,
+   "wide": [
+    "span.dq-glow-ring.absolute.inset-x-[-10%] right=405",
+    "svg.[object.SVGAnimatedString] right=401",
+    "path.[object.SVGAnimatedString] right=392",
+    "svg.[object.SVGAnimatedString] right=401",
+    "path.[object.SVGAnimatedString] right=392"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Indian Educational Heritage | DronaIQ",
+   "h1": "Indian Educational Heritage",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_philosophy_indian-educational-heritage.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/resources/product-tour",
+   "status": 200,
+   "finalUrl": "/resources/product-tour",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School ERP Product Tour: Portals, Fees, Exams & AI | DronaIQ",
+   "h1": "The AI-Native Operating System Built for Indian K-12 Schools.",
+   "linkCount": 78,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_resources_product-tour.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/philosophy/guru-shishya-tradition",
+   "status": 200,
+   "finalUrl": "/philosophy/guru-shishya-tradition",
+   "overflow": 0,
+   "wide": [
+    "span.dq-glow-ring.absolute.inset-x-[-10%] right=405",
+    "svg.[object.SVGAnimatedString] right=401",
+    "path.[object.SVGAnimatedString] right=392",
+    "svg.[object.SVGAnimatedString] right=401",
+    "path.[object.SVGAnimatedString] right=392"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "The Guru-Shishya Tradition | DronaIQ",
+   "h1": "The Guru-Shishya Tradition",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_philosophy_guru-shishya-tradition.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/philosophy/the-future-of-education",
+   "status": 200,
+   "finalUrl": "/philosophy/the-future-of-education",
+   "overflow": 0,
+   "wide": [
+    "span.dq-glow-ring.absolute.inset-x-[-10%] right=405",
+    "svg.[object.SVGAnimatedString] right=401",
+    "path.[object.SVGAnimatedString] right=392",
+    "svg.[object.SVGAnimatedString] right=401",
+    "path.[object.SVGAnimatedString] right=392"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "The Future of School Education in India | DronaIQ",
+   "h1": "The Future of Education",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_philosophy_the-future-of-education.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/resources/guides",
+   "status": 200,
+   "finalUrl": "/resources/guides",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Guides for School Leaders | DronaIQ",
+   "h1": "Guides",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_resources_guides.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/resources/dpdp-privacy-guide",
+   "status": 200,
+   "finalUrl": "/resources/dpdp-privacy-guide",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "DPDP Act for Schools: Rules 2025 and Student Data | DronaIQ",
+   "h1": "DPDP Act for Schools: What the 2025 Rules Mean for Student Data",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_resources_dpdp-privacy-guide.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/resources/school-fee-collection-upi",
+   "status": 200,
+   "finalUrl": "/resources/school-fee-collection-upi",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School Fee Collection by UPI: Guide for Schools | DronaIQ",
+   "h1": "School Fee Collection by UPI: A Practical Guide for Indian Schools",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_resources_school-fee-collection-upi.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/resources/cbse-disclosure-guide",
+   "status": 200,
+   "finalUrl": "/resources/cbse-disclosure-guide",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "CBSE Mandatory Public Disclosure: Appendix IX 2026 | DronaIQ",
+   "h1": "CBSE Mandatory Public Disclosure (Appendix IX): Format and Checklist",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_resources_cbse-disclosure-guide.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/resources/cbse-affiliation-checklist",
+   "status": 200,
+   "finalUrl": "/resources/cbse-affiliation-checklist",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "CBSE Affiliation Checklist: Documents and Norms | DronaIQ",
+   "h1": "CBSE Affiliation and Renewal: Documents and Website Checklist",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_resources_cbse-affiliation-checklist.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/resources/help-centre",
+   "status": 200,
+   "finalUrl": "/resources/help-centre",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Help Centre | DronaIQ",
+   "h1": "Help Centre",
+   "linkCount": 61,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_resources_help-centre.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/company/why-dronaiq",
+   "status": 200,
+   "finalUrl": "/company/why-dronaiq",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Why Choose DronaIQ School ERP | DronaIQ",
+   "h1": "Why DronaIQ",
+   "linkCount": 59,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_company_why-dronaiq.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/company/about",
+   "status": 200,
+   "finalUrl": "/company/about",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "About DronaIQ | DronaIQ",
+   "h1": "About DronaIQ",
+   "linkCount": 59,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_company_about.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/company/our-approach",
+   "status": 200,
+   "finalUrl": "/company/our-approach",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Our Approach | DronaIQ",
+   "h1": "Our Approach",
+   "linkCount": 59,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_company_our-approach.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/company/security",
+   "status": 200,
+   "finalUrl": "/company/security",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Security & Data Privacy at DronaIQ | DronaIQ",
+   "h1": "Security & Privacy",
+   "linkCount": 59,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_company_security.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/company/partners",
+   "status": 200,
+   "finalUrl": "/company/partners",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Partner with DronaIQ | DronaIQ",
+   "h1": "Partners",
+   "linkCount": 59,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_company_partners.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/company/contact",
+   "status": 200,
+   "finalUrl": "/company/contact",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Contact DronaIQ: Book a School ERP Demo | DronaIQ",
+   "h1": "Contact",
+   "linkCount": 59,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_company_contact.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/pricing",
+   "status": 200,
+   "finalUrl": "/pricing",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School ERP Pricing India: Plans from ₹6,999/Year | DronaIQ",
+   "h1": "Plans for every school size",
+   "linkCount": 60,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_pricing.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/faq",
+   "status": 200,
+   "finalUrl": "/faq",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "School ERP FAQ: Pricing, Trial, Portals & Support | DronaIQ",
+   "h1": "Frequently asked questions",
+   "linkCount": 76,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_faq.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/site-map",
+   "status": 200,
+   "finalUrl": "/site-map",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "DronaIQ Site Map | DronaIQ",
+   "h1": "Site map",
+   "linkCount": 131,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_site-map.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/support",
+   "status": 200,
+   "finalUrl": "/support",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "table.w-full.min-w-[36rem].text-left right=597",
+    "thead.bg-dq-navy.text-white right=597",
+    "tr. right=597",
+    "th.px-5.py-3 right=440"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "DronaIQ Support: Help for Schools in English & Hindi | DronaIQ",
+   "h1": "Support that understands schools",
+   "linkCount": 62,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_support.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/legal/privacy-policy",
+   "status": 200,
+   "finalUrl": "/legal/privacy-policy",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "table.w-full.min-w-[34rem].text-left right=565",
+    "thead.bg-dq-navy.text-white right=565",
+    "tr. right=565",
+    "th.px-4.py-3.font-semibold right=414"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Privacy Policy | DronaIQ | DronaIQ",
+   "h1": "Privacy Policy",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_legal_privacy-policy.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/legal/terms",
+   "status": 200,
+   "finalUrl": "/legal/terms",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Terms of Service | DronaIQ | DronaIQ",
+   "h1": "Terms of Service",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_legal_terms.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/legal/refund-policy",
+   "status": 200,
+   "finalUrl": "/legal/refund-policy",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "table.w-full.min-w-[34rem].text-left right=565",
+    "thead.bg-dq-navy.text-white right=565",
+    "tr. right=565",
+    "th.px-4.py-3.font-semibold right=565"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Refund & Cancellation Policy | DronaIQ | DronaIQ",
+   "h1": "Refund & Cancellation Policy",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_legal_refund-policy.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/legal/service-delivery",
+   "status": 200,
+   "finalUrl": "/legal/service-delivery",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Service Delivery Policy | DronaIQ | DronaIQ",
+   "h1": "Service Delivery Policy",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_legal_service-delivery.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/legal/grievance-redressal",
+   "status": 200,
+   "finalUrl": "/legal/grievance-redressal",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "table.w-full.min-w-[34rem].text-left right=565",
+    "thead.bg-dq-navy.text-white right=565",
+    "tr. right=565",
+    "th.px-4.py-3.font-semibold right=565"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Grievance Redressal | DronaIQ | DronaIQ",
+   "h1": "Grievance Redressal",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_legal_grievance-redressal.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/login",
+   "status": 200,
+   "finalUrl": "/login",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=518",
+    "span.dq-auth-blob.dq-auth-blob-3 right=521"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Sign in | DronaIQ",
+   "h1": "Welcome back",
+   "linkCount": 6,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_login.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/legal/cookie-policy",
+   "status": 200,
+   "finalUrl": "/legal/cookie-policy",
+   "overflow": 0,
+   "wide": [
+    "div.dq-orb.dq-orb-blue.dq-orb-lg right=518",
+    "table.w-full.min-w-[34rem].text-left right=565",
+    "thead.bg-dq-navy.text-white right=565",
+    "tr. right=565",
+    "th.px-4.py-3.font-semibold right=565"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Cookie Policy | DronaIQ | DronaIQ",
+   "h1": "Cookie Policy",
+   "linkCount": 58,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_legal_cookie-policy.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/dpdp-readiness-check",
+   "status": 200,
+   "finalUrl": "/dpdp-readiness-check",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Free DPDP Act Readiness Check for Indian Schools | DronaIQ",
+   "h1": "Are you ready for DPDP (May 2027) and CBSE disclosure?",
+   "linkCount": 52,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_dpdp-readiness-check.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/signup",
+   "status": 200,
+   "finalUrl": "/signup",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=518",
+    "span.dq-auth-blob.dq-auth-blob-3 right=521"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Start your free trial | DronaIQ",
+   "h1": "Start your 14-day free trial",
+   "linkCount": 5,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_signup.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/forgot-password",
+   "status": 200,
+   "finalUrl": "/forgot-password",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=518",
+    "span.dq-auth-blob.dq-auth-blob-3 right=521"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Forgot password | DronaIQ",
+   "h1": "Reset your password",
+   "linkCount": 4,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_forgot-password.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/reset-password",
+   "status": 200,
+   "finalUrl": "/reset-password",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=518",
+    "span.dq-auth-blob.dq-auth-blob-3 right=521"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Choose a new password | DronaIQ",
+   "h1": "Choose a new password",
+   "linkCount": 5,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_reset-password.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/demo",
+   "status": 500,
+   "finalUrl": "/demo",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "",
+   "h1": "This page couldn’t load",
+   "linkCount": 0,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "Applying inline style violates the following Content Security Policy directive 'style-src 'self' 'nonce-UHNrbd8jFKgSYos7Fa9n7g==' 'unsafe-hashes' 'sha256-zlqnbDt84zf1iSefLU/ImC54isoprH/MRiVZGskwexk=' 'sha256-ZDrxqUOB4m/L0JWL/+gS52g1CRH0l/qwMhjTw5Z/Fsc=''. Either the 'unsafe-inline' keyword, a hash (",
+    "pageerror: Minified React error #441; visit https://react.dev/errors/441 for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+   ],
+   "failed": [
+    "500 /demo"
+   ],
+   "shot": "mobile_demo.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/onboarding",
+   "status": 200,
+   "finalUrl": "/login?next=%2Fonboarding",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=518",
+    "span.dq-auth-blob.dq-auth-blob-3 right=521"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Sign in | DronaIQ",
+   "h1": "Welcome back",
+   "linkCount": 6,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_onboarding.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/hq",
+   "status": 404,
+   "finalUrl": "/hq",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=518",
+    "span.dq-auth-blob.dq-auth-blob-3 right=521"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Overview · Founder HQ | DronaIQ",
+   "h1": "Page not found",
+   "linkCount": 6,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "404 /hq"
+   ],
+   "shot": "mobile_hq.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/portal/principal",
+   "status": 200,
+   "finalUrl": "/login",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=518",
+    "span.dq-auth-blob.dq-auth-blob-3 right=521"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Sign in | DronaIQ",
+   "h1": "Welcome back",
+   "linkCount": 6,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_portal_principal.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/this-page-does-not-exist",
+   "status": 404,
+   "finalUrl": "/this-page-does-not-exist",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=518",
+    "span.dq-auth-blob.dq-auth-blob-3 right=521"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Page not found | DronaIQ",
+   "h1": "Page not found",
+   "linkCount": 6,
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "failed": [
+    "404 /this-page-does-not-exist"
+   ],
+   "shot": "mobile_this-page-does-not-exist.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/dev/dock/principal",
+   "status": 200,
+   "finalUrl": "/dev/dock/principal",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Dock fixture | DronaIQ",
+   "h1": null,
+   "linkCount": 24,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_dev_dock_principal.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/dev/dock/principal-more",
+   "status": 200,
+   "finalUrl": "/dev/dock/principal-more",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Dock fixture | DronaIQ",
+   "h1": null,
+   "linkCount": 39,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_dev_dock_principal-more.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/dev/dock/parent-more",
+   "status": 200,
+   "finalUrl": "/dev/dock/parent-more",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Dock fixture | DronaIQ",
+   "h1": null,
+   "linkCount": 19,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_dev_dock_parent-more.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/dashboard",
+   "status": 200,
+   "finalUrl": "/dashboard",
+   "overflow": 0,
+   "wide": [
+    "span.dq-auth-blob.dq-auth-blob-2 right=518",
+    "span.dq-auth-blob.dq-auth-blob-3 right=521"
+   ],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Sign in | DronaIQ",
+   "h1": "Welcome back",
+   "linkCount": 6,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_dashboard.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/dev/dock/console",
+   "status": 200,
+   "finalUrl": "/dev/dock/console",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Dock fixture | DronaIQ",
+   "h1": null,
+   "linkCount": 4,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_dev_dock_console.jpg"
+  },
+  {
+   "view": "mobile",
+   "path": "/dev/dock/console-more",
+   "status": 200,
+   "finalUrl": "/dev/dock/console-more",
+   "overflow": 0,
+   "wide": [],
+   "imgs": [],
+   "emptyLinks": 0,
+   "title": "Dock fixture | DronaIQ",
+   "h1": null,
+   "linkCount": 8,
+   "errors": [],
+   "failed": [],
+   "shot": "mobile_dev_dock_console-more.jpg"
+  }
+ ],
+ "brokenLinks": [
+  [
+   "/demo",
+   500
+  ],
+  [
+   "/demo/mandatory-public-disclosure",
+   500
+  ],
+  [
+   "/demo?layout=achiever&palette=black-lime",
+   500
+  ],
+  [
+   "/demo?layout=achiever&palette=crimson-cream",
+   500
+  ],
+  [
+   "/demo?layout=achiever&palette=green-gold",
+   500
+  ],
+  [
+   "/demo?layout=achiever&palette=indigo-coral",
+   500
+  ],
+  [
+   "/demo?layout=achiever&palette=maroon-sky",
+   500
+  ],
+  [
+   "/demo?layout=achiever&palette=mustard-blue",
+   500
+  ],
+  [
+   "/demo?layout=achiever&palette=navy-gold",
+   500
+  ],
+  [
+   "/demo?layout=achiever&palette=navy-signal",
+   500
+  ],
+  [
+   "/demo?layout=achiever&palette=royal-yellow",
+   500
+  ],
+  [
+   "/demo?layout=achiever&palette=slate-neon",
+   500
+  ],
+  [
+   "/demo?layout=achiever&palette=teal-orange",
+   500
+  ],
+  [
+   "/demo?layout=achiever&palette=tiranga",
+   500
+  ],
+  [
+   "/demo?layout=aurora&palette=cobalt-flame",
+   500
+  ],
+  [
+   "/demo?layout=aurora&palette=coral-night",
+   500
+  ],
+  [
+   "/demo?layout=aurora&palette=emerald-mist",
+   500
+  ],
+  [
+   "/demo?layout=aurora&palette=indigo-dawn",
+   500
+  ],
+  [
+   "/demo?layout=aurora&palette=lagoon",
+   500
+  ],
+  [
+   "/demo?layout=aurora&palette=lime-forest",
+   500
+  ],
+  [
+   "/demo?layout=aurora&palette=ocean-glass",
+   500
+  ],
+  [
+   "/demo?layout=aurora&palette=plum-peach",
+   500
+  ],
+  [
+   "/demo?layout=aurora&palette=rose-indigo",
+   500
+  ],
+  [
+   "/demo?layout=aurora&palette=saffron-navy",
+   500
+  ],
+  [
+   "/demo?layout=aurora&palette=sapphire-sun",
+   500
+  ],
+  [
+   "/demo?layout=aurora&palette=teal-tangerine",
+   500
+  ],
+  [
+   "/demo?layout=bento&palette=chalk-gold",
+   500
+  ],
+  [
+   "/demo?layout=bento&palette=cloud-violet",
+   500
+  ],
+  [
+   "/demo?layout=bento&palette=fog-cyan",
+   500
+  ],
+  [
+   "/demo?layout=bento&palette=forest-amber",
+   500
+  ],
+  [
+   "/demo?layout=bento&palette=graphite-blue",
+   500
+  ],
+  [
+   "/demo?layout=bento&palette=indigo-ember",
+   500
+  ],
+  [
+   "/demo?layout=bento&palette=linen-orange",
+   500
+  ],
+  [
+   "/demo?layout=bento&palette=oat-plum",
+   500
+  ],
+  [
+   "/demo?layout=bento&palette=paper-red",
+   500
+  ],
+  [
+   "/demo?layout=bento&palette=porcelain-indigo",
+   500
+  ],
+  [
+   "/demo?layout=bento&palette=sand-teal",
+   500
+  ],
+  [
+   "/demo?layout=bento&palette=stone-green",
+   500
+  ],
+  [
+   "/demo?layout=bloom&palette=berry",
+   500
+  ],
+  [
+   "/demo?layout=bloom&palette=bubblegum",
+   500
+  ],
+  [
+   "/demo?layout=bloom&palette=coral-reef",
+   500
+  ],
+  [
+   "/demo?layout=bloom&palette=crayon",
+   500
+  ],
+  [
+   "/demo?layout=bloom&palette=ice-cream-orange",
+   500
+  ],
+  [
+   "/demo?layout=bloom&palette=lavender",
+   500
+  ],
+  [
+   "/demo?layout=bloom&palette=mint",
+   500
+  ],
+  [
+   "/demo?layout=bloom&palette=ocean-candy",
+   500
+  ],
+  [
+   "/demo?layout=bloom&palette=orange-pop",
+   500
+  ],
+  [
+   "/demo?layout=bloom&palette=orchid",
+   500
+  ],
+  [
+   "/demo?layout=bloom&palette=purple-sunshine",
+   500
+  ],
+  [
+   "/demo?layout=bloom&palette=sky-grass",
+   500
+  ],
+  [
+   "/demo?layout=bloom&palette=sunshine",
+   500
+  ],
+  [
+   "/demo?layout=campus&palette=aravalli",
+   500
+  ],
+  [
+   "/demo?layout=campus&palette=brick-ivory",
+   500
+  ],
+  [
+   "/demo?layout=campus&palette=clay-olive",
+   500
+  ],
+  [
+   "/demo?layout=campus&palette=dusk",
+   500
+  ],
+  [
+   "/demo?layout=campus&palette=fresh-leaf",
+   500
+  ],
+  [
+   "/demo?layout=campus&palette=harbor",
+   500
+  ],
+  [
+   "/demo?layout=campus&palette=laterite",
+   500
+  ],
+  [
+   "/demo?layout=campus&palette=lime-navy",
+   500
+  ],
+  [
+   "/demo?layout=campus&palette=monsoon",
+   500
+  ],
+  [
+   "/demo?layout=campus&palette=mustard-ink",
+   500
+  ],
+  [
+   "/demo?layout=campus&palette=pine-stone",
+   500
+  ],
+  [
+   "/demo?layout=campus&palette=terracotta-sand",
+   500
+  ],
+  [
+   "/demo?layout=clarity&palette=amber",
+   500
+  ],
+  [
+   "/demo?layout=clarity&palette=cafe-cobalt",
+   500
+  ],
+  [
+   "/demo?layout=clarity&palette=cobalt",
+   500
+  ],
+  [
+   "/demo?layout=clarity&palette=indigo",
+   500
+  ],
+  [
+   "/demo?layout=clarity&palette=magenta",
+   500
+  ],
+  [
+   "/demo?layout=clarity&palette=olive",
+   500
+  ],
+  [
+   "/demo?layout=clarity&palette=signal",
+   500
+  ],
+  [
+   "/demo?layout=clarity&palette=signal-orange",
+   500
+  ],
+  [
+   "/demo?layout=clarity&palette=tangerine",
+   500
+  ],
+  [
+   "/demo?layout=clarity&palette=teal",
+   500
+  ],
+  [
+   "/demo?layout=clarity&palette=verde",
+   500
+  ],
+  [
+   "/demo?layout=clarity&palette=violet",
+   500
+  ],
+  [
+   "/demo?layout=gurukul&palette=chandan",
+   500
+  ],
+  [
+   "/demo?layout=gurukul&palette=haldi",
+   500
+  ],
+  [
+   "/demo?layout=gurukul&palette=indigo-block",
+   500
+  ],
+  [
+   "/demo?layout=gurukul&palette=kesar",
+   500
+  ],
+  [
+   "/demo?layout=gurukul&palette=lotus",
+   500
+  ],
+  [
+   "/demo?layout=gurukul&palette=mandala-indigo",
+   500
+  ],
+  [
+   "/demo?layout=gurukul&palette=mehendi",
+   500
+  ],
+  [
+   "/demo?layout=gurukul&palette=neem",
+   500
+  ],
+  [
+   "/demo?layout=gurukul&palette=olive-gold",
+   500
+  ],
+  [
+   "/demo?layout=gurukul&palette=peacock",
+   500
+  ],
+  [
+   "/demo?layout=gurukul&palette=saffron-ivory",
+   500
+  ],
+  [
+   "/demo?layout=gurukul&palette=sindoor",
+   500
+  ],
+  [
+   "/demo?layout=gurukul&palette=temple-stone",
+   500
+  ],
+  [
+   "/demo?layout=heritage&palette=bottle-brass",
+   500
+  ],
+  [
+   "/demo?layout=heritage&palette=burgundy-sage",
+   500
+  ],
+  [
+   "/demo?layout=heritage&palette=charcoal-mustard",
+   500
+  ],
+  [
+   "/demo?layout=heritage&palette=forest-copper",
+   500
+  ],
+  [
+   "/demo?layout=heritage&palette=gilded-scroll",
+   500
+  ],
+  [
+   "/demo?layout=heritage&palette=ink-vermilion",
+   500
+  ],
+  [
+   "/demo?layout=heritage&palette=navy-gilt",
+   500
+  ],
+  [
+   "/demo?layout=heritage&palette=oxblood-cream",
+   500
+  ],
+  [
+   "/demo?layout=heritage&palette=oxford-maroon",
+   500
+  ],
+  [
+   "/demo?layout=heritage&palette=royal-gold",
+   500
+  ],
+  [
+   "/demo?layout=heritage&palette=royal-invite",
+   500
+  ],
+  [
+   "/demo?layout=heritage&palette=slate-bronze",
+   500
+  ],
+  [
+   "/demo?layout=nova&palette=aqua-lab",
+   500
+  ],
+  [
+   "/demo?layout=nova&palette=arctic",
+   500
+  ],
+  [
+   "/demo?layout=nova&palette=cargo-orange",
+   500
+  ],
+  [
+   "/demo?layout=nova&palette=cyber-blue",
+   500
+  ],
+  [
+   "/demo?layout=nova&palette=deep-teal",
+   500
+  ],
+  [
+   "/demo?layout=nova&palette=ember",
+   500
+  ],
+  [
+   "/demo?layout=nova&palette=ion",
+   500
+  ],
+  [
+   "/demo?layout=nova&palette=matrix-lime",
+   500
+  ],
+  [
+   "/demo?layout=nova&palette=navy-sky",
+   500
+  ],
+  [
+   "/demo?layout=nova&palette=plasma",
+   500
+  ],
+  [
+   "/demo?layout=nova&palette=quantum",
+   500
+  ],
+  [
+   "/demo?layout=nova&palette=solar",
+   500
+  ],
+  [
+   "/demo?layout=nova&palette=terminal",
+   500
+  ],
+  [
+   "/demo?layout=prestige&palette=aubergine-gold",
+   500
+  ],
+  [
+   "/demo?layout=prestige&palette=black-teal",
+   500
+  ],
+  [
+   "/demo?layout=prestige&palette=charcoal-copper",
+   500
+  ],
+  [
+   "/demo?layout=prestige&palette=emerald-gold",
+   500
+  ],
+  [
+   "/demo?layout=prestige&palette=graphite-sky",
+   500
+  ],
+  [
+   "/demo?layout=prestige&palette=lotus-gold",
+   500
+  ],
+  [
+   "/demo?layout=prestige&palette=maroon-gold",
+   500
+  ],
+  [
+   "/demo?layout=prestige&palette=midnight-champagne",
+   500
+  ],
+  [
+   "/demo?layout=prestige&palette=navy-platinum",
+   500
+  ],
+  [
+   "/demo?layout=prestige&palette=onyx-gold",
+   500
+  ],
+  [
+   "/demo?layout=prestige&palette=oxford-rose",
+   500
+  ],
+  [
+   "/demo?layout=prestige&palette=sapphire-gold",
+   500
+  ],
+  [
+   "/demo?layout=serene&palette=blush",
+   500
+  ],
+  [
+   "/demo?layout=serene&palette=butter",
+   500
+  ],
+  [
+   "/demo?layout=serene&palette=honeydew",
+   500
+  ],
+  [
+   "/demo?layout=serene&palette=lilac",
+   500
+  ],
+  [
+   "/demo?layout=serene&palette=mist",
+   500
+  ],
+  [
+   "/demo?layout=serene&palette=peach",
+   500
+  ],
+  [
+   "/demo?layout=serene&palette=plum-marigold",
+   500
+  ],
+  [
+   "/demo?layout=serene&palette=powder",
+   500
+  ],
+  [
+   "/demo?layout=serene&palette=rosewood",
+   500
+  ],
+  [
+   "/demo?layout=serene&palette=sage",
+   500
+  ],
+  [
+   "/demo?layout=serene&palette=seafoam",
+   500
+  ],
+  [
+   "/demo?layout=serene&palette=teal-sand",
+   500
+  ],
+  [
+   "/demo?layout=spectrum&palette=aqua-block",
+   500
+  ],
+  [
+   "/demo?layout=spectrum&palette=bold-primaries",
+   500
+  ],
+  [
+   "/demo?layout=spectrum&palette=citrus",
+   500
+  ],
+  [
+   "/demo?layout=spectrum&palette=cobalt-lime",
+   500
+  ],
+  [
+   "/demo?layout=spectrum&palette=crimson-wave",
+   500
+  ],
+  [
+   "/demo?layout=spectrum&palette=electric",
+   500
+  ],
+  [
+   "/demo?layout=spectrum&palette=flamingo",
+   500
+  ],
+  [
+   "/demo?layout=spectrum&palette=jungle",
+   500
+  ],
+  [
+   "/demo?layout=spectrum&palette=primary-pop",
+   500
+  ],
+  [
+   "/demo?layout=spectrum&palette=sunset-block",
+   500
+  ],
+  [
+   "/demo?layout=spectrum&palette=tomato",
+   500
+  ],
+  [
+   "/demo?layout=spectrum&palette=ultraviolet",
+   500
+  ]
+ ],
+ "linkCount": 254
+}
