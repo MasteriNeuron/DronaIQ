@@ -17,6 +17,11 @@ Open: no browser acceptance on any screen; new admin consoles have no menu entry
 `docs/DRONAIQ_TENANT_OFFBOARDING_SPEC.md`; CI's smoke step points at a hosted project.
 Any later migration that adds a tenant table or a tenant policy must call `private.apply_offboarding_block()`.
 
+Checked 2026-12-26 at `1c58f9bc` (pushed, not merged): full tests, typecheck, lint and build pass locally. `main` is now
+`20b95f75` (PR #47); a trial merge conflicts in HANDOFF.md, `app/api/cron/daily`, `hq/media/upload-url`, `lib/api/v1.ts` and
+`lib/auth/rbac.ts`, and the new HQ offboarding routes need main's per-permission gate. No browser testing yet.
+`tests/db/reception-m21.test.ts` journey 1 fails if run within 10 minutes before midnight IST.
+
 ## Branch `integration/dronaiq-backend-trial-candidate-1-1`: Candidate 1.1 (24 Dec 2026, NO PR, NOT merged, migrations NOT applied anywhere real)
 
 Not a production approval. Fixed: S13 merged, M24 legacy approvals, campus guards on student-linked exam, result, fee and transport routes, office receipts to accounting, priority notices, private files signable by key. See the "Candidate 1.1" sections in `docs/DRONAIQ_BACKEND_TRIAL_CANDIDATE_1_REPORT.md`, the security review and the test results.
