@@ -59,6 +59,10 @@ const ROOT = process.cwd();
 const HDK_ADMIN_DIR = path.join(ROOT, "app", "admin", "(console)", "helpdesk");
 const HDK_PORTAL_FILE = path.join(ROOT, "app", "portal", "helpdesk", "page.tsx");
 const HDK_API_DIR = path.join(ROOT, "app", "api", "v1", "helpdesk");
+// A screen is its page.tsx plus the client component beside it (and it may sit in a route group).
+const screenSrc = (dir: string, rel: string) =>
+  [rel, rel.replace(/page\.tsx$/, "PageClient.tsx")].map((r) => path.join(dir, r)).filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, "utf8")).join("\n");
+
 
 function walkFiles(dir: string): string[] {
   const out: string[] = [];
@@ -350,7 +354,7 @@ describe("M38 Helpdesk Frontend — Confidentiality, Requester Isolation & Hones
   });
 
   it("separates public replies from internal notes in staff Ticket Details and never logs ticket content", () => {
-    const ticketSrc = fs.readFileSync(path.join(HDK_ADMIN_DIR, "tickets", "[id]", "page.tsx"), "utf8");
+    const ticketSrc = screenSrc(HDK_ADMIN_DIR, "tickets/[id]/page.tsx");
     expect(ticketSrc).toContain('m.visibility === "requester"');
     expect(ticketSrc).toContain('m.visibility === "internal"');
     expect(ticketSrc).toContain("STAFF ONLY");
@@ -366,7 +370,7 @@ describe("M38 Helpdesk Frontend — Confidentiality, Requester Isolation & Hones
     expect(HDK_REF_MODULES).not.toContain("M22");
     expect(HDK_REF_MODULES).not.toContain("M34");
 
-    const intSrc = fs.readFileSync(path.join(HDK_ADMIN_DIR, "integrations", "page.tsx"), "utf8");
+    const intSrc = screenSrc(HDK_ADMIN_DIR, "integrations/page.tsx");
     expect(intSrc).toContain("M23");
     expect(intSrc).toContain("M36");
     expect(intSrc).toContain("Integration Pending");

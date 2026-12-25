@@ -164,11 +164,13 @@ describe("source-level guarantees", () => {
   });
   it("every console page enforces its own access check with its own path", () => {
     const pages = files.filter((f) => /app\/admin\/\(console\)\/.*page\.tsx$/.test(f));
-    expect(pages.length).toBe(25);
+    expect(pages.length).toBe(232);
     for (const p of pages) {
       // a page under a dynamic segment (support/[id]) checks access with its section's path
-      const route = ("/admin" + p.replace(/^app\/admin\/\(console\)/, "").replace(/\/?page\.tsx$/, "")).replace(/\/\[[^\]]+\]$/, "");
-      expect(src(p), p).toContain(`requireAdmin("${route}"`);
+      const route = ("/admin" + p.replace(/^app\/admin\/\(console\)/, "").replace(/\/?page\.tsx$/, "")).replace(/\/\([^)]*\)/g, "").replace(/\/\[[^\]]+\]$/, "");
+      // accepted: requireAdmin("/route"), requireAdmin(`/route/${id}`), or the students wrapper that passes its path to requireAdmin
+      const q = route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      expect(src(p), p).toMatch(new RegExp(`(requireAdmin|requireStudentModule)\\(("${q}"|\`${q}/\\$\\{)`));
     }
   });
   it("server actions and the credential/upload routes take the tenant from the session, never from the request", () => {

@@ -17,6 +17,10 @@ import {
 const ROOT = path.resolve(__dirname, "..");
 const FRONTEND_DIR = path.join(ROOT, "app", "admin", "(console)", "it-assets");
 const API_DIR = path.join(ROOT, "app", "api", "v1", "it-assets");
+// A screen is its page.tsx plus the client component beside it (and it may sit in a route group).
+const screenSrc = (dir: string, rel: string) =>
+  [rel, rel.replace(/page\.tsx$/, "PageClient.tsx")].map((r) => path.join(dir, r)).filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, "utf8")).join("\n");
+
 
 const SAMPLE_UUID_1 = "11111111-1111-4111-8111-111111111111";
 const SAMPLE_UUID_2 = "22222222-2222-4222-8222-222222222222";
@@ -302,8 +306,8 @@ describe("M36 IT Assets & Classroom Devices — Frontend Contract & Permission S
 
   describe("4. Security, secret-hygiene & maker-checker UI guarantees", () => {
     it("never asks for or displays raw licence keys, passwords, or unlock codes in software or security screens", () => {
-      const softwareSrc = fs.readFileSync(path.join(FRONTEND_DIR, "software", "page.tsx"), "utf8");
-      const securitySrc = fs.readFileSync(path.join(FRONTEND_DIR, "security", "page.tsx"), "utf8");
+      const softwareSrc = screenSrc(FRONTEND_DIR, "software/page.tsx");
+      const securitySrc = screenSrc(FRONTEND_DIR, "security/page.tsx");
       const uiSrc = fs.readFileSync(path.join(FRONTEND_DIR, "_components", "ItAssetsUI.tsx"), "utf8");
 
       expect(softwareSrc).toContain("has_secret_ref");
@@ -317,8 +321,8 @@ describe("M36 IT Assets & Classroom Devices — Frontend Contract & Permission S
     });
 
     it("surfaces clear maker-checker and integration boundary notices in audits and reports", () => {
-      const auditsSrc = fs.readFileSync(path.join(FRONTEND_DIR, "audits", "page.tsx"), "utf8");
-      const reportsSrc = fs.readFileSync(path.join(FRONTEND_DIR, "reports", "page.tsx"), "utf8");
+      const auditsSrc = screenSrc(FRONTEND_DIR, "audits/page.tsx");
+      const reportsSrc = screenSrc(FRONTEND_DIR, "reports/page.tsx");
 
       expect(auditsSrc).toContain("Separation of duties");
       expect(reportsSrc).toContain("M17");
