@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/admin/server";
 import type { ReactNode } from "react";
-import "./compliance.css";
+import "../compliance.css";
 import { ComplianceSubNav } from "../_components/ComplianceSubNav";
 import { InternalBasisBanner } from "../_components/ComplianceUI";
 
