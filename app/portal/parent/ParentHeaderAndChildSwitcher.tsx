@@ -150,6 +150,11 @@ export function ParentHeaderAndChildSwitcher({
                       }`}
                     >
                       {child.full_name}
+                      {child.class || child.section ? (
+                        <span className="ml-1.5 text-[11px] font-normal opacity-80">
+                          ({[child.class, child.section].filter(Boolean).join(" ")})
+                        </span>
+                      ) : null}
                     </button>
                   );
                 })}
