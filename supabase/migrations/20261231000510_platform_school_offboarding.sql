@@ -57,16 +57,25 @@ create trigger school_offboarding_events_immutable before update or delete on pu
 create trigger school_offboarding_events_no_truncate before truncate on public.school_offboarding_events
   for each statement execute function private.school_offboarding_append_only();
 
-do $$
-declare t text;
-begin
-  foreach t in array array['retention_policies', 'school_offboarding', 'school_offboarding_memberships', 'school_offboarding_events'] loop
-    execute format('alter table public.%I enable row level security', t);
-    execute format('alter table public.%I force row level security', t);
-    execute format('revoke all on public.%I from public, anon, authenticated, service_role', t);
-    execute format('grant select on public.%I to service_role', t);
-  end loop;
-end $$;
+create index school_offboarding_memberships_tenant_idx on public.school_offboarding_memberships (tenant_id);
+create index school_offboarding_events_tenant_idx on public.school_offboarding_events (tenant_id, id);
+
+alter table public.retention_policies enable row level security;
+alter table public.retention_policies force row level security;
+revoke all on public.retention_policies from public, anon, authenticated, service_role;
+grant select on public.retention_policies to service_role;
+alter table public.school_offboarding enable row level security;
+alter table public.school_offboarding force row level security;
+revoke all on public.school_offboarding from public, anon, authenticated, service_role;
+grant select on public.school_offboarding to service_role;
+alter table public.school_offboarding_memberships enable row level security;
+alter table public.school_offboarding_memberships force row level security;
+revoke all on public.school_offboarding_memberships from public, anon, authenticated, service_role;
+grant select on public.school_offboarding_memberships to service_role;
+alter table public.school_offboarding_events enable row level security;
+alter table public.school_offboarding_events force row level security;
+revoke all on public.school_offboarding_events from public, anon, authenticated, service_role;
+grant select on public.school_offboarding_events to service_role;
 
 -- ---------------------------------------------------------------------------
 -- Access revocation
@@ -75,25 +84,27 @@ create function private.offboarded_tenant_ids() returns uuid[]
 language sql stable security definer set search_path = '' as $$
   select coalesce(array_agg(tenant_id), '{}') from public.school_offboarding where closed_at is null
 $$;
-revoke all on function private.offboarded_tenant_ids() from public, anon;
+revoke all on function private.offboarded_tenant_ids() from public, anon, authenticated;
 grant execute on function private.offboarded_tenant_ids() to authenticated, service_role;
 
--- A restrictive policy on every tenant table, so that no older policy (for example "own payslip", which does not look
--- at membership status) keeps an offboarded school readable. A later migration that adds a tenant table must call this
--- again; tests/db/school-offboarding.test.ts fails until it does.
+-- Narrows every existing policy on every tenant table with "and the school is not offboarded", so that no policy that
+-- skips the membership status (for example "own payslip" or "my child") keeps an offboarded school readable. No policy
+-- is added, removed or renamed. A later migration that adds a tenant policy must call this again;
+-- tests/db/school-offboarding.test.ts fails until it does.
 create function private.apply_offboarding_block() returns void
 language plpgsql set search_path = '' as $$
-declare r record;
+declare r record; v_open text := '(tenant_id is null or not (tenant_id = any ((select private.offboarded_tenant_ids())::uuid[])))';
 begin
   for r in
-    select c.oid::regclass as tbl from pg_catalog.pg_class c
-    join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-    join pg_catalog.pg_attribute a on a.attrelid = c.oid and a.attname = 'tenant_id' and not a.attisdropped
-    where n.nspname = 'public' and c.relkind in ('r', 'p') and c.relrowsecurity
-      and not exists (select 1 from pg_catalog.pg_policy p where p.polrelid = c.oid and p.polname = 'offboarded_school_closed')
+    select p.schemaname, p.tablename, p.policyname, p.qual, p.with_check from pg_catalog.pg_policies p
+    where p.schemaname = 'public' and p.permissive = 'PERMISSIVE'
+      and coalesce(p.qual, '') || coalesce(p.with_check, '') not like '%offboarded_tenant_ids%'
+      and exists (select 1 from pg_catalog.pg_attribute a
+        where a.attrelid = pg_catalog.to_regclass(format('%I.%I', p.schemaname, p.tablename)) and a.attname = 'tenant_id' and not a.attisdropped)
   loop
-    execute format('create policy offboarded_school_closed on %s as restrictive for all to authenticated
-      using (tenant_id is null or not (tenant_id = any ((select private.offboarded_tenant_ids())::uuid[])))', r.tbl);
+    execute format('alter policy %I on %I.%I', r.policyname, r.schemaname, r.tablename)
+      || case when r.qual is null then '' else ' using ((' || r.qual || ') and ' || v_open || ')' end
+      || case when r.with_check is null then '' else ' with check ((' || r.with_check || ') and ' || v_open || ')' end;
   end loop;
 end $$;
 revoke all on function private.apply_offboarding_block() from public, anon, authenticated;
@@ -250,22 +261,23 @@ begin
   perform private.offboarding_log(v, 'reinstated', p_actor, jsonb_build_object('reason', p_reason));
 end $$;
 
-do $$
-declare f text;
-begin
-  foreach f in array array[
-    'private.open_offboarding(uuid, uuid)',
-    'private.offboarding_log(public.school_offboarding, text, uuid, jsonb)',
-    'private.block_offboarded_reactivation()',
-    'private.school_offboarding_append_only()',
-    'public.hq_offboard_school(uuid, uuid, text, text, text)',
-    'public.hq_school_export_tables(uuid, uuid)',
-    'public.hq_school_export_rows(uuid, uuid, text, integer, bigint)',
-    'public.hq_record_school_export(uuid, uuid, text, integer, bigint)',
-    'public.hq_begin_school_retention(uuid, uuid)',
-    'public.hq_reinstate_school(uuid, uuid, text)'
-  ] loop
-    execute format('revoke all on function %s from public, anon, authenticated', f);
-    execute format('grant execute on function %s to service_role', f);
-  end loop;
-end $$;
+revoke all on function private.open_offboarding(uuid, uuid) from public, anon, authenticated;
+grant execute on function private.open_offboarding(uuid, uuid) to service_role;
+revoke all on function private.offboarding_log(public.school_offboarding, text, uuid, jsonb) from public, anon, authenticated;
+grant execute on function private.offboarding_log(public.school_offboarding, text, uuid, jsonb) to service_role;
+revoke all on function private.block_offboarded_reactivation() from public, anon, authenticated;
+grant execute on function private.block_offboarded_reactivation() to service_role;
+revoke all on function private.school_offboarding_append_only() from public, anon, authenticated;
+grant execute on function private.school_offboarding_append_only() to service_role;
+revoke all on function public.hq_offboard_school(uuid, uuid, text, text, text) from public, anon, authenticated;
+grant execute on function public.hq_offboard_school(uuid, uuid, text, text, text) to service_role;
+revoke all on function public.hq_school_export_tables(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.hq_school_export_tables(uuid, uuid) to service_role;
+revoke all on function public.hq_school_export_rows(uuid, uuid, text, integer, bigint) from public, anon, authenticated;
+grant execute on function public.hq_school_export_rows(uuid, uuid, text, integer, bigint) to service_role;
+revoke all on function public.hq_record_school_export(uuid, uuid, text, integer, bigint) from public, anon, authenticated;
+grant execute on function public.hq_record_school_export(uuid, uuid, text, integer, bigint) to service_role;
+revoke all on function public.hq_begin_school_retention(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.hq_begin_school_retention(uuid, uuid) to service_role;
+revoke all on function public.hq_reinstate_school(uuid, uuid, text) from public, anon, authenticated;
+grant execute on function public.hq_reinstate_school(uuid, uuid, text) to service_role;

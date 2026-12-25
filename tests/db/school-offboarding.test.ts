@@ -19,10 +19,10 @@ const seenBy = (user: string) => as(db, { role: "authenticated", userId: user },
 async function school(slug: string, user: string) {
   const [t] = await q<{ id: string }>("insert into public.tenants (slug, board, name, status) values ($1,'CBSE',$1,'active') returning id", [slug]);
   await q("insert into auth.users (id) values ($1) on conflict do nothing", [user]);
-  await q("insert into public.tenant_memberships (tenant_id, user_id, role, status) values ($1,$2,'principal','active')", [t.id, user]);
-  const [w] = await q<{ id: string }>("insert into public.academic_wings (tenant_id, name) values ($1,'Senior') returning id", [t.id]);
-  await q("insert into public.classes (tenant_id, wing_id, name, code) values ($1,$2,$3,'X')", [t.id, w.id, `class-${slug}`]);
-  return t.id;
+  await q("insert into public.tenant_memberships (tenant_id, user_id, role, status) values ($1,$2,'principal','active')", [t!.id, user]);
+  const [w] = await q<{ id: string }>("insert into public.academic_wings (tenant_id, name) values ($1,'Senior') returning id", [t!.id]);
+  await q("insert into public.classes (tenant_id, wing_id, name, code) values ($1,$2,$3,'X')", [t!.id, w!.id, `class-${slug}`]);
+  return t!.id;
 }
 
 beforeAll(async () => {
@@ -53,7 +53,7 @@ describe("school offboarding", () => {
     expect(await seenBy(teacherA)).toHaveLength(0);
     expect(await seenBy(teacherB)).toHaveLength(1);
     const [t] = await q<{ status: string }>("select status from public.tenants where id=$1", [a]);
-    expect(t.status).toBe("suspended");
+    expect(t?.status).toBe("suspended");
     expect(await denied(offboard(a, "offboard-a"))).toBe("P0409");
   });
 
@@ -62,12 +62,12 @@ describe("school offboarding", () => {
     expect(await denied(q("update public.tenant_memberships set status='active' where tenant_id=$1", [a]))).toBe("P0409");
   });
 
-  it("keeps the restrictive read block on every tenant table", async () => {
+  it("narrows every policy on every tenant table", async () => {
     const missing = await q<{ t: string }>(`
-      select c.relname t from pg_class c join pg_namespace n on n.oid = c.relnamespace
-      join pg_attribute att on att.attrelid = c.oid and att.attname = 'tenant_id' and not att.attisdropped
-      where n.nspname = 'public' and c.relkind in ('r','p') and c.relrowsecurity
-        and not exists (select 1 from pg_policy p where p.polrelid = c.oid and p.polname = 'offboarded_school_closed')`);
+      select p.tablename || '.' || p.policyname t from pg_policies p
+      where p.schemaname = 'public' and p.permissive = 'PERMISSIVE'
+        and coalesce(p.qual,'') || coalesce(p.with_check,'') not like '%offboarded_tenant_ids%'
+        and exists (select 1 from information_schema.columns c where c.table_schema='public' and c.table_name=p.tablename and c.column_name='tenant_id')`);
     expect(missing).toEqual([]);
   });
 
@@ -78,8 +78,8 @@ describe("school offboarding", () => {
     let all = "";
     for (const c of counts) {
       const [r] = await svc(() => q<{ r: unknown[] }>("select public.hq_school_export_rows($1,$2,$3,1000,0) r", [HQ, a, c.table_name]));
-      expect(r.r.length).toBe(Number(c.row_count));
-      all += JSON.stringify(r.r);
+      expect(r!.r.length).toBe(Number(c.row_count));
+      all += JSON.stringify(r!.r);
     }
     expect(all).toContain("class-offboard-a");
     expect(all).not.toContain("class-offboard-b");
@@ -88,7 +88,7 @@ describe("school offboarding", () => {
     expect(await denied(svc(() => q("select public.hq_school_export_rows($1,$2,'platform_admins',10,0)", [HQ, a])))).toBe("22023");
     await svc(() => q("select public.hq_record_school_export($1,$2,$3,$4,$5)", [HQ, a, "f".repeat(64), counts.length, 3]));
     const [o] = await q<{ state: string }>("select state from public.school_offboarding where tenant_id=$1 and closed_at is null", [a]);
-    expect(o.state).toBe("export_ready");
+    expect(o?.state).toBe("export_ready");
   });
 
   it("writes a manifest whose counts and hashes match the exported lines", async () => {
@@ -114,9 +114,9 @@ describe("school offboarding", () => {
     await svc(() => q("select public.hq_begin_school_retention($1,$2)", [HQ, a]));
     const [o] = await q<{ state: string; retention_policy: { period_months: number | null; action: string }[] }>(
       "select state, retention_policy from public.school_offboarding where tenant_id=$1 and closed_at is null", [a]);
-    expect(o.state).toBe("retention");
-    expect(o.retention_policy).toHaveLength(9);
-    expect(o.retention_policy.every((p) => p.action === "keep" && p.period_months === null)).toBe(true);
+    expect(o?.state).toBe("retention");
+    expect(o?.retention_policy).toHaveLength(9);
+    expect(o?.retention_policy.every((p) => p.action === "keep" && p.period_months === null)).toBe(true);
     expect(await denied(q("delete from public.tenants where id=$1", [a]))).not.toBe("");
     expect(await q("select 1 from public.classes where tenant_id=$1", [a])).toHaveLength(1);
     expect(await denied(q("delete from public.school_offboarding_events where tenant_id=$1", [a]))).toBe("55000");
@@ -127,6 +127,6 @@ describe("school offboarding", () => {
     await svc(() => q("select public.hq_reinstate_school($1,$2,'School renewed')", [HQ, a]));
     expect(await seenBy(teacherA)).toHaveLength(1);
     const [t] = await q<{ status: string }>("select status from public.tenants where id=$1", [a]);
-    expect(t.status).toBe("active");
+    expect(t?.status).toBe("active");
   });
 });

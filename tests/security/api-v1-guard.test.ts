@@ -35,6 +35,7 @@ const PLATFORM = new Set([
   "hq/billing/trials/route.ts",
   "hq/seo/indexnow/route.ts",
   "hq/media/upload-url/route.ts", // the DronaIQ team uploading a school's website photos while setting it up
+  "hq/schools/[tenantId]/offboarding/route.ts", "hq/schools/[tenantId]/offboarding/export/route.ts", // M35: HQ archives a school
   "hq/trusts/route.ts", "hq/trusts/[trustId]/owners/route.ts", // Module 28: DronaIQ staff create a trust and add owners
 ]);
 

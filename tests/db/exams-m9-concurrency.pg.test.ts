@@ -203,14 +203,14 @@ describe.runIf(pgEnabled)("Module 9 concurrency on real PostgreSQL (separate con
       begin if new.handler = 'exam.race' and current_setting('application_name') = 'slow' then
         perform set_config('application_name', 'slept', false); perform pg_sleep(2); end if; return new; end $f$`);
     await q(`create trigger test_slow_inbox before insert on public.exam_event_inbox for each row execute function public.test_slow_inbox()`);
-    const [{ n }] = await q<{ n: number }>(`select count(*)::int n from public.domain_events where tenant_id=$1 and event_type in ('attendance.absent_marked','fee.payment.received','dpdp.erasure.notice')`, [TA]);
-    expect(n).toBeGreaterThan(10);
+    const [before] = await q<{ n: number }>(`select count(*)::int n from public.domain_events where tenant_id=$1 and event_type in ('attendance.absent_marked','fee.payment.received','dpdp.erasure.notice')`, [TA]);
+    expect(before!.n).toBeGreaterThan(10);
     await workers[0]!.query("set application_name = 'slow'");
     const take = (i: number) => W[i]!<{ processed: number }>("consume_exam_events", { p_tenant_id: TA, p_handler: "exam.race", p_limit: 500 });
     const slow = take(0);
     await new Promise((r) => setTimeout(r, 500));
     const fast = await take(1);
-    expect((await slow).processed + fast.processed).toBe(n);
+    expect((await slow).processed + fast.processed).toBe(before!.n);
     await q(`drop trigger test_slow_inbox on public.exam_event_inbox`);
   });
   it("parallel queue runners evaluate each queued registration once", async () => {
