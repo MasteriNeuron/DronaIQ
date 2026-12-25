@@ -31,54 +31,54 @@ export function StudentHeader({
           : null;
 
   return (
-    <header className="relative overflow-hidden rounded-[24px] border border-[#EAE4DA] bg-gradient-to-br from-[#FFF9F2] via-[#FFFFFF] to-[#F3F5FF] p-5 shadow-xs sm:p-6">
+    <header className="relative overflow-hidden rounded-[24px] border border-[#D2A64A]/30 bg-gradient-to-br from-[#0A2142] via-[#10243D] to-[#1A3960] p-5 text-white shadow-md sm:p-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0 space-y-2.5">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1E293B] px-3 py-1 font-medium text-white">
-              <CalendarDays className="h-3.5 w-3.5 text-[#FBBF24]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D2A64A]/40 bg-[#D2A64A]/15 px-3 py-1 font-semibold text-[#F6E1AD]">
+              <CalendarDays className="h-3.5 w-3.5 text-[#D2A64A]" aria-hidden="true" />
               <span>{formatIstDate(getIstTodayYmd())}</span>
             </span>
 
             {identity.schoolName ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EAE4DA] bg-white px-3 py-1 font-medium text-[#1E293B]">
-                <GraduationCap className="h-3.5 w-3.5 text-[#4F46E5]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 font-medium text-white/90">
+                <GraduationCap className="h-3.5 w-3.5 text-[#D2A64A]" aria-hidden="true" />
                 <span className="truncate">{identity.schoolName}</span>
               </span>
             ) : null}
 
             {identity.academicSessionName ? (
-              <span className="inline-flex items-center rounded-full bg-[#EEF2FF] px-3 py-1 font-semibold text-[#4338CA]">
+              <span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 font-semibold text-white/90">
                 Session {identity.academicSessionName}
               </span>
             ) : null}
           </div>
 
           <div>
-            <h1 className="font-sans text-2xl font-bold tracking-tight text-[#17243D] sm:text-[1.75rem]">
+            <h1 className="font-sans text-2xl font-bold tracking-tight text-white sm:text-[1.75rem]">
               {displayName ? `${greeting}, ${displayName}` : `${greeting}`}
             </h1>
-            <p className="mt-1 text-sm text-[#64748B]">
-              Student Learning Workspace — your daily classes, upcoming assignments, and progress.
+            <p className="mt-1 text-sm text-slate-200/85">
+              DronaIQ Student Workspace — your daily classes, upcoming assignments, exams, and academic progress.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
             {classSectionLabel ? (
-              <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFF1E6] px-2.5 py-1 font-semibold text-[#9A3412]">
-                <BookMarked className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#D2A64A]/40 bg-[#D2A64A]/15 px-2.5 py-1 font-semibold text-[#F6E1AD]">
+                <BookMarked className="h-3.5 w-3.5 text-[#D2A64A]" aria-hidden="true" />
                 <span>{classSectionLabel}</span>
               </span>
             ) : null}
 
             {student?.roll_no ? (
-              <span className="inline-flex items-center rounded-xl border border-[#EAE4DA] bg-white px-2.5 py-1 font-medium text-[#1E293B] tabular-nums">
+              <span className="inline-flex items-center rounded-xl border border-white/15 bg-white/10 px-2.5 py-1 font-medium text-white/90 tabular-nums">
                 Roll No. {student.roll_no}
               </span>
             ) : null}
 
             {student?.admission_no ? (
-              <span className="inline-flex items-center rounded-xl border border-[#EAE4DA] bg-white px-2.5 py-1 font-mono text-[11px] text-[#64748B]">
+              <span className="inline-flex items-center rounded-xl border border-white/15 bg-white/10 px-2.5 py-1 font-mono text-[11px] text-slate-200">
                 Adm {student.admission_no}
               </span>
             ) : null}
@@ -87,7 +87,7 @@ export function StudentHeader({
 
         <div className="flex flex-wrap items-center gap-3 self-start lg:self-center">
           {lastSyncedIso ? (
-            <span className="text-xs text-[#64748B] tabular-nums">
+            <span className="text-xs text-slate-300 tabular-nums">
               Synced {formatIstDateTime(lastSyncedIso)}
             </span>
           ) : null}
@@ -96,7 +96,7 @@ export function StudentHeader({
             type="button"
             onClick={onRefresh}
             disabled={refreshing}
-            className="inline-flex items-center gap-2 rounded-full bg-[#1E293B] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#334155] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E293B] disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#D2A64A] to-[#C19235] px-4 py-2 text-xs font-bold text-[#0A2142] shadow-sm transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D2A64A] disabled:opacity-60"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
