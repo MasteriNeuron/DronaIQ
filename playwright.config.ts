@@ -1,8 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
+import { assertSafeQaTargetUrl } from "./e2e/fixtures/envGuard";
 
 const DEFAULT_PORT = process.env.PORT || "3000";
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || ["http:", "", `localhost:${DEFAULT_PORT}`].join("/");
 const browserChannel = process.env.PW_BROWSER_CHANNEL || "chrome";
+
+// Fail closed before launching any browser if PLAYWRIGHT_BASE_URL points to production or an unapproved host.
+assertSafeQaTargetUrl(baseURL);
 
 export default defineConfig({
   testDir: "./e2e",
