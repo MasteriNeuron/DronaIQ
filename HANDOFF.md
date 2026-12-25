@@ -14,8 +14,8 @@ actions use PUT; revenue URL; page access checks; accreditation stylesheet build
 archive-first school offboarding (migrations `20261231000510`, `20261231000520`).
 
 Open: no browser acceptance on any screen; new admin consoles have no menu entry; offboarding gaps listed in
-`docs/DRONAIQ_TENANT_OFFBOARDING_SPEC.md`; CI's smoke step points at a hosted project and its test step does not fail
-the run. Any later migration that adds a tenant table must call `private.apply_offboarding_block()`.
+`docs/DRONAIQ_TENANT_OFFBOARDING_SPEC.md`; CI's smoke step points at a hosted project.
+Any later migration that adds a tenant table must call `private.apply_offboarding_block()`.
 
 ## Branch `integration/dronaiq-backend-trial-candidate-1-1`: Candidate 1.1 (24 Dec 2026, NO PR, NOT merged, migrations NOT applied anywhere real)
 
