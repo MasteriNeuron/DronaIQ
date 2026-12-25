@@ -1,0 +1,175 @@
+"use client";
+
+import type { ReactNode } from "react";
+
+export function ResultCard({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return <section className={`res-glass ${className}`}>{children}</section>;
+}
+
+export function KpiTile({
+  label,
+  value,
+  hint,
+  tone = "navy",
+}: {
+  label: string;
+  value: string | number;
+  hint?: string;
+  tone?: "navy" | "gold" | "emerald" | "rose" | "amber";
+}) {
+  const accent =
+    tone === "gold"
+      ? "text-[#9c7216]"
+      : tone === "emerald"
+        ? "text-emerald-700"
+        : tone === "rose"
+          ? "text-rose-700"
+          : tone === "amber"
+            ? "text-amber-700"
+            : "text-[#0f1e3c]";
+
+  return (
+    <div className="res-glass res-kpi-card">
+      <span className="res-kpi-label">{label}</span>
+      <span className={`res-kpi-value ${accent}`}>{value}</span>
+      {hint ? <span className="res-kpi-hint">{hint}</span> : null}
+    </div>
+  );
+}
+
+export function StatusBadge({
+  tone = "navy",
+  children,
+}: {
+  tone?: "navy" | "gold" | "emerald" | "rose" | "amber" | "sky" | "slate";
+  children: ReactNode;
+}) {
+  return <span className={`res-badge res-badge-${tone}`}>{children}</span>;
+}
+
+export function InlineBanner({
+  tone,
+  message,
+  onDismiss,
+}: {
+  tone: "error" | "success" | "info" | "warning";
+  message: string;
+  onDismiss?: () => void;
+}) {
+  const palette =
+    tone === "error"
+      ? "border-rose-200 bg-rose-50 text-rose-800"
+      : tone === "success"
+        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+        : tone === "warning"
+          ? "border-amber-200 bg-amber-50 text-amber-900"
+          : "border-slate-200 bg-slate-50 text-slate-800";
+
+  return (
+    <div
+      role={tone === "error" ? "alert" : "status"}
+      className={`flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${palette}`}
+    >
+      <span>{message}</span>
+      {onDismiss ? (
+        <button
+          type="button"
+          onClick={onDismiss}
+          className="text-xs font-semibold underline underline-offset-2 opacity-80 hover:opacity-100"
+        >
+          Dismiss
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+export function EmptyState({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-10 text-center">
+      <h3 className="text-base font-semibold text-[#0f1e3c]">{title}</h3>
+      <p className="mt-1 max-w-md text-sm text-slate-600">{description}</p>
+      {action ? <div className="mt-4">{action}</div> : null}
+    </div>
+  );
+}
+
+export function ModalDialog({
+  open,
+  title,
+  subtitle,
+  onClose,
+  children,
+}: {
+  open: boolean;
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  if (!open) return null;
+  return (
+    <div className="res-modal-backdrop" role="dialog" aria-modal="true" aria-label={title}>
+      <div className="res-modal">
+        <div className="mb-4 flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+          <div>
+            <h2 className="text-lg font-bold text-[#0f1e3c]">{title}</h2>
+            {subtitle ? <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p> : null}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="rounded-lg px-2 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+          >
+            ✕
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function GradeDistributionBar({
+  items,
+}: {
+  items: ReadonlyArray<{ grade: string; count: number; pct: number }>;
+}) {
+  if (items.length === 0) {
+    return <p className="text-xs text-slate-500">No graded student records available yet.</p>;
+  }
+  const maxCount = Math.max(...items.map((i) => i.count), 1);
+  return (
+    <div className="space-y-2.5">
+      {items.map((item) => (
+        <div key={item.grade} className="flex items-center gap-3">
+          <span className="w-16 text-xs font-bold text-[#0f1e3c]">{item.grade}</span>
+          <progress
+            className="h-3 flex-1 overflow-hidden rounded-full accent-[#0f1e3c]"
+            value={Math.max(Math.round((item.count / maxCount) * 100), 4)}
+            max={100}
+            aria-label={`Grade ${item.grade} ${item.pct}%`}
+          />
+          <span className="w-20 text-right text-xs font-semibold text-slate-600">
+            {item.count} ({item.pct}%)
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
