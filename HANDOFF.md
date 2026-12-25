@@ -4,7 +4,18 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 24 Dec 2026 (master cross-module integration and security hardening)._
+_Last updated: 25 Dec 2026 (combined repair branch)._
+
+## Branch `repair/combined-20261225`: combined backend + 33 frontend branches, repaired (25 Dec 2026, NO PR, NOT merged, nothing deployed, migrations NOT applied anywhere real)
+
+Contains Candidate 1.2 plus the module frontend branches. Fixed: admissions, compliance and integrations screens restored
+(new overviews at `/admin/admissions/crm`, `/admin/compliance/accreditation`, `/admin/integrations/hub`); guardian
+actions use PUT; revenue URL; page access checks; accreditation stylesheet build error; exam events handled once;
+archive-first school offboarding (migrations `20261231000510`, `20261231000520`).
+
+Open: no browser acceptance on any screen; new admin consoles have no menu entry; offboarding gaps listed in
+`docs/DRONAIQ_TENANT_OFFBOARDING_SPEC.md`; CI's smoke step points at a hosted project and its test step does not fail
+the run. Any later migration that adds a tenant table must call `private.apply_offboarding_block()`.
 
 ## Branch `integration/dronaiq-backend-trial-candidate-1-1`: Candidate 1.1 (24 Dec 2026, NO PR, NOT merged, migrations NOT applied anywhere real)
 

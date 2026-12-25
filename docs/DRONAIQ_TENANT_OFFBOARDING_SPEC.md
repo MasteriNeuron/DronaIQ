@@ -1,9 +1,15 @@
 # DronaIQ: tenant offboarding specification
 
-Candidate 1.2. **Specification only. Nothing here is implemented, and irreversible erasure must not be built until the
-owner approves a retention schedule after legal review.** No retention period is chosen in this document.
+**Owner decision (2026-12-25): archive first.** Keep append-only records, revoke access, allow authorised export, apply
+retention under an explicit policy, and never disable guards or cascade-delete protected records.
 
-## 1. Today (checked on the 1.2 schema)
+**Built** (migration `20261231000510`, `lib/offboarding`, `POST /api/v1/hq/schools/{id}/offboarding` and `/export`;
+tests in `tests/db/school-offboarding.test.ts`): `suspended`, `export_ready`, `retention`, reinstatement, a
+keep-everything retention policy. **Not built:** erasure, legal holds, storage files in the export, an encrypted stored
+archive, two-person approval, an HQ screen, and checks that cron jobs, webhooks, the event worker and storage links
+stop for an offboarded school. Erasure must not be built until the owner approves a retention schedule after legal review.
+
+## 1. Before this was built (checked on the 1.2 schema)
 
 - `tenants.status` is `trial`, `active` or `suspended`. The v1 API refuses a suspended school (403). Public pages,
   cron jobs, webhooks, the event worker and storage links were **not** checked for the same refusal.
