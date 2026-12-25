@@ -18,7 +18,7 @@ function walk(dir: string): string[] {
 
 describe("M30 Integrations & External Services Frontend Assurance", () => {
   it("guards layout with requireAdmin() server-side", () => {
-    const layout = fs.readFileSync(path.join(INT_DIR, "layout.tsx"), "utf8");
+    const layout = fs.readFileSync(path.join(INT_DIR, "(hub)", "layout.tsx"), "utf8");
     expect(layout).toContain("requireAdmin");
     expect(layout).not.toContain('"use client"');
   });

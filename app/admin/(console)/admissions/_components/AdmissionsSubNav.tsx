@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 const TABS = [
-  { href: "/admin/admissions", label: "Overview", icon: LayoutDashboard, exact: true },
+  { href: "/admin/admissions/crm", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/admissions/leads", label: "Enquiries & Leads", icon: Inbox, exact: false },
   { href: "/admin/admissions/applications", label: "Applications & Docs", icon: FileText, exact: false },
   { href: "/admin/admissions/assessments", label: "Assessments & Merit", icon: Award, exact: false },

@@ -37,6 +37,10 @@ import {
 const ROOT = process.cwd();
 const CMP_UI_DIR = path.join(ROOT, "app", "admin", "(console)", "compliance");
 const CMP_API_DIR = path.join(ROOT, "app", "api", "v1", "compliance");
+// A screen is its page.tsx plus the client component beside it (and it may sit in a route group).
+const screenSrc = (dir: string, rel: string) =>
+  [rel, rel.replace(/page\.tsx$/, "PageClient.tsx")].map((r) => path.join(dir, r)).filter((f) => fs.existsSync(f)).map((f) => fs.readFileSync(f, "utf8")).join("\n");
+
 
 function walkFiles(dir: string): string[] {
   const out: string[] = [];
@@ -52,23 +56,23 @@ describe("M37 Accreditation & Compliance Frontend — Inventory & Design System"
   it("contains all 12 required operational screens and shared foundation modules", () => {
     const requiredFiles = [
       "compliance.css",
-      "layout.tsx",
-      "page.tsx",
+      "(accreditation)/layout.tsx",
+      "(accreditation)/accreditation/page.tsx",
       "_lib/api.ts",
       "_components/ComplianceUI.tsx",
       "_components/ComplianceSubNav.tsx",
       "_components/ComplianceDashboardClient.tsx",
-      "frameworks/page.tsx",
-      "standards/page.tsx",
-      "register/page.tsx",
-      "evidence/page.tsx",
-      "assessments/page.tsx",
-      "assessment-workspace/page.tsx",
-      "findings/page.tsx",
-      "risks/page.tsx",
-      "calendar/page.tsx",
-      "responsibilities/page.tsx",
-      "reports/page.tsx",
+      "(accreditation)/frameworks/page.tsx",
+      "(accreditation)/standards/page.tsx",
+      "(accreditation)/register/page.tsx",
+      "(accreditation)/evidence/page.tsx",
+      "(accreditation)/assessments/page.tsx",
+      "(accreditation)/assessment-workspace/page.tsx",
+      "(accreditation)/findings/page.tsx",
+      "(accreditation)/risks/page.tsx",
+      "(accreditation)/calendar/page.tsx",
+      "(accreditation)/responsibilities/page.tsx",
+      "(accreditation)/reports/page.tsx",
     ];
     for (const rel of requiredFiles) {
       expect(fs.existsSync(path.join(CMP_UI_DIR, rel)), `missing ${rel}`).toBe(true);
@@ -446,7 +450,7 @@ describe("M37 Accreditation & Compliance Frontend — Critical Product & M34 Bou
     expect(uiSrc).toMatch(/Internal Self-Assessment/i);
     expect(uiSrc).toContain("Regulator Certified: No");
 
-    const reportsSrc = fs.readFileSync(path.join(CMP_UI_DIR, "reports", "page.tsx"), "utf8");
+    const reportsSrc = screenSrc(CMP_UI_DIR, "(accreditation)/reports/page.tsx");
     expect(reportsSrc).toContain("M34");
 
     const files = walkFiles(CMP_UI_DIR).filter((f) => /\.(ts|tsx)$/.test(f));
