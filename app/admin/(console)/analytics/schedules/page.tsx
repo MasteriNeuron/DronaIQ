@@ -1,5 +1,7 @@
+import { requireAdmin } from "@/lib/admin/server";
 import { SchedulesClient } from "../_components/SchedulesClient";
 
-export default function AnalyticsSchedulesPage() {
+export default async function AnalyticsSchedulesPage() {
+  await requireAdmin("/admin/analytics/schedules");
   return <SchedulesClient />;
 }
