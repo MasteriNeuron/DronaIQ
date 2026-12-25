@@ -11,6 +11,8 @@ _Last updated: 17 Dec 2026 (evening)._
 - Reports: `docs/CI_*.md` (start with `CI_FORENSIC_AUDIT_111_230.md`).
 - Repair branches: `fix/ci-verify-reliability` (from main) and `fix/candidate-1-2-ci-and-lost-fixes`.
 - Candidate 1.2 had dropped three fixes from `main`; restored on its repair branch. Do not use 1.2 without it.
+- Both repair branches passed typecheck, lint, tests and build locally on Node 26 (25 Dec).
+- **Open defect on the candidate:** the Module 35 guards stop any school being deleted (needs a new migration). Details in `docs/CI_REPAIR_EVIDENCE.md`.
 
 ## Branch `fix/otp-length`: emailed code is 6 to 8 digits (18 Dec 2026, local only, NOT pushed)
 - Owner correction: the 6-digit code stays (code and link, as before). The real bug: the project's email-code length is 8, so emails carried 8 digits while the forms (`maxLength 6`, `\d{6}`) and actions rejected them. Fix: `lib/auth/otp.ts` and `otp-format.ts` accept 6 to 8 digits in sign-in, sign-up and reset (main site and school sites); copy says "code", not "6-digit".

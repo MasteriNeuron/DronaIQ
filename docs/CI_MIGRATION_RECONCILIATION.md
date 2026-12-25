@@ -1,0 +1,23 @@
+# Migration reconciliation
+
+Canonical means the file as it stands on the candidate repair branch (`748c35601fda845f81f9d5549ed25b4ad99524f1`). No migration was added, edited, renamed or deleted by this work. Old branches keep their files as history.
+
+| Version | File | Blob | Verdict | Where the content is on the candidate | Branches carrying it (tip) |
+|---|---|---|---|---|---|
+| 20261219000048 | `20261219000048_exams_marks_ledger_locks_moderation.sql` | `b307300888` | **canonical** | same content as `20261219000048_exams_marks_ledger_locks_moderation.sql` | 5: `feat/m09-examinations-agent02` (17d11af2), `feat/m09-examinations-frontend` (f6fead02), `integration/dronaiq-backend-trial-candidate-1` (fd51e2a0), `integration/dronaiq-backend-trial-candidate-1-1` (92631eab), `integration/dronaiq-backend-trial-candidate-1-2` (10ac313a) |
+| 20261219000048 | `20261219000048_library_management_completion.sql` | `baf839fb83` | do not merge | same name, different content: `20261219016001_library_management_completion.sql` | 1: `fix/m16-library-remediation-claude` (0c910b2a) |
+| 20261219000049 | `20261219000049_exams_configuration_and_scheduling.sql` | `c907b15c6e` | **canonical** | same content as `20261219000049_exams_configuration_and_scheduling.sql` | 5: `feat/m09-examinations-agent02` (17d11af2), `feat/m09-examinations-frontend` (f6fead02), `integration/dronaiq-backend-trial-candidate-1` (fd51e2a0), `integration/dronaiq-backend-trial-candidate-1-1` (92631eab), `integration/dronaiq-backend-trial-candidate-1-2` (10ac313a) |
+| 20261219000049 | `20261219000049_library_workflows.sql` | `9ae03e18b3` | do not merge | same name, different content: `20261219016002_library_workflows.sql` | 1: `fix/m16-library-remediation-claude` (0c910b2a) |
+| 20261231000360 | `20261231000360_platform_media_key_guard.sql` | `f536a4e04c` | do not merge | same content as `20261231000390_platform_media_key_guard.sql` | 1: `feat/dronaiq-platform-assurance-claude-code` (a9b0056a) |
+| 20261231000360 | `20261231000360_platform_student_list_campus_scoped.sql` | `17f21a9fa8` | **canonical** | same content as `20261231000360_platform_student_list_campus_scoped.sql` | 11: `feat/frontend-assurance-program-neon` (608a3009), `feat/m26-analytics-frontend-neon` (a8425b3e), `feat/m27-identity-access-frontend-neon` (83ebce5d), `feat/m28-multicampus-frontend-neon` (2679f43e), `feat/m30-integrations-frontend-neon` (35981664), `fix/s13-campus-scoped-related-reads` (7b8ec6da), `fix/s13-remaining-student-read-scope` (f5e1d0bf), `integration/dronaiq-backend-trial-candidate-1` (fd51e2a0), `integration/dronaiq-backend-trial-candidate-1-1` (92631eab), `integration/dronaiq-backend-trial-candidate-1-2` (10ac313a), `integration/dronaiq-platform-hardening-claude` (4bbab270) |
+| 20261231000370 | `20261231000370_platform_media_key_guard.sql` | `f536a4e04c` | do not merge | same content as `20261231000390_platform_media_key_guard.sql` | 1: `integration/dronaiq-backend-trial-candidate-1` (fd51e2a0) |
+| 20261231000370 | `20261231000370_platform_student_related_reads_campus_scoped.sql` | `8905627c06` | **canonical** | same content as `20261231000370_platform_student_related_reads_campus_scoped.sql` | 4: `fix/s13-campus-scoped-related-reads` (7b8ec6da), `fix/s13-remaining-student-read-scope` (f5e1d0bf), `integration/dronaiq-backend-trial-candidate-1-1` (92631eab), `integration/dronaiq-backend-trial-candidate-1-2` (10ac313a) |
+| 20261231000400 | `20261231000400_platform_event_approval_provenance.sql` | `42b4b9b3d3` | **canonical** | same content as `20261231000400_platform_event_approval_provenance.sql` | 2: `integration/dronaiq-backend-trial-candidate-1-1` (92631eab), `integration/dronaiq-backend-trial-candidate-1-2` (10ac313a) |
+| 20261231000400 | `20261231000400_platform_remaining_student_reads_scoped.sql` | `2ce0402f95` | do not merge | same content as `20261231000450_platform_remaining_student_reads_scoped.sql` | 1: `fix/s13-remaining-student-read-scope` (f5e1d0bf) |
+
+## The two library files that differ
+The M16 final remediation (`3613386e`) renumbered them to `20261219016001` and `016002` and added `016003`. `016002` differs from the old `049` only in a comment. `016001` also changes behaviour: surplus legacy copies are marked lendable only up to the availability the school had recorded, and the rest as missing. So the old `048` must not be used.
+
+## Rules for integration
+- Take migrations from the candidate line only. Never merge a "do not merge" file.
+- Before any hosted migration, compare the hosted migration history with this table. It has not been read. If an old version number was applied there, stop and plan a repair by hand.

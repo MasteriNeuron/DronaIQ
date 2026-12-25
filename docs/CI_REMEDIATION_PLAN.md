@@ -3,15 +3,19 @@
 | Priority | Item | State | Who |
 |---|---|---|---|
 | P0 | Fix GitHub billing (failed payment or spending limit) | Open: blocks all GitHub verification | Owner |
-| P0 | Then push the two repair branches and read their runs | Open: push needs owner approval | Owner, then this agent |
-| P1 | `fix/ci-verify-reliability` (from `main`): job timeout, named failures, date-proof finance test | Done locally | - |
-| P1 | `fix/candidate-1-2-ci-and-lost-fixes` (from Candidate 1.2): the above plus PostgreSQL service, lock-order test window, India-date fix in two tests | Done locally | - |
-| P1 | Three fixes from `main` that the trial merges had dropped (complaint timestamps, path-mounted alumni sign-up, name/email checks) | Restored on the 1.2 fix branch. **Do not use Candidate 1.2 without it** | Owner to accept |
-| P2 | Lint error on the 1.2 line (`app/portal/teacher/student-details/page.tsx`) | Open: fixed by `b53e92d2`, owned by the Neon agent; not duplicated | Neon agent |
-| P2 | `.omit()` load failure on `feat/m24-events-activities-copilot` | Open; retire the branch or fix it there | M24 owner |
-| P2 | Google Fonts fetched at build time | `fix/def-shared-001-local-fonts` exists; needs integration by the frontend owner | Frontend owner |
-| P3 | Migration version collisions | Never merge the colliding files; see the database audit | Integrator |
-| P4 | Re-run all current branch tips on GitHub once billing works | Open | Owner / agents |
-| Later | Read-only token for the check job; smoke test off the hosted project; make Verify branch required (needs GitHub Pro) | Recommendations | Owner |
+| P1 | `fix/ci-verify-reliability` (from `main`) | Local gate passed at `6a72545c0af3943b376757d2f0278c1ba91a6f1c` | - |
+| P1 | `fix/candidate-1-2-ci-and-lost-fixes` (from Candidate 1.2) | Local gate passed at `748c35601fda845f81f9d5549ed25b4ad99524f1`, with the open items below. **Do not use Candidate 1.2 without it** | - |
+| P1 | Push, one branch at a time, `main`-based first; read its run before the next | Waiting for billing and owner approval | Owner, then this agent |
+| P2 | Module 35 append-only guards are statement-level, so **no school can be deleted**, even an empty one (`ext_audit`, `ext_pickup_events`, `ext_programme_versions`). Needs a new migration, and a decision on what deletion should do when records exist | Open. Settle before the candidate reaches a hosted database | Owner decision, M35 owner |
+| P2 | `module13-concurrency.pg.mjs` fails in its cleanup (deletes a school that has append-only loan repayments). Same on its own branch | Open | M13 owner |
+| P2 | `module10`, `11`, `12` concurrency scripts only print SKIP: they need data nothing seeds | Open: these checks have not run | Module owners |
+| P2 | `module15-guardian-rls-nom4.pg.mjs` expects Module 4 to be absent, so it cannot pass on the candidate. Passes on the M15 branch | Open: retire or restrict on the candidate | M15 owner |
+| P2 | Old `feat/m24-events-activities-copilot` tip has the `.omit()` defect | Superseded by `feat/m24-events-activities-claude`. Do not integrate the old tip | - |
+| P2 | Lint error in the teacher student-details page | Fixed on the candidate repair branch (code change from `b53e92d2`, Neon as author) | - |
+| P2 | Google Fonts fetched at build time | Fixed on both repair branches (`f2d30f79` cherry-picked). `main` itself unchanged | - |
+| P2 | Three fixes from `main` dropped by the trial merges | Restored on the candidate repair branch | Owner to accept |
+| P3 | Migration version collisions | See `CI_MIGRATION_RECONCILIATION.md` | Integrator |
+| P4 | Full verification of current branch tips | Open: they had typecheck and migration guards only | Owner / agents |
+| Later | 29 lint warnings (13 on `main`); read-only token for the check job; smoke test off the hosted project; required checks (needs GitHub Pro) | Recommendations | Owner |
 
-One side effect of being blocked: every push to every branch starts a paid run. Pushing many agent branches at once will use minutes quickly.
+Every push to every branch starts a paid run, so push a few at a time.

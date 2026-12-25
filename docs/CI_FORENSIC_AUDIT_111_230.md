@@ -9,7 +9,9 @@ Three separate problems, none of them one "broken CI":
 2. **Branch defects inherited from an old base (19 runs).** Two tests that depend on the real clock. All 19 reproduce locally at their own commit and run time.
 3. **A workflow weakness (15 of those 19).** The artifact store was full and the older workflow let the upload step fail the job and skip its Summary. `main` already tolerates this.
 
-One further genuine code defect: #116 (`.omit()` on a refined schema). One migration-guard failure, #132, was corrected on its branch.
+One further code defect: #116 (`.omit()` on a refined schema), superseded by the later M24 branch, which contains that commit and fixes it. One migration-guard failure, #132, was corrected on its branch.
+
+**Readiness gate (25 Dec):** both repair branches pass typecheck, lint, tests and build on Node 26. The gate also found a defect on the candidate that no CI run showed: no school can be deleted once the Module 35 migration is present. See `CI_REPAIR_EVIDENCE.md`.
 
 ## Counts (all 120 runs)
 | Outcome | Runs |

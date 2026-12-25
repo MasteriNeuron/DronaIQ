@@ -47,11 +47,17 @@ A test file can count for more than one module. Test files are matched by name.
 
 ## Known module defects
 
+The table above is from the run at `5868eac7`. The final run at `748c3560` had no failures (5,496 passed, 22 skipped).
+
 | Module | Defect | State |
 |---|---|---|
-| M24 | `.omit()` load failure on `feat/m24-events-activities-copilot` | Open on that branch; absent on the later M24 branch and the candidate |
+| M35 | Append-only guards stop any school being deleted | **Open** |
+| M13 | Concurrency script fails in its cleanup | Open, also on its own branch |
+| M10, M11, M12 | Standalone concurrency scripts only skip | Open: not run |
+| M15 | One script expects Module 4 absent; one school-deletion check fails through the M35 defect | Open on the candidate |
+| M24 | `.omit()` load failure on the old Copilot tip | Superseded by the later M24 branch |
 | M12 | Finance anomaly test depends on time of day | Fixed on both repair branches |
-| M31, M33 | (the 1 failure shown for each above) Two tests used the UTC date and failed 00:00 to 05:30 IST | Fixed on the candidate repair branch (`77d421df`). The module branches carry the old lines unless updated |
-| M16 | Lock-order negative control could miss its deadlock on a loaded machine | Window widened (`5868eac7`) |
-| M02 and others | Candidate 1.2 had dropped three fixes from `main` | Restored (`50a1a3ab`) |
-| M20 | Lint error in `app/portal/teacher/student-details/page.tsx` | Open; fix exists (`b53e92d2`), Neon agent owns it |
+| M31, M33 | Two tests used the UTC date | Fixed on the candidate repair branch; module branches still carry the old lines |
+| M16 | Lock-order negative control could miss its deadlock | Window widened |
+| M02 and others | Candidate 1.2 had dropped three fixes from `main` | Restored |
+| M20 | Lint error in the teacher student-details page | Fixed on the candidate repair branch |
