@@ -354,7 +354,7 @@ export function ProfilesConsole({ role, directory }: { role: string; directory: 
     setFlash(null);
     try {
       await famFetch(`/api/v1/family/guardians/students/${relStudentA}/relations`, {
-        method: "POST",
+        method: "PUT",
         body: JSON.stringify({ student_b: relStudentB, kind: relKind }),
       });
       setFlash("Linked student family relationship.");

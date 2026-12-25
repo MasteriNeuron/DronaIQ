@@ -470,7 +470,7 @@ export const financeApi = {
     );
   },
 
-  getRevenueAnalytics: () => apiFetch<Record<string, unknown>>("/api/v1/finance/revenue"),
+  getRevenueAnalytics: () => apiFetch<Record<string, unknown>>("/api/v1/finance/revenue/analytics"),
   getReceivables: () => apiFetch<Record<string, unknown>>("/api/v1/finance/receivables"),
 
   // Bank Accounts & Reconciliation

@@ -370,7 +370,7 @@ export function RelationshipsConsole({ role, directory }: { role: string; direct
     setFeedback(null);
     try {
       await famFetch(`/api/v1/family/guardians/links/${selectedLink.id}/flags`, {
-        method: "POST",
+        method: "PUT",
         body: JSON.stringify({
           can_pickup: flagCanPickup,
           receives_alerts: flagReceivesAlerts,
@@ -396,7 +396,7 @@ export function RelationshipsConsole({ role, directory }: { role: string; direct
     setFeedback(null);
     try {
       await famFetch(`/api/v1/family/guardians/links/${selectedLink.id}/access`, {
-        method: "POST",
+        method: "PUT",
         body: JSON.stringify({
           grants: FAM_CATEGORIES.map((category) => ({ category, allowed: grantState[category] })),
           reason: accessReason.trim(),
