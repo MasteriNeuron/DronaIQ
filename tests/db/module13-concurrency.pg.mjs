@@ -75,7 +75,10 @@ try {
     throw new Error(`Expected 1 success and 1 P0409/P0422 on parallel full recovery, got ${recOk} ok / ${recRejected} rejected`);
   }
 
-  await setup.query(`delete from public.tenants where id = $1`, [tenantId]);
+  // Archive-first: a school with protected HR history cannot be deleted. The disposable database is thrown away instead.
+  const refused = await setup.query(`delete from public.tenants where id = $1`, [tenantId]).then(() => false, () => true);
+  const kept = await setup.query(`select count(*)::int n from public.hr_loan_repayments where tenant_id = $1`, [tenantId]);
+  if (!refused || kept.rows[0].n !== 1) throw new Error("Protected repayment history must survive a school delete attempt");
   console.log("PASS: Module 13 multi-connection PostgreSQL concurrency checks passed.");
 } finally {
   await Promise.allSettled([setup.end(), c1.end(), c2.end()]);

@@ -160,16 +160,14 @@ await runSuite({ name: "module15-remediation", expectedTests: 38, async body({ d
     await fails(f(s.users.admin, 120), "P0409", "idempotency_key_reused");
     const o = await f(s.users.admin2, 130); eq(o.replayed, false);
   });
-  await R.test("M4 tenant deletion succeeds even with append-only fuel logs and history (after audit rows are cleared)", async () => {
+  await R.test("M4 archive-first: a school with fuel history cannot be deleted and the history is kept", async () => {
     const s = await makeSchool(c);
     await c.query("select public.transport_record_fuel_log($1,$2,$3,current_date,'diesel',10,100000,100,'v',null,$4)", [s.tenant, s.users.admin, s.vehicle, strongKey()]);
     await fails(c.query("delete from public.transport_fuel_logs where tenant_id=$1", [s.tenant]), "55000");
     await fails(c.query("update public.transport_fuel_logs set vendor_name='x' where tenant_id=$1", [s.tenant]), "55000");
-    await c.query("alter table public.dpdp_audit_logs disable trigger dpdp_audit_logs_retention_delete");
-    await c.query("delete from public.dpdp_audit_logs where tenant_id=$1", [s.tenant]);
-    await c.query("alter table public.dpdp_audit_logs enable trigger dpdp_audit_logs_retention_delete");
-    await c.query("delete from public.tenants where id=$1", [s.tenant]);
-    eq((await q("select count(*)::int n from public.transport_fuel_logs where tenant_id=$1", [s.tenant]))[0].n, 0);
+    const refused = await c.query("delete from public.tenants where id=$1", [s.tenant]).then(() => false, () => true);
+    ok(refused, "school delete must be refused");
+    eq((await q("select count(*)::int n from public.transport_fuel_logs where tenant_id=$1", [s.tenant]))[0].n, 1);
   });
 
   // ---------------- H2 / H3 GPS ----------------
