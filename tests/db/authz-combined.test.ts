@@ -55,3 +55,17 @@ describe("061 on top of every migration", () => {
     await expect(db.exec(readFileSync(join(process.cwd(), "supabase", "migrations", "20261219028001_multicampus_foundation.sql"), "utf8"))).rejects.toThrow(/campuses|does not exist/);
   }, 200_000);
 });
+
+describe("offboarding follows the HQ role once 061 is applied", () => {
+  it("allows owner, super admin and security only", async () => {
+    const db = await createDb({ pending: true });
+    const roles = { owner: true, super_admin: true, security: true, platform_admin: false, technical: false, support: false, billing: false, auditor: false };
+    let n = 10;
+    for (const [role, allowed] of Object.entries(roles)) {
+      await db.query("insert into auth.users (id) values ($1)", [U(n)]);
+      await db.query("insert into public.platform_admins (user_id, email, role) values ($1,$2,$3)", [U(n), `${role}@example.test`, role]);
+      const r = await db.query<{ ok: boolean }>("select private.may_offboard_schools($1) ok", [U(n++)]);
+      expect(r.rows[0]!.ok, role).toBe(allowed);
+    }
+  }, 200_000);
+});

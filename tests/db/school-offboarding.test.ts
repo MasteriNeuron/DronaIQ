@@ -28,7 +28,7 @@ async function school(slug: string, user: string) {
 beforeAll(async () => {
   db = await createDb();
   await q("insert into auth.users (id) values ($1)", [HQ]);
-  await q("insert into public.platform_admins (user_id, email) values ($1,'hq@example.test')", [HQ]);
+  await q("insert into public.platform_admins (user_id, email, is_super) values ($1,'hq@example.test', true)", [HQ]);
   a = await school("offboard-a", teacherA);
   b = await school("offboard-b", teacherB);
 }, 180_000);
@@ -41,6 +41,16 @@ describe("school offboarding", () => {
     expect(await denied(offboard(a, "offboard-a", teacherA))).toBe("42501");
     expect(await denied(offboard(a, "offboard-b"))).toBe("22023");
     expect(await denied(as(db, { role: "authenticated", userId: teacherA }, () => q("select public.hq_offboard_school($1,$2,'offboard-a','x','y')", [HQ, a])))).toBe("42501");
+  });
+
+  it("refuses a platform admin whose HQ role may not suspend schools, at the database too", async () => {
+    const plain = id(3);
+    await q("insert into auth.users (id) values ($1)", [plain]);
+    await q("insert into public.platform_admins (user_id, email) values ($1,'plain@example.test')", [plain]);
+    expect(await denied(offboard(a, "offboard-a", plain))).toBe("42501");
+    for (const fn of ["hq_begin_school_retention($1,$2)", "hq_reinstate_school($1,$2,'x')", "hq_school_export_rows($1,$2,'classes',10,0)"]) {
+      expect(await denied(svc(() => q(`select public.${fn}`, [plain, a]))), fn).toBe("42501");
+    }
   });
 
   it("cannot export a school that is not offboarded", async () => {

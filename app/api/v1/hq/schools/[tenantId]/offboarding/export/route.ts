@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { errorResponse, ApiError, isSameOriginWrite } from "@/lib/api/errors";
-import { requirePlatformAdminApi } from "@/lib/hq/server";
+import { requireHqPermissionApi } from "@/lib/hq/server";
 import { call } from "@/lib/db/rpc";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { exportSchool } from "@/lib/offboarding/export";
@@ -8,7 +8,7 @@ import { exportSchool } from "@/lib/offboarding/export";
 /** POST, not GET: each download is recorded, so it must not be triggered by a link or a cross-site page. */
 export async function POST(req: Request, next: { params: Promise<{ tenantId: string }> }): Promise<Response> {
   try {
-    const actor = await requirePlatformAdminApi();
+    const actor = await requireHqPermissionApi("hq:schools.suspend");
     if (!isSameOriginWrite(req.headers)) throw new ApiError(403, "forbidden");
     const tenantId = z.uuid().parse((await next.params).tenantId);
     const db = createAdminClient();

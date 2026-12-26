@@ -130,13 +130,24 @@ create trigger tenant_memberships_offboarded_guard before insert or update of st
   for each row execute function private.block_offboarded_reactivation();
 
 -- ---------------------------------------------------------------------------
--- HQ operations (service_role only; the actor must be a platform admin)
+-- HQ operations (service_role only; the actor's HQ role must hold hq:schools.suspend)
 -- ---------------------------------------------------------------------------
+-- The same rule the app applies (lib/authz/org.ts), checked again here. platform_admins.role arrives with migration 061,
+-- so it is read through to_jsonb: without it a super admin counts as owner and every other admin may not offboard.
+create function private.may_offboard_schools(p_actor uuid) returns boolean language sql stable security definer set search_path = '' as $$
+  select public.is_platform_admin(p_actor) and exists (
+    select 1 from public.platform_admins a where a.user_id = p_actor
+      and coalesce(to_jsonb(a) ->> 'role', case when to_jsonb(a) ->> 'is_super' = 'true' then 'owner' else 'platform_admin' end)
+          in ('owner', 'super_admin', 'security'))
+$$;
+revoke all on function private.may_offboard_schools(uuid) from public, anon, authenticated;
+grant execute on function private.may_offboard_schools(uuid) to service_role;
+
 create function private.open_offboarding(p_actor uuid, p_tenant_id uuid) returns public.school_offboarding
 language plpgsql security definer set search_path = '' as $$
 declare v public.school_offboarding;
 begin
-  if not public.is_platform_admin(p_actor) then raise exception 'forbidden' using errcode = '42501'; end if;
+  if not private.may_offboard_schools(p_actor) then raise exception 'forbidden' using errcode = '42501'; end if;
   select * into v from public.school_offboarding where tenant_id = p_tenant_id and closed_at is null for update;
   if not found then raise exception 'school is not offboarded' using errcode = 'P0409'; end if;
   return v;
@@ -154,7 +165,7 @@ create function public.hq_offboard_school(p_actor uuid, p_tenant_id uuid, p_conf
 language plpgsql security definer set search_path = '' as $$
 declare t public.tenants; v public.school_offboarding; n integer;
 begin
-  if not public.is_platform_admin(p_actor) then raise exception 'forbidden' using errcode = '42501'; end if;
+  if not private.may_offboard_schools(p_actor) then raise exception 'forbidden' using errcode = '42501'; end if;
   select * into t from public.tenants where id = p_tenant_id for update;
   if not found then raise exception 'tenant not found' using errcode = 'P0404'; end if;
   if p_confirm_slug is distinct from t.slug then raise exception 'confirmation does not match the school' using errcode = '22023'; end if;

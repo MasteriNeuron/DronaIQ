@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ApiError, errorResponse, json, readJson, isSameOriginWrite } from "@/lib/api/errors";
-import { requirePlatformAdminApi } from "@/lib/hq/server";
+import { requireHqPermissionApi } from "@/lib/hq/server";
 import { call } from "@/lib/db/rpc";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -14,7 +14,7 @@ const input = z.discriminatedUnion("action", [
 /** Archive-first school offboarding. There is deliberately no delete or erase action. */
 export async function POST(req: Request, next: { params: Promise<{ tenantId: string }> }): Promise<Response> {
   try {
-    const actor = await requirePlatformAdminApi();
+    const actor = await requireHqPermissionApi("hq:schools.suspend");
     if (!isSameOriginWrite(req.headers)) throw new ApiError(403, "forbidden");
     const tenantId = z.uuid().parse((await next.params).tenantId);
     const body = input.parse(await readJson(req));
