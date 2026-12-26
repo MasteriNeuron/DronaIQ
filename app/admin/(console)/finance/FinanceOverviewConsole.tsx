@@ -8,45 +8,28 @@ import {
   type AnomalyRecord,
   type VoucherRecord,
 } from "./_lib/api";
+import { readOverview, type Overview } from "./_lib/overview";
+import { RevenuePanel } from "./_components/RevenuePanel";
 import type { FinanceDirectory } from "./_lib/directory";
 import { EmptyState, FinCard, InlineBanner, KpiTile, StatusBadge } from "./_components/FinanceUI";
 
-interface OverviewData {
-  incomePaise: number;
-  expensePaise: number;
-  surplusPaise: number;
-  cashPaise: number;
-  receivablesPaise: number;
-  pendingVouchersCount: number;
-  consolidationRows: Array<Record<string, unknown>>;
-  anomalies: AnomalyRecord[];
-  revenueSummary: Record<string, unknown> | null;
+interface OverviewData extends Overview {
+  pendingVouchersCount: number | null;
+  anomalies: AnomalyRecord[] | null;
 }
 
-function readPaise(obj: Record<string, unknown> | null | undefined, keys: string[]): number {
-  if (!obj) return 0;
-  for (const k of keys) {
-    const val = obj[k];
-    if (typeof val === "number" && !Number.isNaN(val)) return val;
-  }
-  return 0;
-}
+const NOT_LOADED: OverviewData = {
+  incomePaise: null, expensePaise: null, surplusPaise: null, cashPaise: null, receivablesPaise: null,
+  revenue: null, campuses: null, pendingVouchersCount: null, anomalies: null,
+};
+
+const money = (paise: number | null) => (paise === null ? "—" : formatInrFromPaise(paise));
 
 export function FinanceOverviewConsole({ directory }: { directory: FinanceDirectory }) {
   const [selectedYearId, setSelectedYearId] = useState(directory.defaultYearId);
   const [asOfDate, setAsOfDate] = useState(directory.asOfDate);
-  const [data, setData] = useState<OverviewData>({
-    incomePaise: 0,
-    expensePaise: 0,
-    surplusPaise: 0,
-    cashPaise: 0,
-    receivablesPaise: 0,
-    pendingVouchersCount: 0,
-    consolidationRows: [],
-    anomalies: [],
-    revenueSummary: null,
-  });
-  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState<OverviewData>(NOT_LOADED);
+  const [loading, setLoading] = useState(true);
   const [scanning, setScanning] = useState(false);
   const [banner, setBanner] = useState<{ tone: "error" | "success" | "info"; message: string } | null>(
     null,
@@ -77,81 +60,18 @@ export function FinanceOverviewConsole({ directory }: { directory: FinanceDirect
 
         if (!active) return;
 
-        const ieObj =
-          ieRes.status === "fulfilled" && ieRes.value && typeof ieRes.value === "object"
-            ? (ieRes.value as Record<string, unknown>)
-            : null;
-        const cfObj =
-          cfRes.status === "fulfilled" && cfRes.value && typeof cfRes.value === "object"
-            ? (cfRes.value as Record<string, unknown>)
-            : null;
-        const recObj =
-          recRes.status === "fulfilled" && recRes.value && typeof recRes.value === "object"
-            ? (recRes.value as Record<string, unknown>)
-            : null;
-        const revObj =
-          revRes.status === "fulfilled" && revRes.value && typeof revRes.value === "object"
-            ? (revRes.value as Record<string, unknown>)
-            : null;
-
-        const incomePaise = readPaise(ieObj, [
-          "total_income_paise",
-          "totalIncomePaise",
-          "income_paise",
-        ]);
-        const expensePaise = readPaise(ieObj, [
-          "total_expense_paise",
-          "totalExpensePaise",
-          "total_expenditure_paise",
-          "expense_paise",
-        ]);
-        const surplusPaise =
-          readPaise(ieObj, ["surplus_paise", "net_surplus_paise", "surplus_deficit_paise"]) ||
-          incomePaise - expensePaise;
-
-        const cashPaise = readPaise(cfObj, [
-          "closing_cash_paise",
-          "net_cash_flow_paise",
-          "net_cash_paise",
-          "cash_position_paise",
-        ]);
-
-        const receivablesPaise = readPaise(recObj, [
-          "total_outstanding_paise",
-          "total_receivables_paise",
-          "outstanding_paise",
-        ]);
-
-        const vouchers: VoucherRecord[] =
-          vchRes.status === "fulfilled" && Array.isArray(vchRes.value.items)
-            ? vchRes.value.items
-            : [];
-        const pendingVouchersCount = vouchers.filter(
-          (v) => v.status === "pending_approval" || v.status === "draft",
-        ).length;
-
-        const anomaliesRaw =
-          anomRes.status === "fulfilled"
-            ? Array.isArray(anomRes.value)
-              ? anomRes.value
-              : (anomRes.value.items ?? [])
-            : [];
-
-        const consolidationRows =
-          consRes.status === "fulfilled" && Array.isArray(consRes.value.rows)
-            ? consRes.value.rows
-            : [];
+        const vouchers: VoucherRecord[] | null =
+          vchRes.status === "fulfilled" && Array.isArray(vchRes.value.items) ? vchRes.value.items : null;
 
         setData({
-          incomePaise,
-          expensePaise,
-          surplusPaise,
-          cashPaise,
-          receivablesPaise,
-          pendingVouchersCount,
-          consolidationRows,
-          anomalies: anomaliesRaw,
-          revenueSummary: revObj,
+          ...readOverview({ income: ieRes, cashFlow: cfRes, receivables: recRes, revenue: revRes, consolidation: consRes }),
+          pendingVouchersCount: vouchers
+            ? vouchers.filter((v) => v.status === "pending_approval" || v.status === "draft").length
+            : null,
+          anomalies:
+            anomRes.status === "fulfilled"
+              ? Array.isArray(anomRes.value) ? anomRes.value : (anomRes.value.items ?? [])
+              : null,
         });
       } catch (err) {
         if (!active) return;
@@ -273,35 +193,37 @@ export function FinanceOverviewConsole({ directory }: { directory: FinanceDirect
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <KpiTile
           label="Total Income"
-          value={formatInrFromPaise(data.incomePaise)}
+          value={money(data.incomePaise)}
           hint="Income & Expenditure ledger"
           tone="emerald"
         />
         <KpiTile
           label="Total Expenditure"
-          value={formatInrFromPaise(data.expensePaise)}
+          value={money(data.expensePaise)}
           hint="Posted expense accounts"
           tone="rose"
         />
         <KpiTile
           label="Net Surplus / Deficit"
-          value={formatInrFromPaise(data.surplusPaise)}
-          hint={data.surplusPaise >= 0 ? "Surplus position" : "Deficit position"}
-          tone={data.surplusPaise >= 0 ? "gold" : "rose"}
+          value={money(data.surplusPaise)}
+          hint={data.surplusPaise === null ? "Not available" : data.surplusPaise >= 0 ? "Surplus position" : "Deficit position"}
+          tone={(data.surplusPaise ?? 0) >= 0 ? "gold" : "rose"}
         />
         <KpiTile
-          label="Cash & Bank Position"
-          value={formatInrFromPaise(data.cashPaise)}
-          hint="From Cash Flow statement"
+          label="Cash & Bank Movement"
+          value={money(data.cashPaise)}
+          hint="Net change this financial year"
           tone="navy"
         />
         <KpiTile
           label="Fee Receivables"
-          value={formatInrFromPaise(data.receivablesPaise)}
+          value={money(data.receivablesPaise)}
           hint="Synced from M11 receivables"
           tone="amber"
         />
       </div>
+
+      <RevenuePanel loading={loading} revenue={data.revenue} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <FinCard className="p-5 lg:col-span-2">
@@ -319,7 +241,11 @@ export function FinanceOverviewConsole({ directory }: { directory: FinanceDirect
             </Link>
           </div>
 
-          {data.consolidationRows.length === 0 ? (
+          {data.campuses === null ? (
+            <p className="text-sm text-slate-600">
+              {loading ? "Loading campus figures..." : "Campus figures are not available."}
+            </p>
+          ) : data.campuses.length === 0 ? (
             <EmptyState
               title="No Campus Consolidation Rows Yet"
               description="Post cost-centre tagged journals or vouchers to view campus-wise income, expenditure, and net surplus."
@@ -336,29 +262,14 @@ export function FinanceOverviewConsole({ directory }: { directory: FinanceDirect
                   </tr>
                 </thead>
                 <tbody>
-                  {data.consolidationRows.map((row, idx) => {
-                    const label = String(
-                      row.campus_code ?? row.cost_centre_name ?? row.name ?? `Campus ${idx + 1}`,
-                    );
-                    const inc = readPaise(row, ["income_paise", "total_income_paise"]);
-                    const exp = readPaise(row, ["expense_paise", "total_expense_paise"]);
-                    const net =
-                      readPaise(row, ["net_paise", "surplus_paise"]) || inc - exp;
-                    return (
-                      <tr key={`${label}-${idx}`}>
-                        <td className="font-semibold text-[#0f1e3c]">{label}</td>
-                        <td className="text-right font-mono text-emerald-700">
-                          {formatInrFromPaise(inc)}
-                        </td>
-                        <td className="text-right font-mono text-rose-700">
-                          {formatInrFromPaise(exp)}
-                        </td>
-                        <td className="text-right font-mono font-bold text-[#0f1e3c]">
-                          {formatInrFromPaise(net)}
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {data.campuses.map((row) => (
+                    <tr key={row.campus}>
+                      <td className="font-semibold text-[#0f1e3c]">{row.campus}</td>
+                      <td className="text-right font-mono text-emerald-700">{formatInrFromPaise(row.incomePaise)}</td>
+                      <td className="text-right font-mono text-rose-700">{formatInrFromPaise(row.expensePaise)}</td>
+                      <td className="text-right font-mono font-bold text-[#0f1e3c]">{formatInrFromPaise(row.netPaise)}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -376,8 +287,8 @@ export function FinanceOverviewConsole({ directory }: { directory: FinanceDirect
           <div className="space-y-2.5 text-sm">
             <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/80 px-3.5 py-2.5">
               <span className="text-slate-700">Vouchers Awaiting Approval</span>
-              <StatusBadge tone={data.pendingVouchersCount > 0 ? "amber" : "emerald"}>
-                {data.pendingVouchersCount}
+              <StatusBadge tone={data.pendingVouchersCount === null ? "slate" : data.pendingVouchersCount > 0 ? "amber" : "emerald"}>
+                {data.pendingVouchersCount ?? "—"}
               </StatusBadge>
             </div>
             <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/80 px-3.5 py-2.5">
@@ -392,8 +303,8 @@ export function FinanceOverviewConsole({ directory }: { directory: FinanceDirect
             </div>
             <div className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/80 px-3.5 py-2.5">
               <span className="text-slate-700">Flagged Anomalies</span>
-              <StatusBadge tone={data.anomalies.length > 0 ? "rose" : "emerald"}>
-                {data.anomalies.length}
+              <StatusBadge tone={data.anomalies === null ? "slate" : data.anomalies.length > 0 ? "rose" : "emerald"}>
+                {data.anomalies === null ? "—" : data.anomalies.length}
               </StatusBadge>
             </div>
           </div>
@@ -424,7 +335,9 @@ export function FinanceOverviewConsole({ directory }: { directory: FinanceDirect
           </Link>
         </div>
 
-        {data.anomalies.length === 0 ? (
+        {data.anomalies === null ? (
+          <p className="text-sm text-slate-600">{loading ? "Checking for anomalies..." : "Anomalies could not be loaded."}</p>
+        ) : data.anomalies.length === 0 ? (
           <p className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm text-emerald-800">
             No active accounting anomalies detected. Use &ldquo;Run Anomaly Scan&rdquo; above to
             re-evaluate the current ledger.
