@@ -29,6 +29,12 @@ Open:
 
 Any later migration that adds a tenant table or a tenant policy must call `private.apply_offboarding_block()`.
 
+**Later on 27 Dec (after GitHub run 237):**
+- Fixed: a hostel roll-call for "today" was refused between 00:00 and 05:30 IST on a UTC database (the hosted one is UTC). New migration `20261231000530`; the hostel screen's default date is now India's.
+- Fixed: the library lock-order control test now forces its interleaving instead of relying on timing. Run local PostgreSQL in UTC, like CI and the hosted project.
+- Open: other screens and libraries still take "today" from the UTC date (about 33 places), and many migrations compare with `current_date`. Audit before release.
+- **Do not apply the migrations ahead of the code.** `main`'s own tests fail on the upgraded schema (21 tests plus files that do not load): for example purchase orders need 3 quotations, stock entries need a second approver, reception pickup needs a verified person. Some failures are test-setup clashes with 061. Apply together with deploying the matching code, after a backup (the project is on the free plan: no automatic backups).
+
 ## Branch `integration/dronaiq-backend-trial-candidate-1-1`: Candidate 1.1 (24 Dec 2026, NO PR, NOT merged, migrations NOT applied anywhere real)
 
 Not a production approval. Fixed: S13 merged, M24 legacy approvals, campus guards on student-linked exam, result, fee and transport routes, office receipts to accounting, priority notices, private files signable by key. See the "Candidate 1.1" sections in `docs/DRONAIQ_BACKEND_TRIAL_CANDIDATE_1_REPORT.md`, the security review and the test results.

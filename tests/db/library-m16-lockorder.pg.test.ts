@@ -26,7 +26,7 @@ async function world() {
 }
 
 /** One race: issue-from-reservation vs cancel vs expiry, all on the same ready-for-pickup reservation. */
-async function race(w: Awaited<ReturnType<typeof world>>, i: number) {
+async function race(w: Awaited<ReturnType<typeof world>>, i: number, cancelFirst = false) {
   const { admin, workers, first } = w;
   const b = await admin.book({ copies: 1 });
   const loan = await admin.issue(b, { student: S.s1 });
@@ -35,11 +35,22 @@ async function race(w: Awaited<ReturnType<typeof world>>, i: number) {
   const res = (await first.q<{ id: string; accession_no: string }>(`select r.id, c.accession_no from public.library_reservations r join public.library_copies c on c.id = r.copy_id where r.book_id = $1 and r.status = 'ready_for_pickup'`, [b]))[0]!;
   await first.q(`update public.library_reservations set expires_on = current_date - 1 where id = $1`, [res.id]);
   const [a, c, e] = workers;
-  const rs = await Promise.allSettled([
-    a!.issue(b, { student: S.s2, accession: res.accession_no, reservation: res.id }),
-    c!.call("library_reservation_cancel_v1", c!.A(U.admin, { p_reservation_id: res.id })),
-    e!.call("library_expire_reservations_v1", { p_tenant_id: TA }),
-  ]);
+  const issue = () => a!.issue(b, { student: S.s2, accession: res.accession_no, reservation: res.id });
+  const cancel = () => c!.call("library_reservation_cancel_v1", c!.A(U.admin, { p_reservation_id: res.id }));
+  const expire = () => e!.call("library_expire_reservations_v1", { p_tenant_id: TA });
+  let rs: PromiseSettledResult<unknown>[];
+  if (cancelFirst) {
+    // Force the interleaving instead of hoping for it: start the cancel, wait until it is inside its pause (first lock held), then issue.
+    const cancelled = Promise.allSettled([cancel()]);
+    for (let n = 0; ; n++) {
+      if ((await first.q(`select 1 from pg_stat_activity where datname = current_database() and wait_event = 'PgSleep'`)).length > 0) break;
+      if (n > 500) throw new Error("the cancel never reached its pause");
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    rs = [...(await Promise.allSettled([issue()])), ...(await cancelled)];
+  } else {
+    rs = await Promise.allSettled([issue(), cancel(), expire()]);
+  }
   const state = (await first.q<{ status: string }>(`select status from public.library_reservations where id = $1`, [res.id]))[0]!.status;
   const book = (await first.q<{ available_copies: number; total_copies: number }>(`select available_copies, total_copies from public.library_books where id = $1`, [b]))[0]!;
   const avail = (await first.q<{ n: number }>(`select count(*)::int n from public.library_copies where book_id = $1 and status = 'available'`, [b]))[0]!.n;
@@ -79,7 +90,7 @@ describe.skipIf(!pgEnabled)("Module 16 lock-order regression (real PostgreSQL)",
     fn = fn.replace(bookLock, () => `  perform pg_sleep(0);`).replace(resLock, () => `  select * into v_res from public.library_reservations where tenant_id = p_tenant_id and id = p_reservation_id for update;\n  perform pg_sleep(1.0);\n  perform 1 from public.library_books where tenant_id = p_tenant_id and id = v_book_id for update;`);
     await w.first.q(fn.replace("create function", "create or replace function"));
     let deadlocks = 0;
-    for (let i = 0; i < ROUNDS && deadlocks === 0; i++) deadlocks += (await race(w, i)).codes.filter((c) => c === "40P01").length;
+    for (let i = 0; i < ROUNDS && deadlocks === 0; i++) deadlocks += (await race(w, i, true)).codes.filter((c) => c === "40P01").length;
     expect(deadlocks, "the old lock order must be caught by this test").toBeGreaterThan(0);
   }, 300_000);
 });

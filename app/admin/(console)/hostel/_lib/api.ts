@@ -611,7 +611,8 @@ export function formatDateTime(iso?: string | null): string {
 }
 
 export function todayIsoDate(): string {
-  return new Date().toISOString().slice(0, 10);
+  // the school day is the Indian calendar day, not the UTC date
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 }
 
 export function statusTone(

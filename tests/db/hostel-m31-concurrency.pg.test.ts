@@ -139,6 +139,22 @@ describe.skipIf(!pgEnabled)("Module 31 hostel and boarding (real PostgreSQL)", (
     expect((await w.first.q<{ n: number }>(`select count(*)::int n from public.hst_events where tenant_id = $1 and ref_id = $2 and action in ('leave.approved', 'leave.rejected')`, [TA, lv.id]))[0]!.n).toBe(1);
   }, 120_000);
 
+  it("today in India is today for a roll-call, whatever time zone the database session is in", async () => {
+    const ist = (offsetDays: number) => new Date(Date.now() + 5.5 * 3_600_000 + offsetDays * 86_400_000).toISOString().slice(0, 10);
+    const c = w.conns[0]!;
+    const open = (day: string) => c.q(`select public.hst_rollcall_open_v1($1, $2, $3, $4, 'morning')`, [TA, WARDEN, w.hostel.id, day]);
+    await w.reset(); await w.boarder(S.s2, w.beds[0]!);
+    // at any instant at least one of these two zones is on a different calendar date from India
+    for (const zone of ["Etc/GMT+12", "Etc/GMT-14"]) {
+      await c.q(`set timezone = '${zone}'`);
+      await expect(open(ist(0)), zone).resolves.toBeDefined();
+      await expect(open(ist(-1)), zone).resolves.toBeDefined();
+      await expect(open(ist(1)), zone).rejects.toMatchObject({ code: "22023" });
+      await expect(open(ist(-2)), zone).rejects.toMatchObject({ code: "22023" });
+    }
+    await c.q(`reset timezone`);
+  }, 120_000);
+
   it("eight roll-calls opened at once make one roll-call with one mark per boarder", async () => {
     const day = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10); // the school day in India, as the database counts it
     await w.reset(); await w.boarder(S.s2, w.beds[0]!); await w.boarder(S.s3, w.beds[1]!);

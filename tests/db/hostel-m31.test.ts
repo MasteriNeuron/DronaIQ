@@ -59,6 +59,9 @@ beforeAll(async () => {
   `);
 }, 600_000);
 
+/** The school day is the Indian calendar day, which is ahead of the UTC date between 00:00 and 05:30 IST. */
+const INDIA_TODAY = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+
 describe("1 structure: hostels, rooms, beds, staff", () => {
   it("only a principal or super admin creates a hostel; a campus-scoped principal only inside the campus; codes are unique", async () => {
     hostel = await h("hst_hostel_create_v1", P.prin, { p: { code: "BH1", name: "Boys Hostel One", kind: "boys", campus_id: C.main } });
@@ -297,7 +300,7 @@ describe("4 leave and pass, return tracking, overdue and missing", () => {
     await db.query(`update public.hst_leaves set from_at = now() - interval '1 hour', to_at = now() + interval '3 hours' where id = '${leave.id}'`);
     expect(await code(h("hst_leave_depart_v1", P.other, { p_leave_id: leave.id }))).toBe("42501");
     expect((await h("hst_leave_depart_v1", G.sec, { p_leave_id: leave.id })).status).toBe("departed");
-    const rc = await h("hst_rollcall_open_v1", P.warden, { p_hostel_id: hostelId, p_roll_date: new Date().toISOString().slice(0, 10), p_session: "evening" });
+    const rc = await h("hst_rollcall_open_v1", P.warden, { p_hostel_id: hostelId, p_roll_date: INDIA_TODAY(), p_session: "evening" });
     const marks = (await h("hst_rollcall_get_v1", P.warden, { p_rollcall_id: rc.id })).marks;
     expect(marks.find((m: Any) => m.student_id === boarderStu).status).toBe("on_leave");
     await db.query(`update public.hst_leaves set from_at = now() - interval '10 hours', to_at = now() - interval '2 hours' where id = '${leave.id}'`);
@@ -329,7 +332,7 @@ describe("4 leave and pass, return tracking, overdue and missing", () => {
 
 describe("5 roll-call", () => {
   it("a roll-call lists every checked-in boarder, needs every mark, tells guardians about an absence, and is then frozen", async () => {
-    const day = new Date().toISOString().slice(0, 10);
+    const day = INDIA_TODAY();
     const rc = await h("hst_rollcall_open_v1", P.warden, { p_hostel_id: hostelId, p_roll_date: day, p_session: "morning" });
     expect(rc.status).toBe("open"); expect(rc.unmarked).toBeGreaterThan(0);
     expect((await h("hst_rollcall_open_v1", P.warden, { p_hostel_id: hostelId, p_roll_date: day, p_session: "morning" })).id).toBe(rc.id);
