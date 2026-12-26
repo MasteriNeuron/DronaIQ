@@ -42,14 +42,14 @@ export function StaffLeaveScreen() {
             {r.data.items.map((l) => (
               <li key={l.id} className="flex flex-wrap items-start justify-between gap-3 py-3.5 text-sm">
                 <div className="min-w-0 space-y-1">
-                  <p className="font-semibold text-[#0A2142]">
+                  <p className="font-semibold text-[#14283F]">
                     {l.student_name}{" "}
                     <span className="font-normal text-[#64748B]">
                       · Class {l.class_label}
                       {l.section ? ` ${l.section}` : ""} · {l.admission_no}
                     </span>
                   </p>
-                  <p className="font-medium text-[#10243D]">
+                  <p className="font-medium text-[#14283F]">
                     {day(l.from_date)}
                     {l.to_date !== l.from_date ? ` to ${day(l.to_date)}` : ""} · {leaveDays(l)} day{leaveDays(l) > 1 ? "s" : ""}
                   </p>

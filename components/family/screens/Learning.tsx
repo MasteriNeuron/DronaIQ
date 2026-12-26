@@ -81,7 +81,7 @@ function Overview({ c, role }: { c: Child; role: Role }) {
                 </div>
                 <Link
                   href={`${base(role)}/timetable?child=${c.student_id}`}
-                  className="text-xs font-semibold text-[#10243D] underline decoration-[#D2A64A] underline-offset-4 hover:text-[#0A2142]"
+                  className="text-xs font-semibold text-[#14283F] underline decoration-[#167C80] underline-offset-4 hover:text-[#167C80]"
                 >
                   Full timetable →
                 </Link>
@@ -95,10 +95,10 @@ function Overview({ c, role }: { c: Child; role: Role }) {
                   {o.timetable_today.map((p) => (
                     <li key={p.period_no} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                       <span className="flex items-center gap-2.5">
-                        <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#10243D]/10 text-xs font-bold text-[#10243D]">
+                        <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#14283F]/10 text-xs font-bold text-[#14283F]">
                           {p.period_no}
                         </span>
-                        <span className="font-semibold text-[#0A2142]">{p.subject}</span>
+                        <span className="font-semibold text-[#14283F]">{p.subject}</span>
                       </span>
                       <span className="text-xs text-[#64748B]">
                         {[p.teacher, p.room].filter(Boolean).join(" · ") || "—"}
@@ -120,7 +120,7 @@ function Overview({ c, role }: { c: Child; role: Role }) {
                 {c.access.attendance ? (
                   <Link
                     href={`${base(role)}/attendance?child=${c.student_id}`}
-                    className="text-xs font-semibold text-[#10243D] underline decoration-[#D2A64A] underline-offset-4 hover:text-[#0A2142]"
+                    className="text-xs font-semibold text-[#14283F] underline decoration-[#167C80] underline-offset-4 hover:text-[#167C80]"
                   >
                     Open calendar →
                   </Link>
@@ -150,14 +150,14 @@ function Overview({ c, role }: { c: Child; role: Role }) {
                   </p>
                 </div>
                 <Link
-                  className="text-xs font-semibold text-[#10243D] underline decoration-[#D2A64A] underline-offset-4"
+                  className="text-xs font-semibold text-[#14283F] underline decoration-[#167C80] underline-offset-4"
                   href={`${base(role)}/exams?child=${c.student_id}`}
                 >
                   Open results →
                 </Link>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-base font-bold text-[#0A2142]">
+                <p className="text-base font-bold text-[#14283F]">
                   Overall {pctLabel(o.latest_report_card.overall_pct)}
                   {o.latest_report_card.overall_grade ? ` · Grade ${o.latest_report_card.overall_grade}` : ""}
                 </p>
@@ -222,7 +222,7 @@ function Timetable({ c }: { c: Child }) {
                   onClick={() => setMobileDay(d)}
                   className={
                     selectedDay === d
-                      ? "rounded-full bg-[#0A2142] px-3.5 py-1.5 text-xs font-semibold text-white"
+                      ? "rounded-full bg-[#167C80] px-3.5 py-1.5 text-xs font-semibold text-white"
                       : "rounded-full border border-[#E2E8F0] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#64748B]"
                   }
                 >
@@ -240,7 +240,7 @@ function Timetable({ c }: { c: Child }) {
                         Period {p}
                         {bell.get(p)?.start_time ? ` · ${clock(bell.get(p)?.start_time)}` : ""}
                       </p>
-                      <p className="text-sm font-semibold text-[#0A2142]">{s ? s.subject : "Free period"}</p>
+                      <p className="text-sm font-semibold text-[#14283F]">{s ? s.subject : "Free period"}</p>
                     </div>
                     {s ? (
                       <span className="text-right text-xs text-[#64748B]">
@@ -257,14 +257,14 @@ function Timetable({ c }: { c: Child }) {
           <div className="hidden overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white shadow-xs sm:block">
             <table className="min-w-full text-sm">
               <caption className="sr-only">Weekly timetable</caption>
-              <thead className="bg-[#F5F7FB] text-left text-xs uppercase tracking-wider text-[#64748B]">
+              <thead className="bg-[#F5F7F8] text-left text-xs uppercase tracking-wider text-[#64748B]">
                 <tr>
                   <th scope="col" className="px-4 py-3">Period</th>
                   {grid.days.map((d) => (
                     <th
                       key={d}
                       scope="col"
-                      className={`px-4 py-3 ${d === t.day_of_week ? "bg-[#0A2142] text-[#D2A64A]" : ""}`}
+                      className={`px-4 py-3 ${d === t.day_of_week ? "bg-[#167C80] text-white" : ""}`}
                     >
                       {DAYS[d]}
                     </th>
@@ -273,8 +273,8 @@ function Timetable({ c }: { c: Child }) {
               </thead>
               <tbody className="divide-y divide-[#E2E8F0]">
                 {grid.periods.map((p) => (
-                  <tr key={p} className="hover:bg-[#FAFBFD]">
-                    <th scope="row" className="whitespace-nowrap px-4 py-3 text-left align-top font-semibold text-[#0A2142]">
+                  <tr key={p} className="hover:bg-[#F5F7F8]">
+                    <th scope="row" className="whitespace-nowrap px-4 py-3 text-left align-top font-semibold text-[#14283F]">
                       Period {p}
                       {bell.get(p)?.start_time ? (
                         <span className="block text-xs font-normal text-[#64748B]">
@@ -286,10 +286,10 @@ function Timetable({ c }: { c: Child }) {
                       const s: Slot | undefined = grid.cell(d, p) as Slot | undefined;
                       const isToday = d === t.day_of_week;
                       return (
-                        <td key={d} className={`px-4 py-3 align-top ${isToday ? "bg-[#D2A64A]/5" : ""}`}>
+                        <td key={d} className={`px-4 py-3 align-top ${isToday ? "bg-[#167C80]/5" : ""}`}>
                           {s ? (
                             <>
-                              <span className="font-semibold text-[#0A2142]">{s.subject}</span>
+                              <span className="font-semibold text-[#14283F]">{s.subject}</span>
                               <span className="mt-0.5 block text-xs text-[#64748B]">
                                 {[s.teacher, s.room].filter(Boolean).join(" · ")}
                               </span>
@@ -313,7 +313,7 @@ function Timetable({ c }: { c: Child }) {
             {subs.map((s, i) => (
               <li key={i} className="flex flex-wrap items-center gap-2">
                 <span className="fam-pill fam-pill-warning">{day(s.date)}</span>
-                <span className="font-medium text-[#0A2142]">Period {s.period_no} · {s.subject}</span>
+                <span className="font-medium text-[#14283F]">Period {s.period_no} · {s.subject}</span>
                 {s.substitute ? <span className="text-xs text-[#64748B]">with {s.substitute}</span> : null}
               </li>
             ))}
@@ -357,7 +357,7 @@ function Exams({ c, role }: { c: Child; role: Role }) {
             {mine.map((x) => (
               <li key={x.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                 <div>
-                  <p className="font-semibold text-[#0A2142]">
+                  <p className="font-semibold text-[#14283F]">
                     Overall {pctLabel(x.overall_pct)}
                     {x.overall_grade ? ` · Grade ${x.overall_grade}` : ""}
                   </p>
@@ -392,7 +392,7 @@ function Exams({ c, role }: { c: Child; role: Role }) {
               <div className="overflow-x-auto">
                 <table className="min-w-full text-sm">
                   <caption className="sr-only">{t.name} date sheet</caption>
-                  <thead className="bg-[#F5F7FB] text-left text-xs uppercase tracking-wider text-[#64748B]">
+                  <thead className="bg-[#F5F7F8] text-left text-xs uppercase tracking-wider text-[#64748B]">
                     <tr>
                       <th scope="col" className="px-3 py-2.5">Subject</th>
                       <th scope="col" className="px-3 py-2.5">Date</th>
@@ -402,8 +402,8 @@ function Exams({ c, role }: { c: Child; role: Role }) {
                   </thead>
                   <tbody className="divide-y divide-[#E2E8F0]">
                     {t.schedule.map((s, i) => (
-                      <tr key={i} className="hover:bg-[#FAFBFD]">
-                        <td className="px-3 py-2.5 font-semibold text-[#0A2142]">{s.subject}</td>
+                      <tr key={i} className="hover:bg-[#F5F7F8]">
+                        <td className="px-3 py-2.5 font-semibold text-[#14283F]">{s.subject}</td>
                         <td className="px-3 py-2.5">{s.exam_date ? day(s.exam_date) : "To be announced"}</td>
                         <td className="px-3 py-2.5 tabular-nums">
                           {clock(s.start_time) || "–"}
@@ -451,7 +451,7 @@ function Attendance({ c, role }: { c: Child; role: Role }) {
             <Btn variant="secondary" small onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Previous month">
               Previous
             </Btn>
-            <span className="min-w-32 text-center text-sm font-semibold text-[#0A2142]">{monthLabel(month)}</span>
+            <span className="min-w-32 text-center text-sm font-semibold text-[#14283F]">{monthLabel(month)}</span>
             <Btn
               variant="secondary"
               small
@@ -573,7 +573,7 @@ function Homework() {
               return (
                 <li key={h.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                   <div>
-                    <p className="font-semibold text-[#0A2142]">{h.localized_title ?? h.title}</p>
+                    <p className="font-semibold text-[#14283F]">{h.localized_title ?? h.title}</p>
                     <p className="mt-0.5 text-xs text-[#64748B]">
                       {h.subject ?? "General"} · Assigned {day(h.assigned_on)}
                     </p>
@@ -607,9 +607,9 @@ function Homework() {
                 href={l.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] px-4 py-3 text-sm transition hover:border-[#D2A64A] hover:bg-white"
+                className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F5F7F8] px-4 py-3 text-sm transition hover:border-[#167C80] hover:bg-white"
               >
-                <span className="font-semibold text-[#0A2142]">{l.label}</span>
+                <span className="font-semibold text-[#14283F]">{l.label}</span>
                 <span className="fam-pill fam-pill-info">{l.link_kind}</span>
               </a>
             ))}

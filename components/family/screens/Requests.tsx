@@ -49,7 +49,7 @@ function LeavePanel({ c, role }: { c: Child; role: Role }) {
                 <li key={l.id} className="flex flex-wrap items-start justify-between gap-3 py-3.5 text-sm">
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-semibold text-[#0A2142]">
+                      <p className="font-semibold text-[#14283F]">
                         {day(l.from_date)}
                         {l.to_date !== l.from_date ? ` to ${day(l.to_date)}` : ""}
                       </p>
@@ -59,8 +59,8 @@ function LeavePanel({ c, role }: { c: Child; role: Role }) {
                     </div>
                     <p className="text-[#475569]">{l.reason}</p>
                     {l.decision_note ? (
-                      <p className="rounded-lg bg-[#F5F7FB] px-2.5 py-1.5 text-xs text-[#475569]">
-                        <span className="font-semibold text-[#0A2142]">School note:</span> {l.decision_note}
+                      <p className="rounded-lg bg-[#F5F7F8] px-2.5 py-1.5 text-xs text-[#475569]">
+                        <span className="font-semibold text-[#14283F]">School note:</span> {l.decision_note}
                       </p>
                     ) : null}
                     <p className="text-xs text-[#94A3B8]">Sent {when(l.created_at)}</p>
@@ -170,7 +170,7 @@ function Requests({ c }: { c: Child }) {
               {(t.data?.items ?? []).map((x) => (
                 <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                   <div>
-                    <p className="font-semibold text-[#0A2142]">{x.subject}</p>
+                    <p className="font-semibold text-[#14283F]">{x.subject}</p>
                     <p className="text-xs text-[#64748B]">
                       {x.ticket_no} · {TICKET_CATEGORY_LABEL[x.category] ?? x.category} · {when(x.created_at)}
                     </p>
@@ -188,7 +188,7 @@ function Requests({ c }: { c: Child }) {
               <h2 className="fam-card-title">Certificate &amp; Document Requests</h2>
               <p className="fam-card-desc">Bonafide, transfer, and official school certificates</p>
             </div>
-            <Link href="/portal/documents" className="text-xs font-semibold text-[#10243D] underline decoration-[#D2A64A] underline-offset-4">
+            <Link href="/portal/documents" className="text-xs font-semibold text-[#14283F] underline decoration-[#167C80] underline-offset-4">
               Documents vault →
             </Link>
           </div>
@@ -201,7 +201,7 @@ function Requests({ c }: { c: Child }) {
               {certItems.map((x) => (
                 <li key={x.id} className="flex items-center justify-between gap-2 py-3 text-sm">
                   <div>
-                    <p className="font-semibold text-[#0A2142]">{x.type_label ?? x.certificate_type ?? "Certificate"}</p>
+                    <p className="font-semibold text-[#14283F]">{x.type_label ?? x.certificate_type ?? "Certificate"}</p>
                     <p className="text-xs text-[#64748B]">{when(x.created_at)}</p>
                   </div>
                   <Status value={x.status} />
@@ -298,9 +298,9 @@ export function ProfileScreen({ state, role }: { state: ChildState; role: Role }
                   : []),
               ] as Array<[string, string]>
             ).map(([k, v]) => (
-              <div key={k} className="rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] px-3.5 py-2.5">
+              <div key={k} className="rounded-xl border border-[#E2E8F0] bg-[#F5F7F8] px-3.5 py-2.5">
                 <dt className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">{k}</dt>
-                <dd className="mt-0.5 font-semibold text-[#0A2142]">{v}</dd>
+                <dd className="mt-0.5 font-semibold text-[#14283F]">{v}</dd>
               </div>
             ))}
           </dl>
@@ -327,18 +327,18 @@ export function ProfileScreen({ state, role }: { state: ChildState; role: Role }
                 <h2 className="fam-card-title">Verified Guardian Account</h2>
                 <p className="fam-card-desc">Contact details are school-verified for child safety. To update them, send a request to the school office.</p>
               </div>
-              <Link className="text-xs font-semibold text-[#10243D] underline decoration-[#D2A64A] underline-offset-4" href="/portal/parent/preferences">
+              <Link className="text-xs font-semibold text-[#14283F] underline decoration-[#167C80] underline-offset-4" href="/portal/parent/preferences">
                 Communication preferences →
               </Link>
             </div>
-            <p className="text-sm font-semibold text-[#0A2142]">{state.info.guardian.full_name}</p>
+            <p className="text-sm font-semibold text-[#14283F]">{state.info.guardian.full_name}</p>
             <p className="mt-2 text-sm text-[#475569]">
               Manage notification channels and quiet hours in{" "}
-              <Link className="font-semibold text-[#10243D] underline decoration-[#D2A64A]" href="/portal/parent/preferences">
+              <Link className="font-semibold text-[#14283F] underline decoration-[#167C80]" href="/portal/parent/preferences">
                 Communication preferences
               </Link>
               , or request contact updates via{" "}
-              <Link className="font-semibold text-[#10243D] underline decoration-[#D2A64A]" href={`/portal/parent/requests?child=${c.student_id}`}>
+              <Link className="font-semibold text-[#14283F] underline decoration-[#167C80]" href={`/portal/parent/requests?child=${c.student_id}`}>
                 Requests
               </Link>
               .
@@ -354,7 +354,7 @@ export function ProfileScreen({ state, role }: { state: ChildState; role: Role }
             </div>
             <p className="text-sm text-[#475569]">
               View school notices and calendar updates on{" "}
-              <Link className="font-semibold text-[#10243D] underline decoration-[#D2A64A]" href="/portal/student">
+              <Link className="font-semibold text-[#14283F] underline decoration-[#167C80]" href="/portal/student">
                 your Learning Home
               </Link>
               .

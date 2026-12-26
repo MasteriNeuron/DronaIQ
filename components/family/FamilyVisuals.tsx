@@ -107,7 +107,7 @@ export function FamilyAttendanceRing({
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
   const filled = (safePct / 100) * circumference;
-  const ringStroke = safePct >= 85 ? "#0f766e" : safePct >= 75 ? "#d2a64a" : "#be123c";
+  const ringStroke = safePct >= 85 ? "#0f766e" : safePct >= 75 ? "#b45309" : "#be123c";
 
   return (
     <div className="flex flex-wrap items-center gap-6">
@@ -135,7 +135,7 @@ export function FamilyAttendanceRing({
           x="56"
           y="53"
           textAnchor="middle"
-          fill="#0A2142"
+          fill="#14283F"
           fontSize="18"
           fontWeight="700"
         >
@@ -147,21 +147,21 @@ export function FamilyAttendanceRing({
       </svg>
 
       <div className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-2.5">
+        <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F7F8] px-3 py-2.5">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-[#0F766E]">Present</p>
-          <p className="mt-0.5 text-lg font-bold tabular-nums text-[#0A2142]">{present}</p>
+          <p className="mt-0.5 text-lg font-bold tabular-nums text-[#14283F]">{present}</p>
         </div>
-        <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-2.5">
+        <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F7F8] px-3 py-2.5">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-[#BE123C]">Absent</p>
-          <p className="mt-0.5 text-lg font-bold tabular-nums text-[#0A2142]">{absent}</p>
+          <p className="mt-0.5 text-lg font-bold tabular-nums text-[#14283F]">{absent}</p>
         </div>
-        <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-2.5">
+        <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F7F8] px-3 py-2.5">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-[#B45309]">Late</p>
-          <p className="mt-0.5 text-lg font-bold tabular-nums text-[#0A2142]">{late}</p>
+          <p className="mt-0.5 text-lg font-bold tabular-nums text-[#14283F]">{late}</p>
         </div>
-        <div className="rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] px-3 py-2.5">
+        <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F7F8] px-3 py-2.5">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-[#1D4ED8]">Excused</p>
-          <p className="mt-0.5 text-lg font-bold tabular-nums text-[#0A2142]">{excused}</p>
+          <p className="mt-0.5 text-lg font-bold tabular-nums text-[#14283F]">{excused}</p>
         </div>
       </div>
     </div>
@@ -177,10 +177,10 @@ export function FamilyPermissionGrid({ child }: { child: Child }) {
         return (
           <div
             key={item.key}
-            className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#FAFBFD] px-3.5 py-2.5"
+            className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F5F7F8] px-3.5 py-2.5"
           >
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#0A2142]">{item.label}</p>
+              <p className="text-sm font-semibold text-[#14283F]">{item.label}</p>
               <p className="truncate text-xs text-[#64748B]">{item.scope}</p>
             </div>
             <span className={granted ? "fam-pill fam-pill-success" : "fam-pill fam-pill-neutral"}>

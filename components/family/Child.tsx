@@ -67,7 +67,7 @@ export function ChildSwitcher({ state }: { state: ChildState }) {
         </div>
 
         {children.length > 4 ? (
-          <div className="w-full rounded-xl bg-white/95 p-2 text-[#0A2142] sm:w-64">
+          <div className="w-full rounded-xl bg-white/95 p-2 text-[#14283F] sm:w-64">
             <SelectField
               label="Switch child"
               value={child.student_id}
@@ -128,7 +128,7 @@ export function WithChild({ state, need, children }: { state: ChildState; need?:
   if (!c) {
     return (
       <div className="fam-card text-sm text-[#475569]" role="status">
-        <p className="text-base font-semibold text-[#0A2142]">No child is linked to this account yet</p>
+        <p className="text-base font-semibold text-[#14283F]">No child is linked to this account yet</p>
         <p className="mt-1">
           {(state.info?.paused ?? 0) > 0
             ? "The school has paused access to a child on this account. Please contact the school office."
@@ -141,13 +141,13 @@ export function WithChild({ state, need, children }: { state: ChildState; need?:
     <div className="space-y-5">
       <ChildSwitcher state={state} />
       {state.info && state.info.paused > 0 ? (
-        <p className="rounded-xl border border-[#D2A64A]/40 bg-[#FFFBEB] px-4 py-2.5 text-xs font-medium text-[#854D0E]" role="note">
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-800" role="note">
           Access to another child on this account is paused by the school. Contact the school office for details.
         </p>
       ) : null}
       {need && !c.access[need] ? (
         <div className="fam-card text-sm text-[#475569]" role="status">
-          <p className="text-base font-semibold text-[#0A2142]">Not available</p>
+          <p className="text-base font-semibold text-[#14283F]">Not available</p>
           <p className="mt-1">
             The school has not made this information available to you for {c.full_name}. Please contact the school office.
           </p>
