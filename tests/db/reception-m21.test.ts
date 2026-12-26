@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { createDb } from "./harness";
 import { pgliteRpc } from "./rpcAdapter";
@@ -17,6 +17,14 @@ const SH = { HOST: id("f", 91), HOST_N: id("f", 92), NOUSER: id("f", 93) };
 const G1 = id("f", 81), G2 = id("f", 82), G3 = id("f", 83), G4 = id("f", 84);
 const A = T.A;
 const plusMin = (m: number) => new Date(Date.now() + m * 60_000).toISOString();
+/**
+ * The rules compare visit dates with "today" in India, so the suite runs on a fixed clock: booking "in ten minutes"
+ * just before midnight would otherwise land tomorrow. PGlite reads Date.now, so database and test agree. The clock
+ * starts at the given moment and keeps ticking, because "latest first" lists need distinct timestamps.
+ */
+const CLOCK = "2026-12-15T11:00:00+05:30";
+const realNow = Date.now.bind(Date);
+const setClock = (at: string) => { const offset = Date.parse(at) - realNow(); vi.spyOn(Date, "now").mockImplementation(() => realNow() + offset); };
 
 let db: PGlite, rpc: Rpc;
 const t = (fn: string, actor: string, args: Record<string, unknown> = {}, tenant = A) => call<Any>(rpc, fn, { p_tenant_id: tenant, p_actor_id: actor, ...args });
@@ -27,7 +35,10 @@ let n = 0;
 const phone = () => `+9198111${String(10000 + ++n)}`;
 const walkIn = (over: Record<string, unknown> = {}) => ({ visit_kind: "walk_in", visitor_name: "Synthetic Visitor", phone: phone(), purpose: "Meet the accountant", ...over });
 
+afterAll(() => { vi.restoreAllMocks(); });
+
 beforeAll(async () => {
+  setClock(CLOCK);
   db = await createDb(); rpc = pgliteRpc(db);
   await seedMulticampus(db);
   await db.exec(`
@@ -90,6 +101,17 @@ describe("journey 1: pre-registered visitor, check-in, host notification, check-
     expect(got.timeline.map((x: Any) => x.action)).toEqual(["reception.visit.created", "reception.visit.checked_in", "reception.visit.checked_out"]);
     const list = await t("reception_visit_list_v1", GUARD_MAIN, { p_filters: { q: "vendor rep" } });
     expect(list.total).toBe(1); expect(list.rows[0].phone).toMatch(/^\*{6}\d{4}$/);
+  });
+  it("an appointment just past midnight is for tomorrow until the day turns", async () => {
+    const resume = Date.now() + 1000;
+    setClock("2026-12-15T23:55:00+05:30");
+    const late = await create(GUARD_MAIN, { visit_kind: "appointment", visitor_name: "Synthetic Night Visitor", phone: phone(), purpose: "late", host_staff_id: SH.NOUSER, campus_id: C.main, expected_start: plusMin(10) });
+    const checkIn = () => t("reception_visit_checkin_v1", GUARD_MAIN, { p_id: late.visit.id, p: { id_proof_type: "pan" } });
+    expect(await code(checkIn())).toBe("22023");
+    setClock("2026-12-16T00:01:00+05:30");
+    expect((await checkIn()).visit.status).toBe("checked_in");
+    await t("reception_visit_checkout_v1", GUARD_MAIN, { p_id: late.visit.id });
+    setClock(new Date(resume).toISOString()); // never backwards past earlier rows
   });
   it("a visit for a different day cannot be checked in today", async () => {
     const far = await create(GUARD_MAIN, { visit_kind: "appointment", visitor_name: "Synthetic Next Week", phone: phone(), purpose: "later", host_staff_id: SH.NOUSER, campus_id: C.main, expected_start: plusMin(60 * 24 * 3) });
