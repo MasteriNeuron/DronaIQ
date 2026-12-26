@@ -53,7 +53,8 @@ async function loadGovernance(tenantId: string): Promise<Governance> {
   const [x, g, c, d, sc] = await Promise.all([
     db.from("membership_roles").select("id, user_id, base_role, designation, ends_at").eq("tenant_id", tenantId).eq("status", "active").limit(500),
     db.from("access_grants").select("id, user_id, permission, expires_at").eq("tenant_id", tenantId).is("revoked_at", null).gt("expires_at", now).order("expires_at").limit(500),
-    db.from("campuses").select("id, name").eq("tenant_id", tenantId).eq("status", "active").order("name"),
+    // a campus added here is a "draft" where the multi-campus module owns the table, "active" on authorization v2 alone
+    db.from("campuses").select("id, name").eq("tenant_id", tenantId).in("status", ["active", "draft"]).order("name"),
     db.from("departments").select("id, name, kind").eq("tenant_id", tenantId).eq("status", "active").order("name"),
     db.from("membership_scopes").select("membership_id, kind, ref_label").eq("tenant_id", tenantId).in("kind", ["campus", "department"]).limit(1000),
   ]);

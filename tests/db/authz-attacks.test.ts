@@ -130,7 +130,9 @@ describe("AUD-PRIV privileges and definer hygiene of everything 061 added", () =
   it("AUD-PRIV-3 no client role holds any privilege on the 11 new tables", async () => {
     for (const t of ["campuses","departments","school_groups","group_schools","group_memberships","membership_roles","approval_requests","access_grants","student_transfers","guardian_verifications","platform_support_sessions"]) {
       for (const r of ["anon", "authenticated"]) {
-        const ok = (await q<{ ok: boolean }>(`select (has_table_privilege('${r}','public.${t}','select') or has_table_privilege('${r}','public.${t}','insert') or has_table_privilege('${r}','public.${t}','update') or has_table_privilege('${r}','public.${t}','delete')) ok`))[0]!.ok;
+        // the one exception: the multi-campus module lets a signed-in member read campuses through its scoped policy
+        const read = t === "campuses" && r === "authenticated" ? "false" : `has_table_privilege('${r}','public.${t}','select')`;
+        const ok = (await q<{ ok: boolean }>(`select (${read} or has_table_privilege('${r}','public.${t}','insert') or has_table_privilege('${r}','public.${t}','update') or has_table_privilege('${r}','public.${t}','delete')) ok`))[0]!.ok;
         expect(ok, `${r} ${t}`).toBe(false);
       }
       expect((await q<{ f: boolean }>(`select relforcerowsecurity f from pg_class where oid='public.${t}'::regclass`))[0]!.f, t).toBe(true);

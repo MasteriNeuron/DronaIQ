@@ -39,6 +39,35 @@ AS $function$
   );
 $function$;
 
+-- 1b. Where identity and access (migration 20261224000150) is installed, its versions of the helpers are the previous ones.
+do $bridge$
+begin
+  if to_regclass('public.iam_extra_roles') is not null then
+    execute $fn$
+      create or replace function private.is_tenant_member(p_tenant_id uuid, p_roles public.membership_role[] default null) returns boolean
+      language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.tenant_memberships m
+    where m.tenant_id = p_tenant_id and m.user_id = (select auth.uid()) and m.status = 'active'
+      and (p_roles is null or m.role = any (p_roles)
+           or exists (select 1 from public.iam_extra_roles e where e.tenant_id = m.tenant_id and e.membership_id = m.id and e.revoked_at is null and (e.ends_at is null or e.ends_at > now()) and e.role = any (p_roles::text[])))
+  );
+$$
+    $fn$;
+    execute $fn$
+      create or replace function private.member_role_in(p_tenant_id uuid, p_roles text[]) returns boolean
+      language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.tenant_memberships m
+    where m.tenant_id = p_tenant_id and m.user_id = (select auth.uid()) and m.status = 'active'
+      and (m.role::text = any (p_roles)
+           or exists (select 1 from public.iam_extra_roles e where e.tenant_id = m.tenant_id and e.membership_id = m.id and e.revoked_at is null and (e.ends_at is null or e.ends_at > now()) and e.role = any (p_roles)))
+  );
+$$
+    $fn$;
+  end if;
+end $bridge$;
+
 -- 2. Triggers 061 put on existing tables.
 drop trigger if exists sod_leave_review on public.staff_leave_requests;
 drop trigger if exists sod_payroll_approval on public.payroll_runs;
@@ -65,7 +94,14 @@ drop table public.group_memberships;
 drop table public.group_schools;
 drop table public.school_groups;
 drop table public.departments;
-drop table public.campuses;
+-- campuses: dropped only if 061 created it (is_main); the multi-campus table stays, without 062's audit trigger
+drop trigger if exists audit_campuses on public.campuses;
+do $bridge$
+begin
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'campuses' and column_name = 'is_main') then
+    drop table public.campuses;
+  end if;
+end $bridge$;
 
 -- 6. New functions.
 drop function public.approval_decide(uuid, uuid, uuid, text, text);

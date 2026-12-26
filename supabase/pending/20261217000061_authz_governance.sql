@@ -14,18 +14,30 @@
 
 -- ─────────────────────────────────────────── 1. Org structure ───────────────────────────────────────────
 
-create table public.campuses (
-  id         uuid primary key default gen_random_uuid(),
-  tenant_id  uuid not null references public.tenants(id) on delete cascade,
-  code       text not null check (code ~ '^[a-z0-9][a-z0-9-]{0,31}$'),
-  name       text not null check (length(btrim(name)) between 1 and 120),
-  is_main    boolean not null default false,
-  status     text not null default 'active' check (status in ('active', 'archived')),
-  created_at timestamptz not null default now(),
-  constraint campuses_tenant_id_id unique (tenant_id, id),
-  constraint campuses_tenant_code unique (tenant_id, code)
-);
-create unique index campuses_one_main on public.campuses (tenant_id) where is_main;
+-- campuses: the multi-campus module (migration 20261219028001) may already have created this table. There is one campus
+-- table: when it exists it is used as it is (its own columns, checks, grants and scoped read policy); otherwise it is
+-- created and locked here.
+do $bridge$
+begin
+  if to_regclass('public.campuses') is null then
+    create table public.campuses (
+      id         uuid primary key default gen_random_uuid(),
+      tenant_id  uuid not null references public.tenants(id) on delete cascade,
+      code       text not null check (code ~ '^[a-z0-9][a-z0-9-]{0,31}$'),
+      name       text not null check (length(btrim(name)) between 1 and 120),
+      is_main    boolean not null default false,
+      status     text not null default 'active' check (status in ('active', 'archived')),
+      created_at timestamptz not null default now(),
+      constraint campuses_tenant_id_id unique (tenant_id, id),
+      constraint campuses_tenant_code unique (tenant_id, code)
+    );
+    create unique index campuses_one_main on public.campuses (tenant_id) where is_main;
+    alter table public.campuses enable row level security;
+    alter table public.campuses force row level security;
+    revoke all on public.campuses from anon, authenticated;
+    grant select, insert, update, delete on public.campuses to service_role;
+  end if;
+end $bridge$;
 
 create table public.departments (
   id         uuid primary key default gen_random_uuid(),
@@ -417,6 +429,50 @@ returns boolean language sql stable security definer set search_path = '' as $$
   );
 $$;
 
+-- Identity and access (migration 20261224000150) has its own extra roles. Where that table exists, both kinds count:
+-- replacing the two helpers above must not take away access it already gives.
+do $bridge$
+begin
+  if to_regclass('public.iam_extra_roles') is not null then
+    execute $fn$
+      create or replace function private.is_tenant_member(p_tenant_id uuid, p_roles public.membership_role[] default null)
+      returns boolean language sql stable security definer set search_path = '' as $body$
+        select exists (
+          select 1 from public.tenant_memberships m
+           where m.tenant_id = p_tenant_id and m.user_id = (select auth.uid()) and m.status = 'active'
+             and (p_roles is null or m.role = any (p_roles)
+                  or exists (select 1 from public.iam_extra_roles e where e.tenant_id = m.tenant_id and e.membership_id = m.id
+                              and e.revoked_at is null and (e.ends_at is null or e.ends_at > now()) and e.role = any (p_roles::text[])))
+        ) or exists (
+          select 1 from public.membership_roles r
+            join public.tenant_memberships m on m.id = r.membership_id and m.tenant_id = r.tenant_id
+           where r.tenant_id = p_tenant_id and r.user_id = (select auth.uid()) and r.status = 'active'
+             and r.starts_at <= now() and (r.ends_at is null or r.ends_at > now()) and m.status = 'active'
+             and (p_roles is null or r.base_role = any (p_roles))
+        );
+      $body$
+    $fn$;
+    execute $fn$
+      create or replace function private.member_role_in(p_tenant_id uuid, p_roles text[])
+      returns boolean language sql stable security definer set search_path = '' as $body$
+        select exists (
+          select 1 from public.tenant_memberships m
+           where m.tenant_id = p_tenant_id and m.user_id = (select auth.uid()) and m.status = 'active'
+             and (m.role::text = any (p_roles)
+                  or exists (select 1 from public.iam_extra_roles e where e.tenant_id = m.tenant_id and e.membership_id = m.id
+                              and e.revoked_at is null and (e.ends_at is null or e.ends_at > now()) and e.role = any (p_roles)))
+        ) or exists (
+          select 1 from public.membership_roles r
+            join public.tenant_memberships m on m.id = r.membership_id and m.tenant_id = r.tenant_id
+           where r.tenant_id = p_tenant_id and r.user_id = (select auth.uid()) and r.status = 'active'
+             and r.starts_at <= now() and (r.ends_at is null or r.ends_at > now()) and m.status = 'active'
+             and (r.base_role::text = any (p_roles))
+        );
+      $body$
+    $fn$;
+  end if;
+end $bridge$;
+
 -- For future policies: does the caller hold an active temporary grant for this permission in this school?
 create function private.has_access_grant(p_tenant_id uuid, p_permission text)
 returns boolean language sql stable security definer set search_path = '' as $$
@@ -471,7 +527,6 @@ grant execute on function public.authz_expire_sweep() to service_role;
 
 -- ─────────────────────────────────────────── 10. Lock everything down ───────────────────────────────────────────
 
-alter table public.campuses enable row level security;                  alter table public.campuses force row level security;
 alter table public.departments enable row level security;               alter table public.departments force row level security;
 alter table public.school_groups enable row level security;             alter table public.school_groups force row level security;
 alter table public.group_schools enable row level security;             alter table public.group_schools force row level security;
@@ -483,7 +538,7 @@ alter table public.student_transfers enable row level security;         alter ta
 alter table public.guardian_verifications enable row level security;    alter table public.guardian_verifications force row level security;
 alter table public.platform_support_sessions enable row level security; alter table public.platform_support_sessions force row level security;
 
-revoke all on public.campuses, public.departments, public.school_groups, public.group_schools, public.group_memberships, public.membership_roles,
+revoke all on public.departments, public.school_groups, public.group_schools, public.group_memberships, public.membership_roles,
   public.approval_requests, public.access_grants, public.student_transfers, public.guardian_verifications, public.platform_support_sessions from anon, authenticated;
-grant select, insert, update, delete on public.campuses, public.departments, public.school_groups, public.group_schools, public.group_memberships,
+grant select, insert, update, delete on public.departments, public.school_groups, public.group_schools, public.group_memberships,
   public.membership_roles, public.approval_requests, public.access_grants, public.student_transfers, public.guardian_verifications, public.platform_support_sessions to service_role;

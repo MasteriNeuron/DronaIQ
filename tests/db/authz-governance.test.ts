@@ -267,7 +267,8 @@ describe("DronaIQ HQ roles and support sessions", () => {
 });
 
 describe("client roles see nothing", () => {
-  const tables = ["campuses", "departments", "school_groups", "group_schools", "group_memberships", "membership_roles", "approval_requests", "access_grants", "student_transfers", "guardian_verifications", "platform_support_sessions"];
+  // campuses is shared with the multi-campus module, which owns its read policy; it has its own test below
+  const tables = ["departments", "school_groups", "group_schools", "group_memberships", "membership_roles", "approval_requests", "access_grants", "student_transfers", "guardian_verifications", "platform_support_sessions"];
   it("anon and signed-in users can neither read nor write any new table", async () => {
     for (const t of tables) {
       expect(await code(as(db, { role: "authenticated", userId: PRINCIPAL }, () => q(`select * from public.${t}`))), t).toBe("42501");
@@ -275,6 +276,14 @@ describe("client roles see nothing", () => {
     }
     expect(await code(as(db, { role: "authenticated", userId: PRINCIPAL }, () => q(`select public.approval_decide($1, $2, $3, 'approved', '')`, [TA, TA, PRINCIPAL])))).toBe("42501");
     expect(await code(as(db, { role: "authenticated", userId: PRINCIPAL }, () => q(`select public.authz_expire_sweep()`)))).toBe("42501");
+  });
+
+  it("campuses: no anonymous access, no client writes, and only a member of the school reads its campuses", async () => {
+    await q(`insert into public.campuses (tenant_id, code, name) values ($1, 'locked-check', 'Locked check')`, [TA]);
+    expect(await code(as(db, { role: "anon" }, () => q(`select * from public.campuses`)))).toBe("42501");
+    expect(await code(as(db, { role: "authenticated", userId: PRINCIPAL }, () => q(`insert into public.campuses (tenant_id, code, name) values ($1, 'by-client', 'By client')`, [TA])))).toBe("42501");
+    const outsider = await as(db, { role: "authenticated", userId: "0a0a0a0a-0000-4000-8000-00000000dead" }, () => q(`select id from public.campuses`));
+    expect(outsider).toEqual([]);
   });
 
   it("every decision is in the immutable audit log", async () => {

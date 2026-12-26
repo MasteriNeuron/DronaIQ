@@ -136,12 +136,13 @@ export async function addOrgUnitAction(_: FormState, f: FormData): Promise<FormS
     await principalOrFail(ctx, "org:manage");
     const db = createAdminClient();
     const { error } = p.data.what === "campus"
-      ? await db.from("campuses").insert({ tenant_id: ctx.tenantId, created_by: ctx.userId, name: p.data.name, code: (p.data.code || p.data.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "campus" })
+      ? await db.from("campuses").insert({ tenant_id: ctx.tenantId, created_by: ctx.userId, name: p.data.name, code: (p.data.code || p.data.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30).padEnd(2, "1").replace(/^11$/, "campus") })
       : DEPT_KINDS.includes(p.data.kind) ? await db.from("departments").insert({ tenant_id: ctx.tenantId, created_by: ctx.userId, name: p.data.name, kind: p.data.kind, campus_id: /^[0-9a-f-]{36}$/.test(p.data.campus) ? p.data.campus : null }) : { error: { code: "bad_kind" } as { code: string } };
     if (missingTable(error)) throw new UserError(NEEDS_061);
     if (error?.code === "bad_kind") throw new UserError("Choose what kind of department it is.");
     if (error?.code === "23505") throw new UserError("That name or code is already used.");
     if (error?.code === "23503") throw new UserError("That campus is not in your school.");
+    if (error?.code === "23514") throw new UserError("Use a name of at least two letters or numbers.");
     if (error) throw error;
   });
   if (!r.ok) return { ok: false, message: r.error };

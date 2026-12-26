@@ -193,7 +193,7 @@ begin
 end $$;
 
 -- campuses and departments had no creator column: the server now records who made them
-alter table public.campuses add column created_by uuid;
+alter table public.campuses add column if not exists created_by uuid; -- the multi-campus table already has it
 alter table public.departments add column created_by uuid;
 create trigger audit_campuses after insert or update on public.campuses for each row execute function private.authz_audit('created_by');
 create trigger audit_departments after insert or update on public.departments for each row execute function private.authz_audit('created_by');
