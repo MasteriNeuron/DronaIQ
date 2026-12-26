@@ -1,10 +1,10 @@
 import { ApiError, errorResponse, json } from "@/lib/api/errors";
-import { requirePlatformAdminApi } from "@/lib/hq/server";
+import { requireHqPermissionApi } from "@/lib/hq/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function GET(): Promise<Response> {
   try {
-    await requirePlatformAdminApi();
+    await requireHqPermissionApi("hq:billing.read");
     const db = createAdminClient();
     const plans = await db.from("platform_plans")
       .select("id,plan_key,name,description,tier,is_active,sort_order")

@@ -52,6 +52,12 @@ export const PERMISSIONS = [
   // Module 28 (campuses). read: reports and lists; request: ask for a transfer or reassignment; manage and approve: principal only.
   "campus:read", "campus:request", "campus:manage", "campus:approve",
   "rec:read", "rec:plan_manage", "rec:requisition_manage", "rec:posting_manage", "rec:candidate_manage", "rec:candidate_pii", "rec:screen", "rec:interview_manage", "rec:interview_score", "rec:assessment_manage", "rec:offer_manage", "rec:verification_manage", "rec:joining_manage", "rec:talent_manage", "rec:reports_read", "rec:cost_manage", "rec:comms_manage", "rec:template_manage", "rec:plan_approve", "rec:requisition_approve", "rec:template_approve", "rec:offer_approve", "rec:handoff_approve", "rec:adapter_manage", "rec:retention_run",
+  // Governance and workflows (migration 061, docs/architecture/authz-v2.md). Deciding is always someone else's job:
+  // the database refuses the requester and the person a request is about.
+  "workflows:request", "approvals:read", "approvals:decide",
+  "access:grant", "roles:assign_extra", "org:manage",
+  "transfers:request", "transfers:approve", "guardians:verify_request", "guardians:verify",
+  "substitutes:assign", "leave:approve", "payroll:approve", "promotion:request",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -93,15 +99,27 @@ const CONSOLE_ADMIN_STAFF: Permission[] = ["console:pulse.view", "console:attend
   "console:cbse.view", "console:cbse.write", "console:dpdp.view", "console:dpdp.write", "console:integrations.view", "console:transport.manage", "console:website.manage", "console:support.use"];
 const CONSOLE_ACCOUNTANT: Permission[] = ["console:pulse.view", "console:attendance.view", "console:fees.view", "console:fees.write", "console:integrations.view", "console:support.use"];
 
+/** Workflow grants (step 6). Raising requests is for staff; deciding is for the principal unless a grant delegates it. */
+export const WORKFLOW_GRANTS: Readonly<Record<Role, readonly Permission[]>> = {
+  super_admin: ["workflows:request", "approvals:read", "approvals:decide", "access:grant", "roles:assign_extra", "org:manage", "transfers:request", "transfers:approve", "guardians:verify_request", "guardians:verify", "substitutes:assign", "leave:approve", "payroll:approve", "promotion:request"],
+  principal: ["workflows:request", "approvals:read", "approvals:decide", "access:grant", "roles:assign_extra", "org:manage", "transfers:request", "transfers:approve", "guardians:verify_request", "guardians:verify", "substitutes:assign", "leave:approve", "payroll:approve", "promotion:request"],
+  admin_staff: ["workflows:request", "approvals:read", "transfers:request", "guardians:verify_request", "guardians:verify", "substitutes:assign", "promotion:request"],
+  accountant: ["workflows:request"],
+  teacher: ["workflows:request", "transfers:request", "guardians:verify_request", "promotion:request"],
+  trustee: ["approvals:read"],
+  parent: [],
+  student: [],
+};
+
 export const RBAC_MATRIX: Readonly<Record<Role, readonly Permission[]>> = {
-  super_admin: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify"],
-  principal: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify"],
-  admin_staff: [...ALL_MANAGEMENT, ...CONSOLE_ADMIN_STAFF, "student_intake:verify", ...EXAM_MANAGEMENT],
-  trustee: [...CONSOLE_VIEW, "academics:read", "sis:read", "staff:read", "attendance:read", "calendar:read", "announcements:read", "timetable:read", "exams:read", "promotion:read", "notifications:read", "mis:read", "campus_ops:self_service", "chatbot:ask", "ai:orchestrate", "ops:read", "campus:read", "fees:read"],
-  accountant: [...CONSOLE_ACCOUNTANT, "academics:read", "sis:read", "calendar:read", "announcements:read", "payments:gateway_manage", "payments:refund_request", "notifications:read", "mis:read", "certificates:clear_fees", "certificates:request", "documents:read", "documents:write", ...FINANCE_DAILY,
+  super_admin: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify", ...WORKFLOW_GRANTS.super_admin],
+  principal: [...ALL_MANAGEMENT_P, ...CONSOLE_ALL, "student_intake:verify", ...WORKFLOW_GRANTS.principal],
+  admin_staff: [...ALL_MANAGEMENT, ...CONSOLE_ADMIN_STAFF, "student_intake:verify", ...EXAM_MANAGEMENT, ...WORKFLOW_GRANTS.admin_staff],
+  trustee: [...WORKFLOW_GRANTS.trustee, ...CONSOLE_VIEW, "academics:read", "sis:read", "staff:read", "attendance:read", "calendar:read", "announcements:read", "timetable:read", "exams:read", "promotion:read", "notifications:read", "mis:read", "campus_ops:self_service", "chatbot:ask", "ai:orchestrate", "ops:read", "campus:read", "fees:read"],
+  accountant: [...WORKFLOW_GRANTS.accountant, ...CONSOLE_ACCOUNTANT, "academics:read", "sis:read", "calendar:read", "announcements:read", "payments:gateway_manage", "payments:refund_request", "notifications:read", "mis:read", "certificates:clear_fees", "certificates:request", "documents:read", "documents:write", ...FINANCE_DAILY,
     "campus_ops:read", "campus_ops:write", "campus_ops:self_service", "hr:staff", "campus_life:read", "campus_life:record", "chatbot:ask", "ai:orchestrate", "ai:mis_query", "campus:read",
     "desk:submit", "lost_found:report", "classroom:read", "push:subscribe"],
-  teacher: [
+  teacher: [...WORKFLOW_GRANTS.teacher,
     ...EXAM_TEACHER,
     "rec:interview_score",
     "console:attendance.view", "student_intake:verify", "academics:read", "sis:read", "attendance:mark", "attendance:read", "calendar:read", "announcements:read", "timetable:read",
@@ -157,7 +175,7 @@ export const designationHook: { allows(base: Role, designation: string, p: Permi
 /** True when the role may only see the students it teaches (RLS enforces the same rule for direct database reads). */
 export const isTeacherScoped = (role: Role) => role === "teacher";
 
-export interface MembershipRow { tenantId: string; role: string; status: string; designation?: string | null }
+export interface MembershipRow { id?: string; tenantId: string; role: string; status: string; designation?: string | null }
 
 /** Picks the school a request acts on: the one active membership, or the one the caller names and is actually a member of. */
 export function pickMembership(memberships: MembershipRow[], requestedTenantId: string | null): MembershipRow | null {

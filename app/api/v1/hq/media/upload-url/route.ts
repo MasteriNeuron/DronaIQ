@@ -1,5 +1,5 @@
 import { ApiError, errorResponse, isSameOriginWrite } from "@/lib/api/errors";
-import { requirePlatformAdminApi } from "@/lib/hq/server";
+import { requireHqPermissionApi } from "@/lib/hq/server";
 import { createRateLimiter, getClientIp } from "@/lib/security/rateLimiter";
 import { PUBLIC_UPLOAD_REFUSED } from "@/lib/modules/site-assets/legacy-upload";
 
@@ -14,7 +14,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     if (!limiter.check(`hq-media-up:${getClientIp(request.headers)}`).allowed) throw new ApiError(429, "rate_limited");
     if (!isSameOriginWrite(request.headers)) throw new ApiError(403, "forbidden");
-    await requirePlatformAdminApi();
+    await requireHqPermissionApi("hq:site.edit");
     return Response.json({ ...PUBLIC_UPLOAD_REFUSED, message: "This route is retired. " + PUBLIC_UPLOAD_REFUSED.message }, { status: 410, headers: { "Cache-Control": "no-store" } });
   } catch (e) { return errorResponse(e); }
 }

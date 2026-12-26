@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, Card, Empty, PageHeader, btnGhost } from "@/components/admin/ui";
-import { requirePlatformAdmin } from "@/lib/hq/server";
+import { requireHqPermission } from "@/lib/hq/server";
 import { CATEGORY_LABEL, STATUSES, STATUS_LABEL, createSchoolSupport, statusTone, type Status } from "@/lib/modules/school-support/service";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -12,7 +12,7 @@ const prio = (p: string) => (p === "urgent" ? "bad" : p === "high" ? "warn" : "n
 
 /** Tickets raised by schools from their console ("Help from DronaIQ"), latest activity first. */
 export default async function HqSchoolTickets({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  await requirePlatformAdmin();
+  await requireHqPermission("hq:support.read");
   const sp = await searchParams;
   const status = (STATUSES as readonly string[]).includes(sp.status ?? "") ? (sp.status as Status) : undefined;
   const tickets = await createSchoolSupport(createAdminClient()).listAll(status);

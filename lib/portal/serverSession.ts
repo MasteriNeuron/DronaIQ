@@ -33,3 +33,18 @@ export async function getServerPortalSession(): Promise<ServerPortalSession | nu
 }
 
 export const sessionCan = (s: Pick<ServerPortalSession, "role" | "designation">, permission: Permission) => canAs(s, permission);
+
+/**
+ * The page's session plus the full principal (extra roles, temporary grants, scopes) from lib/authz. Portal families
+ * (/portal/workspace, /portal/dept/*) build their navigation from it; every action they offer re-checks on the server.
+ */
+export async function getServerPortalPrincipal(): Promise<{ session: ServerPortalSession; principal: import("@/lib/authz/engine").Principal } | null> {
+  const session = await getServerPortalSession();
+  if (!session) return null;
+  const { rows } = await readMemberships(session.userId);
+  const m = rows.find((r) => r.tenantId === session.tenantId && r.status === "active");
+  if (!m) return null;
+  const [{ loadPrincipal }, { createAdminClient }] = await Promise.all([import("@/lib/authz/load"), import("@/lib/supabase/admin")]);
+  const principal = await loadPrincipal(createAdminClient(), session.userId, m, true);
+  return { session, principal };
+}

@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import "./roleCatalog";
 
-export interface MembershipRecord { tenantId: string; role: string; status: string; designation: string | null }
+export interface MembershipRecord { id?: string; tenantId: string; role: string; status: string; designation: string | null }
 
 /**
  * A user's memberships, read on the server. `select("*")` on purpose: the `designation` column arrives with migration
@@ -12,7 +12,7 @@ export interface MembershipRecord { tenantId: string; role: string; status: stri
 export async function readMemberships(userId: string): Promise<{ rows: MembershipRecord[]; error: boolean }> {
   const { data, error } = await createAdminClient().from("tenant_memberships").select("*").eq("user_id", userId);
   const rows = (data ?? []).map((m: Record<string, unknown>) => ({
-    tenantId: String(m.tenant_id), role: String(m.role), status: String(m.status),
+    id: typeof m.id === "string" ? m.id : undefined, tenantId: String(m.tenant_id), role: String(m.role), status: String(m.status),
     designation: typeof m.designation === "string" && m.designation ? m.designation : null,
   }));
   return { rows, error: Boolean(error) };

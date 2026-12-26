@@ -11,6 +11,8 @@ export const fail = (error: string): { ok: false; error: string } => ({ ok: fals
 export interface RunnerDeps {
   getContext(): Promise<AdminContext | null>;
   requirePlugin(tenantId: string, plugin: PluginKey): Promise<unknown>;
+  /** Extra roles and temporary grants (lib/authz): asked only when the main role says no; can only add rights. */
+  principalAllows?(ctx: AdminContext, cap: Capability): Promise<boolean>;
 }
 
 /** Friendly, non-leaky messages: the raw database error never reaches the browser. */
@@ -35,7 +37,10 @@ export function createActionRunner(deps: RunnerDeps) {
   return async function run<T>(cap: Capability, plugin: PluginKey | undefined, work: (ctx: AdminContext) => Promise<T>): Promise<ActionResult<T>> {
     const ctx = await deps.getContext();
     if (!ctx) return fail("Please sign in again.");
-    const auth = authorizeAction(ctx, cap, plugin);
+    let auth = authorizeAction(ctx, cap, plugin);
+    if (!auth.ok && auth.reason === "forbidden_role" && deps.principalAllows && (await deps.principalAllows(ctx, cap).catch(() => false))) {
+      auth = plugin && !ctx.active.has(plugin) ? { ok: false, reason: "plugin_locked" } : { ok: true };
+    }
     if (!auth.ok) return fail(auth.reason === "forbidden_role" ? "Your role cannot do this." : "This module is not enabled for your school.");
     try {
       if (plugin) await deps.requirePlugin(ctx.tenantId, plugin);

@@ -24,7 +24,7 @@ vi.mock("@/lib/storage/mediaProvider", async (orig) => ({ ...(await orig<typeof 
 vi.mock("@/lib/modules/site-assets/runtime", () => ({ createRuntimeAssetService: () => ({ beginUpload }) }));
 vi.mock("@/lib/admin/server", () => ({ runAdminAction: async (_p: string, _plugin: unknown, fn: (c: { tenantId: string; userId: string }) => Promise<unknown>) => { try { return { ok: true, data: await fn({ tenantId: T, userId: U }) }; } catch (e) { return { ok: false, error: (e as Error).message }; } } }));
 vi.mock("@/modules/admin/credentialRoute", () => ({ sameOrigin: () => true }));
-vi.mock("@/lib/hq/server", () => ({ requirePlatformAdminApi: async () => ({ id: U }) }));
+vi.mock("@/lib/hq/server", () => ({ requireHqPermissionApi: async () => ({ id: U }) }));
 
 const req = (url: string, body: unknown) => new Request(`https://x.test${url}`, { method: "POST", headers: { "content-type": "application/json", origin: "https://x.test", host: "x.test" }, body: JSON.stringify(body) });
 

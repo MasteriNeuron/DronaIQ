@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ApiError, errorResponse, json, readJson, isSameOriginWrite } from "@/lib/api/errors";
-import { requirePlatformAdminApi } from "@/lib/hq/server";
+import { requireHqPermissionApi } from "@/lib/hq/server";
 import { call } from "@/lib/db/rpc";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -13,7 +13,7 @@ const planInput = z.object({
 
 export async function PATCH(req: Request, next: { params: Promise<{ planKey: string }> }): Promise<Response> {
   try {
-    const actor = await requirePlatformAdminApi();
+    const actor = await requireHqPermissionApi("hq:billing.manage");
     if (!isSameOriginWrite(req.headers)) throw new ApiError(403, "forbidden");
     const { planKey } = await next.params;
     if (!/^[a-z0-9_]{2,40}$/.test(planKey)) throw new ApiError(404, "not_found");
