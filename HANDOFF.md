@@ -4,23 +4,30 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 25 Dec 2026 (combined repair branch)._
+_Last updated: 27 Dec 2026 (main merged into the combined repair branch)._
 
-## Branch `repair/combined-20261225`: combined backend + 33 frontend branches, repaired (25 Dec 2026, NO PR, NOT merged, nothing deployed, migrations NOT applied anywhere real)
+## Branch `repair/combined-20261225`: combined backend + 33 frontend branches, repaired, `main` merged in (27 Dec 2026, NO PR, not merged into main, nothing deployed, migrations NOT applied anywhere real)
 
-Contains Candidate 1.2 plus the module frontend branches. Fixed: admissions, compliance and integrations screens restored
-(new overviews at `/admin/admissions/crm`, `/admin/compliance/accreditation`, `/admin/integrations/hub`); guardian
-actions use PUT; revenue URL; page access checks; accreditation stylesheet build error; exam events handled once;
-archive-first school offboarding (migrations `20261231000510`, `20261231000520`).
+Contains Candidate 1.2, the module frontend branches and `main` `20b95f75` (PR #47, Authorization v2). Since 25 Dec:
+- HQ offboarding needs `hq:schools.suspend`, school groups need `hq:groups.manage` (platform admin alone is not enough).
+- Parent and student portals are back to their original colours (the navy-and-gold change is removed).
+- Admin finance: fee revenue is now shown; three tiles that always read zero now read the fields the APIs send.
+- Reception and cafeteria test suites run on a fixed clock (they failed near midnight and on Sundays).
 
-Open: no browser acceptance on any screen; new admin consoles have no menu entry; offboarding gaps listed in
-`docs/DRONAIQ_TENANT_OFFBOARDING_SPEC.md`; CI's smoke step points at a hosted project.
+**Release blocker, owner decision:** pending migrations `061`/`062` work only if applied AFTER the repair migrations.
+If `061` is applied first (the likely order if `main` deploys first), `20261219028001` fails ("campuses already exists")
+and the M27 helpers would stop seeing `membership_roles`. Duplicate concepts to reconcile: trusts vs school_groups,
+`iam_extra_roles` vs `membership_roles`.
+
+Open:
+- No browser acceptance on any screen (needs a local stack; not available to cloud sessions).
+- New admin consoles have no menu entry.
+- Offboarding: no erasure, no school-level legal hold, storage files not exported or blocked, no encrypted archive, no
+  two-person approval, no HQ screen. See `docs/DRONAIQ_TENANT_OFFBOARDING_SPEC.md`.
+- HQ school website photo upload calls `/api/v1/hq/media/upload-url`, which is retired (410).
+- CI's smoke step points at a hosted project.
+
 Any later migration that adds a tenant table or a tenant policy must call `private.apply_offboarding_block()`.
-
-Checked 2026-12-26 at `1c58f9bc` (pushed, not merged): full tests, typecheck, lint and build pass locally. `main` is now
-`20b95f75` (PR #47); a trial merge conflicts in HANDOFF.md, `app/api/cron/daily`, `hq/media/upload-url`, `lib/api/v1.ts` and
-`lib/auth/rbac.ts`, and the new HQ offboarding routes need main's per-permission gate. No browser testing yet.
-`tests/db/reception-m21.test.ts` journey 1 fails if run within 10 minutes before midnight IST.
 
 ## Branch `integration/dronaiq-backend-trial-candidate-1-1`: Candidate 1.1 (24 Dec 2026, NO PR, NOT merged, migrations NOT applied anywhere real)
 
