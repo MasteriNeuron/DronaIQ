@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * The HQ offboarding and school-group routes behind their real gate: being a platform admin is not enough, the HQ role
+ * The HQ offboarding, school-group and (retired) media routes behind their real gate: being a platform admin is not enough, the HQ role
  * must hold the named permission. Sign-in, the admin table and the database functions are fakes.
  */
 const state = vi.hoisted(() => ({ user: null as string | null, admin: false, row: null as Record<string, unknown> | null, calls: [] as string[] }));
@@ -23,10 +23,12 @@ const req = (path: string, body: unknown) => new Request(`https://app.example.te
 
 const SUSPEND = ["owner", "super_admin", "security"];
 const GROUPS = ["owner", "super_admin", "platform_admin"];
+const SITE_EDIT = ["owner", "super_admin", "platform_admin"];
 const routes = [
   { name: "offboard", allowed: SUSPEND, run: async () => (await import("@/app/api/v1/hq/schools/[tenantId]/offboarding/route")).POST(req("/x", { action: "offboard", confirmSlug: "s", reason: "r", evidence: "e" }), { params: Promise.resolve({ tenantId: ID }) }) },
   { name: "reinstate", allowed: SUSPEND, run: async () => (await import("@/app/api/v1/hq/schools/[tenantId]/offboarding/route")).POST(req("/x", { action: "reinstate", reason: "r" }), { params: Promise.resolve({ tenantId: ID }) }) },
   { name: "export", allowed: SUSPEND, run: async () => (await import("@/app/api/v1/hq/schools/[tenantId]/offboarding/export/route")).POST(req("/x", {}), { params: Promise.resolve({ tenantId: ID }) }) },
+  { name: "retired media upload link", allowed: SITE_EDIT, run: async () => (await import("@/app/api/v1/hq/media/upload-url/route")).POST(req("/x", {})) },
   { name: "create school group", allowed: GROUPS, run: async () => (await import("@/app/api/v1/hq/trusts/route")).POST(req("/x", {})) },
   { name: "add group owner", allowed: GROUPS, run: async () => (await import("@/app/api/v1/hq/trusts/[trustId]/owners/route")).POST(req("/x", { user_id: ID }), { params: Promise.resolve({ trustId: ID }) }) },
 ];
