@@ -111,9 +111,12 @@ describe("RBAC regression", () => {
     // Re-pinned on the backend integration trial after every backend module was merged. Before pinning, each role's matrix was compared with the
     // integration baseline (4bbab270) plus what each merged module branch added: the two sets were identical. The pin covers every non-campus grant,
     // so any later change to a grant has to be made here on purpose.
+    // Re-pinned after merging main 20b95f75 (Authorization v2). Compared role by role: each matrix equals the pre-merge repair matrix plus exactly
+    // the grants main added (approvals, workflow requests, access grants, transfers, guardian verification and the like). Nothing was removed,
+    // and parent and student gained nothing.
     const BASELINE: Record<string, [number, string]> = {
-      super_admin: [232, "d998ff2873eed256"], trustee: [24, "e50edd1ba58c1d37"], principal: [232, "d998ff2873eed256"], admin_staff: [159, "e59906fef010be8f"],
-      accountant: [47, "5c1116f42b550b47"], teacher: [50, "1452ace37647278e"], parent: [34, "4d883c0562c49251"], student: [25, "d8f9d7a1468633af"],
+      super_admin: [246, "58406b5dae4fa4d1"], trustee: [25, "00c023923c65f390"], principal: [246, "58406b5dae4fa4d1"], admin_staff: [166, "b67c7169f128b8da"],
+      accountant: [48, "a4b3dbc5afbd3f22"], teacher: [54, "06b68909d982d284"], parent: [34, "4d883c0562c49251"], student: [25, "d8f9d7a1468633af"],
     };
     for (const r of ROLES) {
       const list = RBAC_MATRIX[r].filter((p) => !p.startsWith("campus:")).sort();

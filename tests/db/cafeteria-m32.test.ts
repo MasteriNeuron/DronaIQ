@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { createDb } from "./harness";
 import { pgliteRpc } from "./rpcAdapter";
@@ -22,6 +22,16 @@ const svc = (fn: string, args: Record<string, unknown> = {}) => call<Any>(rpc, f
 const code = async (p: PromiseLike<unknown>) => { try { await p; } catch (e) { if (e instanceof RpcError) return e.code; return String(e); } throw new Error("expected an error"); };
 const q = async <R = Record<string, unknown>>(sql: string) => (await db.query<R>(sql)).rows;
 let seq = 0; const key = (t = "k") => `${t}-${++seq}-m32-idem`;
+// Meal plans run Monday to Saturday by default, so this suite must not depend on the day it happens to run (four tests failed on Sundays).
+// The clock starts on a Tuesday morning and keeps ticking; PGlite reads Date.now for now(), so the database follows it.
+const CLOCK = "2026-12-15T11:00:00+05:30";
+const realNow = Date.now.bind(Date);
+const setClock = (at: string | number) => {
+  const offset = (typeof at === "number" ? at : Date.parse(at)) - realNow();
+  vi.spyOn(Date, "now").mockImplementation(() => realNow() + offset);
+};
+afterAll(() => vi.restoreAllMocks());
+
 let today = "";
 const day = (n: number) => new Date(Date.parse(today) + n * 86400_000).toISOString().slice(0, 10);
 
@@ -30,6 +40,7 @@ let rice = "", dal = "", oil = "";
 let thali: Any, samosa: Any, tea: Any, soldout: Any, recipe: Any, prod1: Any;
 
 beforeAll(async () => {
+  setClock(CLOCK);
   db = await createDb(); rpc = pgliteRpc(db);
   await seedMulticampus(db);
   today = (await q<{ d: string }>(`select (now() at time zone 'Asia/Kolkata')::date::text d`))[0]!.d;
@@ -341,6 +352,17 @@ describe("5 entitlements, plans, hostel eligibility (M31) and meal issue", () =>
     expect(list.length).toBeGreaterThanOrEqual(5); expect(list.find((x: Any) => x.student_id === stu(1)).student_name).toBe("Synthetic 1");
     expect(await code(h("caf_enrollments_v1", X.invop, { p_facility_id: F1.id }))).toBe("42501");
     expect((await q(`select 1 from public.in_app_notifications where tenant_id = '${A}' and user_id = '${X.g1}' and title = 'Meal plan started'`)).length).toBeGreaterThan(0);
+  });
+  it("a Monday to Saturday plan does not serve on a Sunday", async () => {
+    const ask = () => h("caf_eligibility_v1", X.cashier1, { p_facility_id: F1.id, p: { window_id: W.id, subject_kind: "student", student_id: stu(1) } });
+    const resume = Date.now();
+    setClock("2026-12-20T11:00:00+05:30");
+    try {
+      expect(await ask()).toMatchObject({ ok: false, reason: "day_not_in_plan", service_date: "2026-12-20" });
+    } finally {
+      setClock(resume + 1000);
+    }
+    expect(await ask()).toMatchObject({ ok: true, service_date: "2026-12-15" });
   });
   it("meal issue: live eligibility, one entitlement meal per person per window per day, idempotent retries", async () => {
     const issue = (actor: string, s: number, k = key("meal"), extra: Record<string, unknown> = {}) => h("caf_issue_meal_v1", actor, { p_facility_id: F1.id, p: { window_id: W.id, subject_kind: "student", student_id: stu(s), idempotency_key: k, ...extra } });
