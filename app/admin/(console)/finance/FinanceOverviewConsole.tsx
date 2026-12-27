@@ -210,7 +210,7 @@ export function FinanceOverviewConsole({ directory }: { directory: FinanceDirect
           tone={(data.surplusPaise ?? 0) >= 0 ? "gold" : "rose"}
         />
         <KpiTile
-          label="Cash & Bank Movement"
+          label="Cash & Bank Position"
           value={money(data.cashPaise)}
           hint="Net change this financial year"
           tone="navy"
