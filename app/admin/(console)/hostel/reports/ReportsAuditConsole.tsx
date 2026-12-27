@@ -21,6 +21,7 @@ import {
   PageHero,
   StatusBadge,
 } from "../_components/HostelUI";
+import { istToday } from "@/lib/admin/format";
 
 const REPORT_TABS: ReadonlyArray<{ kind: ReportKind; label: string }> = [
   { kind: "occupancy", label: "Occupancy" },
@@ -34,7 +35,7 @@ const REPORT_TABS: ReadonlyArray<{ kind: ReportKind; label: string }> = [
 function thirtyDaysAgo(): string {
   const d = new Date();
   d.setDate(d.getDate() - 30);
-  return d.toISOString().slice(0, 10);
+  return istToday(d.getTime());
 }
 
 function formatCell(value: unknown): string {

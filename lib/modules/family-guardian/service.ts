@@ -3,6 +3,7 @@ import { ApiError } from "@/lib/api/errors";
 import { can, type Permission } from "@/lib/auth/rbac";
 import { call, RpcError, type Rpc } from "@/lib/db/rpc";
 import { evaluateFamilyInsights, summariseRun } from "./insights";
+import { istToday } from "@/lib/admin/format";
 
 /**
  * Module 4 service: a thin, permission-checked wrapper over the SECURITY DEFINER functions in migrations 20261221000070-073.
@@ -231,7 +232,7 @@ export function createFamilyService(db: FamilyDb) {
     /** Deterministic insights: evidence, confidence, freshness and coverage on every item; nothing is written and nothing is applied. */
     async insights(a: FamilyActor, query: unknown, now: Date = new Date()) {
       need(a, "fam:insights_read"); const q = insightQuery.parse(query ?? {});
-      const feed = await r<Record<string, unknown>>("fam_intel_feed", { ...A(a), p_as_of: q.as_of ?? now.toISOString().slice(0, 10), p_window_days: q.window_days });
+      const feed = await r<Record<string, unknown>>("fam_intel_feed", { ...A(a), p_as_of: q.as_of ?? istToday(now.getTime()), p_window_days: q.window_days });
       return evaluateFamilyInsights(feed, now);
     },
     async publishInsights(a: FamilyActor, query: unknown, now: Date = new Date()) {

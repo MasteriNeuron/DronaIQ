@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ChatbotViewerRole, CitationItem } from "./rag-engine";
+import { istToday } from "@/lib/admin/format";
 
 export const CHATBOT_TOOL_NAMES = [
   "get_upcoming_holidays",
@@ -105,7 +106,7 @@ export async function executeScopedTools(params: {
   const toolsCalled: ChatbotToolName[] = [];
   const snippets: string[] = [];
   const citations: CitationItem[] = [];
-  const todayYmd = new Date().toISOString().slice(0, 10);
+  const todayYmd = istToday();
 
   for (const tool of tools) {
     if (tool === "get_upcoming_holidays") {

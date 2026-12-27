@@ -20,6 +20,7 @@ import {
   returnLoanSchema,
   waiveFineSchema,
 } from "./schemas";
+import { istToday } from "@/lib/admin/format";
 
 /** One row of library_loans_v1 (the fields the legacy callers read). */
 interface LoanRow { id: string; due_on: string; accession_no: string; borrower_type: string; student_id: string | null; staff_id: string | null; title?: string; author?: string; [k: string]: unknown }
@@ -95,7 +96,7 @@ export function createLibraryService(db: SupabaseClient) {
 
     async exportOverdueCsv(actor: CampusOpsActor, finePerDayPaise = 500): Promise<string> {
       const loans = await this.listLoans(actor, { overdue_only: true });
-      const today = new Date().toISOString().slice(0, 10);
+      const today = istToday();
 
       const rows = loans.map((l) => {
         const book = (l.library_books as { title?: string } | null) ?? {};

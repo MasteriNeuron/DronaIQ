@@ -20,6 +20,7 @@ import {
   TrnKpi,
   TrnUtilizationMeter,
 } from "./_components/TransportUI";
+import { istToday } from "@/lib/admin/format";
 
 export function TransportOverviewConsole() {
   const [snapshot, setSnapshot] = useState<TransportOperationsSnapshot | null>(null);
@@ -56,7 +57,7 @@ export function TransportOverviewConsole() {
 
   const routeSummaries = snapshot ? summarizeRoutes(snapshot) : [];
   const activeTrips = snapshot ? snapshot.trips.filter((t) => t.status === "in_progress") : [];
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = istToday();
   const todayTrips = snapshot ? snapshot.trips.filter((t) => t.trip_date === todayStr) : [];
 
   return (

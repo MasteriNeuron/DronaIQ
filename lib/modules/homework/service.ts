@@ -18,6 +18,7 @@ import {
   patchHomeworkSchema,
   submitHomeworkSchema,
 } from "./schemas";
+import { istToday } from "@/lib/admin/format";
 
 export interface HomeworkActor {
   tenantId: string;
@@ -157,7 +158,7 @@ export function createHomeworkService(db: SupabaseClient) {
           instructions: parsed.instructions,
           instructions_hi: parsed.instructions_hi ?? null,
           attachments_json: parsed.attachments_json,
-          assigned_on: parsed.assigned_on ?? new Date().toISOString().slice(0, 10),
+          assigned_on: parsed.assigned_on ?? istToday(),
           due_at: parsed.due_at,
           max_marks: parsed.max_marks ?? null,
           allow_late_submission: parsed.allow_late_submission,

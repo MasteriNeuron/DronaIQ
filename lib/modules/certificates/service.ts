@@ -25,6 +25,7 @@ import {
   type CertificateType,
   type RecipientSnapshot,
 } from "./schemas";
+import { istToday } from "@/lib/admin/format";
 
 export interface CertificateActor {
   tenantId: string;
@@ -209,7 +210,7 @@ export function createCertificatesService(db: SupabaseClient) {
         admission_no: parsed.recipient_snapshot_json.admission_no,
         class_label: parsed.recipient_snapshot_json.class_label,
         academic_year: parsed.academic_year_label,
-        issue_date: new Date().toISOString().slice(0, 10),
+        issue_date: istToday(),
         serial_no: "PENDING",
         conduct: parsed.recipient_snapshot_json.conduct,
         reason_for_leaving: parsed.recipient_snapshot_json.reason_for_leaving,

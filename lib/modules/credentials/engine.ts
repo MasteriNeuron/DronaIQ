@@ -5,6 +5,7 @@
  * Code shape: <kind letter><7-digit serial><check char>, e.g. S0000123K. Uppercase letters and digits only, so
  * the same string works as Code 128 (scanners, punch machines) and inside a QR (phones).
  */
+import { istToday } from "@/lib/admin/format";
 export const CREDENTIAL_KINDS = ["student", "staff", "guardian", "visitor", "admit_card"] as const;
 export type CredentialKind = (typeof CREDENTIAL_KINDS)[number];
 
@@ -86,7 +87,7 @@ export function nextScan(last: { at: string; direction: ScanDirection } | null, 
   if (!last) return { duplicate: false, direction: "in" };
   const gap = (now.getTime() - Date.parse(last.at)) / 1000;
   if (gap >= 0 && gap < DUPLICATE_WINDOW_SECONDS) return { duplicate: true, direction: last.direction };
-  const sameDay = new Date(last.at).toISOString().slice(0, 10) === now.toISOString().slice(0, 10);
+  const sameDay = istToday(Date.parse(last.at)) === istToday(now.getTime());
   return { duplicate: false, direction: sameDay && last.direction === "in" ? "out" : "in" };
 }
 

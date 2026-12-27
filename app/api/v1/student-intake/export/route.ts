@@ -2,6 +2,7 @@ import { tenantRoute } from "@/lib/api/v1";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { intakeCsv } from "@/lib/student-intake/csv";
 import type { IntakeData } from "@/lib/student-intake/schema";
+import { istToday } from "@/lib/admin/format";
 
 const STATUSES = new Set(["submitted", "verified", "approved", "rejected"]);
 
@@ -14,5 +15,5 @@ export const GET = tenantRoute(["student_intake:verify", "admissions:enroll"], "
   const c = new Map((cls ?? []).map((x) => [x.id as string, x.name as string]));
   const label = new Map((secs ?? []).map((s) => [s.id as string, `${c.get(s.class_id as string) ?? ""} ${s.name}`.trim()]));
   const csv = intakeCsv(rows.map((r) => ({ section: label.get(r.section_id as string) ?? "", status: String(r.status), submitted: String(r.created_at), data: r.data as IntakeData })));
-  return new Response(csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="student-details-${new Date().toISOString().slice(0, 10)}.csv"`, "Cache-Control": "no-store" } });
+  return new Response(csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="student-details-${istToday()}.csv"`, "Cache-Control": "no-store" } });
 });

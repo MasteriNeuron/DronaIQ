@@ -1,4 +1,5 @@
 import type { KnowledgeAudience } from "./schemas";
+import { istToday } from "@/lib/admin/format";
 
 export const GROUNDED_REFUSAL_MESSAGE =
   "I do not have an official school record or notice for this—please contact the school office.";
@@ -223,7 +224,7 @@ export function hybridRankChunks(params: {
   minScore?: number;
 }): RankedKnowledgeChunk[] {
   const allowedAudiences = new Set(allowedAudiencesForRole(params.viewerRole));
-  const asOf = params.asOfDate ?? new Date().toISOString().slice(0, 10);
+  const asOf = params.asOfDate ?? istToday();
   const topK = Math.max(1, params.topK ?? 5);
   const minScore = params.minScore ?? 0.01;
 

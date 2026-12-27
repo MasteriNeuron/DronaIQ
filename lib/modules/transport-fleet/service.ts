@@ -21,6 +21,7 @@ import {
   upsertVehicleSpecSchema,
 } from "./schemas";
 import { gpsCredentialFor } from "./gps-device";
+import { istToday } from "@/lib/admin/format";
 
 export interface TransportActor {
   tenantId: string;
@@ -331,7 +332,7 @@ export function createTransportFleetService(db: SupabaseClient) {
 
     // ---- Fleet analytics, compliance expiry & route-conflict detection ---------------------------------------------------
     async getFleetAnalytics(tenantId: string) {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = istToday();
       const [vehiclesRes, routesRes, assignsRes, docsRes, maintRes, fuelRes, incRes] = await Promise.all([
         db.from("transport_vehicles").select("id, seats, active").eq("tenant_id", tenantId),
         db.from("transport_routes").select("id, vehicle_id, driver_id, morning_start_time, afternoon_start_time, status").eq("tenant_id", tenantId).eq("status", "active"),

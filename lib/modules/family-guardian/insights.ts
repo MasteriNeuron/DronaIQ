@@ -5,6 +5,7 @@
  * ("insufficient_data") and never produces an alert or a score. Insights are recommendations: each one names the approved workflow a person must use,
  * and nothing here changes a family record.
  */
+import { istToday } from "@/lib/admin/format";
 export type Severity = "info" | "attention" | "high";
 export type Confidence = "high" | "medium" | "low";
 type Row = Record<string, unknown>;
@@ -38,7 +39,7 @@ const ORDER: Record<Severity, number> = { high: 0, attention: 1, info: 2 };
 
 export function evaluateFamilyInsights(feed: Row, now: Date, th: InsightThresholds = DEFAULT_THRESHOLDS): InsightRun {
   const cov = rec(feed.coverage), links = rec(feed.links), acks = rec(feed.acks), portal = rec(feed.portal), pickup = rec(feed.pickup), custody = rec(feed.custody), cases = rec(feed.cases), dups = rec(feed.duplicates);
-  const asOf = String(feed.as_of ?? now.toISOString().slice(0, 10)), win = num(feed.window_days) || 7, gen = now.toISOString();
+  const asOf = String(feed.as_of ?? istToday(now.getTime())), win = num(feed.window_days) || 7, gen = now.toISOString();
   const out: Insight[] = [], skipped: Skipped[] = [];
   const active = num(cov.active_students);
   const last = cov.last_activity_at ? new Date(String(cov.last_activity_at)) : null;

@@ -19,6 +19,7 @@ import {
   formatEvTimeRange,
   statusTone,
 } from "../_components/EventsUI";
+import { istToday } from "@/lib/admin/format";
 
 type CalendarMode = "month" | "week" | "agenda";
 
@@ -85,7 +86,7 @@ export default function CalendarConsole() {
   }, [events, venueQuery]);
 
   const monthCells = useMemo(() => buildMonthGrid(year, month), [year, month]);
-  const todayYmd = new Date().toISOString().slice(0, 10);
+  const todayYmd = istToday();
 
   const currentWeekCells = useMemo(() => {
     const todayIdx = monthCells.findIndex((c) => c.dateYmd === todayYmd);

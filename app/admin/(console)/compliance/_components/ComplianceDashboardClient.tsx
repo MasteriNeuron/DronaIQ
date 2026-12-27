@@ -23,11 +23,12 @@ import {
   PageHero,
   StatusPill,
 } from "./ComplianceUI";
+import { istToday } from "@/lib/admin/format";
 
 function todayIso(offsetDays = 0): string {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);
-  return d.toISOString().slice(0, 10);
+  return istToday(d.getTime());
 }
 
 export function ComplianceDashboardClient() {

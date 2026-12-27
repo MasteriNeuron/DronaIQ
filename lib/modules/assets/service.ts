@@ -21,6 +21,7 @@ import {
   requestDisposalSchema,
   transferAssetSchema,
 } from "./schemas";
+import { istToday } from "@/lib/admin/format";
 
 export function createAssetsService(db: SupabaseClient) {
   const gate = createCampusGate(db as unknown as Rpc);
@@ -466,7 +467,7 @@ export function createAssetsService(db: SupabaseClient) {
           maintenance_type: parsed.maintenance_type,
           vendor_name: parsed.vendor_name ?? null,
           cost_paise: parsed.cost_paise,
-          reported_on: parsed.reported_on ?? new Date().toISOString().slice(0, 10),
+          reported_on: parsed.reported_on ?? istToday(),
           completed_on: parsed.completed_on ?? null,
           status: parsed.status,
           notes: parsed.notes ?? null,

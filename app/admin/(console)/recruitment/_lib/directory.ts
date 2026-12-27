@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { AdminRole } from "@/lib/admin/roles";
+import { istToday } from "@/lib/admin/format";
 
 export interface PanelUserOption {
   user_id: string;
@@ -52,7 +53,7 @@ export async function loadRecruitmentDirectory(
     canApprove: role === "principal",
     canManage: role === "principal" || role === "admin_staff",
     canScoreInterviews: role === "principal" || role === "admin_staff" || role === "teacher",
-    todayYmd: now.toISOString().slice(0, 10),
+    todayYmd: istToday(now.getTime()),
     defaultAcademicYear: `${y}-${nextY}`,
     panelUsers,
   };

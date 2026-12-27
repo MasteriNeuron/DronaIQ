@@ -1,6 +1,7 @@
 import { call, type Rpc } from "@/lib/db/rpc";
 import { ApiError } from "@/lib/api/errors";
 import * as s from "./schemas";
+import { istToday } from "@/lib/admin/format";
 
 /**
  * Module 31 over the database functions. The database decides who may act (M27 roles, M28 campus, the person's hostel duty, M4's family rule) and
@@ -99,7 +100,7 @@ export function createHostelService(db: Rpc) {
     audit: (x: HostelActor, q: unknown) => rd("hst_events_list_v1", { ...a(x), p: parse(s.auditQuery, q) }),
     family: (x: HostelActor, studentId: string) => rd("hst_family_overview_v1", { ...a(x), p_student_id: studentId }),
     /** M32 contract: the boarders to feed on a date. Names, class and room only; nothing medical or dietary. */
-    messRoster: (x: HostelActor, hostelId: string, q: unknown) => rd("hst_mess_roster_v1", { ...a(x), p_hostel_id: hostelId, p_on: parse(s.rosterQuery, q).on ?? new Date().toISOString().slice(0, 10) }),
+    messRoster: (x: HostelActor, hostelId: string, q: unknown) => rd("hst_mess_roster_v1", { ...a(x), p_hostel_id: hostelId, p_on: parse(s.rosterQuery, q).on ?? istToday() }),
     /** M25 contract, service role only: does the student owe the hostel anything? */
     clearance: (tenantId: string, studentId: string) => rd("hst_clearance_v1", { p_tenant_id: tenantId, p_student_id: studentId }),
     /** Cron: expire offers and visits, mark late returns overdue and missing, tell the people who need to know. */

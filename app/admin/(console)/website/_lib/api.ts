@@ -1,3 +1,4 @@
+import { istToday } from "@/lib/admin/format";
 export interface ApiErrorPayload {
   error?: string;
   message?: string;
@@ -89,7 +90,7 @@ export function formatDurationSeconds(seconds: number | null | undefined): strin
 export function isoDateOffset(daysAgo: number): string {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() - daysAgo);
-  return d.toISOString().slice(0, 10);
+  return istToday(d.getTime());
 }
 
 export function validateDateRange(from: string, to: string): string | null {

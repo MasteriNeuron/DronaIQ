@@ -25,6 +25,7 @@ import {
   SupportBoundaryBanner,
   SupportHero,
 } from "./SupportUI";
+import { istToday } from "@/lib/admin/format";
 
 export default function StudentSupportDashboardClient() {
   const [duties, setDuties] = useState<MyDuty[]>([]);
@@ -76,8 +77,8 @@ export default function StudentSupportDashboardClient() {
   }, [load]);
 
   const [dateWindow] = useState(() => ({
-    todayIso: new Date().toISOString().slice(0, 10),
-    thirtyDaysIso: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+    todayIso: istToday(),
+    thirtyDaysIso: istToday(Date.now() + 30 * 86400000),
   }));
 
   const caps = deriveM34Capabilities(duties);

@@ -1,5 +1,6 @@
 import { ApiError } from "@/lib/api/errors";
 import { timingSafeEqual } from "node:crypto";
+import { istToday } from "@/lib/admin/format";
 
 /**
  * Module 1's website wrapper over Module 25's public verification contract v2.0 (GET /api/v1/verify/certificate/:token).
@@ -35,7 +36,7 @@ export interface PublicCertificateCheck {
 
 const ALLOWED_KEYS = new Set(["contract_version", "disclosure_mode", "valid", "tamper_free", "verification_status", "school_name", "certificate_type", "category", "serial_no", "academic_year", "is_duplicate_copy", "issued_at", "revoked_at", "expires_at", "superseded_by_serial", "verified_at", "recipient_name", "class_label", "issuer_ref"]);
 const NOT_VALID: Record<string, CheckResult> = { revoked: "revoked", cancelled: "cancelled", superseded: "superseded", expired: "expired" };
-const dayOf = (iso?: string | null) => (iso && !Number.isNaN(Date.parse(iso)) ? new Date(iso).toISOString().slice(0, 10) : null);
+const dayOf = (iso?: string | null) => (iso && !Number.isNaN(Date.parse(iso)) ? istToday(Date.parse(iso)) : null);
 
 /** Problems with what Module 25 sent. A response with a key outside the contract, or student details while it says "minimal", is rejected whole. */
 export function contractViolations(c: Record<string, unknown>): string[] {

@@ -1,4 +1,5 @@
 import type { BlockType } from "@/lib/site/blocks";
+import { istToday } from "@/lib/admin/format";
 
 export interface Blk { block_type: BlockType; variant: string | null; position: number; enabled: boolean; content: Record<string, unknown> }
 export interface FlagshipOpts {
@@ -48,7 +49,7 @@ export function preschoolExtra(o: { name: string }): NonNullable<FlagshipOpts["e
 /** The universal flagship site: header (utility strip), 10 home blocks, footer. Pure data, so every school gets the same quality. */
 export function flagshipBlocks(o: FlagshipOpts): { homeBlocks: Blk[]; globalBlocks: Blk[] } {
   const session = admissionSession(o.now);
-  const today = new Date(o.now ?? Date.now()).toISOString().slice(0, 10);
+  const today = istToday(o.now === undefined ? undefined : new Date(o.now).getTime());
   const where = o.city ?? "India";
   const nav = [
     en("Academics", "शैक्षणिक"), en("Admissions", "प्रवेश"), en("Notices", "सूचना"),

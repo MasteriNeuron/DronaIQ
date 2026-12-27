@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { extApi, formatLabel, formatTime, type ExtProgramme, type ExtSession, type ExtSupervisionCheck } from "../_lib/api";
 import { Banner, EmptyState, GlassCard, PageHero, StatusPill } from "./ExtDayUI";
+import { istToday } from "@/lib/admin/format";
 
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = istToday();
 
 export default function SessionsClient() {
   const [sessions, setSessions] = useState<ExtSession[]>([]);

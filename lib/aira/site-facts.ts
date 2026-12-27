@@ -4,6 +4,7 @@
  * a website-derived fact is skipped when the school already has its own fact on that topic.
  */
 import type { PackFact, PackNotice } from "./engine";
+import { istToday } from "@/lib/admin/format";
 
 type Lx = string | { en: string; hi?: string } | undefined | null;
 const en = (l: Lx) => (typeof l === "string" ? l : l?.en ?? "").trim();
@@ -79,7 +80,7 @@ const NOTICE_CAT: Record<string, string> = {
 /** Website notice board and header announcements, as notices Aira can show (ids start with "site-"; they never decide "is school open"). */
 export function noticesFromSiteBlocks(blocks: SiteBlockRow[], now = new Date()): PackNotice[] {
   const out: PackNotice[] = [];
-  const day = now.toISOString().slice(0, 10);
+  const day = istToday(now.getTime());
   for (const b of blocks) {
     if (b.enabled === false || !b.content || typeof b.content !== "object") continue;
     const c = b.content as Record<string, unknown>;

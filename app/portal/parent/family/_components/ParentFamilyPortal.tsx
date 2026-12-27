@@ -51,6 +51,7 @@ import {
   type PillTone,
 } from "@/app/admin/(console)/families/_components/FamilyUI";
 import { ContactChangeVerifySection } from "./ContactChangeVerifySection";
+import { istToday } from "@/lib/admin/format";
 
 type ParentTab = "consents" | "safety" | "notices" | "history";
 
@@ -109,7 +110,7 @@ export function ParentFamilyPortal({
   const [pkValidTo, setPkValidTo] = useState(() => {
     const d = new Date();
     d.setDate(d.getDate() + 90);
-    return d.toISOString().slice(0, 10);
+    return istToday(d.getTime());
   });
 
   // Revoke consent modal

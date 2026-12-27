@@ -36,6 +36,7 @@ import {
   MedPrivacyPill,
   severityTone,
 } from "../_components/MedicalUI";
+import { istToday } from "@/lib/admin/format";
 
 type ProfileTab = "profile" | "medications" | "consents" | "immunizations" | "documents" | "disclosures";
 
@@ -123,7 +124,7 @@ export function StudentMedicalConsole() {
 
   // Screening form
   const [screenKind, setScreenKind] = useState<"vision" | "hearing" | "dental" | "height_weight" | "general">("vision");
-  const [screenDate, setScreenDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [screenDate, setScreenDate] = useState(() => istToday());
   const [screenOutcome, setScreenOutcome] = useState<"normal" | "follow_up" | "referred">("normal");
   const [screenFollowUp, setScreenFollowUp] = useState("");
   const [screenNote, setScreenNote] = useState("");

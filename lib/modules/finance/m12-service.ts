@@ -11,6 +11,7 @@ import {
   decideSchema,
   runRecurringSchema,
 } from "./m12-schemas";
+import { istToday } from "@/lib/admin/format";
 
 export interface FinanceActor {
   tenantId: string;
@@ -183,7 +184,7 @@ export function createFinanceM12Service(db: SupabaseClient) {
       const parsed = runRecurringSchema.parse(input ?? {});
       const { data, error } = await db.rpc("fin_run_recurring_journals", {
         p_tenant_id: actor.tenantId,
-        p_as_of: parsed.as_of ?? new Date().toISOString().slice(0, 10),
+        p_as_of: parsed.as_of ?? istToday(),
         p_actor_user_id: actor.userId,
       });
       if (error) mapRpcErr(error);
@@ -195,7 +196,7 @@ export function createFinanceM12Service(db: SupabaseClient) {
       const { data, error } = await db.rpc("fin_campus_consolidation", {
         p_tenant_id: tenantId,
         p_financial_year_id: financialYearId,
-        p_as_of: asOf ?? new Date().toISOString().slice(0, 10),
+        p_as_of: asOf ?? istToday(),
       });
       if (error) mapRpcErr(error);
       return { financial_year_id: financialYearId, rows: data ?? [] };
@@ -204,7 +205,7 @@ export function createFinanceM12Service(db: SupabaseClient) {
       const { data, error } = await db.rpc("fin_cash_flow_statement", {
         p_tenant_id: tenantId,
         p_financial_year_id: financialYearId,
-        p_as_of: asOf ?? new Date().toISOString().slice(0, 10),
+        p_as_of: asOf ?? istToday(),
       });
       if (error) mapRpcErr(error);
       return data;

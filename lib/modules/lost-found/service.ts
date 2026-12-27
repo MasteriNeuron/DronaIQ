@@ -5,6 +5,7 @@ import { ApiError } from "@/lib/api/errors";
 import { can } from "@/lib/auth/rbac";
 import { writeCampusAuditLog, type CampusOpsActor } from "@/lib/modules/campus-ops/shared";
 import { LF_CATEGORIES, LF_KINDS, canHandOver, isHighValue, isUnclaimed, rankMatches, type LfCategory, type LfItem, type LfKind, type LfStatus } from "./engine";
+import { istToday } from "@/lib/admin/format";
 
 const photoKey = z.string().max(300).refine((k) => !/^(https?:|data:|\/)/i.test(k) && !k.includes(".."), "invalid key");
 export const reportSchema = z.object({
@@ -53,7 +54,7 @@ export function createLostFoundService(db: SupabaseClient, opts: { now?: () => D
     async report(a: CampusOpsActor, input: unknown, ipHash: string | null = null) {
       const v = reportSchema.parse(input);
       if (v.kind === "found" && !isManager(a) && v.held_at) throw new ApiError(403, "forbidden"); // only the office says where an item is kept
-      const ymd = now().toISOString().slice(0, 10);
+      const ymd = istToday(now().getTime());
       const letter = v.kind === "lost" ? "L" : "F";
       for (let attempt = 0; attempt < 4; attempt++) {
         const { count } = await db.from("lost_found_items").select("id", { count: "exact", head: true }).eq("tenant_id", a.tenantId).like("item_no", `LF/${letter}/${ymd}/%`);

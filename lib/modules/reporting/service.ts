@@ -2,6 +2,7 @@ import { ApiError } from "@/lib/api/errors";
 import { call, RpcError, type Rpc } from "@/lib/db/rpc";
 import * as S from "./schemas";
 import { reportFile, type ReportResult } from "./exports";
+import { istToday } from "@/lib/admin/format";
 
 type Any = Record<string, unknown>;
 export interface ReportCtx { tenantId: string; userId: string; role: string }
@@ -26,7 +27,7 @@ export function mapReportingError(e: unknown): never {
   throw e;
 }
 
-const stamp = () => new Date().toISOString().slice(0, 10);
+const stamp = () => istToday();
 
 /**
  * Analytics and reporting. The person always comes from the session. The database decides which reports a role may run, which campuses it covers, and which small groups are withheld;

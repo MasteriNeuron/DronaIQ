@@ -21,6 +21,7 @@ import {
   IamPill,
   statusTone,
 } from "./IamUI";
+import { istToday } from "@/lib/admin/format";
 
 const MFA_CANDIDATE_ROLES = ["super_admin", "trustee", ...MANAGED_ROLES] as const;
 
@@ -130,7 +131,7 @@ export function IamSecurityClient({ actorUserId }: { actorUserId: string }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `dronaiq-iam-audit-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `dronaiq-iam-audit-${istToday()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }

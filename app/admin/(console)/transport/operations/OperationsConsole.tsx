@@ -16,6 +16,7 @@ import {
   TrnEmpty,
   TrnGpsStatusBadge,
 } from "../_components/TransportUI";
+import { istToday } from "@/lib/admin/format";
 
 export function OperationsConsole() {
   const [tab, setTab] = useState<"trips" | "incidents" | "notices" | "gps">("trips");
@@ -29,7 +30,7 @@ export function OperationsConsole() {
   // Start trip form
   const [startRouteId, setStartRouteId] = useState("");
   const [startDirection, setStartDirection] = useState<"pickup" | "drop">("pickup");
-  const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
+  const [startDate, setStartDate] = useState(istToday());
   const [startingTrip, setStartingTrip] = useState(false);
 
   // Active trip control state

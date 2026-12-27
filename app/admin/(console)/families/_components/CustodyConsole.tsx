@@ -52,6 +52,7 @@ import {
   m4Input,
   type PillTone,
 } from "./FamilyUI";
+import { istToday } from "@/lib/admin/format";
 
 type TabId = "orders" | "cases";
 
@@ -89,7 +90,7 @@ export function CustodyConsole({ role, directory }: { role: string; directory: F
   const [ordKind, setOrdKind] = useState<(typeof FAM_ORDER_KINDS)[number]>("court_order");
   const [ordRef, setOrdRef] = useState("");
   const [ordIssuedBy, setOrdIssuedBy] = useState("");
-  const [ordFrom, setOrdFrom] = useState(() => new Date().toISOString().slice(0, 10));
+  const [ordFrom, setOrdFrom] = useState(() => istToday());
   const [ordTo, setOrdTo] = useState("");
   const [ordDocRef, setOrdDocRef] = useState("");
   const [ordSummary, setOrdSummary] = useState("");

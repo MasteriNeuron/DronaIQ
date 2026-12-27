@@ -18,6 +18,7 @@ import {
   recordPaymentSchema,
   reversePaymentSchema,
 } from "./schemas";
+import { istToday } from "@/lib/admin/format";
 
 export interface FeesActor {
   tenantId: string;
@@ -325,7 +326,7 @@ export function createFeesService(db: SupabaseClient) {
     // -----------------------------------------------------------------------
     async getStudentStatement(actor: FeesActor, studentId: string, asOfIso?: string) {
       await assertStudentReadable(actor, studentId);
-      const asOf = asOfIso ?? new Date().toISOString().slice(0, 10);
+      const asOf = asOfIso ?? istToday();
       const [invRes, payRes, rcRes, ledRes] = await Promise.all([
         db.from("student_invoices").select("*").eq("tenant_id", actor.tenantId).eq("student_id", studentId).order("due_date"),
         db.from("fee_payments").select("*").eq("tenant_id", actor.tenantId).eq("student_id", studentId).order("received_at", { ascending: false }).limit(100),
@@ -353,7 +354,7 @@ export function createFeesService(db: SupabaseClient) {
       const { data, error } = await db.rpc("fee_get_no_dues_status", {
         p_tenant_id: actor.tenantId,
         p_student_id: studentId,
-        p_as_of: asOfIso ?? new Date().toISOString().slice(0, 10),
+        p_as_of: asOfIso ?? istToday(),
       });
       if (error) mapRpcError(error);
       return data;

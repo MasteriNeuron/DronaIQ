@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { AdminRole } from "@/lib/admin/roles";
+import { istToday } from "@/lib/admin/format";
 
 export interface SessionOption {
   id: string;
@@ -214,7 +215,7 @@ export async function loadFeesDirectory(
     role,
     canApprove,
     canCollect,
-    asOfDate: new Date().toISOString().slice(0, 10),
+    asOfDate: istToday(),
     sessions,
     defaultSessionId,
     classes,

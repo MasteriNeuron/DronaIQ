@@ -44,6 +44,7 @@ import {
   m4Input,
   type PillTone,
 } from "./FamilyUI";
+import { istToday } from "@/lib/admin/format";
 
 type TabId = "emergency" | "pickup" | "gate";
 
@@ -85,11 +86,11 @@ export function SafetyConsole({ directory }: { directory: FamilyDirectory }) {
   const [pkIdKind, setPkIdKind] = useState<(typeof FAM_ID_PROOF_KINDS)[number]>("aadhaar_last4");
   const [pkIdHint, setPkIdHint] = useState("");
   const [pkPhotoRef, setPkPhotoRef] = useState("");
-  const [pkValidFrom, setPkValidFrom] = useState(() => new Date().toISOString().slice(0, 10));
+  const [pkValidFrom, setPkValidFrom] = useState(() => istToday());
   const [pkValidTo, setPkValidTo] = useState(() => {
     const d = new Date();
     d.setDate(d.getDate() + 90);
-    return d.toISOString().slice(0, 10);
+    return istToday(d.getTime());
   });
 
   // Revoke pickup modal

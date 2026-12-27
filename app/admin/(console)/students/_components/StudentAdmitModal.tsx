@@ -19,6 +19,7 @@ import {
   type StudentGender,
 } from "../_lib/api";
 import { FeedbackBanner, Field, ModalShell } from "./StudentsUI";
+import { istToday } from "@/lib/admin/format";
 
 export function StudentAdmitModal({
   tenantId,
@@ -49,7 +50,7 @@ export function StudentAdmitModal({
   const [pen, setPen] = useState("");
   const [apaarStatus, setApaarStatus] = useState<ApaarStatus>("not_attempted");
   const [apaarId, setApaarId] = useState("");
-  const [admissionDate, setAdmissionDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [admissionDate, setAdmissionDate] = useState(() => istToday());
 
   // Guardian fields
   const [guardianSearch, setGuardianSearch] = useState("");

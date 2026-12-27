@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { extApi, formatInr, formatLabel, type ExtProgramme } from "../_lib/api";
 import { Banner, EmptyState, GlassCard, PageHero, StatusPill } from "./ExtDayUI";
+import { istToday } from "@/lib/admin/format";
 
-const TODAY = new Date().toISOString().slice(0, 10);
-const DEFAULT_END = new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10);
+const TODAY = istToday();
+const DEFAULT_END = istToday(Date.now() + 90 * 86400000);
 
 export default function ProgrammesClient() {
   const [items, setItems] = useState<ExtProgramme[]>([]);

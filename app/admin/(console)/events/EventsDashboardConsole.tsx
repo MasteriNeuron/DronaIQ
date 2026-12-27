@@ -30,6 +30,7 @@ import {
   formatEvTimeRange,
   statusTone,
 } from "./_components/EventsUI";
+import { istToday } from "@/lib/admin/format";
 
 export default function EventsDashboardConsole() {
   const [events, setEvents] = useState<SchoolEvent[]>([]);
@@ -102,7 +103,7 @@ export default function EventsDashboardConsole() {
     }
   };
 
-  const todayYmd = new Date().toISOString().slice(0, 10);
+  const todayYmd = istToday();
   const upcomingEvents = events.filter(
     (e) => e.status !== "cancelled" && e.status !== "completed" && e.ends_on >= todayYmd,
   );

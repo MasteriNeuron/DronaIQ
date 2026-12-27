@@ -12,6 +12,7 @@ import {
 } from "../_lib/api";
 import { filterAssignments } from "../_lib/directory";
 import { TrnBadge, TrnBanner, TrnCard, TrnEmpty } from "../_components/TransportUI";
+import { istToday } from "@/lib/admin/format";
 
 export function StudentsTransportConsole() {
   const [tab, setTab] = useState<"allocations" | "applications" | "charges" | "nodues">("allocations");
@@ -54,7 +55,7 @@ export function StudentsTransportConsole() {
   const [schedZoneId, setSchedZoneId] = useState("");
   const [schedCycle, setSchedCycle] = useState<"monthly" | "quarterly" | "term" | "annual">("monthly");
   const [schedAmountRs, setSchedAmountRs] = useState("1500");
-  const [schedFrom, setSchedFrom] = useState(new Date().toISOString().slice(0, 10));
+  const [schedFrom, setSchedFrom] = useState(istToday());
   const [schedTo, setSchedTo] = useState("");
   const [savingSched, setSavingSched] = useState(false);
   const [publishScheduleId, setPublishScheduleId] = useState("");

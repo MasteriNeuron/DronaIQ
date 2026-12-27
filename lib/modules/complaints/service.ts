@@ -8,6 +8,7 @@ import {
   TICKET_CATEGORIES, TICKET_KINDS, TICKET_PRIORITIES, TICKET_STATUSES, canReadTicket, dueAt, effectivePriority, escalationLevel, formatTicketNo,
   isConfidential, transitionTicket, type TicketCategory, type TicketStatus,
 } from "./engine";
+import { istToday } from "@/lib/admin/format";
 
 export const createTicketSchema = z.object({
   kind: z.enum(TICKET_KINDS),
@@ -56,7 +57,7 @@ export function createComplaintsService(db: SupabaseClient, opts: { now?: () => 
       if (v.student_id && !isManager(a) && !(await guardianOwnsStudent(a.tenantId, a.userId, v.student_id))) throw new ApiError(403, "forbidden");
       const t = now();
       const priority = effectivePriority(v.kind, v.category, v.priority);
-      const ymd = t.toISOString().slice(0, 10);
+      const ymd = istToday(t.getTime());
       for (let attempt = 0; attempt < 4; attempt++) {
         const { count } = await db.from("feedback_tickets").select("id", { count: "exact", head: true }).eq("tenant_id", a.tenantId).like("ticket_no", `FB/${ymd}/%`);
         const ticketNo = formatTicketNo(ymd, (count ?? 0) + 1 + attempt);

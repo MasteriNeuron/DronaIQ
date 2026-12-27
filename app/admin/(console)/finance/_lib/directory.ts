@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { AdminRole } from "@/lib/admin/roles";
+import { istToday } from "@/lib/admin/format";
 
 export interface FinancialYearOption {
   id: string;
@@ -100,7 +101,7 @@ export async function loadFinanceDirectory(
     role,
     canApprove,
     canPost,
-    asOfDate: new Date().toISOString().slice(0, 10),
+    asOfDate: istToday(),
     financialYears,
     defaultYearId: financialYears.find((y) => y.status === "open")?.id ?? financialYears[0]?.id ?? "",
     periods,

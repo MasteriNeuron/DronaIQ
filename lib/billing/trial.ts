@@ -1,3 +1,4 @@
+import { istToday } from "@/lib/admin/format";
 const DAY = 86_400_000;
 export interface TrialState { label: string; headline: string; hint: string; tone: "ok" | "warn" | "bad"; daysLeft: number | null }
 
@@ -9,5 +10,5 @@ export function trialState(status: string, validUntil: (string | null)[], now = 
   if (ends.length === 0) return { label: "Free trial", headline: "Trial", hint: "No end date set.", tone: "ok", daysLeft: null };
   const days = Math.ceil((Math.max(...ends) - now.getTime()) / DAY);
   if (days <= 0) return { label: "Free trial", headline: "Ended", hint: "Request an upgrade to keep your add-ons.", tone: "bad", daysLeft: 0 };
-  return { label: "Free trial", headline: `${days} day${days === 1 ? "" : "s"} left`, hint: `Ends ${new Date(Math.max(...ends)).toISOString().slice(0, 10)}`, tone: days <= 3 ? "warn" : "ok", daysLeft: days };
+  return { label: "Free trial", headline: `${days} day${days === 1 ? "" : "s"} left`, hint: `Ends ${istToday(Math.max(...ends))}`, tone: days <= 3 ? "warn" : "ok", daysLeft: days };
 }
