@@ -8,8 +8,9 @@ on:
       - main
   workflow_dispatch:
 
+# Read-only by default. Only the separate "publish" job can write, and it runs no project code or dependencies.
 permissions:
-  contents: write  # only to publish smoke screenshots to the ci-smoke-shots branch
+  contents: read
 
 concurrency:
   group: verify-${{ github.ref }}
@@ -33,6 +34,8 @@ jobs:
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false  # no token on disk while dependencies install and tests run
       - uses: actions/setup-node@v4
         with:
           node-version: "26"
@@ -62,10 +65,11 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
-          NEXT_PUBLIC_PLATFORM_URL: https://dronaiq.in
-          NEXT_PUBLIC_APP_URL: https://dronaiq.in
-          NEXT_PUBLIC_DEMO_URL: https://demo-cbse.dronaiq.in
-          S3_PUBLIC_BASE_URL: https://media.dronaiq.in
+          # reserved .invalid names: nothing built here can reach a real host
+          NEXT_PUBLIC_PLATFORM_URL: https://platform.invalid
+          NEXT_PUBLIC_APP_URL: https://platform.invalid
+          NEXT_PUBLIC_DEMO_URL: https://demo.invalid
+          S3_PUBLIC_BASE_URL: https://media.invalid
         run: npm run build
       - name: Install browser for the smoke audit
         id: browser
@@ -90,13 +94,14 @@ jobs:
         continue-on-error: true
         timeout-minutes: 15
         env:
+          # Isolated on purpose: no hosted database, storage or site. Pages that need data show their empty or error state.
           NODE_ENV: production
-          NEXT_PUBLIC_SUPABASE_URL: https://xqyzctohmtlvsaklcdfv.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_JhGw4_qdDSs3CeWj820xmg_jSaTN-nH
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_JhGw4_qdDSs3CeWj820xmg_jSaTN-nH
-          NEXT_PUBLIC_PLATFORM_URL: https://dronaiq.in
-          NEXT_PUBLIC_DEMO_URL: https://demo-cbse.dronaiq.in
-          S3_PUBLIC_BASE_URL: https://media.dronaiq.in
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+          NEXT_PUBLIC_PLATFORM_URL: https://platform.invalid
+          NEXT_PUBLIC_DEMO_URL: https://demo.invalid
+          S3_PUBLIC_BASE_URL: https://media.invalid
         run: |
           # the same start script the server uses (pinned cores, capped threads and memory)
           DQ_UI_FIXTURES=1 PORT=3000 nohup npm start > next-start.log 2>&1 &
@@ -107,16 +112,6 @@ jobs:
           for p in $(pgrep -f "next start|next-server"); do ps -o pid=,nlwp=,rss=,args= -p "$p" | awk '{printf "pid %s threads %s rss %d MB %s %s %s\n", $1, $2, $3/1024, $4, $5, $6}'; done
           mkdir -p smoke-out && cp next-start.log smoke-out/ || true
           tail -40 next-start.log
-      - name: Publish screenshots to the ci-smoke-shots branch
-        if: steps.smoke.outcome == 'success'
-        continue-on-error: true
-        timeout-minutes: 5
-        run: |
-          cd smoke-out
-          git init -q -b ci-smoke-shots
-          git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
-          git add -A && git commit -q -m "smoke screenshots for ${GITHUB_SHA::7}"
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" ci-smoke-shots
       - name: Upload smoke report
         if: always() && steps.smoke.outcome != 'skipped'
         # The report is a convenience copy (screenshots are also pushed to ci-smoke-shots): a full artifact store must not
@@ -141,3 +136,30 @@ jobs:
             if [ "${r#*=}" != "success" ]; then echo "::error title=Check failed::${r%=*} ended with: ${r#*=}"; failed=1; fi
           done
           exit $failed
+
+  publish:
+    name: Publish smoke screenshots
+    needs: verify
+    if: always() && needs.verify.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write  # only to publish smoke screenshots to the ci-smoke-shots branch
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true  # a full artifact store must not fail a run whose checks passed
+        id: report
+        with:
+          name: smoke-report
+          path: smoke-out
+      - name: Push screenshots
+        if: steps.report.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd smoke-out
+          git init -q -b ci-smoke-shots
+          git config user.name "ci" && git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -q -m "smoke screenshots for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-smoke-shots

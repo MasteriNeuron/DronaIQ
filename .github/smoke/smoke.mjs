@@ -21,6 +21,13 @@ const browser = await chromium.launch({ channel: "chrome" });
 const views = { desktop: { width: 1366, height: 900 }, mobile: { width: 390, height: 844, isMobile: true, hasTouch: true } };
 const report = [];
 const internal = new Set();
+const blocked = new Set(); // hosts the pages asked for that are not this server: refused, never fetched
+const isolate = (ctx) => ctx.route("**/*", (route) => {
+  const u = new URL(route.request().url());
+  if (u.origin === new URL(BASE).origin || u.protocol === "data:" || u.protocol === "blob:") return route.continue();
+  blocked.add(u.host);
+  return route.abort();
+});
 async function visit(ctx, vname, p) {
     const page = await ctx.newPage();
     const errors = [], failed = [];
@@ -58,6 +65,7 @@ async function visit(ctx, vname, p) {
 }
 for (const [vname, vp] of Object.entries(views)) {
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch, reducedMotion: "reduce" });
+  await isolate(ctx);
   const queue = [...paths];
   await Promise.all(Array.from({ length: 4 }, async () => { for (let p = queue.shift(); p; p = queue.shift()) await visit(ctx, vname, p); }));
   await ctx.close();
@@ -73,6 +81,7 @@ const bad = report.filter((r) => r.error || r.status >= 500 || r.errors?.length 
 console.log(`pages=${report.length} internalLinks=${Object.keys(linkStatus).length} brokenLinks=${brokenLinks.length} pagesWithIssues=${bad.length}`);
 const errCount = new Map();
 for (const r of report) for (const e of r.errors ?? []) errCount.set(e, (errCount.get(e) ?? 0) + 1);
+console.log(`external hosts refused: ${[...blocked].sort().join(", ") || "none"}`);
 console.log("--- console errors (count, message) ---");
 for (const [e, n] of [...errCount].sort((a, b) => b[1] - a[1]).slice(0, 25)) console.log(`${n}x ${e}`);
 const failed = new Map();
