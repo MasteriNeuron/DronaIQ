@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Badge, Card, PageHeader, inputCls, btnGhost } from "@/components/admin/ui";
 import { HqSchoolControls } from "@/components/admin/HqSchoolControls";
 import { requireHqPermission } from "@/lib/hq/server";
+import { hqCan } from "@/lib/authz/org";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isPlanId, PLANS } from "@/lib/plans/catalog";
 
@@ -12,7 +13,8 @@ interface Row { id: string; slug: string; name: string; city: string | null; sta
 const TONE = { trial: "gold", active: "ok", suspended: "bad" } as const;
 
 export default async function HqSchools({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  await requireHqPermission("hq:schools.read");
+  const { role } = await requireHqPermission("hq:schools.read");
+  const mayOffboard = hqCan(role, "hq:schools.suspend");
   const q = ((await searchParams).q ?? "").slice(0, 60);
   const { data } = await createAdminClient().rpc("hq_schools", { p_search: q || null });
   const rows = (Array.isArray(data) ? data : []) as Row[];
@@ -34,6 +36,7 @@ export default async function HqSchools({ searchParams }: { searchParams: Promis
                 </summary>
                 <p className="mt-2 text-xs text-adm-mute">{s.trial_ends ? `Entitlements run until ${s.trial_ends.slice(0, 10)}. ` : ""}Plan: {s.plan && isPlanId(s.plan) ? PLANS[s.plan].name : "none recorded"}. Enabled: {s.plugins.join(", ") || "none"}</p>
                 <p className="mt-2"><a href={`/hq/schools/${s.id}/website`} className="text-sm font-semibold text-adm-navy underline underline-offset-4">Website content: sections and photos</a></p>
+                {mayOffboard ? <p className="mt-1"><a href={`/hq/schools/${s.id}/offboarding`} className="text-sm font-semibold text-adm-navy underline underline-offset-4">Offboarding: archive, legal hold, export</a></p> : null}
                 <div className="mt-3"><HqSchoolControls id={s.id} status={s.status} plugins={s.plugins} plan={s.plan} board={s.board} /></div>
               </details>
             </Card>

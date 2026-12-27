@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
-import { CopyObjectCommand, DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { CopyObjectCommand, DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 export type Visibility = "public" | "private";
@@ -153,6 +153,26 @@ export function createMediaProvider(config: MediaConfig, client?: S3Client) {
       const r = await s3.send(new GetObjectCommand({ Bucket: config.bucket, Key: input.key, Range: `bytes=0-${Math.max(0, input.maxBytes - 1)}` }));
       if (!r.Body) throw new MediaPolicyError("object has no content");
       return r.Body.transformToByteArray();
+    },
+
+    /** Every stored object of one school (public and private), for the offboarding archive. */
+    async listTenantObjects(tenantId: string): Promise<{ key: string; size: number }[]> {
+      if (!UUID_RE.test(tenantId)) throw new MediaPolicyError("invalid tenant");
+      const out: { key: string; size: number }[] = [];
+      let token: string | undefined;
+      do {
+        const r = await s3.send(new ListObjectsV2Command({ Bucket: config.bucket, Prefix: `tenants/${tenantId}/`, ContinuationToken: token }));
+        for (const o of r.Contents ?? []) if (o.Key) out.push({ key: o.Key, size: Number(o.Size ?? 0) });
+        token = r.IsTruncated ? r.NextContinuationToken : undefined;
+      } while (token);
+      return out;
+    },
+
+    async *streamObject(tenantId: string, key: string): AsyncGenerator<Uint8Array> {
+      assertTenantKey(tenantId, key);
+      const r = await s3.send(new GetObjectCommand({ Bucket: config.bucket, Key: key }));
+      if (!r.Body) throw new MediaPolicyError("object has no content");
+      yield* r.Body as AsyncIterable<Uint8Array>;
     },
 
     /** Server-side copy from a tenant's private/ object to the SAME file name in public/. The only way an object becomes public. */

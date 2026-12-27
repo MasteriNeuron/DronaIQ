@@ -7,6 +7,7 @@ import { exportSchool, type Rpc } from "@/lib/offboarding/export";
 /** M35 archive-first school offboarding. Synthetic data only. */
 const HQ = "0ff00000-0000-4000-8000-000000000001";
 const id = (n: number) => `0ff00000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`;
+const HQ2 = id(2);
 let db: PGlite;
 let a: string;
 let b: string;
@@ -29,12 +30,21 @@ beforeAll(async () => {
   db = await createDb();
   await q("insert into auth.users (id) values ($1)", [HQ]);
   await q("insert into public.platform_admins (user_id, email, is_super) values ($1,'hq@example.test', true)", [HQ]);
+  await q("insert into auth.users (id) values ($1)", [HQ2]);
+  await q("insert into public.platform_admins (user_id, email, is_super) values ($1,'hq2@example.test', true)", [HQ2]);
   a = await school("offboard-a", teacherA);
   b = await school("offboard-b", teacherB);
 }, 180_000);
 
 const offboard = (tenant: string, confirm: string, actor = HQ) =>
   svc(() => q("select public.hq_offboard_school($1,$2,$3,'School asked in writing','ticket-1') r", [actor, tenant, confirm]));
+
+const request = async (tenant: string, action: string, actor = HQ) =>
+  (await svc(() => q<{ r: string }>("select public.hq_request_offboarding_action($1,$2,$3,'Agreed in ticket-1') r", [actor, tenant, action])))[0]!.r;
+const decide = (tenant: string, req: string, actor = HQ2, ok = true) =>
+  svc(() => q("select public.hq_decide_offboarding_action($1,$2,$3,$4)", [actor, tenant, req, ok]));
+/** HQ asks, a second person approves. */
+const approve = async (tenant: string, action: string) => decide(tenant, await request(tenant, action));
 
 describe("school offboarding", () => {
   it("refuses a non-HQ actor, a wrong confirmation and a signed-in caller", async () => {
@@ -81,6 +91,27 @@ describe("school offboarding", () => {
     expect(missing).toEqual([]);
   });
 
+  it("needs a second person before anything is exported or reinstated", async () => {
+    const read = () => svc(() => q("select * from public.hq_school_export_tables($1,$2)", [HQ, a]));
+    const reinstate = () => svc(() => q("select public.hq_reinstate_school($1,$2,'x')", [HQ, a]));
+    expect(await denied(read())).toBe("P0409");
+    expect(await denied(reinstate())).toBe("P0409");
+    const req = await request(a, "export");
+    expect(await denied(read())).toBe("P0409");
+    expect(await denied(decide(a, req, HQ))).toBe("P0409");
+    expect(await denied(decide(b, req))).toBe("P0409"); // b is not offboarded
+    await decide(a, req, HQ2, false);
+    expect(await denied(read())).toBe("P0409");
+    expect(await denied(decide(a, req))).toBe("P0404");
+    await approve(a, "export");
+    expect(await read()).not.toHaveLength(0);
+    // The approval is the requester's, for that action only.
+    expect(await denied(svc(() => q("select * from public.hq_school_export_tables($1,$2)", [HQ2, a])))).toBe("P0409");
+    expect(await denied(reinstate())).toBe("P0409");
+    expect(await denied(q("update public.school_offboarding_approvals set requested_by=$1", [HQ2]))).toBe("55000");
+    expect(await denied(q("delete from public.school_offboarding_approvals"))).toBe("55000");
+  });
+
   it("exports only the named school, without secret columns, and records it", async () => {
     await q("insert into public.tenant_invitations (tenant_id, email, role, token_hash, expires_at, invited_by) values ($1,'x@example.test','teacher',repeat('a',64),now()+interval '1 day',$2)", [b, teacherB]).catch(() => undefined);
     const counts = await svc(() => q<{ table_name: string; row_count: string }>("select * from public.hq_school_export_tables($1,$2)", [HQ, a]));
@@ -107,6 +138,9 @@ describe("school offboarding", () => {
       const rows = await q(`select * from public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}`).join(",")})`, Object.values(args));
       return fn === "hq_school_export_tables" ? rows : rows[0]?.[fn];
     });
+    // The earlier approval was used up by the recorded export.
+    expect(await denied(svc(() => q("select * from public.hq_school_export_tables($1,$2)", [HQ, a])))).toBe("P0409");
+    await approve(a, "export");
     const lines: string[] = [];
     for await (const line of exportSchool(rpc, HQ, a)) lines.push(line);
     const { manifest, sha256 } = JSON.parse(lines.pop()!);
@@ -133,7 +167,35 @@ describe("school offboarding", () => {
     expect(await denied(q("update public.retention_policies set action='erase'"))).toBe("23514");
   });
 
+  it("holds erasure: a legal hold or a missing retention schedule blocks approval, and nothing is deleted", async () => {
+    const hold = (await svc(() => q<{ r: string }>("select public.hq_place_legal_hold($1,$2,'Court notice','case-7') r", [HQ, a])))[0]!.r;
+    const req = await request(a, "erase");
+    await expect(decide(a, req)).rejects.toThrow(/legal hold/);
+    expect(await denied(svc(() => q("select public.hq_release_legal_hold($1,$2,$3,'done')", [HQ, a, hold])))).toBe("P0409");
+    expect(await denied(svc(() => q("select public.hq_release_legal_hold($1,$2,$3,'done')", [HQ2, b, hold])))).toBe("P0404");
+    await svc(() => q("select public.hq_release_legal_hold($1,$2,$3,'Case closed')", [HQ2, a, hold]));
+    await expect(decide(a, req)).rejects.toThrow(/retention schedule/);
+    await decide(a, req, HQ2, false);
+    expect(await denied(q("delete from public.school_offboarding_holds"))).toBe("55000");
+    expect(await denied(q("update public.school_offboarding_holds set reason='other'"))).toBe("55000");
+    expect(await denied(as(db, { role: "authenticated", userId: teacherA }, () => q("select public.hq_place_legal_hold($1,$2,'x','y')", [HQ, a])))).toBe("42501");
+    expect(await q("select 1 from public.classes where tenant_id=$1", [a])).toHaveLength(1);
+  });
+
+  it("works for a school with no records at all", async () => {
+    const [t] = await q<{ id: string }>("insert into public.tenants (slug, board, name, status) values ('offboard-empty','CBSE','Empty','active') returning id");
+    await offboard(t!.id, "offboard-empty");
+    await approve(t!.id, "export");
+    const counts = await svc(() => q<{ row_count: string }>("select * from public.hq_school_export_tables($1,$2)", [HQ, t!.id]));
+    expect(counts.length).toBeGreaterThan(0);
+    await approve(t!.id, "reinstate");
+    await svc(() => q("select public.hq_reinstate_school($1,$2,'Opened again')", [HQ, t!.id]));
+    const [after] = await q<{ status: string }>("select status from public.tenants where id=$1", [t!.id]);
+    expect(after?.status).toBe("active");
+  });
+
   it("reinstates the school and puts each membership back as it was", async () => {
+    await approve(a, "reinstate");
     await svc(() => q("select public.hq_reinstate_school($1,$2,'School renewed')", [HQ, a]));
     expect(await seenBy(teacherA)).toHaveLength(1);
     const [t] = await q<{ status: string }>("select status from public.tenants where id=$1", [a]);
