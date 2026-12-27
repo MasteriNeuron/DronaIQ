@@ -4,7 +4,8 @@ import { PortalShell } from "@/components/portal/PortalShell";
 import { TEACHER_NAV } from "@/components/portal-nav/teacherNav";
 import { PRINCIPAL_NAV } from "@/components/portal-nav/principalNav";
 import { getServerPortalSession, sessionCan } from "@/lib/portal/serverSession";
-import { PlanReviewScreen, TeacherClient, isTeacherSection } from "./TeacherClient";
+import { PlanReviewScreen, TeacherClient } from "./TeacherClient";
+import { isTeacherSection } from "./sections";
 
 const TITLE: Record<string, string> = { classes: "My classes", attendance: "Attendance", timetable: "My timetable", homework: "Homework", marks: "Exam marks", "lesson-plans": "Lesson plans", leave: "My leave" };
 

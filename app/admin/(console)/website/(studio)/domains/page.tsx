@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { ExternalLink, Globe } from "lucide-react";
 import { requireAdmin } from "@/lib/admin/server";
 import { DomainsConsole } from "../../_components/DomainsConsole";
-import { StudioHero, m1BtnGhost } from "../../_components/StudioUI";
+import { StudioHero } from "../../_components/StudioUI";
+import { m1BtnGhost } from "../../_components/studioStyles";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Custom domains · Website · School admin", robots: { index: false, follow: false } };

@@ -1,4 +1,5 @@
 "use client";
+import { m1BtnGhost } from "./studioStyles";
 
 import { useEffect, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
@@ -14,8 +15,7 @@ export const m1BtnPrimary =
 export const m1BtnGold =
   "inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#DFAA37] to-[#C89322] px-4 py-2 text-sm font-semibold text-adm-navy shadow-[0_1px_2px_rgba(200,147,34,0.28)] transition-all hover:brightness-[1.03] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55";
 
-export const m1BtnGhost =
-  "inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/90 px-3.5 py-2 text-sm font-medium text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all hover:border-slate-300 hover:bg-slate-50 hover:text-adm-navy active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50";
+export { m1BtnGhost };
 
 export const m1BtnDanger =
   "inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm font-medium text-rose-700 transition-all hover:border-rose-300 hover:bg-rose-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50";
