@@ -7,6 +7,7 @@ import { BLOCK_TYPES, blockSchemas, type BlockType } from "@/lib/site/blocks";
 import { forgetSite } from "@/lib/site/memo";
 import type { FormState } from "@/components/admin/ActionForm";
 import { resolveAssetByKey } from "@/lib/modules/site-assets/legacy-upload";
+import { createRuntimeAssetService } from "@/lib/modules/site-assets/runtime";
 
 const Id = z.string().uuid();
 const fail = (message: string): FormState => ({ ok: false, message });
@@ -54,20 +55,35 @@ const mediaArgs = (f: FormData) => ({ album: f.get("album") ?? "", caption: f.ge
 const mediaClean = (e: { message: string; code?: string } | null) =>
   e && (e.code === "55000" || /approved|consent|publish|withdraw|not allowed/i.test(e.message)) ? "A photo can be public only after the school's principal approves it, and photos showing students also need verified consent." : clean(e);
 
-/** Adds a photo that the school has already registered (its storage key as the school's upload returned it). */
+/** Adds a registered photo of this school: one the team has just uploaded (checked here first) or one the school registered. */
 export async function addMediaAction(_: FormState, f: FormData): Promise<FormState> {
   const admin = await requireHqPermission("hq:site.edit");
   const p = z.object({ tenantId: Id, key: z.string().max(300) }).and(MediaFields).safeParse({ tenantId: f.get("tenantId"), key: f.get("key"), ...mediaArgs(f) });
   if (!p.success) return fail("Check the photo details.");
   const asset = await resolveAssetByKey(p.data.tenantId, p.data.key);
-  if (!asset) return fail("That photo is not registered for this school. The school's staff upload photos from their own console.");
-  const { error } = await createAdminClient().rpc("hq_add_media", {
-    p_actor: admin.id, p_tenant_id: p.data.tenantId, p_asset_id: asset.id, p_album: p.data.album, p_caption: p.data.caption, p_alt: p.data.alt, p_public: p.data.isPublic === "true",
+  if (!asset) return fail("That photo is not registered for this school. Upload it again.");
+  const db = createAdminClient();
+  if (asset.processing_status === "uploading" || asset.processing_status === "failed") {
+    // The server reads the stored file itself: size, real type and dimensions.
+    try {
+      const out = await createRuntimeAssetService().completeUpload({ tenantId: p.data.tenantId, userId: admin.id }, asset.id);
+      if (out.status !== "verified") return fail("That file could not be checked. Choose the photo again.");
+    } catch { return fail("That file could not be checked. Press the button again, or choose the photo again."); }
+  }
+  if (f.get("containsStudents")) {
+    const { error } = await db.rpc("site_asset_declare_students", { p_actor: admin.id, p_tenant: p.data.tenantId, p_asset: asset.id, p_contains: true });
+    // Someone else's asset: the school's own record of who is shown stands.
+    if (error && error.code !== "42501") return fail(clean(error)!);
+  }
+  // Only an approved asset can be shown. Anything else goes in hidden, and can be switched on after approval.
+  const show = p.data.isPublic === "true" && asset.visibility === "approved_public";
+  const { error } = await db.rpc("hq_add_media", {
+    p_actor: admin.id, p_tenant_id: p.data.tenantId, p_asset_id: asset.id, p_album: p.data.album, p_caption: p.data.caption, p_alt: p.data.alt, p_public: show,
   });
   if (mediaClean(error)) return fail(mediaClean(error)!);
   forgetSite(p.data.tenantId);
   revalidatePath(`/hq/schools/${p.data.tenantId}/website`);
-  return { ok: true, message: "Photo added. It shows publicly once the school's principal approves it." };
+  return { ok: true, message: show ? "Photo added to the website." : "Photo saved, not shown yet. The school's principal approves it under Website, Assets; then tick Show on the website." };
 }
 
 export async function updateMediaAction(_: FormState, f: FormData): Promise<FormState> {

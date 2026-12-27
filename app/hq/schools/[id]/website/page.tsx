@@ -20,14 +20,14 @@ export const metadata: Metadata = { title: "Website content · Founder HQ", robo
  * save is validated against lib/site/blocks.ts and goes through an audited database function (migration 053).
  */
 export default async function SchoolWebsiteContent({ params }: { params: Promise<{ id: string }> }) {
-  await requireHqPermission("hq:site.edit");
+  const admin = await requireHqPermission("hq:site.edit");
   const id = z.string().uuid().safeParse((await params).id);
   if (!id.success) notFound();
   const db = createAdminClient();
   const [{ data: tenant }, { data: home }, { data: media }] = await Promise.all([
     db.from("tenants").select("id, slug, name").eq("id", id.data).maybeSingle(),
     db.from("site_pages").select("id").eq("tenant_id", id.data).eq("slug", "").maybeSingle(),
-    db.from("campus_media").select("id, storage_key, album, caption, alt_text, contains_students, parental_consent_verified, is_public, sort_order, kind")
+    db.from("campus_media").select("id, asset_id, storage_key, album, caption, alt_text, contains_students, parental_consent_verified, is_public, sort_order, kind")
       .eq("tenant_id", id.data).eq("kind", "image").order("sort_order").limit(300),
   ]);
   if (!tenant) notFound();
@@ -36,9 +36,12 @@ export default async function SchoolWebsiteContent({ params }: { params: Promise
   const byType = new Map<string, { enabled: boolean; content: Record<string, unknown> }>();
   for (const b of blocks ?? []) if (!byType.has(b.block_type)) byType.set(b.block_type, { enabled: b.enabled, content: (b.content ?? {}) as Record<string, unknown> });
 
+  const { data: mine } = await db.from("site_assets").select("id").eq("tenant_id", id.data).eq("uploaded_by", admin.id).is("deleted_at", null).limit(1000);
+  const own = new Set((mine ?? []).map((a) => a.id));
   const items: LibraryItem[] = (media ?? []).map((m) => ({
     id: m.id, key: m.storage_key, url: publicMediaUrl(tenant.id, m.storage_key), album: m.album ?? "", caption: m.caption ?? "", alt: m.alt_text ?? "",
     containsStudents: m.contains_students, consent: m.parental_consent_verified, isPublic: m.is_public, sort: m.sort_order,
+    viewHref: m.asset_id && own.has(m.asset_id) ? `/api/v1/hq/schools/${tenant.id}/site-media?asset=${m.asset_id}` : undefined,
   }));
   const library: LibraryPhoto[] = items.filter((i) => i.url).map((i) => ({ key: i.key, url: i.url, label: [i.album, i.caption || i.alt || i.key.split("/").pop()].filter(Boolean).join(" · ") }));
   const order: BlockType[] = ["header", "hero", "principal_desk", "academics", "notice_board", "cbse_disclosure", "admissions", "faculty", "gallery", "footer"];
@@ -50,7 +53,7 @@ export default async function SchoolWebsiteContent({ params }: { params: Promise
       </PageHeader>
       <h2 className="mb-2 mt-2 text-sm font-semibold text-adm-navy">Photo library ({items.length})</h2>
       <p className="mb-3 text-xs text-adm-mute">Photos here fill the gallery (albums become its filter chips) and can be picked for the hero, principal and gallery sections below. Upload first, then pick.</p>
-      <PhotoLibrary tenantId={tenant.id} items={items} add={addMediaAction} update={updateMediaAction} remove={deleteMediaAction} />
+      <PhotoLibrary tenantId={tenant.id} items={items} add={addMediaAction} update={updateMediaAction} remove={deleteMediaAction} uploadUrl={`/api/v1/hq/schools/${tenant.id}/site-media`} />
       <h2 className="mb-2 mt-8 text-sm font-semibold text-adm-navy">Sections</h2>
       <div className="space-y-3">
         {order.filter((t) => BLOCK_TYPES.includes(t)).map((t) => {

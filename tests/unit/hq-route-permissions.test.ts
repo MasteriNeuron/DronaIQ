@@ -29,6 +29,7 @@ const routes = [
   { name: "reinstate", allowed: SUSPEND, run: async () => (await import("@/app/api/v1/hq/schools/[tenantId]/offboarding/route")).POST(req("/x", { action: "reinstate", reason: "r" }), { params: Promise.resolve({ tenantId: ID }) }) },
   { name: "export", allowed: SUSPEND, run: async () => (await import("@/app/api/v1/hq/schools/[tenantId]/offboarding/export/route")).POST(req("/x", {}), { params: Promise.resolve({ tenantId: ID }) }) },
   { name: "retired media upload link", allowed: SITE_EDIT, run: async () => (await import("@/app/api/v1/hq/media/upload-url/route")).POST(req("/x", {})) },
+  { name: "website photo upload", allowed: SITE_EDIT, run: async () => (await import("@/app/api/v1/hq/schools/[tenantId]/site-media/route")).POST(req("/x", {}), { params: Promise.resolve({ tenantId: ID }) }) },
   { name: "create school group", allowed: GROUPS, run: async () => (await import("@/app/api/v1/hq/trusts/route")).POST(req("/x", {})) },
   { name: "add group owner", allowed: GROUPS, run: async () => (await import("@/app/api/v1/hq/trusts/[trustId]/owners/route")).POST(req("/x", { user_id: ID }), { params: Promise.resolve({ trustId: ID }) }) },
 ];
