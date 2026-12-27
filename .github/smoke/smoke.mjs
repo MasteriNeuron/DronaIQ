@@ -17,7 +17,7 @@ const extra = ["/login", "/signup", "/forgot-password", "/reset-password", "/dem
   "/dev/dock/principal", "/dev/dock/principal-more", "/dev/dock/parent-more", "/dev/dock/console", "/dev/dock/console-more"];
 const paths = [...new Set([...fromSitemap, ...extra])];
 
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch({ channel: "chrome", args: ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost"] }); // nothing but this machine resolves, for pages and the browser itself
 const views = { desktop: { width: 1366, height: 900 }, mobile: { width: 390, height: 844, isMobile: true, hasTouch: true } };
 const report = [];
 const internal = new Set();

@@ -19,5 +19,6 @@ describe("branch verification is isolated and least-privilege", () => {
   });
   it("makes the smoke browser refuse every other host", () => {
     expect(readFileSync(".github/smoke/smoke.mjs", "utf8")).toMatch(/route\.abort\(\)/);
+    expect(readFileSync(".github/smoke/smoke.mjs", "utf8")).toContain("MAP * ~NOTFOUND, EXCLUDE localhost");
   });
 });

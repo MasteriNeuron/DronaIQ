@@ -42,6 +42,8 @@ jobs:
           cache: "npm"
       - run: npm ci
       - name: Typecheck
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144  # the project's types no longer fit Node's default heap
         run: npm run typecheck
         continue-on-error: true
         id: typecheck
@@ -62,13 +64,13 @@ jobs:
         id: build
         continue-on-error: true
         env:
+          NODE_OPTIONS: --max-old-space-size=6144
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
-          # reserved .invalid names: nothing built here can reach a real host
-          NEXT_PUBLIC_PLATFORM_URL: https://platform.invalid
+          # reserved .invalid names: nothing built here can reach a real host. The platform and demo addresses stay unset: the app
+          # only accepts its own domain for them (they are canonical-link text, not calls), and the smoke browser blocks other hosts.
           NEXT_PUBLIC_APP_URL: https://platform.invalid
-          NEXT_PUBLIC_DEMO_URL: https://demo.invalid
           S3_PUBLIC_BASE_URL: https://media.invalid
         run: npm run build
       - name: Install browser for the smoke audit
@@ -99,8 +101,6 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
-          NEXT_PUBLIC_PLATFORM_URL: https://platform.invalid
-          NEXT_PUBLIC_DEMO_URL: https://demo.invalid
           S3_PUBLIC_BASE_URL: https://media.invalid
         run: |
           # the same start script the server uses (pinned cores, capped threads and memory)
