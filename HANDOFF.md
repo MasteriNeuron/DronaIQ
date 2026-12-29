@@ -4,7 +4,7 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 27 Dec 2026 (main merged into the combined repair branch)._
+_Last updated: 29 Dec 2026 (repair branch verified and pushed)._
 
 ## Branch `repair/combined-20261225`: combined backend + 33 frontend branches, repaired, `main` merged in (27 Dec 2026, NO PR, not merged into main, nothing deployed, migrations NOT applied anywhere real)
 
@@ -19,13 +19,20 @@ If `061` is applied first (the likely order if `main` deploys first), `202612190
 and the M27 helpers would stop seeing `membership_roles`. Duplicate concepts to reconcile: trusts vs school_groups,
 `iam_extra_roles` vs `membership_roles`.
 
-Open:
-- No browser acceptance on any screen (needs a local stack; not available to cloud sessions).
-- New admin consoles have no menu entry.
-- Offboarding: no erasure, no school-level legal hold, storage files not exported or blocked, no encrypted archive, no
-  two-person approval, no HQ screen. See `docs/DRONAIQ_TENANT_OFFBOARDING_SPEC.md`.
-- HQ school website photo upload calls `/api/v1/hq/media/upload-url`, which is retired (410).
-- CI's smoke step points at a hosted project.
+Done 27–29 Dec: HQ school photo upload repaired (`540`); school-local India business dates (`550`); offboarding with legal
+holds, two-person approval, encrypted archive with stored files and an HQ screen, no erasure (`560`); CI no longer uses the
+hosted project; reception, teacher and family pages no longer crash (they called client-only code from the server).
+
+Checks, 29 Dec: 6,009 tests passed, 1 failed (a date-dependent test, since fixed; that file then passed 60/60), 22 skipped;
+typecheck, lint and build pass. Upgraded PostgreSQL 17 schema: all 779 public tables have row-level security. Every API
+address used by the screens has a route.
+
+Open, before merging into `main`:
+- No signed-in browser check of any screen (needs a local backend: `public.ecr.aws` is blocked in cloud sessions).
+- The new code needs the pending migrations, and the live app breaks if they are applied before the new code is deployed.
+  Do not build or deploy from `main` after a merge until the database step is planned. No automatic database backup.
+- New admin consoles have no menu entry. Offboarding: no erasure (needs a retention schedule), no MFA step-up on its
+  routes, needs two HQ accounts, screen not tried in a browser.
 
 Any later migration that adds a tenant table or a tenant policy must call `private.apply_offboarding_block()`.
 

@@ -429,8 +429,8 @@ describe("DPDP vault", () => {
     expect(await denied(db.exec(`insert into public.consent_events (tenant_id, student_id, purpose, action, notice_version_id) values ('${TA}','${S(2)}','website_media','grant','${nv}')`))).toBe("23514");
   });
   it("age-18 alert for a Class 12 student, once", async () => {
-    expect(Number(await call(rpc, "dpdp_emit_age18_alerts", { p_tenant_id: TA, p_as_of: "2026-11-28", p_window_days: 60 }))).toBe(1);
-    expect(Number(await call(rpc, "dpdp_emit_age18_alerts", { p_tenant_id: TA, p_as_of: "2026-11-28", p_window_days: 60 }))).toBe(0);
+    expect(Number(await call(rpc, "dpdp_emit_age18_alerts", { p_tenant_id: TA, p_window_days: 60 }))).toBe(1);
+    expect(Number(await call(rpc, "dpdp_emit_age18_alerts", { p_tenant_id: TA, p_window_days: 60 }))).toBe(0);
   });
   it("alumni erasure: scheduled after retention, blocked until the 48h notice, blocked by legal hold, then anonymises", async () => {
     await call(rpc, "dpdp_mark_alumni", { p_tenant_id: TA, p_student_id: S(2), p_left_on: "2024-03-31", p_retention_years: 1, p_actor: null });
