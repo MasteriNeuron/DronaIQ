@@ -1,0 +1,491 @@
+/* ==========================================================================
+   Module 19 — Parent & Student Portals (DronaIQ Premium Design System)
+   Scoped strictly to .fam-shell — no global styles modified.
+   ========================================================================== */
+
+.fam-shell {
+  --fam-navy: #10243d;
+  --fam-deep-navy: #0a2142;
+  --fam-gold: #d2a64a;
+  --fam-gold-soft: rgba(210, 166, 74, 0.14);
+  --fam-warm-white: #fafbfd;
+  --fam-bg-soft: #f2f5f9;
+  --fam-glass: rgba(255, 255, 255, 0.72);
+  --fam-glass-strong: rgba(255, 255, 255, 0.88);
+  --fam-surface: #ffffff;
+  --fam-surface-alt: #f5f7fb;
+  --fam-border: rgba(16, 36, 61, 0.09);
+  --fam-border-strong: rgba(16, 36, 61, 0.16);
+  --fam-ink: #0f1d33;
+  --fam-muted: #64748b;
+
+  --fam-success: #0f766e;
+  --fam-success-soft: rgba(15, 118, 110, 0.11);
+  --fam-warning: #b45309;
+  --fam-warning-soft: rgba(217, 119, 6, 0.12);
+  --fam-error: #be123c;
+  --fam-error-soft: rgba(190, 18, 60, 0.1);
+  --fam-info: #1d4ed8;
+  --fam-info-soft: rgba(29, 78, 216, 0.1);
+
+  --fam-font-display: "Manrope", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --fam-font-ui: "Inter", "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --fam-shadow-sm: 0 2px 10px rgba(10, 33, 66, 0.045), 0 1px 2px rgba(10, 33, 66, 0.04);
+  --fam-shadow-md: 0 12px 30px rgba(10, 33, 66, 0.08), 0 2px 6px rgba(10, 33, 66, 0.04);
+
+  position: relative;
+  border-radius: 1.25rem;
+  padding: 1rem;
+  color: var(--fam-ink);
+  font-family: var(--fam-font-ui);
+  border: 1px solid rgba(16, 36, 61, 0.07);
+}
+
+@media (min-width: 640px) {
+  .fam-shell {
+    padding: 1.5rem;
+  }
+}
+
+/* Welcoming, reassuring warm ambient canvas for Parents */
+.fam-shell-parent {
+  background:
+    radial-gradient(circle at 8% 4%, rgba(210, 166, 74, 0.14), transparent 38%),
+    radial-gradient(circle at 92% 8%, rgba(16, 36, 61, 0.08), transparent 42%),
+    radial-gradient(circle at 80% 94%, rgba(15, 118, 110, 0.07), transparent 36%),
+    linear-gradient(180deg, var(--fam-warm-white) 0%, var(--fam-bg-soft) 100%);
+}
+
+/* Engaging, calm, modern study-space canvas for Students */
+.fam-shell-student {
+  background:
+    radial-gradient(circle at 10% 6%, rgba(29, 78, 216, 0.09), transparent 40%),
+    radial-gradient(circle at 90% 10%, rgba(210, 166, 74, 0.13), transparent 38%),
+    radial-gradient(circle at 50% 96%, rgba(15, 118, 110, 0.08), transparent 40%),
+    linear-gradient(180deg, var(--fam-warm-white) 0%, var(--fam-bg-soft) 100%);
+}
+
+/* Frosted-Glass Section Ribbon */
+.fam-ribbon {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 0.35rem;
+  padding: 0.4rem;
+  margin-bottom: 1.25rem;
+  border-radius: 0.9rem;
+  background: var(--fam-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: var(--fam-shadow-sm);
+}
+
+.fam-ribbon::-webkit-scrollbar {
+  display: none;
+}
+
+.fam-ribbon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--fam-muted);
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.fam-ribbon-link:hover {
+  background: rgba(16, 36, 61, 0.06);
+  color: var(--fam-deep-navy);
+}
+
+.fam-ribbon-link[data-active="true"] {
+  background: linear-gradient(135deg, var(--fam-deep-navy) 0%, var(--fam-navy) 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(10, 33, 66, 0.22);
+}
+
+.fam-ribbon-dot {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 9999px;
+  background: var(--fam-gold);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.fam-ribbon-link[data-active="true"] .fam-ribbon-dot {
+  opacity: 1;
+}
+
+/* Premium Child Identity & Multi-Child Switcher Banner */
+.fam-identity-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.05rem;
+  padding: 1.25rem 1.4rem;
+  background:
+    radial-gradient(circle at 90% 18%, rgba(210, 166, 74, 0.24), transparent 46%),
+    linear-gradient(135deg, var(--fam-deep-navy) 0%, var(--fam-navy) 58%, #18365c 100%);
+  color: #ffffff;
+  border: 1px solid rgba(210, 166, 74, 0.28);
+  box-shadow: 0 14px 32px rgba(10, 33, 66, 0.16);
+}
+
+.fam-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, rgba(210, 166, 74, 0.28), rgba(210, 166, 74, 0.12));
+  border: 1px solid rgba(210, 166, 74, 0.45);
+  color: #f6e1ad;
+  font-family: var(--fam-font-display);
+  font-weight: 750;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.fam-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fam-gold);
+}
+
+.fam-hero-name {
+  font-family: var(--fam-font-display);
+  font-size: 1.3rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.fam-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+}
+
+.fam-hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Quick Child Switcher Pills */
+.fam-child-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.95rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.fam-child-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.8rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.9);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+}
+
+.fam-child-pill:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.fam-child-pill[aria-pressed="true"] {
+  background: linear-gradient(135deg, #d2a64a 0%, #c19235 100%);
+  border-color: #e6c67a;
+  color: #0a2142;
+  box-shadow: 0 4px 12px rgba(210, 166, 74, 0.35);
+}
+
+/* Frosted Glass KPI Tiles */
+.fam-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+@media (min-width: 1024px) {
+  .fam-stat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.fam-stat {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  padding: 1rem 1.15rem;
+  background: var(--fam-glass-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  outline: 1px solid var(--fam-border);
+  box-shadow: var(--fam-shadow-sm);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.fam-stat::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--fam-navy), var(--fam-gold));
+  opacity: 0.8;
+}
+
+.fam-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--fam-shadow-md);
+}
+
+.fam-stat-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: var(--fam-muted);
+}
+
+.fam-stat-value {
+  font-family: var(--fam-font-display);
+  font-size: 1.4rem;
+  font-weight: 750;
+  color: var(--fam-deep-navy);
+  margin-top: 0.25rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.fam-stat-sub {
+  font-size: 0.76rem;
+  color: var(--fam-muted);
+  margin-top: 0.25rem;
+}
+
+/* Solid Crisp Surface Cards */
+.fam-card {
+  background: var(--fam-surface);
+  border: 1px solid var(--fam-border);
+  border-radius: 0.95rem;
+  padding: 1.25rem;
+  box-shadow: var(--fam-shadow-sm);
+  transition: box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.fam-card:hover {
+  border-color: rgba(16, 36, 61, 0.14);
+  box-shadow: var(--fam-shadow-md);
+}
+
+.fam-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(16, 36, 61, 0.06);
+}
+
+.fam-card-title {
+  font-family: var(--fam-font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--fam-deep-navy);
+  margin: 0;
+}
+
+.fam-card-desc {
+  font-size: 0.8rem;
+  color: var(--fam-muted);
+  margin: 0.15rem 0 0;
+}
+
+/* Quick Access Module Tiles */
+.fam-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .fam-tile-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .fam-tile-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.fam-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.95rem 1rem;
+  border-radius: 0.85rem;
+  background: var(--fam-glass-strong);
+  border: 1px solid var(--fam-border);
+  text-decoration: none;
+  color: var(--fam-deep-navy);
+  box-shadow: var(--fam-shadow-sm);
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.fam-tile:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  border-color: var(--fam-gold);
+  box-shadow: var(--fam-shadow-md);
+}
+
+.fam-tile-title {
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--fam-deep-navy);
+}
+
+.fam-tile-desc {
+  font-size: 0.74rem;
+  color: var(--fam-muted);
+}
+
+/* Attendance Calendar Day Cells */
+.fam-cal-cell {
+  border-radius: 0.65rem;
+  padding: 0.45rem 0.25rem;
+  border: 1px solid transparent;
+  transition: transform 120ms ease;
+}
+
+.fam-cal-cell-present {
+  background: var(--fam-success-soft);
+  color: var(--fam-success);
+  border-color: rgba(15, 118, 110, 0.2);
+}
+
+.fam-cal-cell-absent {
+  background: var(--fam-error-soft);
+  color: var(--fam-error);
+  border-color: rgba(190, 18, 60, 0.2);
+}
+
+.fam-cal-cell-late,
+.fam-cal-cell-half_day {
+  background: var(--fam-warning-soft);
+  color: var(--fam-warning);
+  border-color: rgba(217, 119, 6, 0.25);
+}
+
+.fam-cal-cell-excused {
+  background: var(--fam-info-soft);
+  color: var(--fam-info);
+  border-color: rgba(29, 78, 216, 0.2);
+}
+
+.fam-cal-cell-empty {
+  background: rgba(242, 245, 249, 0.55);
+  color: #94a3b8;
+}
+
+/* Semantic Pills */
+.fam-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 9999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.fam-pill-success {
+  background: var(--fam-success-soft);
+  color: var(--fam-success);
+}
+
+.fam-pill-warning {
+  background: var(--fam-warning-soft);
+  color: var(--fam-warning);
+}
+
+.fam-pill-danger {
+  background: var(--fam-error-soft);
+  color: var(--fam-error);
+}
+
+.fam-pill-info {
+  background: var(--fam-info-soft);
+  color: var(--fam-info);
+}
+
+.fam-pill-neutral {
+  background: rgba(100, 116, 139, 0.12);
+  color: #334155;
+}
+
+/* Loading Skeletons */
+.fam-skeleton {
+  border-radius: 0.9rem;
+  background: linear-gradient(90deg, rgba(16, 36, 61, 0.06) 25%, rgba(16, 36, 61, 0.12) 50%, rgba(16, 36, 61, 0.06) 75%);
+  background-size: 200% 100%;
+  animation: famShimmer 1.35s infinite linear;
+}
+
+@keyframes famShimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fam-ribbon-link,
+  .fam-child-pill,
+  .fam-stat,
+  .fam-card,
+  .fam-tile,
+  .fam-cal-cell,
+  .fam-skeleton {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
