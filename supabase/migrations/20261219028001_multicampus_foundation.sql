@@ -20,11 +20,7 @@
 -- ---------------------------------------------------------------------------
 -- Tables
 -- ---------------------------------------------------------------------------
-do $campus_bridge$
-begin
-  if to_regclass('public.campuses') is null then
-    execute $create$
-create table public.campuses (
+create table if not exists public.campuses (
   id               uuid primary key default gen_random_uuid(),
   tenant_id        uuid not null references public.tenants(id) on delete cascade,
   code             text not null,
@@ -51,11 +47,13 @@ create table public.campuses (
   constraint campuses_closed_dates check (closed_on is null or opened_on is null or closed_on >= opened_on),
   constraint campuses_code_unique unique (tenant_id, code),
   constraint campuses_tenant_id_id unique (tenant_id, id)
-)
-    $create$;
-  else
-    -- authz-v2 (migration 061) already created a smaller public.campuses (is_main, status active/archived).
-    -- Widen it into the Module 28 shape instead of failing; nothing of 061's data or foreign keys is lost.
+);
+
+-- authz-v2 (migration 061, applied earlier) already created a smaller public.campuses (is_main, status active/archived), so the
+-- statement above did nothing. Widen it into the Module 28 shape; nothing of 061's data or foreign keys is lost.
+do $campus_bridge$
+begin
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'campuses' and column_name = 'is_main') then
     alter table public.campuses drop constraint if exists campuses_status_check, drop constraint if exists campuses_code_check, drop constraint if exists campuses_name_check;
     alter table public.campuses
       add column if not exists is_primary boolean not null default false,
