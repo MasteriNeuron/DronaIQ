@@ -20,6 +20,10 @@
 -- ---------------------------------------------------------------------------
 -- Tables
 -- ---------------------------------------------------------------------------
+do $campus_bridge$
+begin
+  if to_regclass('public.campuses') is null then
+    execute $create$
 create table public.campuses (
   id               uuid primary key default gen_random_uuid(),
   tenant_id        uuid not null references public.tenants(id) on delete cascade,
@@ -47,7 +51,37 @@ create table public.campuses (
   constraint campuses_closed_dates check (closed_on is null or opened_on is null or closed_on >= opened_on),
   constraint campuses_code_unique unique (tenant_id, code),
   constraint campuses_tenant_id_id unique (tenant_id, id)
-);
+)
+    $create$;
+  else
+    -- authz-v2 (migration 061) already created a smaller public.campuses (is_main, status active/archived).
+    -- Widen it into the Module 28 shape instead of failing; nothing of 061's data or foreign keys is lost.
+    alter table public.campuses drop constraint if exists campuses_status_check, drop constraint if exists campuses_code_check, drop constraint if exists campuses_name_check;
+    alter table public.campuses
+      add column if not exists is_primary boolean not null default false,
+      add column if not exists address_line text, add column if not exists city text, add column if not exists state text,
+      add column if not exists pincode text, add column if not exists timezone text not null default 'Asia/Kolkata',
+      add column if not exists student_capacity integer, add column if not exists opened_on date, add column if not exists closed_on date,
+      add column if not exists created_by uuid, add column if not exists updated_at timestamptz not null default now();
+    if exists (select 1 from information_schema.columns where table_schema='public' and table_name='campuses' and column_name='is_main') then
+      execute 'update public.campuses set is_primary = is_main';
+      drop index if exists public.campuses_one_main;
+      alter table public.campuses drop column is_main;
+    end if;
+    update public.campuses set status = 'closed' where status = 'archived';
+    alter table public.campuses alter column status set default 'draft';
+    alter table public.campuses
+      add constraint campuses_code_shape check (code ~ '^[a-z0-9][a-z0-9_-]{1,29}$'),
+      add constraint campuses_name_len check (length(btrim(name)) between 2 and 120),
+      add constraint campuses_status check (status in ('draft', 'active', 'suspended', 'closed')),
+      add constraint campuses_capacity check (student_capacity is null or student_capacity between 1 and 100000),
+      add constraint campuses_pincode check (pincode is null or pincode ~ '^[0-9]{6}$'),
+      add constraint campuses_primary_is_open check (not is_primary or status in ('draft', 'active')),
+      add constraint campuses_closed_dates check (closed_on is null or opened_on is null or closed_on >= opened_on),
+      add constraint campuses_code_unique unique (tenant_id, code);
+  end if;
+end
+$campus_bridge$;
 create unique index campuses_one_primary on public.campuses (tenant_id) where is_primary;
 create index campuses_tenant_status_idx on public.campuses (tenant_id, status);
 
