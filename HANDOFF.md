@@ -588,3 +588,7 @@ frontend owner to fix Devanagari glyphs in `fix/def-shared-001-local-fonts` and 
 - Migration 060 applied to production: `school_support_messages` tenant FK + index, and the designation audit trigger now uses `(select auth.uid())`. Migration 055's file is unchanged; the guard test lists it as redefined by 060.
 - The design save no longer clears the text size (`fsz`) set on the Website content page.
 - prod-build is now `9da95ad` (main `0eca4a9`: sign-in v2, school logo, Help from DronaIQ). Rollback point: `a30f87d`. Deployed by the owner 17 Dec 2026, 19:30 IST; checked live (school sign-in title, Help from DronaIQ page).
+
+
+## 31 Dec 2026: all-38 test pass (local branch `test/all-38-integration`, not pushed)
+Full details: DRONAIQ_ALL_38_QA_REPORT.md and DRONAIQ_MIGRATION_PLAN_FOR_APPROVAL.md (kept on the owner's machine). Summary: 165 migrations apply fresh and as an upgrade from the 58 in production; 061/062 rollback verified; 29 real-Postgres suites pass; build and lint clean; the campuses collision between M28 028001 and authz-v2 061 is fixed in the 028001 file (safe only while 028001 is unapplied). Nothing applied to the hosted database. Open: M35 school-delete guard, M13 concurrency script, signed-in click-through (needs local GoTrue/PostgREST or a test project).
