@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 const istToday = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 
-/** Daily (early morning IST): late fees + fee.overdue events, DPDP age-18 alerts and erasure scheduling, then the Principal Pulse digests. */
+/** Daily (early morning IST): late fees + fee.overdue events, DPDP age-18 alerts and erasure scheduling, the Principal Pulse digests, then the access expiry sweep. */
 export async function GET(request: Request) {
   if (!cronAuthorized(request.headers.get("authorization"))) return new Response("Unauthorized", { status: 401 });
   const db = adminDb(), day = istToday();
@@ -33,6 +33,7 @@ export async function GET(request: Request) {
         events.tenants++; events.reminders += r.reminders_sent;
       } catch { /* one school's failure must not stop the others; the ledger lets tomorrow's run catch up */ }
     }
-    return Response.json({ day, fees, dpdp, transport, gpsPrune, billing, pulse, events }, { headers: { "Cache-Control": "no-store" } });
+    const authz = await call(db, "authz_expire_sweep", {}).catch(() => null);
+    return Response.json({ day, fees, dpdp, transport, gpsPrune, billing, pulse, events, authz }, { headers: { "Cache-Control": "no-store" } });
   } catch { return Response.json({ error: "failed" }, { status: 500 }); }
 }

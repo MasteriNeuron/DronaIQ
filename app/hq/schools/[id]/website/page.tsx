@@ -4,7 +4,7 @@ import { z } from "zod";
 import { PageHeader } from "@/components/admin/ui";
 import { PhotoLibrary, type LibraryItem } from "@/components/hq/PhotoLibrary";
 import { SectionEditor, type LibraryPhoto } from "@/components/hq/SiteContentEditor";
-import { requirePlatformAdmin } from "@/lib/hq/server";
+import { requireHqPermission } from "@/lib/hq/server";
 import { BLOCK_TYPES, type BlockType } from "@/lib/site/blocks";
 import { SECTION_FIELDS, SECTION_LABEL, SINGLE_OBJECT } from "@/lib/site/editor/fields";
 import { publicMediaUrl } from "@/lib/site/mediaUrl";
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Website content · Founder HQ", robo
  * save is validated against lib/site/blocks.ts and goes through an audited database function (migration 053).
  */
 export default async function SchoolWebsiteContent({ params }: { params: Promise<{ id: string }> }) {
-  await requirePlatformAdmin();
+  await requireHqPermission("hq:site.edit");
   const id = z.string().uuid().safeParse((await params).id);
   if (!id.success) notFound();
   const db = createAdminClient();

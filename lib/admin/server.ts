@@ -12,6 +12,10 @@ import { resolveAdminAccess, type AdminContext } from "./access";
 import { can, type Capability } from "./roles";
 import { readMemberships } from "@/lib/auth/memberships";
 import { createActionRunner } from "./runner";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { loadPrincipal } from "@/lib/authz/load";
+import { allows, type Principal } from "@/lib/authz/engine";
+import type { Permission } from "@/lib/auth/rbac";
 
 export const TENANT_COOKIE = "dq_admin_tenant";
 
@@ -37,11 +41,23 @@ const decide = cache(async (path: string) => {
   return resolveAdminAccess({ getUser: currentUser, listMemberships: membershipsOf, getTenant: schoolOf, activePlugins: pluginsOf, preferredTenantId: preferred }, path);
 });
 
+/** The signed-in person's full principal in the console's school (extra roles, grants, scopes), once per request. */
+export const consolePrincipal = cache(async (userId: string, tenantId: string): Promise<Principal | null> => {
+  const m = (await membershipsOf(userId)).find((x) => x.tenantId === tenantId && x.status === "active");
+  const school = await schoolOf(tenantId);
+  if (!m || !school) return null;
+  return loadPrincipal(createAdminClient(), userId, m, school.status !== "suspended").catch(() => null);
+});
+const principalAllowsCap = async (ctx: AdminContext, cap: Capability) => {
+  const p = await consolePrincipal(ctx.userId, ctx.tenantId);
+  return !!p && allows(p, `console:${cap}` as Permission);
+};
+
 /** For pages: redirects to /admin/login (keeping a safe `next`) or to the Command Centre when the role lacks the capability. */
 export async function requireAdmin(path: string, cap: Capability = "attendance.view"): Promise<AdminContext> {
   const d = await decide(path);
   if (d.kind === "redirect") redirect(d.to);
-  if (!can(d.ctx.role, cap, d.ctx.designation)) redirect("/admin?denied=1");
+  if (!can(d.ctx.role, cap, d.ctx.designation) && !(await principalAllowsCap(d.ctx, cap))) redirect("/admin?denied=1");
   return d.ctx;
 }
 
@@ -55,4 +71,5 @@ export async function peekAdmin(): Promise<AdminContext | null> {
 export const runAdminAction = createActionRunner({
   async getContext() { const d = await decide(`/admin#action-${Math.random()}`); return d.kind === "ok" ? d.ctx : null; },
   requirePlugin,
+  principalAllows: principalAllowsCap,
 });
