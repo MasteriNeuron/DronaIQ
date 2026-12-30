@@ -1,0 +1,110 @@
+/* Module 1 (Website Studio) — Local Design Tokens & Restrained Glassmorphism
+ * Strictly scoped to .m1-studio; never alters global styles or other modules.
+ */
+
+.m1-studio {
+  --m1-navy: #0a2142;
+  --m1-navy-soft: #12305f;
+  --m1-gold: #c99628;
+  --m1-gold-soft: rgba(201, 150, 40, 0.14);
+  --m1-ink: #0f172a;
+  --m1-mute: #52627a;
+  --m1-line: rgba(15, 23, 42, 0.085);
+  --m1-line-strong: rgba(15, 23, 42, 0.14);
+  --m1-glass-bg: rgba(255, 255, 255, 0.84);
+  --m1-glass-strong: rgba(255, 255, 255, 0.94);
+  --m1-shadow-sm: 0 1px 2px rgba(10, 33, 66, 0.04), 0 4px 12px rgba(10, 33, 66, 0.035);
+  --m1-shadow-md: 0 2px 6px rgba(10, 33, 66, 0.05), 0 14px 32px -12px rgba(10, 33, 66, 0.12);
+  --m1-shadow-lg: 0 12px 40px -10px rgba(10, 33, 66, 0.22);
+
+  position: relative;
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(900px 340px at 0% -40px, rgba(212, 155, 39, 0.09), transparent 65%),
+    radial-gradient(840px 360px at 100% -20px, rgba(10, 33, 66, 0.065), transparent 68%),
+    linear-gradient(180deg, rgba(248, 250, 252, 0.92) 0%, rgba(244, 247, 251, 0.65) 100%);
+  padding: 0.25rem;
+}
+
+.m1-glass-nav {
+  background: var(--m1-glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--m1-line);
+  box-shadow: var(--m1-shadow-sm);
+}
+
+.m1-card {
+  background: var(--m1-glass-strong);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--m1-line);
+  box-shadow: var(--m1-shadow-sm);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.m1-card:hover {
+  border-color: var(--m1-line-strong);
+}
+
+.m1-kpi {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.88) 100%);
+  border: 1px solid var(--m1-line);
+  box-shadow: var(--m1-shadow-sm);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.m1-kpi:hover {
+  transform: translateY(-1px);
+  border-color: var(--m1-line-strong);
+  box-shadow: var(--m1-shadow-md);
+}
+
+.m1-hero {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.9) 55%, rgba(254, 249, 238, 0.72) 100%);
+  border: 1px solid var(--m1-line);
+  box-shadow: var(--m1-shadow-sm);
+}
+
+.m1-segmented {
+  background: rgba(226, 232, 240, 0.55);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  backdrop-filter: blur(8px);
+}
+
+.m1-overlay {
+  background: rgba(10, 22, 44, 0.38);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.m1-panel {
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid var(--m1-line-strong);
+  box-shadow: var(--m1-shadow-lg);
+}
+
+.m1-scrollbar::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.m1-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.25);
+  border-radius: 9999px;
+}
+
+.m1-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m1-kpi,
+  .m1-card {
+    transition: none;
+  }
+  .m1-kpi:hover {
+    transform: none;
+  }
+}
