@@ -28,3 +28,4 @@ demo
 # Python bytecode
 __pycache__/
 *.pyc
+.qa-second-principal.txt

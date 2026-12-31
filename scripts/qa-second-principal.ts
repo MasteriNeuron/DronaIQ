@@ -2,6 +2,7 @@
  * Usage: npx tsx scripts/qa-second-principal.ts --local
  * Refuses any database that is not on localhost / 127.0.0.1, and any school other than the marked demo. Password is printed once to the console. */
 import { randomBytes } from "node:crypto";
+import { writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { readSeedEnv } from "./seed-env";
 import { DEMO_SLUG } from "../lib/demo/nalanda";
@@ -30,6 +31,7 @@ async function main() {
   }
   const { error: me } = await sb.from("tenant_memberships").upsert({ tenant_id: tenant.id, user_id: id, role: "principal", status: "active" }, { onConflict: "tenant_id,user_id" });
   if (me) throw new Error(`membership: ${me.message}`);
+  writeFileSync(".qa-second-principal.txt", `${EMAIL}\n${password}\n`, { mode: 0o600 });
   console.log(`Second principal ready: ${EMAIL}\nPassword (local only): ${password}`);
 }
 main().catch((e) => { console.error(e.message); process.exit(1); });
