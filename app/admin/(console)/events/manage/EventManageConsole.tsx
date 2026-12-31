@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { CampusSelect } from "@/components/admin/CampusSelect";
+import { SessionSelect } from "@/components/admin/SessionSelect";
 import { Check, History, Plus, RefreshCw, Save, SlidersHorizontal, X } from "lucide-react";
 import {
   EVENT_CATEGORIES,
@@ -134,7 +136,7 @@ export default function EventManageConsole() {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isUuid(sessionId)) {
-      setError(new Error("Academic Session UUID is required to create an event."));
+      setError(new Error("Choose an academic session to create an event."));
       return;
     }
     setSubmitting(true);
@@ -506,15 +508,15 @@ export default function EventManageConsole() {
               </div>
               <div className="ev-field">
                 <label className="ev-label" htmlFor="cr-session">
-                  Academic Session UUID *
+                  Academic Session *
                 </label>
-                <input id="cr-session" className="ev-input" required placeholder="Session UUID" value={sessionId} onChange={(e) => setSessionId(e.target.value)} />
+                <SessionSelect id="cr-session" className="ev-input" required preselectActive value={sessionId} onChange={setSessionId} />
               </div>
               <div className="ev-field">
                 <label className="ev-label" htmlFor="cr-campus">
-                  Campus UUID (optional for school-wide)
+                  Campus (optional for school-wide)
                 </label>
-                <input id="cr-campus" className="ev-input" placeholder="Campus UUID" value={campusId} onChange={(e) => setCampusId(e.target.value)} />
+                <CampusSelect id="cr-campus" className="ev-input" emptyLabel="School-wide" value={campusId} onChange={setCampusId} />
               </div>
               <div className="ev-field">
                 <label className="ev-label" htmlFor="cr-type">

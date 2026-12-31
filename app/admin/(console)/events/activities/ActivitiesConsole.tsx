@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { SessionSelect } from "@/components/admin/SessionSelect";
 import { Award, Plus, RefreshCw, Shield, Trophy, Users } from "lucide-react";
 import {
   CLUB_CATEGORIES,
@@ -194,7 +195,7 @@ export default function ActivitiesConsole() {
   const handleAwardPoints = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isUuid(ptSessionId) || !isUuid(ptHouseId)) {
-      setError(new Error("Select a house and enter a valid Academic Session UUID."));
+      setError(new Error("Select a house and an academic session."));
       return;
     }
     setSubmitting(true);
@@ -504,9 +505,9 @@ export default function ActivitiesConsole() {
                 </div>
                 <div className="ev-field">
                   <label className="ev-label" htmlFor="hm-sess">
-                    Academic Session UUID *
+                    Academic Session *
                   </label>
-                  <input id="hm-sess" className="ev-input" required value={memSessionId} onChange={(e) => setMemSessionId(e.target.value)} />
+                  <SessionSelect id="hm-sess" className="ev-input" required preselectActive value={memSessionId} onChange={setMemSessionId} />
                 </div>
                 <div className="ev-field">
                   <label className="ev-label" htmlFor="hm-stu">
@@ -594,9 +595,9 @@ export default function ActivitiesConsole() {
               </div>
               <div className="ev-field ev-field-full">
                 <label className="ev-label" htmlFor="pt-sess">
-                  Academic Session UUID *
+                  Academic Session *
                 </label>
-                <input id="pt-sess" className="ev-input" required value={ptSessionId} onChange={(e) => setPtSessionId(e.target.value)} />
+                <SessionSelect id="pt-sess" className="ev-input" required preselectActive value={ptSessionId} onChange={setPtSessionId} />
               </div>
               <div className="ev-field">
                 <label className="ev-label" htmlFor="pt-stu">
