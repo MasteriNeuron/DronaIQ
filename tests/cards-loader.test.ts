@@ -13,7 +13,7 @@ const PHOTO = `tenants/${T}/private/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.jpg`;
 const ORIGIN = "https://nalanda.dronaiq.in";
 
 const seed = () => fakeDb({
-  academic_sessions: [{ tenant_id: T, name: "2026-27", is_current: true }],
+  academic_sessions: [{ tenant_id: T, name: "2026-27", is_active: true }],
   students: [
     { id: id(1), tenant_id: T, admission_no: "A-1", full_name: "Riya Sharma", class_label: "8", section: "A", status: "active", guardian_name: "Mohan Sharma", dob: "2013-04-09" },
     { id: id(2), tenant_id: T, admission_no: "A-2", full_name: "Aman Verma", class_label: "8", section: "A", status: "active" },
