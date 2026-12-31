@@ -286,7 +286,8 @@ describe("forecast, scenarios, anomalies and grounded insight", () => {
   it("flags a large refund as a review prompt and requires a person to resolve it", async () => {
     await db.query(`insert into public.payment_refunds (tenant_id, student_id, amount_paise, reason, status, requested_by, approved_by, processed_at) values ($1,$2,3000000,'Excess fee refund','processed',$3,$4,'2026-12-19T05:00:00Z')`, [TA, ids.student, U.accountantA, U.principalA]);
     expect(await failCode(intel.anomalies.scan(teacher, {}))).toBe("42501");
-    expect(((await intel.anomalies.scan(accountant, { since_days: 1 })) as Any).flagged).toBe(1);
+    // The refund is always flagged. Entries the test posts get the database clock, so between 23:00 and 05:00 IST they are flagged too ("unusual posting hour"); do not depend on the time of day.
+    expect(((await intel.anomalies.scan(accountant, { since_days: 1 })) as Any).flagged).toBeGreaterThanOrEqual(1);
     expect(((await intel.anomalies.scan(accountant, { since_days: 1 })) as Any).flagged).toBe(0);
     const list = ((await intel.anomalies.list(accountant, {})) as Any).items as Any[];
     expect(list.map((a) => a.rule_code)).toEqual(expect.arrayContaining(["large_refund", "budget_overrun"]));
