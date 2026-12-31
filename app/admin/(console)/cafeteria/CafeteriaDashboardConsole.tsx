@@ -44,12 +44,16 @@ export function CafeteriaDashboardConsole() {
     setLoading(true);
     setError(null);
     try {
-      const [facRes, dashRes] = await Promise.all([
-        cafeteriaApi.listFacilities(),
-        cafeteriaApi.getDashboard(facilityId || undefined),
-      ]);
+      const facRes = await cafeteriaApi.listFacilities();
       const facList = facRes.facilities ?? [];
       setFacilities(facList);
+      if (facList.length === 0) {
+        // Nothing is set up yet: the dashboard has no facility to read, so show the empty state, not an error.
+        setCapabilities(facRes.my_capabilities ?? []);
+        setDashboard(null);
+        return;
+      }
+      const dashRes = await cafeteriaApi.getDashboard(facilityId || undefined);
       const caps =
         (dashRes.my_capabilities as CafeteriaCapability[] | undefined) ??
         facRes.my_capabilities ??
