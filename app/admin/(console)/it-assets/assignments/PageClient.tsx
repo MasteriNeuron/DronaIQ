@@ -218,12 +218,16 @@ export default function AssignmentsTransfersPage() {
             <div className="itm-field">
               <label className="itm-label" htmlFor="asg-target">
                 {kind === "staff"
-                  ? "Staff Profile UUID *"
+                  ? "Staff member *"
                   : kind === "student"
                     ? "Student *"
                     : "M23 Location UUID *"}
               </label>
-              <PersonSelect kind="student" id="asg-target" className="itm-input" value={targetId} onChange={setTargetId} required />
+              {kind === "student" || kind === "staff" ? (
+                <PersonSelect kind={kind} id="asg-target" className="itm-input" value={targetId} onChange={setTargetId} required />
+              ) : (
+                <input id="asg-target" className="itm-input" value={targetId} onChange={(e) => setTargetId(e.target.value)} required />
+              )}
             </div>
             <div className="itm-field">
               <label className="itm-label" htmlFor="asg-cond">Issue Condition</label>

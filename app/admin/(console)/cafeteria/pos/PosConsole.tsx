@@ -501,8 +501,8 @@ export function PosConsole() {
                     </div>
                   ) : (
                     <div className="caf-field">
-                      <label className="caf-label">{customerKind === "student" ? "Student" : "Staff UUID"}</label>
-                      <PersonSelect kind="student" className="caf-input font-mono" value={customerUuid} onChange={setCustomerUuid} />
+                      <label className="caf-label">{customerKind === "student" ? "Student" : "Staff member"}</label>
+                      <PersonSelect kind={customerKind === "student" ? "student" : "staff"} idField="user" className="caf-input font-mono" value={customerUuid} onChange={setCustomerUuid} />
                     </div>
                   )}
                 </div>

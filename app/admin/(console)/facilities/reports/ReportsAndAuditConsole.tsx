@@ -506,7 +506,7 @@ export default function ReportsAndAuditConsole() {
               <form onSubmit={(e) => void handleSaveStaff(e)} className="fac-form-grid">
                 <div className="fac-field">
                   <label className="fac-label" htmlFor="st-user">
-                    User UUID *
+                    Staff member *
                   </label>
                   <PersonSelect kind="staff" idField="user" id="st-user" className="fac-input" required value={staffUserId} onChange={setStaffUserId} />
                 </div>
