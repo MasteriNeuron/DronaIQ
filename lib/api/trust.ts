@@ -20,7 +20,7 @@ export function trustRoute<P = Record<string, never>>(handler: (env: TrustEnv<P>
       if (WRITES.has(req.method) && !isSameOriginWrite(req.headers)) throw new ApiError(403, "forbidden");
       const user = await getAuthenticatedUser();
       if (!user) throw new ApiError(401, "unauthenticated");
-      const params = (next ? await next.params : {}) as P;
+      const params = ((next?.params ? await next.params : undefined) ?? {}) as P;
       const id = (params as { trustId?: string }).trustId;
       if (id !== undefined && !/^[0-9a-f-]{36}$/.test(id)) throw new ApiError(400, "invalid_request");
       return await handler({ req, url: new URL(req.url), userId: user.id, trust: createTrustService(createAdminClient() as unknown as Rpc), params });

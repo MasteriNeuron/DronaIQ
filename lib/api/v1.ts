@@ -97,7 +97,7 @@ export function tenantRoute<P = Record<string, never>>(permission: Permission | 
   return async (req: Request, next?: Next<P>): Promise<Response> => {
     try {
       const ctx = await requireTenantPermission(req, permission, plugin, opts);
-      return await handler({ req, url: new URL(req.url), ctx, svc: services(), params: (next ? await next.params : {}) as P });
+      return await handler({ req, url: new URL(req.url), ctx, svc: services(), params: ((next?.params ? await next.params : undefined) ?? {}) as P });
     } catch (e) {
       return errorResponse(e);
     }
