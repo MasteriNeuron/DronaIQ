@@ -11,3 +11,8 @@ export const POST = tenantRoute("payroll:manage", "core.hr", async ({ req, ctx }
   );
   return json(adj, 201);
 });
+
+export const GET = tenantRoute("payroll:manage", "core.hr", async ({ ctx }) => {
+  const svc = createHrService(createAdminClient());
+  return json(await svc.listAdjustments({ tenantId: ctx.tenantId, userId: ctx.userId, role: ctx.role }));
+});

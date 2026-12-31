@@ -11,3 +11,8 @@ export const POST = tenantRoute("hr:staff", "core.hr", async ({ req, ctx }) => {
   );
   return json(res, res.replayed ? 200 : 201);
 });
+
+export const GET = tenantRoute("hr:staff", "core.hr", async ({ ctx }) => {
+  const svc = createHrService(createAdminClient());
+  return json(await svc.listReimbursements({ tenantId: ctx.tenantId, userId: ctx.userId, role: ctx.role }));
+});

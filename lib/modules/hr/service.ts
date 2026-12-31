@@ -46,7 +46,46 @@ export function createHrService(db: SupabaseClient) {
     return data ? String(data.id) : null;
   }
 
+  async function listOwnOrAll(actor: HrActor, table: "hr_loans" | "hr_reimbursements") {
+    let q = db.from(table).select("*").eq("tenant_id", actor.tenantId);
+    if (!HR_ADMIN.has(actor.role) && !PAYROLL_ADMIN.has(actor.role)) {
+      const sid = await ownStaffId(actor);
+      if (!sid) return [];
+      q = q.eq("staff_id", sid);
+    }
+    const { data, error } = await q.order("created_at", { ascending: false }).limit(500);
+    if (error) throw new ApiError(500, "server_error");
+    return data ?? [];
+  }
+
   return {
+    // Read endpoints for the console lists. Money tables are payroll-only; personal
+    // tables (loans, reimbursements) show staff only their own rows.
+    async listEmployeeRecords(actor: HrActor) {
+      if (!HR_ADMIN.has(actor.role)) throw new ApiError(403, "forbidden");
+      const { data, error } = await db.from("hr_employee_records").select("*").eq("tenant_id", actor.tenantId).order("updated_at", { ascending: false }).limit(500);
+      if (error) throw new ApiError(500, "server_error");
+      return { items: data ?? [] };
+    },
+    async listAdjustments(actor: HrActor) {
+      if (!PAYROLL_ADMIN.has(actor.role)) throw new ApiError(403, "forbidden");
+      const { data, error } = await db.from("hr_payroll_adjustments").select("*").eq("tenant_id", actor.tenantId).order("created_at", { ascending: false }).limit(500);
+      if (error) throw new ApiError(500, "server_error");
+      return { items: data ?? [] };
+    },
+    async listFnfSettlements(actor: HrActor) {
+      if (!PAYROLL_ADMIN.has(actor.role)) throw new ApiError(403, "forbidden");
+      const { data, error } = await db.from("hr_fnf_settlements").select("*").eq("tenant_id", actor.tenantId).order("created_at", { ascending: false }).limit(500);
+      if (error) throw new ApiError(500, "server_error");
+      return { items: data ?? [] };
+    },
+    async listLoans(actor: HrActor) {
+      return { items: await listOwnOrAll(actor, "hr_loans") };
+    },
+    async listReimbursements(actor: HrActor) {
+      return { items: await listOwnOrAll(actor, "hr_reimbursements") };
+    },
+
     // Statutory policies
     async listStatutoryPolicies(tenantId: string) {
       const { data, error } = await db.from("hr_statutory_policies").select("*").eq("tenant_id", tenantId).order("policy_code").order("version_number", { ascending: false });
