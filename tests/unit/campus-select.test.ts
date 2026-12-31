@@ -29,7 +29,7 @@ describe("campus picker replaces raw campus UUID boxes", () => {
 
   it("falls back to a text box when the campus list is unavailable", () => {
     const s = read("components/admin/CampusSelect.tsx");
-    expect(s).toContain("/api/v1/multicampus/campuses");
+    expect(s).toContain("/api/v1/campuses");
     expect(s).toMatch(/!campuses \|\| campuses\.length === 0/);
     expect(s).toContain("<input");
   });
