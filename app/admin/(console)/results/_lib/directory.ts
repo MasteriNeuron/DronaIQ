@@ -106,9 +106,9 @@ export async function loadResultsDirectory(
   ] = await Promise.all([
     db
       .from("academic_sessions")
-      .select("id, name, is_current")
+      .select("id, name, is_active")
       .eq("tenant_id", tenantId)
-      .order("is_current", { ascending: false })
+      .order("is_active", { ascending: false })
       .order("name", { ascending: false }),
     db
       .from("exam_terms")
@@ -158,7 +158,7 @@ export async function loadResultsDirectory(
   const sessions: SessionOption[] = (sessionsRes.data ?? []).map((r) => ({
     id: String(r.id),
     name: String(r.name),
-    is_current: Boolean(r.is_current),
+    is_current: Boolean(r.is_active),
   }));
 
   const terms: TermOption[] = (termsRes.data ?? []).map((t) => ({

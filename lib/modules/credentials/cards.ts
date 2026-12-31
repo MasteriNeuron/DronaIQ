@@ -127,7 +127,7 @@ async function liveCards(db: SupabaseClient, tenantId: string, subjectType: stri
 }
 
 async function currentSession(db: SupabaseClient, tenantId: string): Promise<string | null> {
-  const { data } = await db.from("academic_sessions").select("name").eq("tenant_id", tenantId).eq("is_current", true).maybeSingle();
+  const { data } = await db.from("academic_sessions").select("name").eq("tenant_id", tenantId).eq("is_active", true).maybeSingle();
   return ((data as Row | null)?.name as string | undefined) ?? null;
 }
 

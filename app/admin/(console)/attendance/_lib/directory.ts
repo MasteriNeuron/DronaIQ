@@ -48,9 +48,9 @@ export async function loadAttendanceDirectory(
   const [sessionsRes, classesRes, sectionsRes, subjectsRes] = await Promise.all([
     db
       .from("academic_sessions")
-      .select("id, name, is_current")
+      .select("id, name, is_active")
       .eq("tenant_id", tenantId)
-      .order("is_current", { ascending: false })
+      .order("is_active", { ascending: false })
       .order("name", { ascending: false }),
     db.from("classes").select("id, name, sort_order").eq("tenant_id", tenantId).order("sort_order"),
     db.from("sections").select("id, name, class_id").eq("tenant_id", tenantId).order("name"),
@@ -60,7 +60,7 @@ export async function loadAttendanceDirectory(
   const sessions: SessionOption[] = (sessionsRes.data ?? []).map((r) => ({
     id: String(r.id),
     name: String(r.name),
-    is_current: Boolean(r.is_current),
+    is_current: Boolean(r.is_active),
   }));
   const defaultSessionId = sessions.find((s) => s.is_current)?.id ?? sessions[0]?.id ?? "";
 

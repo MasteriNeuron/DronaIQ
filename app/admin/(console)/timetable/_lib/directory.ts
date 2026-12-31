@@ -57,9 +57,9 @@ export async function loadTimetableDirectory(
   const [sessionsRes, wingsRes, classesRes, sectionsRes, subjectsRes, staffRes] = await Promise.all([
     db
       .from("academic_sessions")
-      .select("id, name, is_current")
+      .select("id, name, is_active")
       .eq("tenant_id", tenantId)
-      .order("is_current", { ascending: false })
+      .order("is_active", { ascending: false })
       .order("name", { ascending: false }),
     db.from("wings").select("id, name").eq("tenant_id", tenantId).order("name"),
     db.from("classes").select("id, name, wing_id, sort_order").eq("tenant_id", tenantId).order("sort_order"),
@@ -76,7 +76,7 @@ export async function loadTimetableDirectory(
   const sessions: SessionOption[] = (sessionsRes.data ?? []).map((r) => ({
     id: String(r.id),
     name: String(r.name),
-    is_current: Boolean(r.is_current),
+    is_current: Boolean(r.is_active),
   }));
 
   const wings: WingOption[] = (wingsRes.data ?? []).map((r) => ({

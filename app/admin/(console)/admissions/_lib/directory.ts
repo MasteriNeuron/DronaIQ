@@ -149,7 +149,7 @@ export async function loadAdmissionsDirectory(tenantId: string): Promise<Admissi
     handoffsRes,
     settingsRes,
   ] = await Promise.all([
-    db.from("academic_sessions").select("id, name, is_current").eq("tenant_id", tenantId).order("name", { ascending: false }).limit(20),
+    db.from("academic_sessions").select("id, name, is_active").eq("tenant_id", tenantId).order("name", { ascending: false }).limit(20),
     db.from("classes").select("id, name").eq("tenant_id", tenantId).order("name").limit(100),
     db.from("memberships").select("user_id, role").eq("tenant_id", tenantId).in("role", ["principal", "super_admin", "admin_staff"]).limit(100),
     db.from("admission_lead_sources").select("id, key, name, kind, is_active").eq("tenant_id", tenantId).order("name").limit(100),
@@ -164,7 +164,11 @@ export async function loadAdmissionsDirectory(tenantId: string): Promise<Admissi
     db.from("admission_settings").select("application_fee_paise, offer_valid_hours, applicant_link_hours").eq("tenant_id", tenantId).maybeSingle(),
   ]);
 
-  const sessions = (sessionsRes.data ?? []) as DirectorySession[];
+  const sessions: DirectorySession[] = ((sessionsRes.data ?? []) as Array<{ id: string; name: string; is_active?: boolean }>).map((r) => ({
+    id: r.id,
+    name: r.name,
+    is_current: Boolean(r.is_active),
+  }));
   const classes = (classesRes.data ?? []) as DirectoryClass[];
   const staff: DirectoryStaff[] = ((membersRes.data ?? []) as Array<{ user_id: string; role: string }>).map((m) => ({
     user_id: m.user_id,

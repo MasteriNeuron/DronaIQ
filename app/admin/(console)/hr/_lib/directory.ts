@@ -29,16 +29,16 @@ export async function loadHrDirectory(
   const db = createAdminClient();
   const { data: sessionRows } = await db
     .from("academic_sessions")
-    .select("id, name, is_current")
+    .select("id, name, is_active")
     .eq("tenant_id", tenantId)
-    .order("is_current", { ascending: false })
+    .order("is_active", { ascending: false })
     .order("name", { ascending: false })
     .limit(20);
 
   const sessions: AcademicSessionOption[] = (sessionRows ?? []).map((s) => ({
     id: String(s.id),
     name: String(s.name ?? ""),
-    is_current: Boolean(s.is_current),
+    is_current: Boolean(s.is_active),
   }));
 
   const now = new Date();
