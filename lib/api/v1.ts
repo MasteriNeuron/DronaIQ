@@ -28,7 +28,7 @@ import { createCommsService } from "@/lib/modules/comms/service";
 import { createStudentIntakeService } from "@/lib/modules/student-intake/service";
 import { createMulticampusService } from "@/lib/modules/multicampus/service";
 import type { Rpc } from "@/lib/db/rpc";
-import { ApiError, errorResponse, isSameOriginWrite } from "./errors";
+import { ApiError, errorResponse, hasMalformedIdParam, isSameOriginWrite, json } from "./errors";
 
 export function services() {
   const db = createAdminClient();
@@ -95,11 +95,16 @@ type Next<P> = { params: Promise<P> };
 /** Wraps a route handler: permission + plugin check first, uniform error mapping always. */
 export function tenantRoute<P = Record<string, never>>(permission: Permission | readonly Permission[], plugin: string, handler: (env: RouteEnv<P>) => Promise<Response>, opts: GateOptions = {}) {
   return async (req: Request, next?: Next<P>): Promise<Response> => {
+    let params = {} as P;
     try {
       const ctx = await requireTenantPermission(req, permission, plugin, opts);
-      return await handler({ req, url: new URL(req.url), ctx, svc: services(), params: ((next?.params ? await next.params : undefined) ?? {}) as P });
+      params = ((next?.params ? await next.params : undefined) ?? {}) as P;
+      return await handler({ req, url: new URL(req.url), ctx, svc: services(), params });
     } catch (e) {
-      return errorResponse(e);
+      const res = errorResponse(e);
+      // A malformed id (not a UUID) makes the database refuse the lookup; report it as not found rather than a server fault.
+      if (res.status === 500 && hasMalformedIdParam(params)) return json({ error: "not_found" }, 404);
+      return res;
     }
   };
 }

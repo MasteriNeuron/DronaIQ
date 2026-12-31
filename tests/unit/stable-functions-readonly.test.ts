@@ -13,7 +13,7 @@ const all = files.map((f) => [f, readFileSync(join(dir, f), "utf8")] as const);
 const fn = /create (?:or replace )?function ([\w.]+)\(([^$]*?)\) returns [^$]*?language (?:plpgsql|sql) (stable|immutable)[^$]*?\$(\w*)\$([\s\S]*?)\$\4\$/gi;
 
 const fixedLater = new Set(
-  all.flatMap(([, s]) => [...s.matchAll(/alter function ([\w.]+)\([^)]*\) volatile/gi)].map((m) => m[1].toLowerCase())),
+  all.flatMap(([, s]) => [...s.matchAll(/alter function ([\w.]+)\([^)]*\) volatile/gi)].map((m) => (m[1] ?? "").toLowerCase())),
 );
 
 describe("stable functions do not write", () => {
@@ -21,9 +21,9 @@ describe("stable functions do not write", () => {
     const bad: string[] = [];
     for (const [file, sql] of all) {
       for (const m of sql.matchAll(fn)) {
-        const body = m[5];
+        const body = m[5] ?? "";
         const writes = /\b(insert\s+into|update\s+(public|private)\.|delete\s+from)\b/i.test(body) || /perform\s+private\.\w*(event|audit|log)\w*\(/i.test(body);
-        if (writes && !fixedLater.has(m[1].toLowerCase())) bad.push(`${m[1]} in ${file}`);
+        if (writes && !fixedLater.has((m[1] ?? "").toLowerCase())) bad.push(`${m[1] ?? "?"} in ${file}`);
       }
     }
     expect(bad).toEqual([]);

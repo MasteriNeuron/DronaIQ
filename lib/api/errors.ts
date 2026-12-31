@@ -43,6 +43,13 @@ export function errorResponse(e: unknown): Response {
   return json({ error: "server_error" }, 500);
 }
 
+const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** True when a route's `id` or `...Id` path parameter is present but is not a UUID. The database would reject it as a bad UUID, which is "not found", not a server fault. */
+export function hasMalformedIdParam(params: unknown): boolean {
+  if (!params || typeof params !== "object") return false;
+  return Object.entries(params as Record<string, unknown>).some(([k, v]) => (k === "id" || /[a-z]Id$/.test(k)) && typeof v === "string" && !UUID_SHAPE.test(v));
+}
+
 /** Cookie-authenticated writes must come from our own origin; cross-site form posts and fetches are refused. */
 export function isSameOriginWrite(h: { get(n: string): string | null }): boolean {
   if (h.get("sec-fetch-site") === "cross-site") return false;
