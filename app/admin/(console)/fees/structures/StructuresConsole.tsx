@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FeesDirectory } from "../_lib/directory";
 import {
   computeInstallmentSumCheck,
+  splitQuarterly,
   feesApi,
   formatInrFromPaise,
   parseRupeesToPaise,
@@ -18,6 +19,8 @@ import {
   ModalDialog,
   StatusBadge,
 } from "../_components/FeesUI";
+
+
 
 export function StructuresConsole({ directory }: { directory: FeesDirectory }) {
   const [heads, setHeads] = useState<FeeHead[]>([]);
@@ -94,6 +97,7 @@ export function StructuresConsole({ directory }: { directory: FeesDirectory }) {
         setStructures(list);
         const firstId = list[0]?.id ?? "";
         setInstStructId(firstId);
+        if (list[0]) setInstRows(splitQuarterly(list[0].total_paise));
         setAssignStructId(firstId);
         setDemandStructId(firstId);
       }
@@ -446,7 +450,11 @@ export function StructuresConsole({ directory }: { directory: FeesDirectory }) {
               aria-label="Structure for installments"
               className="fee-select"
               value={instStructId}
-              onChange={(e) => setInstStructId(e.target.value)}
+              onChange={(e) => {
+                setInstStructId(e.target.value);
+                const picked = structures.find((x) => x.id === e.target.value);
+                if (picked) setInstRows(splitQuarterly(picked.total_paise));
+              }}
             >
               {structures.length === 0 ? <option value="">No structures</option> : null}
               {structures.map((s) => (

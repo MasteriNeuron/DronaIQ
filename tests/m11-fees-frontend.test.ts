@@ -6,6 +6,7 @@ import {
   formatInrFromPaise,
   generateFeeIdempotencyKey,
   parseRupeesToPaise,
+  splitQuarterly,
 } from "../app/admin/(console)/fees/_lib/api";
 
 describe("M11 Fees & Collections Frontend Helpers", () => {
@@ -70,5 +71,17 @@ describe("M11 Fees & Collections Frontend Helpers", () => {
       [['Riya "R" Gupta', "Paid via UPI, verified"]],
     );
     expect(csv).toBe('Student,Remarks\r\n"Riya ""R"" Gupta","Paid via UPI, verified"');
+  });
+});
+
+describe("installment planner defaults", () => {
+  it("splits a structure total into four parts that sum exactly to it", () => {
+    for (const total of [2200000, 2600000, 2900000, 2200001, 100]) {
+      const rows = splitQuarterly(total);
+      const parts = rows.map((r) => ({ amount_paise: parseRupeesToPaise(r.rupees) ?? 0, due_date: r.due_date }));
+      expect(rows).toHaveLength(4);
+      expect(parts.reduce((n, p) => n + p.amount_paise, 0)).toBe(total);
+      expect(computeInstallmentSumCheck(total, parts).valid).toBe(true);
+    }
   });
 });

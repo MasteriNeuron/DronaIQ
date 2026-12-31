@@ -583,3 +583,22 @@ export const feesApi = {
       body: JSON.stringify(payload),
     }),
 };
+
+/** Split a structure total into four equal quarterly instalments; any paise remainder goes on the last one. */
+export function splitQuarterly(
+  totalPaise: number,
+): Array<{ installment_no: number; label: string; due_date: string; rupees: string }> {
+  const base = Math.floor(totalPaise / 4);
+  const amounts = [base, base, base, totalPaise - base * 3];
+  const meta = [
+    ["Q1 (Apr–Jun)", "2026-04-15"],
+    ["Q2 (Jul–Sep)", "2026-07-15"],
+    ["Q3 (Oct–Dec)", "2026-10-15"],
+    ["Q4 (Jan–Mar)", "2027-01-15"],
+  ];
+  return meta.map(([label, due_date], i) => {
+    const paise = amounts[i] ?? 0;
+    const rupees = paise % 100 === 0 ? String(paise / 100) : (paise / 100).toFixed(2);
+    return { installment_no: i + 1, label, due_date, rupees };
+  });
+}
