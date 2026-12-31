@@ -79,6 +79,10 @@ export const filtersFrom = (url: URL, keys: readonly string[]) =>
  * (a bare "server_error" made a payroll approval failure impossible to diagnose).
  */
 export function dbFailure(e: { code?: string; message?: string } | null | undefined, where: string): Error {
+  // A rule the database enforces on purpose (maker-checker, duplicate, bad reference) is the caller's problem, not a server fault.
+  if (e?.code === "42501") return new ApiError(403, "forbidden", e.message);
+  if (e?.code === "23505" || e?.code === "23503") return new ApiError(409, "conflict", e.message);
+  if (e?.code === "23514" || e?.code === "22023") return new ApiError(422, "invalid_value", e.message);
   console.error("[api] database call failed", { where, code: e?.code, message: e?.message });
   if (process.env.NODE_ENV === "development") return new Error(`${where}: ${e?.message ?? "unknown"} (${e?.code ?? "no code"})`);
   return new ApiError(500, "server_error");
