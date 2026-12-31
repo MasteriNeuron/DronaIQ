@@ -566,7 +566,7 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
         <div className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
           <div className="min-w-[200px] flex-1">
             <label htmlFor="add-student-id" className="mb-1 block text-xs font-semibold text-slate-600">
-              Add Student UUID to Ledger
+              Add Student to Ledger
             </label>
             <PersonSelect kind="student" id="add-student-id" className="ex-input" value={newStudentId} onChange={setNewStudentId} />
           </div>

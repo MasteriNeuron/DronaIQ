@@ -415,7 +415,7 @@ export default function RegistrationsConsole() {
             <form onSubmit={(e) => void handleRegisterOrAward(e)} className="ev-form-grid">
               <div className="ev-field">
                 <label className="ev-label" htmlFor="p-student">
-                  Student UUID
+                  Student
                 </label>
                 <PersonSelect kind="student" id="p-student" className="ev-input" value={studentId} onChange={setStudentId} />
               </div>
@@ -470,7 +470,7 @@ export default function RegistrationsConsole() {
             <form onSubmit={(e) => void handleConsent(e)} className="ev-form-grid">
               <div className="ev-field">
                 <label className="ev-label" htmlFor="con-stu">
-                  Student UUID *
+                  Student *
                 </label>
                 <PersonSelect kind="student" id="con-stu" className="ev-input" required value={consentStudentId} onChange={setConsentStudentId} />
               </div>

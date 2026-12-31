@@ -300,7 +300,7 @@ export function WelfareConsole() {
             <h3 className="med-card-title med-display">Submit Welfare Referral</h3>
             <div className="med-form-grid">
               <div className="med-field med-field-full">
-                <label className="med-label">Student UUID</label>
+                <label className="med-label">Student</label>
                 <PersonSelect kind="student" className="med-input med-tabular" value={refStudentId} onChange={setRefStudentId} required />
               </div>
               <div className="med-field">
@@ -354,7 +354,7 @@ export function WelfareConsole() {
             <p className="med-card-desc">Non-urgent counselling requires guardian counselling consent on file.</p>
             <div className="med-form-grid">
               <div className="med-field med-field-full">
-                <label className="med-label">Student UUID</label>
+                <label className="med-label">Student</label>
                 <PersonSelect kind="student" className="med-input med-tabular" value={caseStudentId} onChange={setCaseStudentId} required />
               </div>
               <div className="med-field">

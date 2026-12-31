@@ -310,7 +310,7 @@ export function GovernanceConsole() {
               Only principals and school owners may grant or revoke medical, counsellor, and safeguarding designations.
             </p>
             <div className="med-field">
-              <label className="med-label">Staff User UUID</label>
+              <label className="med-label">Staff member</label>
               <PersonSelect kind="staff" idField="user" className="med-input med-tabular" value={desUserId} onChange={setDesUserId} required />
             </div>
             <div className="med-field">

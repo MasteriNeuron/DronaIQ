@@ -299,7 +299,7 @@ export function IssuanceConsole() {
                     </div>
                   ) : (
                     <div className="caf-field">
-                      <label className="caf-label">{subjectKind === "student" ? "Student UUID" : "Staff User UUID"}</label>
+                      <label className="caf-label">{subjectKind === "student" ? "Student" : "Staff member"}</label>
                       <PersonSelect kind="student" className="caf-input font-mono" value={subjectId} onChange={setSubjectId} required />
                     </div>
                   )}

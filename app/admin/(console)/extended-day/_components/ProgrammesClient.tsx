@@ -154,7 +154,7 @@ export default function ProgrammesClient() {
         <form onSubmit={handleSave} className="ext-stack-md">
           <div className="ext-form-grid">
             <div className="ext-field">
-              <label htmlFor="prog-campus">Campus UUID</label>
+              <label htmlFor="prog-campus">Campus</label>
               <CampusSelect id="prog-campus" className="ext-input" required value={campusId} onChange={setCampusId} />
             </div>
             <div className="ext-field">

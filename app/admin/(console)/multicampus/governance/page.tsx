@@ -70,7 +70,7 @@ export default async function MulticampusGovernancePage() {
             <input type="hidden" name="kind" value="student_transfer" />
             <div className="mc-form-grid">
               <div className="mc-field">
-                <label className="mc-label" htmlFor="mc-tr-stu">Student UUID</label>
+                <label className="mc-label" htmlFor="mc-tr-stu">Student</label>
                 <PersonField name="student_id" kind="student" id="mc-tr-stu" className="mc-input" required />
               </div>
               <div className="mc-field">

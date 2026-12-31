@@ -776,7 +776,7 @@ export function AllocationsConsole() {
         <form onSubmit={(e) => void handleRenew(e)} className="hst-form-grid">
           <div className="hst-field hst-form-full">
             <label className="hst-label" htmlFor="ren-sess">
-              Target Academic Session UUID *
+              Target Academic session *
             </label>
             <SessionSelect id="ren-sess" className="hst-input hst-mono" value={renewSessionId} onChange={setRenewSessionId} required />
           </div>

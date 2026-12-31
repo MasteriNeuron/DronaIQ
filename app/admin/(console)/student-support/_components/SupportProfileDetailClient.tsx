@@ -564,7 +564,7 @@ export default function SupportProfileDetailClient() {
                 )}
                 <div className="sup-form-grid">
                   <div className="sup-field">
-                    <label className="sup-label">Staff User UUID</label>
+                    <label className="sup-label">Staff member</label>
                     <PersonSelect kind="staff" idField="user" className="sup-input" value={partUserId} onChange={setPartUserId} />
                   </div>
                   <div className="sup-field">

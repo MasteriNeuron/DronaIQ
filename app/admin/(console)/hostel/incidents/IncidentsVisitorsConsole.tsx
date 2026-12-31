@@ -870,7 +870,7 @@ export function IncidentsVisitorsConsole() {
           </div>
           <div className="hst-field hst-form-full">
             <label className="hst-label" htmlFor="ri-stu">
-              Involved Student UUIDs (comma-separated, optional)
+              Involved Students (comma-separated, optional)
             </label>
             <PersonSelect kind="student" id="ri-stu" className="hst-input hst-mono" value={iStudentIds} onChange={setIStudentIds} />
           </div>
@@ -927,7 +927,7 @@ export function IncidentsVisitorsConsole() {
         <form onSubmit={(e) => void handleRequestVisitor(e)} className="hst-form-grid">
           <div className="hst-field hst-form-full">
             <label className="hst-label" htmlFor="vis-stu">
-              Boarder Student UUID *
+              Boarder Student *
             </label>
             <PersonSelect kind="student" id="vis-stu" className="hst-input hst-mono" value={vStudentId} onChange={setVStudentId} required />
           </div>

@@ -160,7 +160,7 @@ export default function SupportProfilesClient() {
             <div className="sup-form-grid">
               <div className="sup-field">
                 <label className="sup-label" htmlFor="sup-student-id">
-                  Student UUID (from M3 Student Directory) *
+                  Student (from M3 Student Directory) *
                 </label>
                 <PersonSelect kind="student" id="sup-student-id" className="sup-input" value={studentId} onChange={setStudentId} required />
               </div>

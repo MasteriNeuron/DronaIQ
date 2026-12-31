@@ -121,7 +121,7 @@ export function DashboardMisClient() {
           >
             <div className="an-field">
               <label htmlFor="an-campus-filter" className="an-label">
-                Campus UUID (optional)
+                Campus (optional)
               </label>
               <CampusSelect id="an-campus-filter" className="an-input an-mono" value={campusId} onChange={setCampusId} />
             </div>
@@ -203,7 +203,7 @@ export function DashboardMisClient() {
           ) : (
             <div className="an-field">
               <label htmlFor="mis-session" className="an-label">
-                Academic Session UUID (optional)
+                Academic session (optional)
               </label>
               <SessionSelect id="mis-session" className="an-input an-mono" value={misSessionId} onChange={setMisSessionId} />
             </div>

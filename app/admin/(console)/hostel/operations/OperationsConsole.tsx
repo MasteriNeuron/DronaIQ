@@ -543,7 +543,7 @@ export function OperationsConsole() {
           </div>
           <div className="hst-field hst-form-full">
             <label className="hst-label" htmlFor="req-stu">
-              Boarder Student UUID (optional)
+              Boarder Student (optional)
             </label>
             <PersonSelect kind="student" id="req-stu" className="hst-input hst-mono" value={rStudentId} onChange={setRStudentId} />
           </div>

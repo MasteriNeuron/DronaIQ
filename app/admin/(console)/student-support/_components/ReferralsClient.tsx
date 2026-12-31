@@ -228,7 +228,7 @@ export default function ReferralsClient() {
         <form onSubmit={(e) => void handleCreateReferral(e)} className="sup-stack">
           <div className="sup-form-grid">
             <div className="sup-field">
-              <label className="sup-label">Student UUID *</label>
+              <label className="sup-label">Student *</label>
               <PersonSelect kind="student" className="sup-input" required value={studentId} onChange={setStudentId} />
             </div>
             <div className="sup-field">

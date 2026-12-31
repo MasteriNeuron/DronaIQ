@@ -185,7 +185,7 @@ export default async function MulticampusScopesPage() {
         <McActionForm action={placeStudentCampusAction} submitLabel="Record student placement">
           <div className="mc-form-grid">
             <div className="mc-field">
-              <label className="mc-label" htmlFor="mc-sp-stu">Student UUID</label>
+              <label className="mc-label" htmlFor="mc-sp-stu">Student</label>
               <PersonField name="student_id" kind="student" id="mc-sp-stu" className="mc-input" required />
             </div>
             <div className="mc-field">

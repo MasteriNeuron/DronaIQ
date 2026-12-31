@@ -296,7 +296,7 @@ export default function SoftwareLicencesPage() {
                 <AssetSelect id="in-asset" className="itm-input" value={instAssetId} onChange={setInstAssetId} />
               </div>
               <div className="itm-field">
-                <label className="itm-label" htmlFor="in-user">Staff User UUID (Per-User)</label>
+                <label className="itm-label" htmlFor="in-user">Staff member (Per-User)</label>
                 <PersonSelect kind="staff" idField="user" id="in-user" className="itm-input" value={instUserId} onChange={setInstUserId} />
               </div>
               <div className="itm-field justify-end">

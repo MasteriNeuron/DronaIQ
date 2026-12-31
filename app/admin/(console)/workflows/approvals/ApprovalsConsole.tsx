@@ -415,7 +415,7 @@ export default function ApprovalsConsole() {
         <div className="wf-form-grid">
           <div className="wf-field wf-field-full">
             <label className="wf-label" htmlFor="wf-del-uid">
-              Delegate Staff User UUID *
+              Delegate Staff member *
             </label>
             <PersonSelect kind="staff" idField="user" id="wf-del-uid" className="wf-input wf-mono" value={delegateId} onChange={setDelegateId} />
           </div>
@@ -435,7 +435,7 @@ export default function ApprovalsConsole() {
           </div>
           <div className="wf-field">
             <label className="wf-label" htmlFor="wf-del-camp">
-              Campus UUID (optional)
+              Campus (optional)
             </label>
             <CampusSelect id="wf-del-camp" className="wf-input wf-mono" value={delegateCampusId} onChange={setDelegateCampusId} />
           </div>

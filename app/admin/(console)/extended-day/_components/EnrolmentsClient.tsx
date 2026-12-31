@@ -138,7 +138,7 @@ export default function EnrolmentsClient() {
             </select>
           </div>
           <div className="ext-field">
-            <label htmlFor="enr-stu">Student UUID</label>
+            <label htmlFor="enr-stu">Student</label>
             <PersonSelect kind="student" id="enr-stu" className="ext-input" required value={newStudentId} onChange={setNewStudentId} />
           </div>
           <div className="ext-field">

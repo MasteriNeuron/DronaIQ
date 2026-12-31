@@ -1458,7 +1458,7 @@ export function StructureConsole() {
         <form onSubmit={(e) => void handleAssignStaff(e)} className="hst-form-grid">
           <div className="hst-field hst-form-full">
             <label className="hst-label" htmlFor="st-user">
-              Staff User UUID *
+              Staff member *
             </label>
             <PersonSelect kind="staff" idField="user" id="st-user" className="hst-input hst-mono" value={sUserId} onChange={setSUserId} required />
           </div>

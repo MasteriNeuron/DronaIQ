@@ -105,7 +105,7 @@ export default function ClubsClient() {
               <input id="club-rec" className="ext-input" value={recurrenceRule} onChange={(e) => setRecurrenceRule(e.target.value)} placeholder="e.g. Tue/Thu 15:30–17:00" />
             </div>
             <div className="ext-field">
-              <label htmlFor="club-lead">Lead Instructor User UUID (optional)</label>
+              <label htmlFor="club-lead">Lead instructor (optional)</label>
               <PersonSelect kind="staff" idField="user" id="club-lead" className="ext-input" value={leadInstructorId} onChange={setLeadInstructorId} />
             </div>
           </div>

@@ -158,7 +158,7 @@ export default function AttendanceRollCallClient() {
       >
         <form onSubmit={handleMark} className="ext-form-grid ext-form-end-mb">
           <div className="ext-field">
-            <label htmlFor="att-stu">Student UUID</label>
+            <label htmlFor="att-stu">Student</label>
             <PersonSelect kind="student" id="att-stu" className="ext-input" value={markStudentId} onChange={setMarkStudentId} required />
           </div>
           <div className="ext-field">

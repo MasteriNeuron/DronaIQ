@@ -220,7 +220,7 @@ export default function AssignmentsTransfersPage() {
                 {kind === "staff"
                   ? "Staff Profile UUID *"
                   : kind === "student"
-                    ? "Student UUID *"
+                    ? "Student *"
                     : "M23 Location UUID *"}
               </label>
               <PersonSelect kind="student" id="asg-target" className="itm-input" value={targetId} onChange={setTargetId} required />

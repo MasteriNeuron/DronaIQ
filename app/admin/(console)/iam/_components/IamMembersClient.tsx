@@ -154,7 +154,7 @@ export function IamMembersClient({ actorUserId }: { actorUserId: string }) {
           </div>
           <div className="iam-field">
             <label className="iam-label" htmlFor="iam-campus">
-              Campus UUID (optional)
+              Campus (optional)
             </label>
             <CampusSelect id="iam-campus" className="iam-input iam-mono" value={campusId} onChange={setCampusId} />
           </div>

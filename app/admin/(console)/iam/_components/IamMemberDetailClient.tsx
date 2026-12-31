@@ -507,7 +507,7 @@ export function IamMemberDetailClient({
                 <div className="iam-form-grid">
                   <div className="iam-field">
                     <label className="iam-label" htmlFor="iam-sc-id">
-                      Campus UUID (blank = school-wide)
+                      Campus (blank = school-wide)
                     </label>
                     <CampusSelect id="iam-sc-id" className="iam-input iam-mono" value={scopeCampusId} onChange={setScopeCampusId} disabled={selfTarget || busy} />
                   </div>

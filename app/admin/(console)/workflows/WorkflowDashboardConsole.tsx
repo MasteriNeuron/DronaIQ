@@ -543,7 +543,7 @@ export default function WorkflowDashboardConsole() {
           </div>
           <div className="wf-field wf-field-full">
             <label className="wf-label" htmlFor="wf-manual-campus">
-              Campus UUID (optional for school-wide admins; required for campus-scoped users)
+              Campus (optional for school-wide admins; required for campus-scoped users)
             </label>
             <CampusSelect id="wf-manual-campus" className="wf-input wf-mono" value={runCampusId} onChange={setRunCampusId} />
           </div>

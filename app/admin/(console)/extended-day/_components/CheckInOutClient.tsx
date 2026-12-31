@@ -204,7 +204,7 @@ export default function CheckInOutClient() {
       >
         <form onSubmit={handleCheckIn} className="ext-form-grid ext-form-end">
           <div className="ext-field">
-            <label htmlFor="ci-stu">Enrolled Student UUID</label>
+            <label htmlFor="ci-stu">Enrolled student</label>
             <PersonSelect kind="student" id="ci-stu" className="ext-input" required value={ciStudentId} onChange={setCiStudentId} />
           </div>
           <div className="ext-field">

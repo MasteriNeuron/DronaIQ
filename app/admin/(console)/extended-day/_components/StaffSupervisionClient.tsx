@@ -137,7 +137,7 @@ export default function StaffSupervisionClient() {
               </select>
             </div>
             <div className="ext-field">
-              <label htmlFor="st-uid">Staff User UUID</label>
+              <label htmlFor="st-uid">Staff member</label>
               <PersonSelect kind="staff" idField="user" id="st-uid" className="ext-input" value={staffUserId} onChange={setStaffUserId} required />
             </div>
             <div className="ext-field">
@@ -162,7 +162,7 @@ export default function StaffSupervisionClient() {
         <GlassCard title="Grant M35 Operational Duty (Principal / Super Admin)">
           <form onSubmit={handleAssignDuty} className="ext-stack-sm">
             <div className="ext-field">
-              <label htmlFor="dt-uid">Staff User UUID</label>
+              <label htmlFor="dt-uid">Staff member</label>
               <PersonSelect kind="staff" idField="user" id="dt-uid" className="ext-input" value={dutyUserId} onChange={setDutyUserId} required />
             </div>
             <div className="ext-field">
@@ -176,7 +176,7 @@ export default function StaffSupervisionClient() {
               </select>
             </div>
             <div className="ext-field">
-              <label htmlFor="dt-campus">Campus UUID (blank = all campuses)</label>
+              <label htmlFor="dt-campus">Campus (blank = all campuses)</label>
               <CampusSelect id="dt-campus" className="ext-input" value={dutyCampusId} onChange={setDutyCampusId} />
             </div>
             <div className="ext-actions">

@@ -273,7 +273,7 @@ export function StudentMedicalConsole() {
         <div className="med-form-grid med-u-25">
           <div className="med-field med-u-13" >
             <label className="med-label" htmlFor="med-student-id">
-              Student UUID (Campus-Scoped)
+              Student (Campus-Scoped)
             </label>
             <PersonSelect kind="student" id="med-student-id" className="med-input med-tabular" value={studentInput} onChange={setStudentInput} required />
           </div>

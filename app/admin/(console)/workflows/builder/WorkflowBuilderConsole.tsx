@@ -559,7 +559,7 @@ export default function WorkflowBuilderConsole() {
               </div>
               <div className="wf-field">
                 <label className="wf-label" htmlFor="wf-def-campuses">
-                  Campus UUIDs (comma-separated; blank = school-wide)
+                  Campuss (comma-separated; blank = school-wide)
                 </label>
                 <CampusSelect id="wf-def-campuses" className="wf-input wf-mono" value={campusIdsInput} onChange={setCampusIdsInput} disabled={Boolean(selectedDefId)} />
               </div>

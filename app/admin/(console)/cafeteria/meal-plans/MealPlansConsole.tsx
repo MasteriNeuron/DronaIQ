@@ -322,7 +322,7 @@ export function MealPlansConsole() {
                     </div>
                   ) : (
                     <div className="caf-field">
-                      <label className="caf-label">{enrSubject === "student" ? "Student UUID" : "Staff User UUID"}</label>
+                      <label className="caf-label">{enrSubject === "student" ? "Student" : "Staff member"}</label>
                       <PersonSelect kind="student" className="caf-input font-mono" value={enrSubjectId} onChange={setEnrSubjectId} required />
                     </div>
                   )}

@@ -203,7 +203,7 @@ export function EmergencyConsole() {
 
           <form onSubmit={handleLoadCard} className="med-form-grid med-u-25">
             <div className="med-field med-u-13" >
-              <label className="med-label">Student UUID</label>
+              <label className="med-label">Student</label>
               <PersonSelect kind="student" className="med-input med-tabular" required value={cardStudentId} onChange={setCardStudentId} />
             </div>
             <div>
@@ -346,7 +346,7 @@ export function EmergencyConsole() {
             }}
           >
             <div className="med-field med-field-full">
-              <label className="med-label">Student UUID</label>
+              <label className="med-label">Student</label>
               <PersonSelect kind="student" className="med-input med-tabular" value={incStudentId} onChange={setIncStudentId} required />
             </div>
             <div className="med-field">

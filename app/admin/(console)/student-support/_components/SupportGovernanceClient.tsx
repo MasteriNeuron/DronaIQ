@@ -166,7 +166,7 @@ export default function SupportGovernanceClient() {
           <div className="sup-stack">
             <form onSubmit={(e) => void assignDuty(e)} className="sup-form-grid">
               <div className="sup-field">
-                <label className="sup-label">Active Staff User UUID *</label>
+                <label className="sup-label">Staff member *</label>
                 <PersonSelect kind="staff" idField="user" className="sup-input" value={userId} onChange={setUserId} required />
               </div>
               <div className="sup-field">
@@ -180,7 +180,7 @@ export default function SupportGovernanceClient() {
                 </select>
               </div>
               <div className="sup-field">
-                <label className="sup-label">Campus UUID (blank = school-wide)</label>
+                <label className="sup-label">Campus (blank = school-wide)</label>
                 <CampusSelect className="sup-input" value={campusId} onChange={setCampusId} />
               </div>
               <div className="sup-field m34-u-16">

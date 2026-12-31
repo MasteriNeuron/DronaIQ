@@ -428,7 +428,7 @@ export default function TasksConsole() {
         <div className="wf-form-grid">
           <div className="wf-field wf-field-full">
             <label className="wf-label" htmlFor="wf-re-uid">
-              Staff User UUID (takes precedence if filled)
+              Staff member (takes precedence if filled)
             </label>
             <PersonSelect kind="staff" idField="user" id="wf-re-uid" className="wf-input wf-mono" value={reassignUserId} onChange={setReassignUserId} />
           </div>
@@ -548,7 +548,7 @@ export default function TasksConsole() {
           </div>
           <div className="wf-field wf-field-full">
             <label className="wf-label" htmlFor="wf-nt-camp">
-              Campus UUID (required for campus-scoped admins)
+              Campus (required for campus-scoped admins)
             </label>
             <CampusSelect id="wf-nt-camp" className="wf-input wf-mono" value={newCampusId} onChange={setNewCampusId} />
           </div>

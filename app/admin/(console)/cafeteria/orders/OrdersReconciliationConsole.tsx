@@ -470,7 +470,7 @@ export function OrdersReconciliationConsole() {
               <Panel title="Settle Student Charges Against M11 Invoice" subtitle="Links open POS student receivables to an M11 fee invoice.">
                 <form className="caf-form-grid" onSubmit={handleSettleCharge}>
                   <div className="caf-field">
-                    <label className="caf-label">Student UUID</label>
+                    <label className="caf-label">Student</label>
                     <PersonSelect kind="student" className="caf-input font-mono" value={settleStudentId} onChange={setSettleStudentId} required />
                   </div>
                   <div className="caf-field">

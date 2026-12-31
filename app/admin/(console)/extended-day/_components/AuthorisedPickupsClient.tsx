@@ -103,11 +103,11 @@ export default function AuthorisedPickupsClient() {
         <form onSubmit={handleSave} className="ext-stack-sm">
           <div className="ext-form-grid">
             <div className="ext-field">
-              <label htmlFor="pk-stu">Student UUID</label>
+              <label htmlFor="pk-stu">Student</label>
               <PersonSelect kind="student" id="pk-stu" className="ext-input" required value={studentId} onChange={setStudentId} />
             </div>
             <div className="ext-field">
-              <label htmlFor="pk-camp">Campus UUID</label>
+              <label htmlFor="pk-camp">Campus</label>
               <CampusSelect id="pk-camp" className="ext-input" required value={campusId} onChange={setCampusId} />
             </div>
             <div className="ext-field">

@@ -441,13 +441,13 @@ export function ApplicationsConsole() {
         <form onSubmit={(e) => void handleCreate(e)} className="hst-form-grid">
           <div className="hst-field">
             <label className="hst-label" htmlFor="app-stu">
-              Student UUID *
+              Student *
             </label>
             <PersonSelect kind="student" id="app-stu" className="hst-input hst-mono" value={fStudentId} onChange={setFStudentId} required />
           </div>
           <div className="hst-field">
             <label className="hst-label" htmlFor="app-sess">
-              Academic Session UUID *
+              Academic session *
             </label>
             <SessionSelect id="app-sess" className="hst-input hst-mono" value={fSessionId} onChange={setFSessionId} required />
           </div>

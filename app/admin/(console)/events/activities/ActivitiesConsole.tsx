@@ -512,7 +512,7 @@ export default function ActivitiesConsole() {
                 </div>
                 <div className="ev-field">
                   <label className="ev-label" htmlFor="hm-stu">
-                    Student UUID *
+                    Student *
                   </label>
                   <PersonSelect kind="student" id="hm-stu" className="ev-input" value={memStudentId} onChange={setMemStudentId} required />
                 </div>
@@ -602,7 +602,7 @@ export default function ActivitiesConsole() {
               </div>
               <div className="ev-field">
                 <label className="ev-label" htmlFor="pt-stu">
-                  Student UUID (optional)
+                  Student (optional)
                 </label>
                 <PersonSelect kind="student" id="pt-stu" className="ev-input" value={ptStudentId} onChange={setPtStudentId} />
               </div>

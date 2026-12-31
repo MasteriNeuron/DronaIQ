@@ -463,7 +463,7 @@ export function LeaveConsole() {
         <form onSubmit={(e) => void handleRequest(e)} className="hst-form-grid">
           <div className="hst-field">
             <label className="hst-label" htmlFor="lv-stu">
-              Boarder Student UUID *
+              Boarder Student *
             </label>
             <PersonSelect kind="student" id="lv-stu" className="hst-input hst-mono" value={fStudentId} onChange={setFStudentId} required />
           </div>

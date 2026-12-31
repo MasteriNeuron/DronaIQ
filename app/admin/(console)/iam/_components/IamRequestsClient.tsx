@@ -192,7 +192,7 @@ export function IamRequestsClient({ actorUserId }: { actorUserId: string }) {
           {kind === "campus_scope" ? (
             <div className="iam-field">
               <label className="iam-label" htmlFor="iam-rq-campus">
-                Campus UUID
+                Campus
               </label>
               <CampusSelect id="iam-rq-campus" className="iam-input iam-mono" value={reqCampusId} onChange={setReqCampusId} required />
             </div>

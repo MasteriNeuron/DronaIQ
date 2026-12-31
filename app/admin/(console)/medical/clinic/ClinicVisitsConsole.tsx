@@ -307,7 +307,7 @@ export function ClinicVisitsConsole() {
                 }}
               >
                 <div className="med-field med-field-full">
-                  <label className="med-label">Student UUID</label>
+                  <label className="med-label">Student</label>
                   <PersonSelect kind="student" className="med-input med-tabular" required value={visitStudentId} onChange={setVisitStudentId} />
                 </div>
                 <div className="med-field med-field-full">
