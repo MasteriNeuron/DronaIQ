@@ -8,7 +8,7 @@ type Campus = { id: string; code: string; name: string; status?: string };
 let cache: Promise<Campus[] | null> | null = null;
 function loadCampuses(): Promise<Campus[] | null> {
   if (!cache) {
-    cache = fetch("/api/v1/multicampus/campuses", { credentials: "same-origin" })
+    cache = fetch("/api/v1/campuses", { credentials: "same-origin" })
       .then(async (r) => {
         if (!r.ok) return null;
         const body = (await r.json()) as { items?: Campus[] };
