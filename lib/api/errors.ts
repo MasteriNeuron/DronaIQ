@@ -38,6 +38,8 @@ export function errorResponse(e: unknown): Response {
   }
   // Server log only (never sent to the client): without this an unexpected failure leaves no trace to debug from.
   console.error("[api] unhandled error", e instanceof RpcError ? { rpc: e.fn, code: e.code, message: e.message } : e instanceof Error ? { name: e.name, message: e.message } : "non-error thrown");
+  // Local development only: show the reason in the response so a failing call can be read in the browser. Never in production.
+  if (process.env.NODE_ENV === "development") return json({ error: "server_error", debug: e instanceof RpcError ? { rpc: e.fn, code: e.code, message: e.message } : e instanceof Error ? { name: e.name, message: e.message } : String(e) }, 500);
   return json({ error: "server_error" }, 500);
 }
 
