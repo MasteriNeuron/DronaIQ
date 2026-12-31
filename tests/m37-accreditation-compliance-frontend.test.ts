@@ -95,13 +95,12 @@ describe("M37 Accreditation & Compliance Frontend — Inventory & Design System"
     expect(css).toMatch(/@media\s*\(max-width:\s*640px\)/);
   });
 
-  it("preserves phase6 server-component auth & entitlement gate on /admin/compliance", () => {
+  it("keeps the server-component sign-in gate on /admin/compliance (duty-based: the compliance duty is checked by the API, not a plugin)", () => {
     const pageSrc = rf(path.join(CMP_UI_DIR, "page.tsx"), "utf8");
-    expect(pageSrc).toContain('requireAdmin("/admin/compliance", "cbse.view")');
-    expect(pageSrc).toContain("cbse_disclosure");
-    expect(pageSrc).toContain("dpdp_vault");
-    expect(pageSrc).toContain("<Locked");
+    expect(pageSrc).toContain('requireAdmin("/admin/compliance")');
+    expect(pageSrc).not.toContain("<Locked");
   });
+
 });
 
 describe("M37 Accreditation & Compliance Frontend — Backend Contract Alignment", () => {

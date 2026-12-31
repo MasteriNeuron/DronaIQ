@@ -88,7 +88,8 @@ describe("unauthenticated and unauthorised requests never see a console page", (
   });
   it("a teacher is bounced from every module page back to the Command Centre", async () => {
     st.userId = UT;
-    for (const [file, path] of ROUTES.slice(1)) expect(await redirectOf(async () => (await load(file))()), path).toBe("/admin?denied=1");
+    // compliance is duty-based (any signed-in staff may open it; the duty is checked in the database), so it is not role-gated here
+    for (const [file, path] of ROUTES.slice(1).filter(([f]) => f !== "compliance/page")) expect(await redirectOf(async () => (await load(file))()), path).toBe("/admin?denied=1");
   });
   it("a cookie naming a school the user does not belong to cannot switch tenants", async () => {
     st.cookie = TB;
@@ -109,9 +110,9 @@ describe("entitlement gating renders a locked state, not data", () => {
       expect(renderToStaticMarkup(await (await load(file))())).not.toContain(testid);
     });
   }
-  it("compliance with neither CBSE nor DPDP is locked; integrations with none of its plugins is locked", async () => {
+  it("integrations with none of its plugins is locked (compliance is duty-based and is no longer locked by plugins)", async () => {
     await setPlugins(TA, ["fee_recovery"]);
-    expect(renderToStaticMarkup(await (await load("compliance/page"))())).toContain("locked-");
+    expect(renderToStaticMarkup(await (await load("compliance/page"))())).not.toContain("locked-");
     expect(renderToStaticMarkup(await (await load("integrations/page"))())).toContain("locked-whatsapp_hub");
   });
 });
