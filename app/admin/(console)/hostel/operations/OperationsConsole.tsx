@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   describeHostelError,
@@ -544,12 +545,7 @@ export function OperationsConsole() {
             <label className="hst-label" htmlFor="req-stu">
               Boarder Student UUID (optional)
             </label>
-            <input
-              id="req-stu"
-              className="hst-input hst-mono"
-              value={rStudentId}
-              onChange={(e) => setRStudentId(e.target.value)}
-            />
+            <PersonSelect kind="student" id="req-stu" className="hst-input hst-mono" value={rStudentId} onChange={setRStudentId} />
           </div>
           <div className="hst-field hst-form-full">
             <label className="hst-label" htmlFor="req-title">

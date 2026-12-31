@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ExamDirectory } from "../_lib/directory";
@@ -567,13 +568,7 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
             <label htmlFor="add-student-id" className="mb-1 block text-xs font-semibold text-slate-600">
               Add Student UUID to Ledger
             </label>
-            <input
-              id="add-student-id"
-              className="ex-input"
-              placeholder="Paste student UUID..."
-              value={newStudentId}
-              onChange={(e) => setNewStudentId(e.target.value)}
-            />
+            <PersonSelect kind="student" id="add-student-id" className="ex-input" value={newStudentId} onChange={setNewStudentId} />
           </div>
           <div className="min-w-[200px]">
             <label htmlFor="add-section-id" className="mb-1 block text-xs font-semibold text-slate-600">

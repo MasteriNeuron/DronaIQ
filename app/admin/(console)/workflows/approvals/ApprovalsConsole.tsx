@@ -1,5 +1,7 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -415,13 +417,7 @@ export default function ApprovalsConsole() {
             <label className="wf-label" htmlFor="wf-del-uid">
               Delegate Staff User UUID *
             </label>
-            <input
-              id="wf-del-uid"
-              className="wf-input wf-mono"
-              value={delegateId}
-              onChange={(e) => setDelegateId(e.target.value)}
-              placeholder="Active staff member UUID"
-            />
+            <PersonSelect kind="staff" idField="user" id="wf-del-uid" className="wf-input wf-mono" value={delegateId} onChange={setDelegateId} />
           </div>
           <div className="wf-field">
             <label className="wf-label" htmlFor="wf-del-days">
@@ -441,13 +437,7 @@ export default function ApprovalsConsole() {
             <label className="wf-label" htmlFor="wf-del-camp">
               Campus UUID (optional)
             </label>
-            <input
-              id="wf-del-camp"
-              className="wf-input wf-mono"
-              value={delegateCampusId}
-              onChange={(e) => setDelegateCampusId(e.target.value)}
-              placeholder="Blank = all your campuses"
-            />
+            <CampusSelect id="wf-del-camp" className="wf-input wf-mono" value={delegateCampusId} onChange={setDelegateCampusId} />
           </div>
           <div className="wf-field wf-field-full">
             <label className="wf-label" htmlFor="wf-del-reason">

@@ -318,7 +318,7 @@ export function TeacherMedicalClient({
             >
               <div className="med-field med-field-full">
                 <label className="med-label">Student UUID</label>
-                <input className="med-input med-tabular" value={incStudentId} onChange={(e) => setIncStudentId(e.target.value)} required />
+                <PersonSelect kind="student" className="med-input med-tabular" value={incStudentId} onChange={setIncStudentId} required />
               </div>
               <div className="med-field">
                 <label className="med-label">Kind</label>
@@ -418,7 +418,7 @@ export function TeacherMedicalClient({
             >
               <div className="med-field med-field-full">
                 <label className="med-label">Student UUID</label>
-                <input className="med-input med-tabular" value={refStudentId} onChange={(e) => setRefStudentId(e.target.value)} required />
+                <PersonSelect kind="student" className="med-input med-tabular" value={refStudentId} onChange={setRefStudentId} required />
               </div>
               <div className="med-field med-field-full">
                 <label className="med-label">Route</label>

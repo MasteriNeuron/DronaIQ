@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -158,7 +159,7 @@ export default function AttendanceRollCallClient() {
         <form onSubmit={handleMark} className="ext-form-grid ext-form-end-mb">
           <div className="ext-field">
             <label htmlFor="att-stu">Student UUID</label>
-            <input id="att-stu" className="ext-input" value={markStudentId} onChange={(e) => setMarkStudentId(e.target.value)} required placeholder="Enrolled student UUID" />
+            <PersonSelect kind="student" id="att-stu" className="ext-input" value={markStudentId} onChange={setMarkStudentId} required />
           </div>
           <div className="ext-field">
             <label htmlFor="att-st">Roll-Call Status</label>

@@ -1,5 +1,7 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
+import { SessionSelect } from "@/components/admin/SessionSelect";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   type ApplicationRecord,
@@ -441,25 +443,13 @@ export function ApplicationsConsole() {
             <label className="hst-label" htmlFor="app-stu">
               Student UUID *
             </label>
-            <input
-              id="app-stu"
-              className="hst-input hst-mono"
-              required
-              value={fStudentId}
-              onChange={(e) => setFStudentId(e.target.value)}
-            />
+            <PersonSelect kind="student" id="app-stu" className="hst-input hst-mono" value={fStudentId} onChange={setFStudentId} required />
           </div>
           <div className="hst-field">
             <label className="hst-label" htmlFor="app-sess">
               Academic Session UUID *
             </label>
-            <input
-              id="app-sess"
-              className="hst-input hst-mono"
-              required
-              value={fSessionId}
-              onChange={(e) => setFSessionId(e.target.value)}
-            />
+            <SessionSelect id="app-sess" className="hst-input hst-mono" value={fSessionId} onChange={setFSessionId} required />
           </div>
           <div className="hst-field">
             <label className="hst-label" htmlFor="app-hst">

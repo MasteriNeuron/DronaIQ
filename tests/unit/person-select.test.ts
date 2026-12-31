@@ -31,3 +31,13 @@ describe("single-line student and staff-login id boxes are gone from the console
     expect(bad).toEqual([]);
   });
 });
+
+import { readdirSync as _rd, readFileSync as _rf, statSync as _st } from "node:fs";
+import { join as _j } from "node:path";
+describe("school console forms do not ask for a student, campus or session id", () => {
+  const walk = (d: string): string[] => _rd(d).flatMap((n) => { const p = _j(d, n); return _st(p).isDirectory() ? walk(p) : p.endsWith(".tsx") ? [p] : []; });
+  it("no label left that names a Student/Campus/Academic Session UUID next to a bare text input", () => {
+    const bad = walk("app/admin").filter((p) => /<label[^>]*>[^<]*(Student|Campus|Academic Session|Staff User) UUID(?!s)[^<]*<\/label>\s*(?:<[a-z][^>]*>\s*)?<input/.test(_rf(p, "utf8")));
+    expect(bad).toEqual([]);
+  });
+});

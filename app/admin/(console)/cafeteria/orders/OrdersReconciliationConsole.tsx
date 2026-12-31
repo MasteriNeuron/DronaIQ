@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   cafeteriaApi,
@@ -470,7 +471,7 @@ export function OrdersReconciliationConsole() {
                 <form className="caf-form-grid" onSubmit={handleSettleCharge}>
                   <div className="caf-field">
                     <label className="caf-label">Student UUID</label>
-                    <input className="caf-input font-mono" value={settleStudentId} onChange={(e) => setSettleStudentId(e.target.value)} required />
+                    <PersonSelect kind="student" className="caf-input font-mono" value={settleStudentId} onChange={setSettleStudentId} required />
                   </div>
                   <div className="caf-field">
                     <label className="caf-label">M11 Invoice UUID</label>

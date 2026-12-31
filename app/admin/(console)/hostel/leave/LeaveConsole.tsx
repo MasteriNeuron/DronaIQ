@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   describeHostelError,
@@ -464,13 +465,7 @@ export function LeaveConsole() {
             <label className="hst-label" htmlFor="lv-stu">
               Boarder Student UUID *
             </label>
-            <input
-              id="lv-stu"
-              className="hst-input hst-mono"
-              required
-              value={fStudentId}
-              onChange={(e) => setFStudentId(e.target.value)}
-            />
+            <PersonSelect kind="student" id="lv-stu" className="hst-input hst-mono" value={fStudentId} onChange={setFStudentId} required />
           </div>
           <div className="hst-field">
             <label className="hst-label" htmlFor="lv-kind">

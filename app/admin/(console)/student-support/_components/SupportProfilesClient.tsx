@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -161,14 +162,7 @@ export default function SupportProfilesClient() {
                 <label className="sup-label" htmlFor="sup-student-id">
                   Student UUID (from M3 Student Directory) *
                 </label>
-                <input
-                  id="sup-student-id"
-                  required
-                  className="sup-input"
-                  placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-                  value={studentId}
-                  onChange={(e) => setStudentId(e.target.value)}
-                />
+                <PersonSelect kind="student" id="sup-student-id" className="sup-input" value={studentId} onChange={setStudentId} required />
               </div>
               <div className="sup-field">
                 <label className="sup-label" htmlFor="sup-review-due">

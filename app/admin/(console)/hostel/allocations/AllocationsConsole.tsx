@@ -1,5 +1,6 @@
 "use client";
 
+import { SessionSelect } from "@/components/admin/SessionSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   type AllocationRecord,
@@ -777,13 +778,7 @@ export function AllocationsConsole() {
             <label className="hst-label" htmlFor="ren-sess">
               Target Academic Session UUID *
             </label>
-            <input
-              id="ren-sess"
-              className="hst-input hst-mono"
-              required
-              value={renewSessionId}
-              onChange={(e) => setRenewSessionId(e.target.value)}
-            />
+            <SessionSelect id="ren-sess" className="hst-input hst-mono" value={renewSessionId} onChange={setRenewSessionId} required />
           </div>
           <div className="hst-field">
             <label className="hst-label" htmlFor="ren-exp">

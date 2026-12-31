@@ -1,5 +1,7 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import { useCallback, useEffect, useState } from "react";
 import { extApi, formatLabel, type ExtDuty, type ExtProgramme, type ExtStaffAssignment } from "../_lib/api";
 import { Banner, EmptyState, GlassCard, PageHero, StatusPill } from "./ExtDayUI";
@@ -136,7 +138,7 @@ export default function StaffSupervisionClient() {
             </div>
             <div className="ext-field">
               <label htmlFor="st-uid">Staff User UUID</label>
-              <input id="st-uid" className="ext-input" value={staffUserId} onChange={(e) => setStaffUserId(e.target.value)} required placeholder="Active staff user UUID" />
+              <PersonSelect kind="staff" idField="user" id="st-uid" className="ext-input" value={staffUserId} onChange={setStaffUserId} required />
             </div>
             <div className="ext-field">
               <label htmlFor="st-role">Supervision Role</label>
@@ -161,7 +163,7 @@ export default function StaffSupervisionClient() {
           <form onSubmit={handleAssignDuty} className="ext-stack-sm">
             <div className="ext-field">
               <label htmlFor="dt-uid">Staff User UUID</label>
-              <input id="dt-uid" className="ext-input" value={dutyUserId} onChange={(e) => setDutyUserId(e.target.value)} required placeholder="Active staff user UUID" />
+              <PersonSelect kind="staff" idField="user" id="dt-uid" className="ext-input" value={dutyUserId} onChange={setDutyUserId} required />
             </div>
             <div className="ext-field">
               <label htmlFor="dt-role">M35 Duty Role</label>
@@ -175,7 +177,7 @@ export default function StaffSupervisionClient() {
             </div>
             <div className="ext-field">
               <label htmlFor="dt-campus">Campus UUID (blank = all campuses)</label>
-              <input id="dt-campus" className="ext-input" value={dutyCampusId} onChange={(e) => setDutyCampusId(e.target.value)} placeholder="Optional campus scope UUID" />
+              <CampusSelect id="dt-campus" className="ext-input" value={dutyCampusId} onChange={setDutyCampusId} />
             </div>
             <div className="ext-actions">
               <button type="submit" className="ext-btn ext-btn-gold">Grant M35 Duty</button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import { SessionSelect } from "@/components/admin/SessionSelect";
 import { Award, Plus, RefreshCw, Shield, Trophy, Users } from "lucide-react";
@@ -513,7 +514,7 @@ export default function ActivitiesConsole() {
                   <label className="ev-label" htmlFor="hm-stu">
                     Student UUID *
                   </label>
-                  <input id="hm-stu" className="ev-input" required value={memStudentId} onChange={(e) => setMemStudentId(e.target.value)} />
+                  <PersonSelect kind="student" id="hm-stu" className="ev-input" value={memStudentId} onChange={setMemStudentId} required />
                 </div>
                 <div className="ev-field ev-field-full">
                   <button type="submit" className="ev-btn ev-btn-secondary" disabled={submitting}>
@@ -603,7 +604,7 @@ export default function ActivitiesConsole() {
                 <label className="ev-label" htmlFor="pt-stu">
                   Student UUID (optional)
                 </label>
-                <input id="pt-stu" className="ev-input" value={ptStudentId} onChange={(e) => setPtStudentId(e.target.value)} />
+                <PersonSelect kind="student" id="pt-stu" className="ev-input" value={ptStudentId} onChange={setPtStudentId} />
               </div>
               <div className="ev-field">
                 <label className="ev-label" htmlFor="pt-ev">

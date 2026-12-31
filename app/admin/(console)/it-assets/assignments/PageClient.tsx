@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import Link from "next/link";
 import { CampusSelect } from "@/components/admin/CampusSelect";
 import { AssetSelect } from "@/components/admin/AssetSelect";
@@ -222,7 +223,7 @@ export default function AssignmentsTransfersPage() {
                     ? "Student UUID *"
                     : "M23 Location UUID *"}
               </label>
-              <input id="asg-target" className="itm-input" value={targetId} onChange={(e) => setTargetId(e.target.value)} required />
+              <PersonSelect kind="student" id="asg-target" className="itm-input" value={targetId} onChange={setTargetId} required />
             </div>
             <div className="itm-field">
               <label className="itm-label" htmlFor="asg-cond">Issue Condition</label>

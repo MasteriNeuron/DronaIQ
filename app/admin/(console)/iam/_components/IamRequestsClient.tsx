@@ -1,5 +1,6 @@
 "use client";
 
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import { useCallback, useEffect, useState } from "react";
 import { PERMISSIONS } from "@/lib/auth/rbac";
 import {
@@ -193,14 +194,7 @@ export function IamRequestsClient({ actorUserId }: { actorUserId: string }) {
               <label className="iam-label" htmlFor="iam-rq-campus">
                 Campus UUID
               </label>
-              <input
-                id="iam-rq-campus"
-                className="iam-input iam-mono"
-                required
-                value={reqCampusId}
-                onChange={(e) => setReqCampusId(e.target.value)}
-                placeholder="Target campus UUID"
-              />
+              <CampusSelect id="iam-rq-campus" className="iam-input iam-mono" value={reqCampusId} onChange={setReqCampusId} required />
             </div>
           ) : null}
 

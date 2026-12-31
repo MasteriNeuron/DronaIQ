@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   cafeteriaApi,
@@ -501,7 +502,7 @@ export function PosConsole() {
                   ) : (
                     <div className="caf-field">
                       <label className="caf-label">{customerKind === "student" ? "Student UUID" : "Staff UUID"}</label>
-                      <input className="caf-input font-mono" value={customerUuid} onChange={(e) => setCustomerUuid(e.target.value)} />
+                      <PersonSelect kind="student" className="caf-input font-mono" value={customerUuid} onChange={setCustomerUuid} />
                     </div>
                   )}
                 </div>

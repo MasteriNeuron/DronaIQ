@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
@@ -1459,14 +1460,7 @@ export function StructureConsole() {
             <label className="hst-label" htmlFor="st-user">
               Staff User UUID *
             </label>
-            <input
-              id="st-user"
-              className="hst-input hst-mono"
-              required
-              placeholder="Active school staff member UUID"
-              value={sUserId}
-              onChange={(e) => setSUserId(e.target.value)}
-            />
+            <PersonSelect kind="staff" idField="user" id="st-user" className="hst-input hst-mono" value={sUserId} onChange={setSUserId} required />
           </div>
           <div className="hst-field">
             <label className="hst-label" htmlFor="st-role">

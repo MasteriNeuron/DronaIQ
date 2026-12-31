@@ -1,5 +1,7 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -428,13 +430,7 @@ export default function TasksConsole() {
             <label className="wf-label" htmlFor="wf-re-uid">
               Staff User UUID (takes precedence if filled)
             </label>
-            <input
-              id="wf-re-uid"
-              className="wf-input wf-mono"
-              value={reassignUserId}
-              onChange={(e) => setReassignUserId(e.target.value)}
-              placeholder="Optional staff UUID"
-            />
+            <PersonSelect kind="staff" idField="user" id="wf-re-uid" className="wf-input wf-mono" value={reassignUserId} onChange={setReassignUserId} />
           </div>
           <div className="wf-field wf-field-full">
             <label className="wf-label" htmlFor="wf-re-role">
@@ -554,7 +550,7 @@ export default function TasksConsole() {
             <label className="wf-label" htmlFor="wf-nt-camp">
               Campus UUID (required for campus-scoped admins)
             </label>
-            <input id="wf-nt-camp" className="wf-input wf-mono" value={newCampusId} onChange={(e) => setNewCampusId(e.target.value)} />
+            <CampusSelect id="wf-nt-camp" className="wf-input wf-mono" value={newCampusId} onChange={setNewCampusId} />
           </div>
         </div>
       </WfModal>

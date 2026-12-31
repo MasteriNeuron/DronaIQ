@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
@@ -564,7 +565,7 @@ export default function SupportProfileDetailClient() {
                 <div className="sup-form-grid">
                   <div className="sup-field">
                     <label className="sup-label">Staff User UUID</label>
-                    <input className="sup-input" value={partUserId} onChange={(e) => setPartUserId(e.target.value)} placeholder="Staff UUID" />
+                    <PersonSelect kind="staff" idField="user" className="sup-input" value={partUserId} onChange={setPartUserId} />
                   </div>
                   <div className="sup-field">
                     <label className="sup-label">Team Role</label>

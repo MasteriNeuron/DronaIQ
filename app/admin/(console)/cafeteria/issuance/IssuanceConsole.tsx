@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   cafeteriaApi,
@@ -299,7 +300,7 @@ export function IssuanceConsole() {
                   ) : (
                     <div className="caf-field">
                       <label className="caf-label">{subjectKind === "student" ? "Student UUID" : "Staff User UUID"}</label>
-                      <input className="caf-input font-mono" value={subjectId} onChange={(e) => setSubjectId(e.target.value)} required />
+                      <PersonSelect kind="student" className="caf-input font-mono" value={subjectId} onChange={setSubjectId} required />
                     </div>
                   )}
                   <div className="caf-field">

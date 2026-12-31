@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -274,14 +275,7 @@ export function StudentMedicalConsole() {
             <label className="med-label" htmlFor="med-student-id">
               Student UUID (Campus-Scoped)
             </label>
-            <input
-              id="med-student-id"
-              className="med-input med-tabular"
-              value={studentInput}
-              onChange={(e) => setStudentInput(e.target.value)}
-              placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000"
-              required
-            />
+            <PersonSelect kind="student" id="med-student-id" className="med-input med-tabular" value={studentInput} onChange={setStudentInput} required />
           </div>
           <div>
             <button type="submit" className="med-btn med-btn-primary med-u-27" disabled={loading}>

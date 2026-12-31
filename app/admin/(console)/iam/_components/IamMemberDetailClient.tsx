@@ -1,5 +1,6 @@
 "use client";
 
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
@@ -508,14 +509,7 @@ export function IamMemberDetailClient({
                     <label className="iam-label" htmlFor="iam-sc-id">
                       Campus UUID (blank = school-wide)
                     </label>
-                    <input
-                      id="iam-sc-id"
-                      className="iam-input iam-mono"
-                      value={scopeCampusId}
-                      onChange={(e) => setScopeCampusId(e.target.value)}
-                      placeholder="UUID or leave blank"
-                      disabled={selfTarget || busy}
-                    />
+                    <CampusSelect id="iam-sc-id" className="iam-input iam-mono" value={scopeCampusId} onChange={setScopeCampusId} disabled={selfTarget || busy} />
                   </div>
                   <div className="iam-field">
                     <label className="iam-label" htmlFor="iam-sc-desig">

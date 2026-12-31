@@ -1,5 +1,7 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   DUTY_ROLES,
@@ -165,7 +167,7 @@ export default function SupportGovernanceClient() {
             <form onSubmit={(e) => void assignDuty(e)} className="sup-form-grid">
               <div className="sup-field">
                 <label className="sup-label">Active Staff User UUID *</label>
-                <input required className="sup-input" value={userId} onChange={(e) => setUserId(e.target.value)} placeholder="Staff UUID" />
+                <PersonSelect kind="staff" idField="user" className="sup-input" value={userId} onChange={setUserId} required />
               </div>
               <div className="sup-field">
                 <label className="sup-label">M34 Duty Role</label>
@@ -179,7 +181,7 @@ export default function SupportGovernanceClient() {
               </div>
               <div className="sup-field">
                 <label className="sup-label">Campus UUID (blank = school-wide)</label>
-                <input className="sup-input" value={campusId} onChange={(e) => setCampusId(e.target.value)} placeholder="Optional campus UUID" />
+                <CampusSelect className="sup-input" value={campusId} onChange={setCampusId} />
               </div>
               <div className="sup-field m34-u-16">
                 <button type="submit" className="sup-btn sup-btn-primary" disabled={busy}>

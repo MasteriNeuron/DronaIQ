@@ -1,5 +1,6 @@
 "use client";
 
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -560,14 +561,7 @@ export default function WorkflowBuilderConsole() {
                 <label className="wf-label" htmlFor="wf-def-campuses">
                   Campus UUIDs (comma-separated; blank = school-wide)
                 </label>
-                <input
-                  id="wf-def-campuses"
-                  className="wf-input wf-mono"
-                  value={campusIdsInput}
-                  disabled={Boolean(selectedDefId)}
-                  placeholder="Leave blank for school-wide"
-                  onChange={(e) => setCampusIdsInput(e.target.value)}
-                />
+                <CampusSelect id="wf-def-campuses" className="wf-input wf-mono" value={campusIdsInput} onChange={setCampusIdsInput} disabled={Boolean(selectedDefId)} />
               </div>
               <div className="wf-field">
                 <label className="wf-label" htmlFor="wf-def-runas">

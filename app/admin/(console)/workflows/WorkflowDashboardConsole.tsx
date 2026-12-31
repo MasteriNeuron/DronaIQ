@@ -1,5 +1,6 @@
 "use client";
 
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -544,13 +545,7 @@ export default function WorkflowDashboardConsole() {
             <label className="wf-label" htmlFor="wf-manual-campus">
               Campus UUID (optional for school-wide admins; required for campus-scoped users)
             </label>
-            <input
-              id="wf-manual-campus"
-              className="wf-input wf-mono"
-              placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-              value={runCampusId}
-              onChange={(e) => setRunCampusId(e.target.value)}
-            />
+            <CampusSelect id="wf-manual-campus" className="wf-input wf-mono" value={runCampusId} onChange={setRunCampusId} />
           </div>
         </div>
       </WfModal>

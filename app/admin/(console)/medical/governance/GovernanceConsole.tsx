@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
@@ -310,7 +311,7 @@ export function GovernanceConsole() {
             </p>
             <div className="med-field">
               <label className="med-label">Staff User UUID</label>
-              <input className="med-input med-tabular" value={desUserId} onChange={(e) => setDesUserId(e.target.value)} required />
+              <PersonSelect kind="staff" idField="user" className="med-input med-tabular" value={desUserId} onChange={setDesUserId} required />
             </div>
             <div className="med-field">
               <label className="med-label">Designation Role</label>

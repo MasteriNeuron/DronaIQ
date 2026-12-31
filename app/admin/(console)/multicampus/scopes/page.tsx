@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PersonField } from "@/components/admin/PersonField";
 import { requireAdmin } from "@/lib/admin/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { TenantContext } from "@/lib/auth/rbac";
@@ -185,7 +186,7 @@ export default async function MulticampusScopesPage() {
           <div className="mc-form-grid">
             <div className="mc-field">
               <label className="mc-label" htmlFor="mc-sp-stu">Student UUID</label>
-              <input id="mc-sp-stu" name="student_id" className="mc-input mc-mono" required />
+              <PersonField name="student_id" kind="student" id="mc-sp-stu" className="mc-input" required />
             </div>
             <div className="mc-field">
               <label className="mc-label" htmlFor="mc-sp-cid">Campus</label>

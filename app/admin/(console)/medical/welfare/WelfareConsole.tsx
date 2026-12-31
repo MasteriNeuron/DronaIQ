@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -300,7 +301,7 @@ export function WelfareConsole() {
             <div className="med-form-grid">
               <div className="med-field med-field-full">
                 <label className="med-label">Student UUID</label>
-                <input className="med-input med-tabular" value={refStudentId} onChange={(e) => setRefStudentId(e.target.value)} required />
+                <PersonSelect kind="student" className="med-input med-tabular" value={refStudentId} onChange={setRefStudentId} required />
               </div>
               <div className="med-field">
                 <label className="med-label">Route</label>
@@ -354,7 +355,7 @@ export function WelfareConsole() {
             <div className="med-form-grid">
               <div className="med-field med-field-full">
                 <label className="med-label">Student UUID</label>
-                <input className="med-input med-tabular" value={caseStudentId} onChange={(e) => setCaseStudentId(e.target.value)} required />
+                <PersonSelect kind="student" className="med-input med-tabular" value={caseStudentId} onChange={setCaseStudentId} required />
               </div>
               <div className="med-field">
                 <label className="med-label">Case Kind</label>

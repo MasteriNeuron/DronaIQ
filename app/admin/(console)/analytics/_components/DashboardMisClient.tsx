@@ -1,5 +1,7 @@
 "use client";
 
+import { CampusSelect } from "@/components/admin/CampusSelect";
+import { SessionSelect } from "@/components/admin/SessionSelect";
 import { useCallback, useEffect, useState } from "react";
 import { analyticsApi, AnalyticsApiError } from "../_lib/api";
 
@@ -121,13 +123,7 @@ export function DashboardMisClient() {
               <label htmlFor="an-campus-filter" className="an-label">
                 Campus UUID (optional)
               </label>
-              <input
-                id="an-campus-filter"
-                className="an-input an-mono"
-                value={campusId}
-                onChange={(e) => setCampusId(e.target.value)}
-                placeholder="Blank = your assigned scope"
-              />
+              <CampusSelect id="an-campus-filter" className="an-input an-mono" value={campusId} onChange={setCampusId} />
             </div>
             <button type="submit" className="an-btn" disabled={dashLoading}>
               {dashLoading ? "Loading..." : "Apply Scope"}
@@ -209,13 +205,7 @@ export function DashboardMisClient() {
               <label htmlFor="mis-session" className="an-label">
                 Academic Session UUID (optional)
               </label>
-              <input
-                id="mis-session"
-                className="an-input an-mono"
-                value={misSessionId}
-                onChange={(e) => setMisSessionId(e.target.value)}
-                placeholder="academic_session_id"
-              />
+              <SessionSelect id="mis-session" className="an-input an-mono" value={misSessionId} onChange={setMisSessionId} />
             </div>
           )}
           {(misTab === "financial" || misTab === "attendance") && (

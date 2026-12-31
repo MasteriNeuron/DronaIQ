@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   cafeteriaApi,
@@ -322,7 +323,7 @@ export function MealPlansConsole() {
                   ) : (
                     <div className="caf-field">
                       <label className="caf-label">{enrSubject === "student" ? "Student UUID" : "Staff User UUID"}</label>
-                      <input className="caf-input font-mono" value={enrSubjectId} onChange={(e) => setEnrSubjectId(e.target.value)} required />
+                      <PersonSelect kind="student" className="caf-input font-mono" value={enrSubjectId} onChange={setEnrSubjectId} required />
                     </div>
                   )}
                   <div className="caf-field">

@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import { CampusSelect } from "@/components/admin/CampusSelect";
 import { AssetSelect } from "@/components/admin/AssetSelect";
@@ -296,7 +297,7 @@ export default function SoftwareLicencesPage() {
               </div>
               <div className="itm-field">
                 <label className="itm-label" htmlFor="in-user">Staff User UUID (Per-User)</label>
-                <input id="in-user" className="itm-input" value={instUserId} onChange={(e) => setInstUserId(e.target.value)} />
+                <PersonSelect kind="staff" idField="user" id="in-user" className="itm-input" value={instUserId} onChange={setInstUserId} />
               </div>
               <div className="itm-field justify-end">
                 <button type="submit" className="itm-btn itm-btn-primary" disabled={busy}>

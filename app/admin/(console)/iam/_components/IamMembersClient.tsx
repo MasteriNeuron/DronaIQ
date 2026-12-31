@@ -1,5 +1,6 @@
 "use client";
 
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
@@ -155,13 +156,7 @@ export function IamMembersClient({ actorUserId }: { actorUserId: string }) {
             <label className="iam-label" htmlFor="iam-campus">
               Campus UUID (optional)
             </label>
-            <input
-              id="iam-campus"
-              className="iam-input iam-mono"
-              value={campusId}
-              onChange={(e) => setCampusId(e.target.value)}
-              placeholder="Filter by campus ID"
-            />
+            <CampusSelect id="iam-campus" className="iam-input iam-mono" value={campusId} onChange={setCampusId} />
           </div>
           <div className="iam-field">
             <label className="iam-label" htmlFor="iam-inactive">
