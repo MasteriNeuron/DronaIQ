@@ -16,7 +16,8 @@ vi.mock("@/lib/plugins/registry", async (orig) => ({ ...(await orig<typeof impor
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({ rpc: (fn: string, args?: Record<string, unknown>) => pgliteRpc(state.db as PGlite).rpc(fn, args), from: () => { throw new Error("route reached for a table directly"); } }) }));
 vi.mock("@/lib/hq/server", async () => {
   const { ApiError } = await import("@/lib/api/errors");
-  return { requirePlatformAdminApi: async () => { if (!state.platformAdmin) throw new ApiError(404, "not_found"); return { id: state.platformAdmin }; } };
+  const admin = async () => { if (!state.platformAdmin) throw new ApiError(404, "not_found"); return { id: state.platformAdmin }; };
+  return { requirePlatformAdminApi: admin, requireHqPermissionApi: async () => ({ ...(await admin()), role: "super_admin" }) };
 });
 
 import * as campuses from "@/app/api/v1/multicampus/campuses/route";

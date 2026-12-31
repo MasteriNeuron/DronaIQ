@@ -55,6 +55,14 @@ import {
   triage,
 } from "../lib/modules/helpdesk/schemas";
 
+
+/** A page is a thin server guard (page.tsx) plus the interactive UI beside it (PageClient.tsx): the contract is read over both. */
+const rf = (p: string, enc: BufferEncoding): string => {
+  let s = fs.readFileSync(p, enc) as string;
+  if (String(p).endsWith("page.tsx")) { const c = String(p).replace(/page\.tsx$/, "PageClient.tsx"); if (fs.existsSync(c)) s += "\n" + (fs.readFileSync(c, enc) as string); }
+  return s;
+};
+
 const ROOT = process.cwd();
 const HDK_ADMIN_DIR = path.join(ROOT, "app", "admin", "(console)", "helpdesk");
 const HDK_PORTAL_FILE = path.join(ROOT, "app", "portal", "helpdesk", "page.tsx");
@@ -97,7 +105,7 @@ describe("M38 Helpdesk Frontend — Inventory & Responsive Design System", () =>
   });
 
   it("enforces DronaIQ design tokens and responsive breakpoints in helpdesk.css", () => {
-    const css = fs.readFileSync(path.join(HDK_ADMIN_DIR, "helpdesk.css"), "utf8");
+    const css = rf(path.join(HDK_ADMIN_DIR, "helpdesk.css"), "utf8");
     expect(css).toMatch(/#10243d/i);
     expect(css).toMatch(/#0a2142/i);
     expect(css).toMatch(/#d2a64a/i);
@@ -338,8 +346,8 @@ describe("M38 Helpdesk Frontend — Permission Matrix & Zero Implicit Access", (
 
 describe("M38 Helpdesk Frontend — Confidentiality, Requester Isolation & Honest Boundaries", () => {
   it("enforces internal-note confidentiality and guardian isolation in Requester Portal", () => {
-    const portalSrc = fs.readFileSync(HDK_PORTAL_FILE, "utf8");
-    const uiSrc = fs.readFileSync(path.join(HDK_ADMIN_DIR, "_components", "HelpdeskUI.tsx"), "utf8");
+    const portalSrc = rf(HDK_PORTAL_FILE, "utf8");
+    const uiSrc = rf(path.join(HDK_ADMIN_DIR, "_components", "HelpdeskUI.tsx"), "utf8");
     expect(portalSrc).toContain('m.visibility === "requester"');
     expect(portalSrc).not.toContain('"internal_note"');
     expect(portalSrc).not.toContain('"handover"');
@@ -350,14 +358,14 @@ describe("M38 Helpdesk Frontend — Confidentiality, Requester Isolation & Hones
   });
 
   it("separates public replies from internal notes in staff Ticket Details and never logs ticket content", () => {
-    const ticketSrc = fs.readFileSync(path.join(HDK_ADMIN_DIR, "tickets", "[id]", "page.tsx"), "utf8");
+    const ticketSrc = rf(path.join(HDK_ADMIN_DIR, "tickets", "[id]", "page.tsx"), "utf8");
     expect(ticketSrc).toContain('m.visibility === "requester"');
     expect(ticketSrc).toContain('m.visibility === "internal"');
     expect(ticketSrc).toContain("STAFF ONLY");
 
     const allUiFiles = [...walkFiles(HDK_ADMIN_DIR).filter((f) => /\.(ts|tsx)$/.test(f)), HDK_PORTAL_FILE];
     for (const f of allUiFiles) {
-      const src = fs.readFileSync(f, "utf8");
+      const src = rf(f, "utf8");
       expect(src, `console.log found in ${path.relative(ROOT, f)}`).not.toMatch(/\bconsole\.(log|debug|info)\s*\(/);
     }
   });
@@ -366,7 +374,7 @@ describe("M38 Helpdesk Frontend — Confidentiality, Requester Isolation & Hones
     expect(HDK_REF_MODULES).not.toContain("M22");
     expect(HDK_REF_MODULES).not.toContain("M34");
 
-    const intSrc = fs.readFileSync(path.join(HDK_ADMIN_DIR, "integrations", "page.tsx"), "utf8");
+    const intSrc = rf(path.join(HDK_ADMIN_DIR, "integrations", "page.tsx"), "utf8");
     expect(intSrc).toContain("M23");
     expect(intSrc).toContain("M36");
     expect(intSrc).toContain("Integration Pending");

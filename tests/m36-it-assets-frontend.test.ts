@@ -14,6 +14,14 @@ import {
   type ItDuty,
 } from "../app/admin/(console)/it-assets/_lib/api";
 
+
+/** A page is a thin server guard (page.tsx) plus the interactive UI beside it (PageClient.tsx): the contract is read over both. */
+const rf = (p: string, enc: BufferEncoding): string => {
+  let s = fs.readFileSync(p, enc) as string;
+  if (String(p).endsWith("page.tsx")) { const c = String(p).replace(/page\.tsx$/, "PageClient.tsx"); if (fs.existsSync(c)) s += "\n" + (fs.readFileSync(c, enc) as string); }
+  return s;
+};
+
 const ROOT = path.resolve(__dirname, "..");
 const FRONTEND_DIR = path.join(ROOT, "app", "admin", "(console)", "it-assets");
 const API_DIR = path.join(ROOT, "app", "api", "v1", "it-assets");
@@ -62,7 +70,7 @@ describe("M36 IT Assets & Classroom Devices — Frontend Contract & Permission S
     });
 
     it("enforces DronaIQ design tokens and responsive breakpoints in it-assets.css", () => {
-      const css = fs.readFileSync(path.join(FRONTEND_DIR, "it-assets.css"), "utf8");
+      const css = rf(path.join(FRONTEND_DIR, "it-assets.css"), "utf8");
       expect(css.toUpperCase()).toContain("#10243D");
       expect(css.toUpperCase()).toContain("#0A2142");
       expect(css.toUpperCase()).toContain("#D2A64A");
@@ -302,9 +310,9 @@ describe("M36 IT Assets & Classroom Devices — Frontend Contract & Permission S
 
   describe("4. Security, secret-hygiene & maker-checker UI guarantees", () => {
     it("never asks for or displays raw licence keys, passwords, or unlock codes in software or security screens", () => {
-      const softwareSrc = fs.readFileSync(path.join(FRONTEND_DIR, "software", "page.tsx"), "utf8");
-      const securitySrc = fs.readFileSync(path.join(FRONTEND_DIR, "security", "page.tsx"), "utf8");
-      const uiSrc = fs.readFileSync(path.join(FRONTEND_DIR, "_components", "ItAssetsUI.tsx"), "utf8");
+      const softwareSrc = rf(path.join(FRONTEND_DIR, "software", "page.tsx"), "utf8");
+      const securitySrc = rf(path.join(FRONTEND_DIR, "security", "page.tsx"), "utf8");
+      const uiSrc = rf(path.join(FRONTEND_DIR, "_components", "ItAssetsUI.tsx"), "utf8");
 
       expect(softwareSrc).toContain("has_secret_ref");
       expect(softwareSrc).not.toMatch(/name=["'](licence_key|license_key|password|unlock_code)["']/i);
@@ -317,8 +325,8 @@ describe("M36 IT Assets & Classroom Devices — Frontend Contract & Permission S
     });
 
     it("surfaces clear maker-checker and integration boundary notices in audits and reports", () => {
-      const auditsSrc = fs.readFileSync(path.join(FRONTEND_DIR, "audits", "page.tsx"), "utf8");
-      const reportsSrc = fs.readFileSync(path.join(FRONTEND_DIR, "reports", "page.tsx"), "utf8");
+      const auditsSrc = rf(path.join(FRONTEND_DIR, "audits", "page.tsx"), "utf8");
+      const reportsSrc = rf(path.join(FRONTEND_DIR, "reports", "page.tsx"), "utf8");
 
       expect(auditsSrc).toContain("Separation of duties");
       expect(reportsSrc).toContain("M17");

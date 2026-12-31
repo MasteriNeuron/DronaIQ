@@ -34,6 +34,14 @@ import {
   versionCreate,
 } from "../lib/modules/compliance/schemas";
 
+
+/** A page is a thin server guard (page.tsx) plus the interactive UI beside it (PageClient.tsx): the contract is read over both. */
+const rf = (p: string, enc: BufferEncoding): string => {
+  let s = fs.readFileSync(p, enc) as string;
+  if (String(p).endsWith("page.tsx")) { const c = String(p).replace(/page\.tsx$/, "PageClient.tsx"); if (fs.existsSync(c)) s += "\n" + (fs.readFileSync(c, enc) as string); }
+  return s;
+};
+
 const ROOT = process.cwd();
 const CMP_UI_DIR = path.join(ROOT, "app", "admin", "(console)", "compliance");
 const CMP_API_DIR = path.join(ROOT, "app", "api", "v1", "compliance");
@@ -76,7 +84,7 @@ describe("M37 Accreditation & Compliance Frontend — Inventory & Design System"
   });
 
   it("enforces DronaIQ design tokens and responsive breakpoints in compliance.css", () => {
-    const css = fs.readFileSync(path.join(CMP_UI_DIR, "compliance.css"), "utf8");
+    const css = rf(path.join(CMP_UI_DIR, "compliance.css"), "utf8");
     expect(css).toMatch(/#10243d/i);
     expect(css).toMatch(/#0a2142/i);
     expect(css).toMatch(/#d2a64a/i);
@@ -88,7 +96,7 @@ describe("M37 Accreditation & Compliance Frontend — Inventory & Design System"
   });
 
   it("preserves phase6 server-component auth & entitlement gate on /admin/compliance", () => {
-    const pageSrc = fs.readFileSync(path.join(CMP_UI_DIR, "page.tsx"), "utf8");
+    const pageSrc = rf(path.join(CMP_UI_DIR, "page.tsx"), "utf8");
     expect(pageSrc).toContain('requireAdmin("/admin/compliance", "cbse.view")');
     expect(pageSrc).toContain("cbse_disclosure");
     expect(pageSrc).toContain("dpdp_vault");
@@ -428,7 +436,7 @@ describe("M37 Accreditation & Compliance Frontend — Critical Product & M34 Bou
     expect(files.length).toBeGreaterThanOrEqual(15);
 
     for (const file of files) {
-      const content = fs.readFileSync(file, "utf8");
+      const content = rf(file, "utf8");
       for (const rx of prohibitedPatterns) {
         const matches = content.match(new RegExp(`.{0,12}${rx.source}`, "gi")) ?? [];
         for (const m of matches) {
@@ -442,16 +450,16 @@ describe("M37 Accreditation & Compliance Frontend — Critical Product & M34 Bou
   });
 
   it("explicitly renders internal self-assessment framing and never queries M34", () => {
-    const uiSrc = fs.readFileSync(path.join(CMP_UI_DIR, "_components", "ComplianceUI.tsx"), "utf8");
+    const uiSrc = rf(path.join(CMP_UI_DIR, "_components", "ComplianceUI.tsx"), "utf8");
     expect(uiSrc).toMatch(/Internal Self-Assessment/i);
     expect(uiSrc).toContain("Regulator Certified: No");
 
-    const reportsSrc = fs.readFileSync(path.join(CMP_UI_DIR, "reports", "page.tsx"), "utf8");
+    const reportsSrc = rf(path.join(CMP_UI_DIR, "reports", "page.tsx"), "utf8");
     expect(reportsSrc).toContain("M34");
 
     const files = walkFiles(CMP_UI_DIR).filter((f) => /\.(ts|tsx)$/.test(f));
     for (const file of files) {
-      const content = fs.readFileSync(file, "utf8");
+      const content = rf(file, "utf8");
       expect(content).not.toMatch(/sourceSummary\(["']m34["']\)/i);
       expect(content).not.toMatch(/\/api\/v1\/compliance\/sources\/m34/i);
     }
