@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, dbFailure } from "@/lib/api/errors";
 import { writeCampusAuditLog, type CampusOpsActor } from "@/lib/modules/campus-ops/shared";
 import {
   canEditPayrollSlip,
@@ -37,7 +37,7 @@ export function createPayrollService(db: SupabaseClient) {
       .eq("tenant_id", tenantId)
       .eq("payroll_run_id", runId);
 
-    if (error) throw new ApiError(500, "server_error");
+    if (error) throw dbFailure(error, "payroll");
 
     let totalGross = 0;
     let totalDed = 0;
@@ -82,7 +82,7 @@ export function createPayrollService(db: SupabaseClient) {
       if (filters.active_only) query = query.eq("is_active", true);
 
       const { data, error } = await query;
-      if (error) throw new ApiError(500, "server_error");
+      if (error) throw dbFailure(error, "payroll");
       return data ?? [];
     },
 
@@ -157,7 +157,7 @@ export function createPayrollService(db: SupabaseClient) {
       if (filters.status) query = query.eq("status", filters.status);
 
       const { data, error } = await query;
-      if (error) throw new ApiError(500, "server_error");
+      if (error) throw dbFailure(error, "payroll");
       return data ?? [];
     },
 
@@ -169,7 +169,7 @@ export function createPayrollService(db: SupabaseClient) {
         .eq("id", runId)
         .maybeSingle();
 
-      if (error) throw new ApiError(500, "server_error");
+      if (error) throw dbFailure(error, "payroll");
       if (!run) throw new ApiError(404, "not_found");
 
       const { data: slips, error: slipErr } = await db
@@ -179,7 +179,7 @@ export function createPayrollService(db: SupabaseClient) {
         .eq("payroll_run_id", runId)
         .order("created_at", { ascending: true });
 
-      if (slipErr) throw new ApiError(500, "server_error");
+      if (slipErr) throw dbFailure(slipErr, "payroll");
 
       return { run, slips: slips ?? [] };
     },
@@ -196,7 +196,7 @@ export function createPayrollService(db: SupabaseClient) {
         .eq("is_active", true)
         .eq("staff_profiles.status", "active");
 
-      if (strErr) throw new ApiError(500, "server_error");
+      if (strErr) throw dbFailure(strErr, "payroll");
       if (!structures || structures.length === 0) {
         throw new ApiError(422, "no_salary_structures", "No active salary structures found");
       }
@@ -284,7 +284,7 @@ export function createPayrollService(db: SupabaseClient) {
         .insert(slipRows)
         .select("*");
 
-      if (slipErr) throw new ApiError(500, "server_error");
+      if (slipErr) throw dbFailure(slipErr, "payroll");
 
       await recomputeRunTotals(actor.tenantId, run.id as string);
       const { data: updatedRun } = await db
@@ -324,7 +324,7 @@ export function createPayrollService(db: SupabaseClient) {
         .eq("id", runId)
         .maybeSingle();
 
-      if (runErr) throw new ApiError(500, "server_error");
+      if (runErr) throw dbFailure(runErr, "payroll");
       if (!run) throw new ApiError(404, "not_found", "Payroll run not found");
 
       if (!canEditPayrollSlip(run.status as string)) {
@@ -343,7 +343,7 @@ export function createPayrollService(db: SupabaseClient) {
         .eq("id", slipId)
         .maybeSingle();
 
-      if (slipErr) throw new ApiError(500, "server_error");
+      if (slipErr) throw dbFailure(slipErr, "payroll");
       if (!slip) throw new ApiError(404, "not_found", "Payroll slip not found");
 
       const { data: structure, error: strErr } = await db
@@ -354,7 +354,7 @@ export function createPayrollService(db: SupabaseClient) {
         .eq("is_active", true)
         .maybeSingle();
 
-      if (strErr) throw new ApiError(500, "server_error");
+      if (strErr) throw dbFailure(strErr, "payroll");
       if (!structure) throw new ApiError(422, "no_salary_structure");
 
       const lopDays = parsed.lop_days !== undefined ? parsed.lop_days : Number(slip.lop_days);
@@ -401,7 +401,7 @@ export function createPayrollService(db: SupabaseClient) {
         .select("*")
         .single();
 
-      if (updErr) throw new ApiError(500, "server_error");
+      if (updErr) throw dbFailure(updErr, "payroll");
 
       await recomputeRunTotals(actor.tenantId, runId);
 
@@ -432,7 +432,7 @@ export function createPayrollService(db: SupabaseClient) {
         .eq("id", runId)
         .maybeSingle();
 
-      if (fetchErr) throw new ApiError(500, "server_error");
+      if (fetchErr) throw dbFailure(fetchErr, "payroll");
       if (!run) throw new ApiError(404, "not_found");
 
       const check = canTransitionPayrollRun(run.status as string, action, actor.role);
@@ -462,7 +462,7 @@ export function createPayrollService(db: SupabaseClient) {
         .select("*")
         .maybeSingle();
 
-      if (error) throw new ApiError(500, "server_error");
+      if (error) throw dbFailure(error, "payroll");
       if (!data) throw new ApiError(409, "invalid_transition", "Payroll run was changed by someone else; reload and try again");
 
       await writeCampusAuditLog(db, {
@@ -487,7 +487,7 @@ export function createPayrollService(db: SupabaseClient) {
         .eq("id", runId)
         .maybeSingle();
 
-      if (runErr) throw new ApiError(500, "server_error");
+      if (runErr) throw dbFailure(runErr, "payroll");
       if (!run) throw new ApiError(404, "not_found");
 
       if (!canExportPayrollBankCsv(run.status as string)) {
@@ -504,7 +504,7 @@ export function createPayrollService(db: SupabaseClient) {
         .eq("tenant_id", actor.tenantId)
         .eq("payroll_run_id", runId);
 
-      if (slipErr) throw new ApiError(500, "server_error");
+      if (slipErr) throw dbFailure(slipErr, "payroll");
 
       const { data: structures } = await db
         .from("staff_salary_structures")
@@ -561,7 +561,7 @@ export function createPayrollService(db: SupabaseClient) {
         .in("payroll_runs.status", ["approved", "locked"])
         .order("created_at", { ascending: false });
 
-      if (error) throw new ApiError(500, "server_error");
+      if (error) throw dbFailure(error, "payroll");
       return data ?? [];
     },
   };

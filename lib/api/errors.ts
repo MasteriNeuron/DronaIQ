@@ -72,3 +72,14 @@ export const pageFrom = (url: URL) => {
 
 export const filtersFrom = (url: URL, keys: readonly string[]) =>
   Object.fromEntries(keys.map((k) => [k, url.searchParams.get(k) ?? undefined]).filter(([, v]) => v !== undefined && v !== ""));
+
+/**
+ * A failed database call inside a service. Logs the real reason on the server and returns the safe 500.
+ * In development only, the error carries the database message so the response's debug field shows it
+ * (a bare "server_error" made a payroll approval failure impossible to diagnose).
+ */
+export function dbFailure(e: { code?: string; message?: string } | null | undefined, where: string): Error {
+  console.error("[api] database call failed", { where, code: e?.code, message: e?.message });
+  if (process.env.NODE_ENV === "development") return new Error(`${where}: ${e?.message ?? "unknown"} (${e?.code ?? "no code"})`);
+  return new ApiError(500, "server_error");
+}
