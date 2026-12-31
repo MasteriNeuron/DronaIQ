@@ -62,7 +62,7 @@ export async function loadTimetableDirectory(
       .order("is_current", { ascending: false })
       .order("name", { ascending: false }),
     db.from("wings").select("id, name").eq("tenant_id", tenantId).order("name"),
-    db.from("classes").select("id, name, wing_id, display_order").eq("tenant_id", tenantId).order("display_order"),
+    db.from("classes").select("id, name, wing_id, sort_order").eq("tenant_id", tenantId).order("sort_order"),
     db.from("sections").select("id, name, class_id, room_label").eq("tenant_id", tenantId).order("name"),
     db.from("subjects").select("id, name, code").eq("tenant_id", tenantId).order("name"),
     db
@@ -89,7 +89,7 @@ export async function loadTimetableDirectory(
     classMap.set(String(c.id), {
       name: String(c.name),
       wing_id: c.wing_id ? String(c.wing_id) : null,
-      order: typeof c.display_order === "number" ? c.display_order : 999,
+      order: typeof c.sort_order === "number" ? c.sort_order : 999,
     });
   }
 

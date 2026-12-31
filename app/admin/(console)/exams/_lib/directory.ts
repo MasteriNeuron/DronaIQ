@@ -94,7 +94,7 @@ export async function loadExamDirectory(
       .eq("tenant_id", tenantId)
       .order("is_current", { ascending: false })
       .order("name", { ascending: false }),
-    db.from("classes").select("id, name, display_order").eq("tenant_id", tenantId).order("display_order"),
+    db.from("classes").select("id, name, sort_order").eq("tenant_id", tenantId).order("sort_order"),
     db.from("sections").select("id, name, class_id").eq("tenant_id", tenantId).order("name"),
     db.from("subjects").select("id, name, code").eq("tenant_id", tenantId).order("name"),
     db

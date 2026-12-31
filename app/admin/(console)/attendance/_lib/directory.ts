@@ -52,7 +52,7 @@ export async function loadAttendanceDirectory(
       .eq("tenant_id", tenantId)
       .order("is_current", { ascending: false })
       .order("name", { ascending: false }),
-    db.from("classes").select("id, name, display_order").eq("tenant_id", tenantId).order("display_order"),
+    db.from("classes").select("id, name, sort_order").eq("tenant_id", tenantId).order("sort_order"),
     db.from("sections").select("id, name, class_id").eq("tenant_id", tenantId).order("name"),
     db.from("subjects").select("id, name, code").eq("tenant_id", tenantId).order("name"),
   ]);
@@ -89,7 +89,7 @@ export async function loadAttendanceDirectory(
   for (const c of classesRes.data ?? []) {
     classMap.set(String(c.id), {
       name: String(c.name),
-      order: typeof c.display_order === "number" ? c.display_order : 999,
+      order: typeof c.sort_order === "number" ? c.sort_order : 999,
     });
   }
 

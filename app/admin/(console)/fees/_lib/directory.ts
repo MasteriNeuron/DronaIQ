@@ -105,9 +105,9 @@ export async function loadFeesDirectory(
       .order("name", { ascending: false }),
     db
       .from("classes")
-      .select("id, name, display_order")
+      .select("id, name, sort_order")
       .eq("tenant_id", tenantId)
-      .order("display_order"),
+      .order("sort_order"),
     db
       .from("students")
       .select("id, full_name, admission_number, class_id")
