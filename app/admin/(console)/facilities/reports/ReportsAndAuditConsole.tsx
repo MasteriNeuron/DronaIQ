@@ -595,7 +595,7 @@ export default function ReportsAndAuditConsole() {
                 <label className="fac-label" htmlFor="tm-lead">
                   Lead Staff member (optional)
                 </label>
-                <PersonSelect kind="staff" idField="user" id="tm-lead" className="fac-input" value={teamLeadId} onChange={setTeamLeadId} />
+                <PersonSelect kind="staff" idField="user" id="tm-lead" className="fac-input" value={teamLeadId} placeholder="User" onChange={setTeamLeadId} />
               </div>
               <div className="fac-field fac-field-full">
                 <button type="submit" className="fac-btn fac-btn-primary" disabled={submitting}>

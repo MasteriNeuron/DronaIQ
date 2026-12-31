@@ -608,13 +608,13 @@ export default function EventManageConsole() {
                 <label className="ev-label" htmlFor="cr-org">
                   Organizer Staff member
                 </label>
-                <PersonSelect kind="staff" id="cr-org" className="ev-input" value={organizerId} onChange={setOrganizerId} />
+                <PersonSelect kind="staff" id="cr-org" className="ev-input" value={organizerId} placeholder="Optional staff" onChange={setOrganizerId} />
               </div>
               <div className="ev-field">
                 <label className="ev-label" htmlFor="cr-coord">
                   Coordinator Staff member
                 </label>
-                <PersonSelect kind="staff" id="cr-coord" className="ev-input" value={coordinatorId} onChange={setCoordinatorId} />
+                <PersonSelect kind="staff" id="cr-coord" className="ev-input" value={coordinatorId} placeholder="Optional staff" onChange={setCoordinatorId} />
               </div>
               <div className="ev-field ev-field-full">
                 <span className="ev-label">Reminder Days Before Event (max 5)</span>

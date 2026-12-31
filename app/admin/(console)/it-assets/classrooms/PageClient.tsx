@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordSelect } from "@/components/admin/RecordSelect";
 import Link from "next/link";
 import { AssetSelect } from "@/components/admin/AssetSelect";
 import { useCallback, useEffect, useState } from "react";
@@ -164,8 +165,8 @@ export default function ClassroomLabTechnologyPage() {
             <form onSubmit={handleSaveRoom} className="itm-stack">
               <div className="itm-form-grid">
                 <div className="itm-field">
-                  <label className="itm-label" htmlFor="rm-loc">M23 Room Location UUID *</label>
-                  <input id="rm-loc" className="itm-input" value={locId} onChange={(e) => setLocId(e.target.value)} required />
+                  <label className="itm-label" htmlFor="rm-loc">Room Location *</label>
+                  <RecordSelect kind="location" id="rm-loc" className="itm-input" value={locId} onChange={setLocId} required />
                 </div>
                 <div className="itm-field">
                   <label className="itm-label" htmlFor="rm-kind">Room Kind *</label>
@@ -200,8 +201,8 @@ export default function ClassroomLabTechnologyPage() {
                 <AssetSelect id="rl-asset" className="itm-input" value={relocAssetId} onChange={setRelocAssetId} required />
               </div>
               <div className="itm-field">
-                <label className="itm-label" htmlFor="rl-loc">Destination M23 Room UUID *</label>
-                <input id="rl-loc" className="itm-input" value={relocToLocId} onChange={(e) => setRelocToLocId(e.target.value)} required />
+                <label className="itm-label" htmlFor="rl-loc">Destination Room *</label>
+                <RecordSelect kind="location" id="rl-loc" className="itm-input" value={relocToLocId} onChange={setRelocToLocId} required />
               </div>
               <div className="itm-field">
                 <label className="itm-label" htmlFor="rl-reason">Relocation Reason *</label>

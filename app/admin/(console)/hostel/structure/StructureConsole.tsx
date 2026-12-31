@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordSelect } from "@/components/admin/RecordSelect";
 import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { CampusSelect } from "@/components/admin/CampusSelect";
@@ -1271,15 +1272,9 @@ export function StructureConsole() {
           </div>
           <div className="hst-field">
             <label className="hst-label" htmlFor="rt-fee">
-              M11 Fee Structure UUID (optional)
+              M11 Fee Structure (optional)
             </label>
-            <input
-              id="rt-fee"
-              className="hst-input hst-mono"
-              placeholder="Optional M11 fee structure ID"
-              value={rtFeeId}
-              onChange={(e) => setRtFeeId(e.target.value)}
-            />
+            <RecordSelect kind="feeStructure" id="rt-fee" className="hst-input hst-mono" value={rtFeeId} onChange={setRtFeeId} />
           </div>
           <div className="hst-field">
             <label className="hst-label" htmlFor="rt-status">

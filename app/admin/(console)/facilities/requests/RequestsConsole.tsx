@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordSelect } from "@/components/admin/RecordSelect";
 import { useCallback, useEffect, useState } from "react";
 import { Check, ClipboardList, Paperclip, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import {
@@ -541,15 +542,9 @@ export default function RequestsConsole() {
               </div>
               <div className="fac-field">
                 <label className="fac-label" htmlFor="req-asset">
-                  M17 Asset UUID (optional)
+                  Asset (optional)
                 </label>
-                <input
-                  id="req-asset"
-                  className="fac-input"
-                  placeholder="Asset UUID"
-                  value={assetId}
-                  onChange={(e) => setAssetId(e.target.value)}
-                />
+                <RecordSelect kind="facilityAsset" id="req-asset" className="fac-input" value={assetId} onChange={setAssetId} />
               </div>
               <div className="fac-field">
                 <label className="fac-label" htmlFor="req-desk">

@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordSelect } from "@/components/admin/RecordSelect";
 import { useCallback, useEffect, useState } from "react";
 import { Activity, AlertTriangle, CheckCircle2, RefreshCw, ShieldAlert } from "lucide-react";
 import {
@@ -276,9 +277,9 @@ export default function EmergenciesConsole() {
             </div>
             <div className="fac-field fac-field-full">
               <label className="fac-label" htmlFor="em-asset">
-                Affected M17 Asset UUID (optional)
+                Affected Asset (optional)
               </label>
-              <input id="em-asset" className="fac-input" placeholder="Asset UUID" value={emAssetId} onChange={(e) => setEmAssetId(e.target.value)} />
+              <RecordSelect kind="facilityAsset" id="em-asset" className="fac-input" value={emAssetId} placeholder="Asset" onChange={setEmAssetId} />
             </div>
             <div className="fac-field fac-field-full">
               <label className="fac-label" htmlFor="em-desc">
@@ -385,9 +386,9 @@ export default function EmergenciesConsole() {
               </div>
               <div className="fac-field fac-field-full">
                 <label className="fac-label" htmlFor="dt-asset">
-                  Or M17 Asset UUID
+                  Or Asset
                 </label>
-                <input id="dt-asset" className="fac-input" placeholder="Optional asset UUID" value={dtAssetId} onChange={(e) => setDtAssetId(e.target.value)} />
+                <RecordSelect kind="facilityAsset" id="dt-asset" className="fac-input" value={dtAssetId} placeholder="Optional asset" onChange={setDtAssetId} />
               </div>
               <div className="fac-field fac-field-full">
                 <label className="fac-label" htmlFor="dt-reason">

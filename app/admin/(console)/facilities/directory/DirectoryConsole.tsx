@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordSelect } from "@/components/admin/RecordSelect";
 import { useCallback, useEffect, useState } from "react";
 import { Building2, FileCheck2, Package, Plus, RefreshCw, ShieldAlert } from "lucide-react";
 import {
@@ -838,16 +839,9 @@ export default function DirectoryConsole() {
               </div>
               <div className="fac-field">
                 <label className="fac-label" htmlFor="con-vendor">
-                  M17 Vendor UUID *
+                  Vendor *
                 </label>
-                <input
-                  id="con-vendor"
-                  className="fac-input"
-                  required
-                  placeholder="Approved vendor UUID"
-                  value={conVendorId}
-                  onChange={(e) => setConVendorId(e.target.value)}
-                />
+                <RecordSelect kind="vendor" id="con-vendor" className="fac-input" value={conVendorId} onChange={setConVendorId} required />
               </div>
               <div className="fac-field">
                 <label className="fac-label" htmlFor="con-cost">
@@ -892,27 +886,15 @@ export default function DirectoryConsole() {
               </div>
               <div className="fac-field">
                 <label className="fac-label" htmlFor="con-asset">
-                  Asset UUID (optional)
+                  Asset (optional)
                 </label>
-                <input
-                  id="con-asset"
-                  className="fac-input"
-                  placeholder="M17 asset UUID"
-                  value={conAssetId}
-                  onChange={(e) => setConAssetId(e.target.value)}
-                />
+                <RecordSelect kind="facilityAsset" id="con-asset" className="fac-input" value={conAssetId} onChange={setConAssetId} />
               </div>
               <div className="fac-field">
                 <label className="fac-label" htmlFor="con-loc">
-                  Location UUID (optional)
+                  Location (optional)
                 </label>
-                <input
-                  id="con-loc"
-                  className="fac-input"
-                  placeholder="Facility location UUID"
-                  value={conLocationId}
-                  onChange={(e) => setConLocationId(e.target.value)}
-                />
+                <RecordSelect kind="location" id="con-loc" className="fac-input" value={conLocationId} onChange={setConLocationId} />
               </div>
               <div className="fac-field fac-field-full">
                 <label className="fac-label" htmlFor="con-doc">

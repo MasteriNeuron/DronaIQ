@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordSelect } from "@/components/admin/RecordSelect";
 import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import { CampusSelect } from "@/components/admin/CampusSelect";
@@ -488,13 +489,8 @@ export default function AssetAuditsPage() {
                       <PersonSelect kind="staff" idField="user" className="itm-input" value={assignUserId} onChange={setAssignUserId} required />
                     </label>
                     <label className="itm-field">
-                      <span>Location Filter (optional UUID)</span>
-                      <input
-                        className="itm-input"
-                        value={assignLocationId}
-                        onChange={(e) => setAssignLocationId(e.target.value)}
-                        placeholder="Limit assignment to one room"
-                      />
+                      <span>Location Filter (optional)</span>
+                      <RecordSelect kind="location" className="itm-input" value={assignLocationId} onChange={setAssignLocationId} />
                     </label>
                   </div>
                   <button type="submit" className="itm-btn itm-btn-secondary itm-btn-sm" disabled={busy}>
@@ -535,13 +531,8 @@ export default function AssetAuditsPage() {
                       />
                     </label>
                     <label className="itm-field">
-                      <span>Found Location ID (optional UUID)</span>
-                      <input
-                        className="itm-input"
-                        value={foundLocationId}
-                        onChange={(e) => setFoundLocationId(e.target.value)}
-                        placeholder="Room UUID where found"
-                      />
+                      <span>Found Location ID (optional)</span>
+                      <RecordSelect kind="location" className="itm-input" value={foundLocationId} onChange={setFoundLocationId} />
                     </label>
                     <label className="itm-field">
                       <span>Observed Condition (optional)</span>

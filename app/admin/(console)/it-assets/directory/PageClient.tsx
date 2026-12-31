@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordSelect } from "@/components/admin/RecordSelect";
 import Link from "next/link";
 import { CampusSelect } from "@/components/admin/CampusSelect";
 import { useCallback, useEffect, useState } from "react";
@@ -310,16 +311,16 @@ export default function AssetDirectoryPage() {
               <input id="reg-wdate" type="date" className="itm-input" value={warrantyExpiresOn} onChange={(e) => setWarrantyExpiresOn(e.target.value)} />
             </div>
             <div className="itm-field">
-              <label className="itm-label" htmlFor="reg-vendor">M17 Vendor UUID (Optional)</label>
-              <input id="reg-vendor" className="itm-input" value={vendorId} onChange={(e) => setVendorId(e.target.value)} placeholder="Approved vendor UUID" />
+              <label className="itm-label" htmlFor="reg-vendor">Vendor (Optional)</label>
+              <RecordSelect kind="vendor" id="reg-vendor" className="itm-input" value={vendorId} placeholder="Approved vendor" onChange={setVendorId} />
             </div>
             <div className="itm-field">
               <label className="itm-label" htmlFor="reg-pref">Purchase Ref (Optional)</label>
               <input id="reg-pref" className="itm-input" value={purchaseRef} onChange={(e) => setPurchaseRef(e.target.value)} placeholder="PO / Invoice ref" />
             </div>
             <div className="itm-field">
-              <label className="itm-label" htmlFor="reg-loc">M23 Room Location UUID (Optional)</label>
-              <input id="reg-loc" className="itm-input" value={locationId} onChange={(e) => setLocationId(e.target.value)} placeholder="Room UUID at same campus" />
+              <label className="itm-label" htmlFor="reg-loc">Room Location (Optional)</label>
+              <RecordSelect kind="location" id="reg-loc" className="itm-input" value={locationId} placeholder="Room at same campus" onChange={setLocationId} />
             </div>
             <div className="itm-field justify-end">
               <button type="submit" className="itm-btn itm-btn-primary" disabled={busy}>
@@ -356,8 +357,8 @@ export default function AssetDirectoryPage() {
               <CampusSelect id="fa-campus" className="itm-input" value={fixedCampusId} onChange={setFixedCampusId} />
             </div>
             <div className="itm-field">
-              <label className="itm-label" htmlFor="fa-loc">M23 Room UUID (Optional)</label>
-              <input id="fa-loc" className="itm-input" value={fixedLocationId} onChange={(e) => setFixedLocationId(e.target.value)} />
+              <label className="itm-label" htmlFor="fa-loc">Room (Optional)</label>
+              <RecordSelect kind="location" id="fa-loc" className="itm-input" value={fixedLocationId} onChange={setFixedLocationId} />
             </div>
             <div className="itm-field justify-end">
               <button type="submit" className="itm-btn itm-btn-primary" disabled={busy}>
@@ -397,8 +398,8 @@ export default function AssetDirectoryPage() {
             <CampusSelect id="flt-campus" className="itm-input" value={campusFilter} onChange={setCampusFilter} />
           </div>
           <div className="itm-field">
-            <label className="itm-label" htmlFor="flt-loc">Room / Location UUID</label>
-            <input id="flt-loc" className="itm-input" value={locationFilter} onChange={(e) => setLocationFilter(e.target.value)} placeholder="Optional M23 room filter" />
+            <label className="itm-label" htmlFor="flt-loc">Room / Location</label>
+            <RecordSelect kind="location" id="flt-loc" className="itm-input" value={locationFilter} placeholder="Optional room filter" onChange={setLocationFilter} />
           </div>
         </div>
       </GlassCard>

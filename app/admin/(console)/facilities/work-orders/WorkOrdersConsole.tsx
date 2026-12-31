@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordSelect } from "@/components/admin/RecordSelect";
 import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import { Check, MessageSquarePlus, Plus, RefreshCw, ShieldAlert, UserCheck, Wrench, X } from "lucide-react";
@@ -659,9 +660,9 @@ export default function WorkOrdersConsole() {
               </div>
               <div className="fac-field">
                 <label className="fac-label" htmlFor="wo-asset">
-                  M17 Asset UUID (optional)
+                  Asset (optional)
                 </label>
-                <input id="wo-asset" className="fac-input" placeholder="Asset UUID" value={woAssetId} onChange={(e) => setWoAssetId(e.target.value)} />
+                <RecordSelect kind="facilityAsset" id="wo-asset" className="fac-input" value={woAssetId} placeholder="Asset" onChange={setWoAssetId} />
               </div>
               <div className="fac-field fac-field-full">
                 <label className="fac-label" htmlFor="wo-desc">

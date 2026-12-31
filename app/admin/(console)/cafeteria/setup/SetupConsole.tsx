@@ -701,7 +701,7 @@ export function SetupConsole() {
               <form className="caf-form-grid mb-4" onSubmit={handleAssignStaff}>
                 <div className="caf-field">
                   <label className="caf-label">Staff member</label>
-                  <PersonSelect kind="staff" idField="user" className="caf-input font-mono" value={staffUserId} onChange={setStaffUserId} required />
+                  <PersonSelect kind="staff" idField="user" className="caf-input font-mono" value={staffUserId} placeholder="00000000-0000-0000-0000-000000000000" onChange={setStaffUserId} required />
                 </div>
                 <div className="caf-field">
                   <label className="caf-label">Cafeteria Role</label>

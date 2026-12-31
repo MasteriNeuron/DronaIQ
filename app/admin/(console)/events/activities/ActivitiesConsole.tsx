@@ -362,7 +362,7 @@ export default function ActivitiesConsole() {
                 <label className="ev-label" htmlFor="cl-adv">
                   Faculty Advisor Staff member (optional)
                 </label>
-                <PersonSelect kind="staff" id="cl-adv" className="ev-input" value={clubAdvisor} onChange={setClubAdvisor} />
+                <PersonSelect kind="staff" id="cl-adv" className="ev-input" value={clubAdvisor} placeholder="Staff" onChange={setClubAdvisor} />
               </div>
               <div className="ev-field ev-field-full">
                 <button type="submit" className="ev-btn ev-btn-primary" disabled={submitting}>
@@ -462,7 +462,7 @@ export default function ActivitiesConsole() {
                   <label className="ev-label" htmlFor="hs-master">
                     House Master Staff member (optional)
                   </label>
-                  <PersonSelect kind="staff" id="hs-master" className="ev-input" value={houseMaster} onChange={setHouseMaster} />
+                  <PersonSelect kind="staff" id="hs-master" className="ev-input" value={houseMaster} placeholder="Staff" onChange={setHouseMaster} />
                 </div>
                 <div className="ev-field ev-field-full">
                   <button type="submit" className="ev-btn ev-btn-primary" disabled={submitting}>

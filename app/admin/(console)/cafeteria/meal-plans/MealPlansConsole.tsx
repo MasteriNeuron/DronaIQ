@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordSelect } from "@/components/admin/RecordSelect";
 import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import {
@@ -262,8 +263,8 @@ export function MealPlansConsole() {
                     </select>
                   </div>
                   <div className="caf-field">
-                    <label className="caf-label">M11 Fee Structure UUID (optional)</label>
-                    <input className="caf-input font-mono" value={planFeeStructureId} onChange={(e) => setPlanFeeStructureId(e.target.value)} />
+                    <label className="caf-label">M11 Fee Structure (optional)</label>
+                    <RecordSelect kind="feeStructure" className="caf-input font-mono" value={planFeeStructureId} onChange={setPlanFeeStructureId} />
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -327,8 +328,8 @@ export function MealPlansConsole() {
                     </div>
                   )}
                   <div className="caf-field">
-                    <label className="caf-label">Hostel UUID (optional)</label>
-                    <input className="caf-input font-mono" value={enrHostelId} onChange={(e) => setEnrHostelId(e.target.value)} />
+                    <label className="caf-label">Hostel (optional)</label>
+                    <RecordSelect kind="hostel" className="caf-input font-mono" value={enrHostelId} onChange={setEnrHostelId} />
                   </div>
                   <div className="caf-field">
                     <label className="caf-label">Valid From</label>

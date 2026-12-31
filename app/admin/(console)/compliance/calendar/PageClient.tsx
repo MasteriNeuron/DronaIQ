@@ -104,7 +104,7 @@ export default function ComplianceCalendarPage() {
           </label>
           <label className="cmp-field">
             <span>Campus (optional)</span>
-            <CampusSelect className="cmp-input" value={campusId} onChange={setCampusId} />
+            <CampusSelect className="cmp-input" value={campusId} placeholder="Filter by campus" onChange={setCampusId} />
           </label>
           <label className="cmp-field">
             <span>Event Type</span>

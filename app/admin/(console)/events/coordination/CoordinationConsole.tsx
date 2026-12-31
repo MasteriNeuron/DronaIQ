@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordSelect } from "@/components/admin/RecordSelect";
 import { useCallback, useEffect, useState } from "react";
 import { Building2, Check, Compass, IndianRupee, Plus, RefreshCw, ShieldAlert, UserPlus, X } from "lucide-react";
 import {
@@ -489,9 +490,9 @@ export default function CoordinationConsole() {
               </div>
               <div className="ev-field">
                 <label className="ev-label" htmlFor="res-fac">
-                  M23 Facility Location UUID (for rooms)
+                  Facility Location (for rooms)
                 </label>
-                <input id="res-fac" className="ev-input" placeholder="M23 Location UUID" value={resFacLocId} onChange={(e) => setResFacLocId(e.target.value)} />
+                <RecordSelect kind="location" id="res-fac" className="ev-input" value={resFacLocId} placeholder="Location" onChange={setResFacLocId} />
               </div>
               <div className="ev-field">
                 <label className="ev-label" htmlFor="res-lib">
@@ -736,9 +737,9 @@ export default function CoordinationConsole() {
                   </div>
                   <div className="ev-field ev-field-full">
                     <label className="ev-label" htmlFor="sup-loc">
-                      M23 Location UUID (optional if room already booked)
+                      Location (optional if room already booked)
                     </label>
-                    <input id="sup-loc" className="ev-input" value={supLocId} onChange={(e) => setSupLocId(e.target.value)} />
+                    <RecordSelect kind="location" id="sup-loc" className="ev-input" value={supLocId} onChange={setSupLocId} />
                   </div>
                 </>
               ) : null}

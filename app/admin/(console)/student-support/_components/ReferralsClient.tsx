@@ -420,7 +420,7 @@ export default function ReferralsClient() {
             <div className="sup-form-grid">
               <div className="sup-field">
                 <label className="sup-label">Assign To Staff member *</label>
-                <PersonSelect kind="staff" idField="user" className="sup-input" value={taskAssignee} onChange={setTaskAssignee} required />
+                <PersonSelect kind="staff" idField="user" className="sup-input" value={taskAssignee} placeholder="Staff" onChange={setTaskAssignee} required />
               </div>
               <div className="sup-field">
                 <label className="sup-label">Due Date</label>

@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordSelect } from "@/components/admin/RecordSelect";
 import Link from "next/link";
 import { PersonSelect } from "@/components/admin/PersonSelect";
 import { CampusSelect } from "@/components/admin/CampusSelect";
@@ -366,8 +367,8 @@ export default function RepairsServiceHistoryPage() {
                     </div>
                   </div>
                   <div className="itm-field">
-                    <label className="itm-label" htmlFor="pg-vid">M17 Vendor UUID (Optional)</label>
-                    <input id="pg-vid" className="itm-input" value={vendorId} onChange={(e) => setVendorId(e.target.value)} />
+                    <label className="itm-label" htmlFor="pg-vid">Vendor (Optional)</label>
+                    <RecordSelect kind="vendor" id="pg-vid" className="itm-input" value={vendorId} onChange={setVendorId} />
                   </div>
                   <div className="itm-field">
                     <label className="itm-label" htmlFor="pg-diag">Diagnosis</label>

@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordSelect } from "@/components/admin/RecordSelect";
 import { CampusSelect } from "@/components/admin/CampusSelect";
 import { SessionSelect } from "@/components/admin/SessionSelect";
 import { useCallback, useEffect, useState } from "react";
@@ -190,15 +191,9 @@ export function DashboardMisClient() {
           {misTab === "academics" ? (
             <div className="an-field">
               <label htmlFor="mis-term" className="an-label">
-                Exam Term UUID (optional)
+                Exam Term (optional)
               </label>
-              <input
-                id="mis-term"
-                className="an-input an-mono"
-                value={misExamTermId}
-                onChange={(e) => setMisExamTermId(e.target.value)}
-                placeholder="exam_term_id"
-              />
+              <RecordSelect kind="examTerm" id="mis-term" className="an-input an-mono" value={misExamTermId} onChange={setMisExamTermId} />
             </div>
           ) : (
             <div className="an-field">

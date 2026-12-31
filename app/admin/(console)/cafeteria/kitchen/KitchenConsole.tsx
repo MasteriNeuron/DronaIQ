@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordSelect } from "@/components/admin/RecordSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   cafeteriaApi,
@@ -527,7 +528,7 @@ export function KitchenConsole() {
                     <div className="text-xs font-bold text-[#10243D]">Add Ingredient Line</div>
                     <div className="caf-form-grid">
                       <input className="caf-input" placeholder="Ingredient name (e.g. Toor Dal)" value={ingName} onChange={(e) => setIngName(e.target.value)} />
-                      <input className="caf-input font-mono" placeholder="M17 Inventory Item UUID (optional)" value={ingInvId} onChange={(e) => setIngInvId(e.target.value)} />
+                      <RecordSelect kind="inventoryItem" className="caf-input font-mono" value={ingInvId} placeholder="Inventory Item (optional)" onChange={setIngInvId} />
                       <input className="caf-input caf-num" type="number" step="0.001" min="0.001" placeholder="Qty / serving" value={ingQty} onChange={(e) => setIngQty(e.target.value)} />
                       <select className="caf-select" value={ingUnit} onChange={(e) => setIngUnit(e.target.value as RecipeUnit)}>
                         <option value="kg">kg</option>
@@ -666,8 +667,8 @@ export function KitchenConsole() {
           ) : null}
           <div className="caf-form-grid">
             <div className="caf-field">
-              <label className="caf-label">Return to M17 Store — Inventory UUID (optional)</label>
-              <input className="caf-input font-mono" value={returnItemId} onChange={(e) => setReturnItemId(e.target.value)} />
+              <label className="caf-label">Return to Store — Inventory (optional)</label>
+              <RecordSelect kind="inventoryItem" className="caf-input font-mono" value={returnItemId} onChange={setReturnItemId} />
             </div>
             <div className="caf-field">
               <label className="caf-label">Return Qty (optional)</label>

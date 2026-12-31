@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordSelect } from "@/components/admin/RecordSelect";
 import Link from "next/link";
 import { CampusSelect } from "@/components/admin/CampusSelect";
 import { AssetSelect } from "@/components/admin/AssetSelect";
@@ -183,8 +184,8 @@ export default function WarrantyAmcPage() {
               </select>
             </div>
             <div className="itm-field">
-              <label className="itm-label" htmlFor="ct-vendor">M17 Vendor UUID (or Provider below)</label>
-              <input id="ct-vendor" className="itm-input" value={vendorId} onChange={(e) => setVendorId(e.target.value)} />
+              <label className="itm-label" htmlFor="ct-vendor">Vendor (or Provider below)</label>
+              <RecordSelect kind="vendor" id="ct-vendor" className="itm-input" value={vendorId} onChange={setVendorId} />
             </div>
             <div className="itm-field">
               <label className="itm-label" htmlFor="ct-prov">Provider Name</label>
@@ -279,7 +280,7 @@ export default function WarrantyAmcPage() {
 
         <GlassCard title="M17 Vendor Performance & Reviews">
           <form onSubmit={handleLookupVendor} className="itm-actions mb-[0.9rem]">
-            <input className="itm-input" value={lookupVendorId} onChange={(e) => setLookupVendorId(e.target.value)} required placeholder="Enter M17 Vendor UUID..." />
+            <RecordSelect kind="vendor" className="itm-input" value={lookupVendorId} placeholder="Enter Vendor ..." onChange={setLookupVendorId} required />
             <button type="submit" className="itm-btn itm-btn-gold" disabled={busy}>
               Inspect Vendor
             </button>

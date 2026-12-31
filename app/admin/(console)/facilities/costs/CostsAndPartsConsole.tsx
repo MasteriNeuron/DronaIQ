@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordSelect } from "@/components/admin/RecordSelect";
 import { useCallback, useEffect, useState } from "react";
 import { Check, IndianRupee, Package, RefreshCw, RotateCcw, Send, Users, X } from "lucide-react";
 import {
@@ -451,15 +452,15 @@ export default function CostsAndPartsConsole() {
                 </div>
                 <div className="fac-field">
                   <label className="fac-label" htmlFor="part-item">
-                    M17 Item UUID *
+                    Item *
                   </label>
-                  <input id="part-item" className="fac-input" required placeholder="Inventory item UUID" value={partItemId} onChange={(e) => setPartItemId(e.target.value)} />
+                  <RecordSelect kind="inventoryItem" id="part-item" className="fac-input" value={partItemId} placeholder="Inventory item" onChange={setPartItemId} required />
                 </div>
                 <div className="fac-field">
                   <label className="fac-label" htmlFor="part-store">
-                    M17 Store Location UUID *
+                    Store Location *
                   </label>
-                  <input id="part-store" className="fac-input" required placeholder="Store location UUID" value={partLocId} onChange={(e) => setPartLocId(e.target.value)} />
+                  <RecordSelect kind="location" id="part-store" className="fac-input" value={partLocId} placeholder="Store location" onChange={setPartLocId} required />
                 </div>
                 <div className="fac-field">
                   <label className="fac-label" htmlFor="part-qty">
