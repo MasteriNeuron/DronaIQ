@@ -1,5 +1,7 @@
 "use client";
 
+import { CampusSelect } from "@/components/admin/CampusSelect";
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   CmpApiError,
@@ -302,8 +304,8 @@ export default function FindingsAndCapaPage() {
                 <input className="cmp-input" type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} />
               </label>
               <label className="cmp-field">
-                <span>Campus UUID (optional)</span>
-                <input className="cmp-input" value={campusId} onChange={(e) => setCampusId(e.target.value)} />
+                <span>Campus (optional)</span>
+                <CampusSelect className="cmp-input" value={campusId} onChange={setCampusId} />
               </label>
               <label className="cmp-field">
                 <span>Department</span>
@@ -438,8 +440,8 @@ export default function FindingsAndCapaPage() {
                     <input className="cmp-input" value={actTitle} onChange={(e) => setActTitle(e.target.value)} required />
                   </label>
                   <label className="cmp-field">
-                    <span>Owner Staff UUID *</span>
-                    <input className="cmp-input" value={actOwnerId} onChange={(e) => setActOwnerId(e.target.value)} required />
+                    <span>Owner Staff member *</span>
+                    <PersonSelect kind="staff" idField="user" className="cmp-input" value={actOwnerId} onChange={setActOwnerId} required />
                   </label>
                   <label className="cmp-field">
                     <span>Target Date *</span>

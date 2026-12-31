@@ -1,5 +1,6 @@
 "use client";
 
+import { SessionSelect } from "@/components/admin/SessionSelect";
 import { useEffect, useState } from "react";
 import type {
   TransportAssignmentRow,
@@ -604,14 +605,8 @@ export function StudentsTransportConsole() {
                 </select>
               </label>
               <label className="trn-field">
-                <span className="trn-label">Academic Session UUID *</span>
-                <input
-                  className="trn-input trn-mono"
-                  value={appSessionId}
-                  onChange={(e) => setAppSessionId(e.target.value)}
-                  placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-                  required
-                />
+                <span className="trn-label">Academic Session *</span>
+                <SessionSelect className="trn-input trn-mono" value={appSessionId} onChange={setAppSessionId} required />
               </label>
               <label className="trn-field">
                 <span className="trn-label">Requested Route *</span>
@@ -745,14 +740,8 @@ export function StudentsTransportConsole() {
           >
             <form onSubmit={handleCreateSchedule} className="trn-form-grid">
               <label className="trn-field">
-                <span className="trn-label">Academic Session UUID *</span>
-                <input
-                  className="trn-input trn-mono"
-                  value={schedSessionId}
-                  onChange={(e) => setSchedSessionId(e.target.value)}
-                  placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-                  required
-                />
+                <span className="trn-label">Academic Session *</span>
+                <SessionSelect className="trn-input trn-mono" value={schedSessionId} onChange={setSchedSessionId} required />
               </label>
               <div className="trn-form-grid trn-form-grid-2">
                 <label className="trn-field">
@@ -875,14 +864,8 @@ export function StudentsTransportConsole() {
                 </select>
               </label>
               <label className="trn-field">
-                <span className="trn-label">Academic Session UUID *</span>
-                <input
-                  className="trn-input trn-mono"
-                  value={ndSessionId}
-                  onChange={(e) => setNdSessionId(e.target.value)}
-                  placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-                  required
-                />
+                <span className="trn-label">Academic Session *</span>
+                <SessionSelect className="trn-input trn-mono" value={ndSessionId} onChange={setNdSessionId} required />
               </label>
               <div className="trn-form-grid trn-form-grid-2">
                 <label className="trn-field">
@@ -1003,13 +986,8 @@ export function StudentsTransportConsole() {
                   </select>
                 </label>
                 <label className="trn-field">
-                  <span className="trn-label">Academic Session UUID (optional)</span>
-                  <input
-                    className="trn-input trn-mono"
-                    value={lookupSessionId}
-                    onChange={(e) => setLookupSessionId(e.target.value)}
-                    placeholder="Optional session filter"
-                  />
+                  <span className="trn-label">Academic Session (optional)</span>
+                  <SessionSelect className="trn-input trn-mono" value={lookupSessionId} onChange={setLookupSessionId} />
                 </label>
                 <div>
                   <button type="submit" className="trn-btn trn-btn-secondary">

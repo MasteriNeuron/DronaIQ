@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useEffect, useMemo, useState } from "react";
 import {
   recApi,
@@ -641,13 +642,7 @@ export function InterviewsConsole({ directory }: { directory: RecruitmentDirecto
                   ))}
                 </select>
               ) : (
-                <input
-                  className="rec-input font-mono text-xs"
-                  placeholder="Panelist User UUID"
-                  value={schedPanelUserId}
-                  onChange={(e) => setSchedPanelUserId(e.target.value)}
-                  required
-                />
+                <PersonSelect kind="staff" idField="user" className="rec-input font-mono text-xs" value={schedPanelUserId} onChange={setSchedPanelUserId} required />
               )}
             </div>
             <div>

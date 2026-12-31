@@ -1,5 +1,6 @@
 "use client";
 
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -209,8 +210,8 @@ export default function AssessmentCampaignsPage() {
                 <input className="cmp-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. 2026–27 Annual Self-Assessment" required />
               </label>
               <label className="cmp-field">
-                <span>Campus UUID (optional)</span>
-                <input className="cmp-input" value={campusId} onChange={(e) => setCampusId(e.target.value)} />
+                <span>Campus (optional)</span>
+                <CampusSelect className="cmp-input" value={campusId} onChange={setCampusId} />
               </label>
               <label className="cmp-field">
                 <span>Department (optional)</span>

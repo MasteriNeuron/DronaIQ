@@ -1,5 +1,6 @@
 "use client";
 
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   CMP_CLASSIFICATIONS,
@@ -349,8 +350,8 @@ export default function EvidenceRegisterPage() {
                 <input className="cmp-input" value={department} onChange={(e) => setDepartment(e.target.value)} />
               </label>
               <label className="cmp-field">
-                <span>Campus UUID (optional)</span>
-                <input className="cmp-input" value={campusId} onChange={(e) => setCampusId(e.target.value)} />
+                <span>Campus (optional)</span>
+                <CampusSelect className="cmp-input" value={campusId} onChange={setCampusId} />
               </label>
               <label className="cmp-field">
                 <span>Valid From</span>

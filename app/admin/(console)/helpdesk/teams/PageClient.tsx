@@ -195,7 +195,7 @@ export default function TeamsAndQueuesPage() {
                   });
                 }}
               >
-                <h4 className="hdk-subtitle">Add / Update Team Member (M13 Staff UUID)</h4>
+                <h4 className="hdk-subtitle">Add or update a team member</h4>
                 <div className="hdk-form-grid">
                   <select className="hdk-select" required value={memberTeamId} onChange={(e) => setMemberTeamId(e.target.value)}>
                     <option value="">Select Team *</option>

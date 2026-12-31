@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
@@ -508,14 +509,7 @@ export default function ProfilesConsole() {
               <form className="space-y-3" onSubmit={(e) => void handleConvertStudent(e)}>
                 <div>
                   <label className="alu-label" htmlFor="m3-student-id">M3 Student ID</label>
-                  <input
-                    id="m3-student-id"
-                    className="alu-input"
-                    required
-                    value={studentId}
-                    onChange={(e) => setStudentId(e.target.value)}
-                    placeholder="UUID of graduated student"
-                  />
+                  <PersonSelect kind="student" id="m3-student-id" className="alu-input" value={studentId} onChange={setStudentId} required />
                 </div>
                 <button type="submit" className="alu-btn alu-btn-gold w-full">
                   Convert to Alumni

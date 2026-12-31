@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   CmpApiError,
@@ -354,8 +355,8 @@ export default function AssessmentWorkspacePage() {
               <form className="cmp-stack" onSubmit={(e) => void handleAssignItem(e)}>
                 <div className="cmp-form-grid">
                   <label className="cmp-field">
-                    <span>Assignee Staff UUID *</span>
-                    <input className="cmp-input" value={assignUserId} onChange={(e) => setAssignUserId(e.target.value)} required />
+                    <span>Assignee Staff member *</span>
+                    <PersonSelect kind="staff" idField="user" className="cmp-input" value={assignUserId} onChange={setAssignUserId} required />
                   </label>
                   <label className="cmp-field">
                     <span>Department (optional)</span>

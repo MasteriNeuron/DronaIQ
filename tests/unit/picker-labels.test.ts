@@ -7,7 +7,7 @@ describe("picker labels", () => {
   const files = [...globSync("app/admin/**/*.tsx"), ...globSync("components/**/*.tsx")];
   it("no label says UUID right above a person, campus, session or device picker", () => {
     const bad: string[] = [];
-    const re = /<label[^>]*>(?:[^<]|<(?!\/label))*?UUID(?:[^<]|<(?!\/label))*?<\/label>\s*(?:<[a-z][^>]*>\s*)?<(?:PersonSelect|CampusSelect|SessionSelect|AssetSelect|PersonField)\b/g;
+    const re = /<(label|span)[^>]*>(?:[^<]|<(?!\/(?:label|span)))*?UUID(?:[^<]|<(?!\/(?:label|span)))*?<\/(?:label|span)>\s*(?:<[a-z][^>]*>\s*)?<(?:PersonSelect|CampusSelect|SessionSelect|AssetSelect|PersonField)\b/g;
     for (const f of files) if (re.test(readFileSync(f, "utf8"))) bad.push(f);
     expect(bad).toEqual([]);
   });

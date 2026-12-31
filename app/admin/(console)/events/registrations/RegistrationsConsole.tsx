@@ -421,9 +421,9 @@ export default function RegistrationsConsole() {
               </div>
               <div className="ev-field">
                 <label className="ev-label" htmlFor="p-staff">
-                  Or Staff UUID
+                  Or Staff member
                 </label>
-                <input id="p-staff" className="ev-input" placeholder="Staff UUID" value={staffId} onChange={(e) => setStaffId(e.target.value)} />
+                <PersonSelect kind="staff" id="p-staff" className="ev-input" value={staffId} onChange={setStaffId} />
               </div>
               <div className="ev-field">
                 <label className="ev-label" htmlFor="p-role">

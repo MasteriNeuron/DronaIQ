@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   cafeteriaApi,
@@ -699,8 +700,8 @@ export function SetupConsole() {
             <Panel title="Facility Staff & Duty Roles" subtitle="Assign manager, mess_manager, kitchen, cashier, inventory, or auditor duties.">
               <form className="caf-form-grid mb-4" onSubmit={handleAssignStaff}>
                 <div className="caf-field">
-                  <label className="caf-label">User UUID</label>
-                  <input className="caf-input font-mono" placeholder="00000000-0000-0000-0000-000000000000" value={staffUserId} onChange={(e) => setStaffUserId(e.target.value)} required />
+                  <label className="caf-label">Staff member</label>
+                  <PersonSelect kind="staff" idField="user" className="caf-input font-mono" value={staffUserId} onChange={setStaffUserId} required />
                 </div>
                 <div className="caf-field">
                   <label className="caf-label">Cafeteria Role</label>

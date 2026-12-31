@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
@@ -483,14 +484,8 @@ export default function AssetAuditsPage() {
                   <h3 className="itm-subtitle">Assign Verifier</h3>
                   <div className="itm-form-grid">
                     <label className="itm-field">
-                      <span>Verifier User ID (UUID) *</span>
-                      <input
-                        className="itm-input"
-                        value={assignUserId}
-                        onChange={(e) => setAssignUserId(e.target.value)}
-                        placeholder="Staff / Auditor UUID"
-                        required
-                      />
+                      <span>Verifier User ID () *</span>
+                      <PersonSelect kind="staff" idField="user" className="itm-input" value={assignUserId} onChange={setAssignUserId} required />
                     </label>
                     <label className="itm-field">
                       <span>Location Filter (optional UUID)</span>

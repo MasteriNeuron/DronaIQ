@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -623,12 +624,7 @@ export default function TicketDetailOperationsPage() {
                   {caps.canAssignAndEscalate ? (
                     <div className="hdk-subpanel">
                       <h4 className="hdk-subtitle">Assign / Reassign</h4>
-                      <input
-                        className="hdk-input hdk-mono"
-                        placeholder="Agent UUID (blank for least-loaded)"
-                        value={assignUserId}
-                        onChange={(e) => setAssignUserId(e.target.value)}
-                      />
+                      <PersonSelect kind="staff" idField="user" className="hdk-input hdk-mono" value={assignUserId} onChange={setAssignUserId} />
                       <input
                         className="hdk-input"
                         placeholder="Reason (optional)"

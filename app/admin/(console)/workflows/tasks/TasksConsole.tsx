@@ -528,9 +528,9 @@ export default function TasksConsole() {
           </div>
           <div className="wf-field">
             <label className="wf-label" htmlFor="wf-nt-uid">
-              Specific User UUID (optional)
+              Specific Staff member (optional)
             </label>
-            <input id="wf-nt-uid" className="wf-input wf-mono" value={newUserId} onChange={(e) => setNewUserId(e.target.value)} />
+            <PersonSelect kind="staff" idField="user" id="wf-nt-uid" className="wf-input wf-mono" value={newUserId} onChange={setNewUserId} />
           </div>
           <div className="wf-field">
             <label className="wf-label" htmlFor="wf-nt-due">

@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { SessionSelect } from "@/components/admin/SessionSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import {
@@ -634,14 +635,7 @@ export function AllocationsConsole() {
               onSubmit={(e) => void handleLookupStudent(e)}
               className="hst-u-3"
             >
-              <input
-                aria-label="Student UUID"
-                className="hst-input hst-mono hst-u-4"
-
-                placeholder="Enter student UUID"
-                value={lookupStudentId}
-                onChange={(e) => setLookupStudentId(e.target.value)}
- />
+              <PersonSelect kind="student" className="hst-input hst-mono hst-u-4" value={lookupStudentId} onChange={setLookupStudentId} />
               <button type="submit" className="hst-btn hst-btn-primary" disabled={busy}>
                 {busy ? "Looking up..." : "Lookup Student"}
               </button>

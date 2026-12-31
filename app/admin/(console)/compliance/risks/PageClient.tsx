@@ -1,5 +1,7 @@
 "use client";
 
+import { CampusSelect } from "@/components/admin/CampusSelect";
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   CmpApiError,
@@ -220,12 +222,12 @@ export default function RiskRegisterPage() {
                 <input className="cmp-input" value={category} onChange={(e) => setCategory(e.target.value)} required />
               </label>
               <label className="cmp-field">
-                <span>Owner Staff UUID *</span>
-                <input className="cmp-input" value={ownerUserId} onChange={(e) => setOwnerUserId(e.target.value)} required />
+                <span>Owner Staff member *</span>
+                <PersonSelect kind="staff" idField="user" className="cmp-input" value={ownerUserId} onChange={setOwnerUserId} required />
               </label>
               <label className="cmp-field">
-                <span>Campus UUID (optional)</span>
-                <input className="cmp-input" value={campusId} onChange={(e) => setCampusId(e.target.value)} />
+                <span>Campus (optional)</span>
+                <CampusSelect className="cmp-input" value={campusId} onChange={setCampusId} />
               </label>
               <label className="cmp-field">
                 <span>Likelihood (1–5) *</span>

@@ -662,8 +662,8 @@ export default function SafeguardingCaseDetailClient() {
               <div className="sg-stack">
                 <div className="sg-form-grid">
                   <div className="sg-field">
-                    <label className="sg-label">Assignee User UUID *</label>
-                    <input className="sg-input" value={assignLead} onChange={(e) => setAssignLead(e.target.value)} placeholder="Safeguarding duty holder UUID" />
+                    <label className="sg-label">Assignee Staff member *</label>
+                    <PersonSelect kind="staff" idField="user" className="sg-input" value={assignLead} onChange={setAssignLead} />
                   </div>
                   <div className="sg-field">
                     <label className="sg-label">Reason Code</label>
@@ -897,7 +897,7 @@ export default function SafeguardingCaseDetailClient() {
             {canWrite ? (
               <div className="sg-form-grid">
                 <input className="sg-input" placeholder="Action description *" value={actionBody} onChange={(e) => setActionBody(e.target.value)} />
-                <input className="sg-input" placeholder="Owner UUID (safeguarding duty) *" value={actionOwner} onChange={(e) => setActionOwner(e.target.value)} />
+                <PersonSelect kind="staff" idField="user" className="sg-input" value={actionOwner} onChange={setActionOwner} />
                 <input type="date" className="sg-input" value={actionDue} onChange={(e) => setActionDue(e.target.value)} />
                 <button
                   type="button"

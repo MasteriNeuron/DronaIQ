@@ -360,9 +360,9 @@ export default function ActivitiesConsole() {
               </div>
               <div className="ev-field ev-field-full">
                 <label className="ev-label" htmlFor="cl-adv">
-                  Faculty Advisor Staff UUID (optional)
+                  Faculty Advisor Staff member (optional)
                 </label>
-                <input id="cl-adv" className="ev-input" placeholder="Staff UUID" value={clubAdvisor} onChange={(e) => setClubAdvisor(e.target.value)} />
+                <PersonSelect kind="staff" id="cl-adv" className="ev-input" value={clubAdvisor} onChange={setClubAdvisor} />
               </div>
               <div className="ev-field ev-field-full">
                 <button type="submit" className="ev-btn ev-btn-primary" disabled={submitting}>
@@ -460,9 +460,9 @@ export default function ActivitiesConsole() {
                 </div>
                 <div className="ev-field ev-field-full">
                   <label className="ev-label" htmlFor="hs-master">
-                    House Master Staff UUID (optional)
+                    House Master Staff member (optional)
                   </label>
-                  <input id="hs-master" className="ev-input" placeholder="Staff UUID" value={houseMaster} onChange={(e) => setHouseMaster(e.target.value)} />
+                  <PersonSelect kind="staff" id="hs-master" className="ev-input" value={houseMaster} onChange={setHouseMaster} />
                 </div>
                 <div className="ev-field ev-field-full">
                   <button type="submit" className="ev-btn ev-btn-primary" disabled={submitting}>

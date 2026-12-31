@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   CMP_DUTY_ROLES,
@@ -205,8 +206,8 @@ export default function ResponsibilitiesPage() {
                 <h3 className="cmp-subtitle">Grant Compliance Duty</h3>
                 <div className="cmp-form-grid">
                   <label className="cmp-field">
-                    <span>Staff User UUID (M13) *</span>
-                    <input className="cmp-input" value={userId} onChange={(e) => setUserId(e.target.value)} required />
+                    <span>Staff member (M13) *</span>
+                    <PersonSelect kind="staff" idField="user" className="cmp-input" value={userId} onChange={setUserId} required />
                   </label>
                   <label className="cmp-field">
                     <span>Duty Role *</span>
@@ -217,8 +218,8 @@ export default function ResponsibilitiesPage() {
                     </select>
                   </label>
                   <label className="cmp-field">
-                    <span>Campus UUID {role === "campus_coordinator" ? "(Required)" : "(Optional)"}</span>
-                    <input className="cmp-input" value={campusId} onChange={(e) => setCampusId(e.target.value)} required={role === "campus_coordinator"} />
+                    <span>Campus {role === "campus_coordinator" ? "(Required)" : "(Optional)"}</span>
+                    <CampusSelect className="cmp-input" value={campusId} onChange={setCampusId} required={role === "campus_coordinator"} />
                   </label>
                   <label className="cmp-field">
                     <span>Department {role === "evidence_owner" ? "(Required)" : "(Optional)"}</span>

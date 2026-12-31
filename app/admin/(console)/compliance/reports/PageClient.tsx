@@ -1,5 +1,6 @@
 "use client";
 
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   CMP_REPORT_KINDS,
@@ -181,8 +182,8 @@ export default function ComplianceReportsAndAuditPage() {
                 </select>
               </label>
               <label className="cmp-field">
-                <span>Campus UUID (optional)</span>
-                <input className="cmp-input" value={campusId} onChange={(e) => setCampusId(e.target.value)} />
+                <span>Campus (optional)</span>
+                <CampusSelect className="cmp-input" value={campusId} onChange={setCampusId} />
               </label>
               {(kind === "framework_completion" || kind === "criterion_coverage") ? (
                 <label className="cmp-field">

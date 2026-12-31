@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CampusSelect } from "@/components/admin/CampusSelect";
@@ -463,12 +464,7 @@ export default function HelpdeskQueuePage() {
                       </div>
                       {assigningId === t.id ? (
                         <div className="hdk-subpanel mt-2">
-                          <input
-                            className="hdk-input hdk-mono"
-                            placeholder="Agent UUID (blank for least-loaded)"
-                            value={assignUserId}
-                            onChange={(e) => setAssignUserId(e.target.value)}
-                          />
+                          <PersonSelect kind="staff" idField="user" className="hdk-input hdk-mono" value={assignUserId} onChange={setAssignUserId} />
                           <input
                             className="hdk-input"
                             placeholder="Reason (optional)"

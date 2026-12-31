@@ -1,5 +1,6 @@
 "use client";
 
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   CmpApiError,
@@ -102,8 +103,8 @@ export default function ComplianceCalendarPage() {
             <input className="cmp-input" type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
           </label>
           <label className="cmp-field">
-            <span>Campus UUID (optional)</span>
-            <input className="cmp-input" value={campusId} onChange={(e) => setCampusId(e.target.value)} placeholder="Filter by campus" />
+            <span>Campus (optional)</span>
+            <CampusSelect className="cmp-input" value={campusId} onChange={setCampusId} />
           </label>
           <label className="cmp-field">
             <span>Event Type</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import { CampusSelect } from "@/components/admin/CampusSelect";
 import { SessionSelect } from "@/components/admin/SessionSelect";
@@ -496,7 +497,7 @@ export default function EventManageConsole() {
                   <Plus size={16} aria-hidden />
                   Create New Event
                 </h2>
-                <p className="ev-card-desc">Campus-scoped administrators must specify their campus UUID.</p>
+                <p className="ev-card-desc">Campus-scoped administrators must choose their campus.</p>
               </div>
             </div>
             <form onSubmit={(e) => void handleCreate(e)} className="ev-form-grid">
@@ -605,15 +606,15 @@ export default function EventManageConsole() {
               </div>
               <div className="ev-field">
                 <label className="ev-label" htmlFor="cr-org">
-                  Organizer Staff UUID
+                  Organizer Staff member
                 </label>
-                <input id="cr-org" className="ev-input" placeholder="Optional staff UUID" value={organizerId} onChange={(e) => setOrganizerId(e.target.value)} />
+                <PersonSelect kind="staff" id="cr-org" className="ev-input" value={organizerId} onChange={setOrganizerId} />
               </div>
               <div className="ev-field">
                 <label className="ev-label" htmlFor="cr-coord">
-                  Coordinator Staff UUID
+                  Coordinator Staff member
                 </label>
-                <input id="cr-coord" className="ev-input" placeholder="Optional staff UUID" value={coordinatorId} onChange={(e) => setCoordinatorId(e.target.value)} />
+                <PersonSelect kind="staff" id="cr-coord" className="ev-input" value={coordinatorId} onChange={setCoordinatorId} />
               </div>
               <div className="ev-field ev-field-full">
                 <span className="ev-label">Reminder Days Before Event (max 5)</span>

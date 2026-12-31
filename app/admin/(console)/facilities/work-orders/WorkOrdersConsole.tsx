@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import { Check, MessageSquarePlus, Plus, RefreshCw, ShieldAlert, UserCheck, Wrench, X } from "lucide-react";
 import {
@@ -432,15 +433,9 @@ export default function WorkOrdersConsole() {
                 <form onSubmit={(e) => void handleAssign(e)} className="fac-form-grid">
                   <div className="fac-field">
                     <label className="fac-label" htmlFor="wo-assign-user">
-                      Technician UUID
+                      Technician
                     </label>
-                    <input
-                      id="wo-assign-user"
-                      className="fac-input"
-                      placeholder="User UUID (optional)"
-                      value={assignUserId}
-                      onChange={(e) => setAssignUserId(e.target.value)}
-                    />
+                    <PersonSelect kind="staff" idField="user" id="wo-assign-user" className="fac-input" value={assignUserId} onChange={setAssignUserId} />
                   </div>
                   <div className="fac-field">
                     <label className="fac-label" htmlFor="wo-assign-team">
