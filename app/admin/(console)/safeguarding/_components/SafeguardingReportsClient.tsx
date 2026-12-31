@@ -24,6 +24,7 @@ import {
   SgNoticeBanner,
   SgPanel,
 } from "./SafeguardingUI";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 
 export default function SafeguardingReportsClient() {
   const [duties, setDuties] = useState<MyDuty[]>([]);
@@ -143,13 +144,7 @@ export default function SafeguardingReportsClient() {
         subtitle="Groups under 5 are suppressed as '<5'. No case narratives, student names, or reporter identities ever appear. Viewing this report is recorded in sg_audit."
         actions={
           <div className="sg-row-actions">
-            <input
-              className="sg-input m34-u-7"
-             
-              placeholder="Campus UUID (optional)"
-              value={campusId}
-              onChange={(e) => setCampusId(e.target.value)}
-            />
+            <CampusSelect className="sg-input m34-u-7" emptyLabel="School-wide" value={campusId} onChange={setCampusId} />
             <button type="button" className="sg-btn sg-btn-outline sg-btn-sm" onClick={() => void load()}>
               Refresh
             </button>

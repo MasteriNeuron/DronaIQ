@@ -1,5 +1,6 @@
 "use client";
 
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import { useEffect, useMemo, useState } from "react";
 import {
   computeVacancyFillRate,
@@ -860,8 +861,8 @@ export function VacanciesConsole({ directory }: { directory: RecruitmentDirector
               <input className="rec-input" value={reqSalMaxRs} onChange={(e) => setReqSalMaxRs(e.target.value)} />
             </div>
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-slate-600">Campus Ref UUID (M28, optional)</label>
-              <input className="rec-input" placeholder="UUID if multi-campus" value={reqCampusRef} onChange={(e) => setReqCampusRef(e.target.value)} />
+              <label className="mb-1 block text-xs font-semibold text-slate-600">Campus (optional)</label>
+              <CampusSelect className="rec-input" emptyLabel="School-wide" value={reqCampusRef} onChange={setReqCampusRef} />
             </div>
             <div className="sm:col-span-2">
               <label className="mb-1 block text-xs font-semibold text-slate-600">Business Justification (min 10 chars) *</label>

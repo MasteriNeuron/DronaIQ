@@ -30,6 +30,7 @@ import {
   formatEvTimeRange,
   statusTone,
 } from "./_components/EventsUI";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 
 export default function EventsDashboardConsole() {
   const [events, setEvents] = useState<SchoolEvent[]>([]);
@@ -154,14 +155,7 @@ export default function EventsDashboardConsole() {
       <div className="ev-card ev-u-12">
         <div className="ev-u-43">
           <div className="ev-u-44">
-            <input
-              className="ev-input ev-u-45"
-
-              placeholder="Filter by Campus UUID (optional)"
-              aria-label="Campus UUID filter"
-              value={campusId}
-              onChange={(e) => setCampusId(e.target.value)}
- />
+            <CampusSelect aria-label="Campus filter" className="ev-input ev-u-45" emptyLabel="All campuses" value={campusId} onChange={setCampusId} />
             <select
               className="ev-select ev-u-1"
 

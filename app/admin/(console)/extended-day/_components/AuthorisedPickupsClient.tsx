@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { extApi, formatLabel, type ExtPickupAuth, type ExtPickupEvent } from "../_lib/api";
 import { Banner, EmptyState, GlassCard, PageHero, StatusPill } from "./ExtDayUI";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 
 export default function AuthorisedPickupsClient() {
   const [auths, setAuths] = useState<ExtPickupAuth[]>([]);
@@ -106,7 +107,7 @@ export default function AuthorisedPickupsClient() {
             </div>
             <div className="ext-field">
               <label htmlFor="pk-camp">Campus UUID</label>
-              <input id="pk-camp" className="ext-input" value={campusId} onChange={(e) => setCampusId(e.target.value)} required placeholder="Campus UUID" />
+              <CampusSelect id="pk-camp" className="ext-input" required value={campusId} onChange={setCampusId} />
             </div>
             <div className="ext-field">
               <label htmlFor="pk-name">Full Name</label>

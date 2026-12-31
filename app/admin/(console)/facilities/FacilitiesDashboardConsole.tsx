@@ -28,6 +28,7 @@ import {
   formatFacDate,
   statusTone,
 } from "./_components/FacilitiesUI";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 
 const WO_STATUS_ORDER = [
   "pending_approval",
@@ -161,15 +162,7 @@ export default function FacilitiesDashboardConsole() {
             <FacBadge tone={isManagerScope ? "navy" : "blue"}>
               {dashboard ? (isManagerScope ? "Manager / Principal Scope" : "Personal / Technician Scope") : "Loading scope…"}
             </FacBadge>
-            <input
-              type="text"
-              className="fac-input fac-u-33"
-
-              placeholder="Filter by Campus UUID (optional)"
-              aria-label="Campus UUID filter"
-              value={campusFilter}
-              onChange={(e) => setCampusFilter(e.target.value)}
- />
+            <CampusSelect aria-label="Campus filter" className="fac-input fac-u-33" emptyLabel="All campuses" value={campusFilter} onChange={setCampusFilter} />
             <button
               type="button"
               className="fac-btn fac-btn-secondary fac-btn-sm"

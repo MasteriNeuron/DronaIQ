@@ -22,6 +22,7 @@ import {
   PageHero,
   StatusPill,
 } from "../_components/ItAssetsUI";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 
 export default function AssetDirectoryPage() {
   const [assets, setAssets] = useState<ItAsset[]>([]);
@@ -249,7 +250,7 @@ export default function AssetDirectoryPage() {
           <form onSubmit={handleRegister} className="itm-form-grid">
             <div className="itm-field">
               <label className="itm-label" htmlFor="reg-campus">Campus UUID *</label>
-              <input id="reg-campus" className="itm-input" value={campusId} onChange={(e) => setCampusId(e.target.value)} required placeholder="Campus UUID" />
+              <CampusSelect id="reg-campus" className="itm-input" required value={campusId} onChange={setCampusId} />
             </div>
             <div className="itm-field">
               <label className="itm-label" htmlFor="reg-tag">Asset Tag *</label>

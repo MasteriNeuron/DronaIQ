@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { extApi, formatInr, formatLabel, type ExtProgramme } from "../_lib/api";
 import { Banner, EmptyState, GlassCard, PageHero, StatusPill } from "./ExtDayUI";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 
 const TODAY = new Date().toISOString().slice(0, 10);
 const DEFAULT_END = new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10);
@@ -154,7 +155,7 @@ export default function ProgrammesClient() {
           <div className="ext-form-grid">
             <div className="ext-field">
               <label htmlFor="prog-campus">Campus UUID</label>
-              <input id="prog-campus" className="ext-input" value={campusId} onChange={(e) => setCampusId(e.target.value)} required placeholder="Campus UUID" />
+              <CampusSelect id="prog-campus" className="ext-input" required value={campusId} onChange={setCampusId} />
             </div>
             <div className="ext-field">
               <label htmlFor="prog-code">Programme Code</label>

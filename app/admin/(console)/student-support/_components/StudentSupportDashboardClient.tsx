@@ -25,6 +25,7 @@ import {
   SupportBoundaryBanner,
   SupportHero,
 } from "./SupportUI";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 
 export default function StudentSupportDashboardClient() {
   const [duties, setDuties] = useState<MyDuty[]>([]);
@@ -124,14 +125,7 @@ export default function StudentSupportDashboardClient() {
         subtitle="Aggregate counts from /api/v1/student-support/reports preserve <5 small-group suppression."
         actions={
           <div className="sup-row-actions">
-            <input
-              type="text"
-              className="sup-input m34-u-1"
-             
-              placeholder="Filter by Campus UUID (optional)"
-              value={campusFilter}
-              onChange={(e) => setCampusFilter(e.target.value)}
-            />
+            <CampusSelect className="sup-input m34-u-1" emptyLabel="All campuses" value={campusFilter} onChange={setCampusFilter} />
             <button type="button" className="sup-btn sup-btn-outline sup-btn-sm" onClick={() => void load()}>
               Refresh
             </button>

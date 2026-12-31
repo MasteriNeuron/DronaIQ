@@ -22,6 +22,7 @@ import {
   StatusBadge,
   SupportHero,
 } from "./SupportUI";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 
 export default function SupportProfilesClient() {
   const [duties, setDuties] = useState<MyDuty[]>([]);
@@ -296,14 +297,7 @@ export default function SupportProfilesClient() {
                 </option>
               ))}
             </select>
-            <input
-              type="text"
-              className="sup-input m34-u-9"
-             
-              placeholder="Campus UUID"
-              value={campusFilter}
-              onChange={(e) => setCampusFilter(e.target.value)}
-            />
+            <CampusSelect className="sup-input m34-u-9" value={campusFilter} onChange={setCampusFilter} />
           </div>
         }
       >

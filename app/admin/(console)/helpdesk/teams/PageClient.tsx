@@ -15,6 +15,7 @@ import {
   type HdkQueue,
   type HdkTeam,
 } from "../_lib/api";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 
 export default function TeamsAndQueuesPage() {
   const [me, setMe] = useState<HdkMyDuties | null>(null);
@@ -175,7 +176,7 @@ export default function TeamsAndQueuesPage() {
                 <div className="hdk-form-grid">
                   <input className="hdk-input" required placeholder="Team Name" value={teamName} onChange={(e) => setTeamName(e.target.value)} />
                   <input className="hdk-input" placeholder="Department" value={teamDept} onChange={(e) => setTeamDept(e.target.value)} />
-                  <input className="hdk-input hdk-mono" placeholder="Campus UUID (optional)" value={teamCampus} onChange={(e) => setTeamCampus(e.target.value)} />
+                  <CampusSelect className="hdk-input hdk-mono" emptyLabel="School-wide" value={teamCampus} onChange={setTeamCampus} />
                 </div>
                 <button type="submit" className="hdk-btn hdk-btn-primary hdk-btn-sm" disabled={busy}>
                   Create Team
@@ -295,7 +296,7 @@ export default function TeamsAndQueuesPage() {
                     </option>
                   ))}
                 </select>
-                <input className="hdk-input hdk-mono" placeholder="Campus UUID (optional)" value={queueCampus} onChange={(e) => setQueueCampus(e.target.value)} />
+                <CampusSelect className="hdk-input hdk-mono" emptyLabel="School-wide" value={queueCampus} onChange={setQueueCampus} />
                 <select className="hdk-select" value={queueMode} onChange={(e) => setQueueMode(e.target.value as "manual" | "least_loaded")}>
                   <option value="manual">Manual Assignment</option>
                   <option value="least_loaded">Least Loaded</option>
@@ -338,7 +339,7 @@ export default function TeamsAndQueuesPage() {
               </option>
             ))}
           </select>
-          <input className="hdk-input hdk-mono" placeholder="Campus UUID (blank=school-wide)" value={dutyCampus} onChange={(e) => setDutyCampus(e.target.value)} />
+          <CampusSelect className="hdk-input hdk-mono" emptyLabel="School-wide" value={dutyCampus} onChange={setDutyCampus} />
           <button type="submit" className="hdk-btn hdk-btn-primary hdk-btn-sm" disabled={busy}>
             Assign Duty
           </button>

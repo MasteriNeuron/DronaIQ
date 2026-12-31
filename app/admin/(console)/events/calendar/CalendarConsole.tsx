@@ -19,6 +19,7 @@ import {
   formatEvTimeRange,
   statusTone,
 } from "../_components/EventsUI";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 
 type CalendarMode = "month" | "week" | "agenda";
 
@@ -191,13 +192,7 @@ export default function CalendarConsole() {
             value={venueQuery}
             onChange={(e) => setVenueQuery(e.target.value)}
  />
-          <input
-            className="ev-input ev-u-19"
-
-            placeholder="Campus UUID (optional)"
-            value={campusId}
-            onChange={(e) => setCampusId(e.target.value)}
- />
+          <CampusSelect className="ev-input ev-u-19" emptyLabel="School-wide" value={campusId} onChange={setCampusId} />
           <button type="button" className="ev-btn ev-btn-secondary ev-btn-sm" onClick={() => void loadEvents()}>
             <RefreshCw size={14} aria-hidden />
             Refresh

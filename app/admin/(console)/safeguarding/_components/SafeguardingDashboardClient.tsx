@@ -25,6 +25,7 @@ import {
   SgPanel,
   UrgencyBadge,
 } from "./SafeguardingUI";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 
 export default function SafeguardingDashboardClient() {
   const [duties, setDuties] = useState<MyDuty[]>([]);
@@ -122,13 +123,7 @@ export default function SafeguardingDashboardClient() {
                 </option>
               ))}
             </select>
-            <input
-              className="sg-input m34-u-31"
-             
-              placeholder="Campus UUID"
-              value={campusFilter}
-              onChange={(e) => setCampusFilter(e.target.value)}
-            />
+            <CampusSelect className="sg-input m34-u-31" value={campusFilter} onChange={setCampusFilter} />
             <button type="button" className="sg-btn sg-btn-outline sg-btn-sm" onClick={() => void load()}>
               Refresh
             </button>

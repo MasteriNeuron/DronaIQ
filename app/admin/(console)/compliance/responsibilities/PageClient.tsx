@@ -20,6 +20,7 @@ import {
   PageHero,
   StatusPill,
 } from "../_components/ComplianceUI";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 
 interface AccountabilityData {
   departments: Array<{ department: string; obligations: number; evidence: number; open_findings: number }>;
@@ -142,13 +143,7 @@ export default function ResponsibilitiesPage() {
         subtitle="Track compliance duties, department obligation and evidence ownership, campus compliance coordinators, reviewers, and authorised signatories using existing M13 staff and M28 campus references."
         actions={
           <div className="cmp-actions">
-            <input
-              className="cmp-input"
-              aria-label="Filter accountability by campus UUID"
-              placeholder="Campus UUID (optional)"
-              value={campusFilter}
-              onChange={(e) => setCampusFilter(e.target.value)}
-            />
+            <CampusSelect aria-label="Filter accountability by campus" className="cmp-input" emptyLabel="School-wide" value={campusFilter} onChange={setCampusFilter} />
             <button type="button" className="cmp-btn cmp-btn-primary" onClick={() => void loadAll()} disabled={loading}>
               Refresh
             </button>

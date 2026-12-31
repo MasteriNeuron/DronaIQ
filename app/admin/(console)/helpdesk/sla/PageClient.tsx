@@ -25,6 +25,7 @@ import {
   type HdkSlaOverviewRow,
   type HdkSlaPolicy,
 } from "../_lib/api";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 
 export default function SlaManagementPage() {
   const [me, setMe] = useState<HdkMyDuties | null>(null);
@@ -354,7 +355,7 @@ export default function SlaManagementPage() {
               <h4 className="hdk-subtitle">Create Operating Calendar</h4>
               <div className="hdk-form-grid">
                 <input className="hdk-input" required placeholder="Calendar Name" value={calName} onChange={(e) => setCalName(e.target.value)} />
-                <input className="hdk-input hdk-mono" placeholder="Campus UUID (optional)" value={calCampus} onChange={(e) => setCalCampus(e.target.value)} />
+                <CampusSelect className="hdk-input hdk-mono" emptyLabel="School-wide" value={calCampus} onChange={setCalCampus} />
                 <label className="hdk-field">
                   Start Minute (0–1439)
                   <input className="hdk-input" type="number" min={0} max={1439} value={calStartMin} onChange={(e) => setCalStartMin(Number(e.target.value))} />

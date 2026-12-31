@@ -22,6 +22,7 @@ import {
   NoticeBanner,
   SupportHero,
 } from "./SupportUI";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 
 export default function SupportReportsClient() {
   const [duties, setDuties] = useState<MyDuty[]>([]);
@@ -109,13 +110,7 @@ export default function SupportReportsClient() {
         subtitle="Counts only — zero student names, zero narratives, zero safeguarding data."
         actions={
           <div className="sup-row-actions">
-            <input
-              className="sup-input m34-u-1"
-             
-              placeholder="Campus UUID (optional)"
-              value={campusId}
-              onChange={(e) => setCampusId(e.target.value)}
-            />
+            <CampusSelect className="sup-input m34-u-1" emptyLabel="School-wide" value={campusId} onChange={setCampusId} />
             <button type="button" className="sup-btn sup-btn-outline sup-btn-sm" onClick={() => void load()}>
               Refresh
             </button>
