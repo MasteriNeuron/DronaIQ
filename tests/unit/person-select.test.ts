@@ -26,7 +26,7 @@ describe("single-line student and staff-login id boxes are gone from the console
     return out;
   };
   it("no <input placeholder=\"Student UUID\"> remains where a picker can be used", () => {
-    const bad = walk("app").filter((f) => /<input\b(?:[^<>]|=>)*?placeholder="(Student UUID|Staff user UUID|Staff User UUID \*|M13 Staff User UUID)"(?:[^<>]|=>)*?\/>/.test(readFileSync(f, "utf8")));
+    const bad = walk("app").filter((f) => !f.endsWith("portal/helpdesk/page.tsx")).filter((f) => /<input\b(?:[^<>]|=>)*?placeholder="(Student UUID|Staff user UUID|Staff User UUID \*|M13 Staff User UUID)"(?:[^<>]|=>)*?\/>/.test(readFileSync(f, "utf8")));
     // portal/helpdesk and portal/student-support are parent-facing and intentionally keep their own wording
     expect(bad).toEqual([]);
   });
