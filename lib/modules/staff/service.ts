@@ -35,9 +35,9 @@ export function createStaffService(db: Rpc, opts: { now?: () => Date; token?: ()
       const i = invitationCreate.parse(input);
       const plain = token();
       const expiresAt = new Date(now().getTime() + i.expires_in_days * 86_400_000).toISOString();
-      const inv = await call<{ id: string; tenant_id: string; role: string; expires_at: string }>(db, "create_tenant_invitation", {
-        p_tenant_id: a.tenantId, p_actor: a.userId, p_email: i.email ?? null, p_phone: i.phone ?? null, p_role: i.role,
-        p_target_type: i.target_entity_type, p_target_id: i.target_entity_id, p_token_hash: hashInviteToken(plain), p_expires_at: expiresAt,
+      const inv = await call<{ id: string; tenant_id: string; role: string; expires_at: string }>(db, "iam_invite_create_v1", {
+        p_tenant_id: a.tenantId, p_actor_id: a.userId, p_email: i.email ?? null, p_phone: i.phone ?? null, p_role: i.role,
+        p_target_type: i.target_entity_type, p_target_id: i.target_entity_id, p_token_hash: hashInviteToken(plain), p_expires_at: expiresAt, p_campus_ids: i.campus_ids,
       });
       return { ...inv, token: plain };
     },

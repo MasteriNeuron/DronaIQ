@@ -1,0 +1,8 @@
+import { tenantRoute } from "@/lib/api/v1";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { json, readJson } from "@/lib/api/errors";
+import { createExamLedgerService, type LedgerDb } from "@/lib/modules/exams/ledger";
+const svc = () => createExamLedgerService(createAdminClient() as unknown as LedgerDb);
+
+export const POST = tenantRoute<{ lockId: string }>("exams:reopen", "core.exams", async ({ req, ctx, params }) =>
+  json(await svc().reopen({ tenantId: ctx.tenantId, userId: ctx.userId, role: ctx.role }, params.lockId, await readJson(req)), 200));

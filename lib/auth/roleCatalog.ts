@@ -38,7 +38,7 @@ const ACADEMIC: Permission[] = ["academics:read", "academics:manage", "timetable
   "substitutes:assign", "promotion:request", "transfers:request", "approvals:read"];
 const FRONT: Permission[] = ["guardians:verify_request", "admissions:manage", "sis:read", "console:crm.view", "console:crm.write", "lost_found:manage", "campus_ops:gate", "campus_ops:read"];
 const MONEY: Permission[] = ["payments:gateway_manage", "payments:refund_request", "finance:revenue_read", "console:fees.view", "console:fees.write", "console:pulse.view"];
-const PRINCIPAL_FINAL: Permission[] = ["billing:manage", "finance:period_close", "finance:journal_reverse", "procurement:payment_release", "ai:governance"];
+const PRINCIPAL_FINAL: Permission[] = ["billing:manage", "finance:period_close", "finance:journal_reverse", "procurement:payment_release", "ai:governance", "campus:manage", "campus:approve"];
 
 export const ROLE_CATALOG: readonly RoleDef[] = [
   // Platform (step 3: platform_admins gets a role; today every platform admin is one flat tier)

@@ -1,3 +1,4 @@
+import { assertCampusScope, rowsInCampus } from "../campus-scope";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ApiError } from "@/lib/api/errors";
@@ -43,31 +44,12 @@ export function createExamsService(db: SupabaseClient) {
     return (data?.id as string | undefined) ?? null;
   }
 
-  async function resolveAccessibleStudentIds(actor: ExamsActor): Promise<string[]> {
-    if (actor.role === "student") {
-      const { data } = await db
-        .from("students")
-        .select("id")
-        .eq("tenant_id", actor.tenantId)
-        .eq("user_id", actor.userId);
-      return (data ?? []).map((r) => r.id as string);
-    }
-    if (actor.role === "parent") {
-      const { data: guardian } = await db
-        .from("guardians")
-        .select("id")
-        .eq("tenant_id", actor.tenantId)
-        .eq("user_id", actor.userId)
-        .maybeSingle();
-      if (!guardian) return [];
-      const { data: links } = await db
-        .from("student_guardians")
-        .select("student_id")
-        .eq("tenant_id", actor.tenantId)
-        .eq("guardian_id", guardian.id as string);
-      return (links ?? []).map((r) => r.student_id as string);
-    }
-    return [];
+  /** Who a student or guardian may see, by kind of information: a custody restriction or a revoked link (Module 4) hides a child from the portals. */
+  async function resolveAccessibleStudentIds(actor: ExamsActor, category: "results" | "report_cards"): Promise<string[]> {
+    if (actor.role !== "student" && actor.role !== "parent") return [];
+    const { data, error } = await db.rpc("family_student_ids_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_category: category });
+    if (error) return [];   // fail closed
+    return (data as string[] | null) ?? [];
   }
 
   async function resolveGradingBands(
@@ -341,7 +323,7 @@ export function createExamsService(db: SupabaseClient) {
           .order("student_id");
 
         if (error) throw new ApiError(500, "server_error");
-        return data ?? [];
+        return rowsInCampus(db, actor, (data ?? []) as Array<{ student_id: string }>, "student_id");
       }
 
       if (actor.role === "teacher") {
@@ -374,7 +356,7 @@ export function createExamsService(db: SupabaseClient) {
         if (termJoin.status !== "published" && termJoin.status !== "locked") {
           return [];
         }
-        const studentIds = await resolveAccessibleStudentIds(actor);
+        const studentIds = await resolveAccessibleStudentIds(actor, "results");
         if (studentIds.length === 0) return [];
 
         const { data, error } = await db
@@ -404,7 +386,7 @@ export function createExamsService(db: SupabaseClient) {
 
       const { data: schedule, error: schedErr } = await db
         .from("exam_schedules")
-        .select("id, exam_term_id, max_theory_marks, max_internal_marks, pass_marks, is_graded_only")
+        .select("id, exam_term_id, subject_id, max_theory_marks, max_internal_marks, pass_marks, is_graded_only")
         .eq("tenant_id", actor.tenantId)
         .eq("id", scheduleId)
         .maybeSingle();
@@ -433,18 +415,23 @@ export function createExamsService(db: SupabaseClient) {
         const uniqueSections = [...new Set(parsed.marks.map((m) => m.section_id))];
         const { data: assignments } = await db
           .from("teacher_assignments")
-          .select("section_id")
+          .select("section_id, subject_id")
           .eq("tenant_id", actor.tenantId)
           .eq("staff_id", staffId)
           .eq("academic_session_id", term.academic_session_id as string)
           .in("section_id", uniqueSections);
 
-        const assignedSet = new Set((assignments ?? []).map((a) => a.section_id as string));
+        // Module 20: an assignment for one subject covers that subject only; a class teacher or all-subjects assignment covers every subject.
+        const examSubject = (schedule as { subject_id?: string | null }).subject_id ?? null;
+        const assignedSet = new Set((assignments ?? []).filter((a) => !examSubject || a.subject_id === null || a.subject_id === examSubject).map((a) => a.section_id as string));
         for (const sec of uniqueSections) {
           if (!assignedSet.has(sec)) {
             throw new ApiError(403, "forbidden", `Teacher is not assigned to section ${sec}`);
           }
         }
+        // Module 20: only students at a campus this teacher works at (Module 28).
+        const { data: blocked, error: blockedErr } = await db.rpc("teacher_blocked_students_v1", { p_tenant_id: actor.tenantId, p_actor_id: actor.userId, p_student_ids: [...new Set(parsed.marks.map((m) => m.student_id))] });
+        if (blockedErr || (Array.isArray(blocked) && blocked.length > 0)) throw new ApiError(403, "forbidden", "Teacher may not enter marks for some of these students");
       }
 
       // Every student must actually be enrolled in the section they are being graded in (this session).
@@ -798,7 +785,7 @@ export function createExamsService(db: SupabaseClient) {
         query = query.in("section_id", sectionIds);
         if (filters.student_id) query = query.eq("student_id", filters.student_id);
       } else if (actor.role === "parent" || actor.role === "student") {
-        const studentIds = await resolveAccessibleStudentIds(actor);
+        const studentIds = await resolveAccessibleStudentIds(actor, "report_cards");
         if (studentIds.length === 0) return [];
         const targetIds = filters.student_id
           ? studentIds.filter((id) => id === filters.student_id)
@@ -814,7 +801,7 @@ export function createExamsService(db: SupabaseClient) {
 
       const { data, error } = await query;
       if (error) throw new ApiError(500, "server_error");
-      return data ?? [];
+      return ADMIN_ROLES.has(actor.role) ? rowsInCampus(db, actor, (data ?? []) as Array<{ student_id: string }>, "student_id") : data ?? [];
     },
 
     async getReportCard(actor: ExamsActor, reportCardId: string) {
@@ -829,6 +816,7 @@ export function createExamsService(db: SupabaseClient) {
       if (!data) throw new ApiError(404, "not_found");
 
       if (ADMIN_ROLES.has(actor.role)) {
+        await assertCampusScope(db, actor, "student", data.student_id);
         return data;
       }
 
@@ -850,7 +838,7 @@ export function createExamsService(db: SupabaseClient) {
 
       if (actor.role === "parent" || actor.role === "student") {
         if (data.status !== "published") throw new ApiError(404, "not_found");
-        const studentIds = await resolveAccessibleStudentIds(actor);
+        const studentIds = await resolveAccessibleStudentIds(actor, "report_cards");
         if (!studentIds.includes(data.student_id as string)) {
           throw new ApiError(403, "forbidden");
         }

@@ -63,4 +63,6 @@ export const studentFilters = z.object({
   status: z.enum(["active", "alumni", "left", "transferred", "graduated", "withdrawn"]).optional(),
   apaar_status: z.enum(APAAR_STATUSES).optional(),
   q: z.string().trim().max(80).optional(),
+  /** Only narrows: the database intersects it with the caller's own campuses. */
+  campus_id: uuid.optional(),
 });

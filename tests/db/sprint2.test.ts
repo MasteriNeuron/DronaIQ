@@ -283,15 +283,15 @@ describe("student attendance", () => {
     const plan: Record<string, string[]> = { s1: ["present", "absent", "absent", "absent", "present"], s2: ["present", "present", "present", "present", "present"], s3: ["present", "present", "absent", "absent", "excused"] };
     for (let i = 0; i < 5; i++) await mark(principal, secA, day(5 + i), [[s1, plan.s1![i]!], [s2, plan.s2![i]!], [s3, plan.s3![i]!]]);
     await mark(principal, secB, day(5), [[s4, "absent"]]); await mark(principal, secB, day(6), [[s4, "absent"]]); await mark(principal, secB, day(7), [[s4, "absent"]]);
-    const res = (await att.chronicAbsentees(TA, { as_of: "2026-10-31" })) as unknown as { items: { student_id: string; attendance_pct: number; max_consecutive_absent: number; reasons: string[] }[] };
+    const res = (await att.chronicAbsentees(principal, { as_of: "2026-10-31" })) as unknown as { items: { student_id: string; attendance_pct: number; max_consecutive_absent: number; reasons: string[] }[] };
     const by = Object.fromEntries(res.items.map((i) => [i.student_id, i]));
     expect(by[s1]).toMatchObject({ attendance_pct: 40, max_consecutive_absent: 3, reasons: ["below_threshold", "consecutive_absence"] });
     expect(by[s2]).toBeUndefined();
     expect(by[s3]).toBeUndefined(); // 2 absences in a row then excused: pct 50% over 4 days < min_days, run of 2
     expect(by[s4]).toMatchObject({ max_consecutive_absent: 3, reasons: ["consecutive_absence"] });
-    const strict = (await att.chronicAbsentees(TA, { as_of: "2026-10-31", min_days: 4, threshold_pct: 60 })) as unknown as { items: { student_id: string }[] };
+    const strict = (await att.chronicAbsentees(principal, { as_of: "2026-10-31", min_days: 4, threshold_pct: 60 })) as unknown as { items: { student_id: string }[] };
     expect(strict.items.map((i) => i.student_id)).toContain(s3);
-    expect(((await att.chronicAbsentees(TA, { as_of: "2026-10-01" })) as unknown as { items: unknown[] }).items).toEqual([]);
+    expect(((await att.chronicAbsentees(principal, { as_of: "2026-10-01" })) as unknown as { items: unknown[] }).items).toEqual([]);
   });
 
   it("gives parents and students their own monthly summary and daily log", async () => {

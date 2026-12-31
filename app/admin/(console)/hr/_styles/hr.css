@@ -1,0 +1,311 @@
+/* M13 HR & Payroll — Module-local styles (Navy & Antique Gold enterprise glassmorphism + Printable Payslip) */
+
+.hr-shell {
+  --hr-navy: #0f1e3c;
+  --hr-navy-soft: #1a2f57;
+  --hr-gold: #c8a24a;
+  --hr-gold-deep: #9c7216;
+  --hr-surface: rgba(255, 255, 255, 0.88);
+  --hr-border: rgba(15, 30, 60, 0.1);
+}
+
+.hr-glass {
+  background: var(--hr-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--hr-border);
+  border-radius: 1rem;
+  box-shadow:
+    0 1px 2px rgba(15, 30, 60, 0.04),
+    0 12px 32px -12px rgba(15, 30, 60, 0.09);
+}
+
+.hr-hero {
+  background: linear-gradient(135deg, #0f1e3c 0%, #1a2f57 60%, #243b6b 100%);
+  color: #ffffff;
+  border-radius: 1.125rem;
+  border: 1px solid rgba(200, 162, 74, 0.28);
+  box-shadow: 0 18px 40px -18px rgba(15, 30, 60, 0.45);
+}
+
+.hr-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.15rem;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.hr-kpi-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px -14px rgba(15, 30, 60, 0.16);
+}
+
+.hr-kpi-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.hr-kpi-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hr-kpi-hint {
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.hr-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.35rem;
+  border-radius: 0.9rem;
+  background: rgba(15, 30, 60, 0.05);
+  border: 1px solid rgba(15, 30, 60, 0.08);
+}
+
+.hr-subnav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #334155;
+  transition: all 150ms ease;
+}
+
+.hr-subnav-link:hover {
+  color: #0f1e3c;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.hr-subnav-link-active {
+  background: #0f1e3c;
+  color: #ffffff;
+  box-shadow: 0 6px 16px -6px rgba(15, 30, 60, 0.45);
+}
+
+.hr-subnav-link-active:hover {
+  background: #0f1e3c;
+  color: #ffffff;
+}
+
+.hr-input,
+.hr-select,
+.hr-textarea {
+  width: 100%;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(15, 30, 60, 0.16);
+  background: rgba(255, 255, 255, 0.96);
+  padding: 0.52rem 0.78rem;
+  font-size: 0.84rem;
+  color: #0f172a;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.hr-input:focus,
+.hr-select:focus,
+.hr-textarea:focus {
+  outline: none;
+  border-color: #c8a24a;
+  box-shadow: 0 0 0 3px rgba(200, 162, 74, 0.18);
+}
+
+.hr-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 0.65rem;
+  background: #0f1e3c;
+  color: #ffffff;
+  padding: 0.52rem 0.98rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background 140ms ease, opacity 140ms ease;
+}
+
+.hr-btn-primary:hover:not(:disabled) {
+  background: #1a2f57;
+}
+
+.hr-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hr-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 0.65rem;
+  background: linear-gradient(135deg, #c8a24a 0%, #a98127 100%);
+  color: #ffffff;
+  padding: 0.52rem 0.98rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: filter 140ms ease, opacity 140ms ease;
+}
+
+.hr-btn-gold:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.hr-btn-gold:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hr-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(15, 30, 60, 0.16);
+  background: rgba(255, 255, 255, 0.85);
+  color: #0f1e3c;
+  padding: 0.5rem 0.88rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.hr-btn-ghost:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: rgba(15, 30, 60, 0.28);
+}
+
+.hr-btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hr-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.18rem 0.62rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.hr-badge-navy {
+  background: rgba(15, 30, 60, 0.1);
+  color: #0f1e3c;
+}
+
+.hr-badge-gold {
+  background: rgba(200, 162, 74, 0.18);
+  color: #8a6412;
+}
+
+.hr-badge-emerald {
+  background: rgba(16, 185, 129, 0.14);
+  color: #065f46;
+}
+
+.hr-badge-rose {
+  background: rgba(244, 63, 94, 0.14);
+  color: #9f1239;
+}
+
+.hr-badge-amber {
+  background: rgba(245, 158, 11, 0.16);
+  color: #92400e;
+}
+
+.hr-badge-sky {
+  background: rgba(14, 165, 233, 0.14);
+  color: #075985;
+}
+
+.hr-badge-slate {
+  background: rgba(100, 116, 139, 0.14);
+  color: #334155;
+}
+
+.hr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+}
+
+.hr-table th {
+  text-align: left;
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid rgba(15, 30, 60, 0.1);
+  background: rgba(15, 30, 60, 0.025);
+}
+
+.hr-table td {
+  padding: 0.68rem 0.75rem;
+  border-bottom: 1px solid rgba(15, 30, 60, 0.06);
+  vertical-align: middle;
+}
+
+.hr-table tbody tr:hover {
+  background: rgba(200, 162, 74, 0.05);
+}
+
+.hr-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 30, 60, 0.55);
+  backdrop-filter: blur(4px);
+  padding: 1rem;
+}
+
+.hr-modal {
+  width: 100%;
+  max-width: 44rem;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 1.15rem;
+  background: #ffffff;
+  padding: 1.5rem;
+  box-shadow: 0 24px 60px -12px rgba(15, 30, 60, 0.35);
+}
+
+.hr-payslip-sheet {
+  background: #ffffff;
+  border: 2px solid #0f1e3c;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .hr-no-print {
+    display: none !important;
+  }
+  .hr-payslip-sheet {
+    border: 1.5px solid #0f1e3c !important;
+    box-shadow: none !important;
+  }
+}

@@ -5,7 +5,7 @@ import { join } from "node:path";
 const MIGRATIONS = join(process.cwd(), "supabase", "migrations");
 
 /** Minimal stand-in for the Supabase-provided roles, auth schema and auth.uid(). */
-const BOOTSTRAP = `
+export const BOOTSTRAP = `
   create role anon nologin;
   create role authenticated nologin;
   create role service_role nologin bypassrls;
@@ -26,11 +26,13 @@ export type Actor = { role: "anon" | "authenticated" | "service_role"; userId?: 
 export async function createDb(opts: { before?: string; pending?: boolean } = {}) {
   const db = new PGlite();
   await db.exec(BOOTSTRAP);
-  for (const f of migrationFiles().filter((n) => !opts.before || n < opts.before)) {
-    await db.exec(readFileSync(join(MIGRATIONS, f), "utf8"));
-  }
-  // `pending: true` also applies supabase/pending (SQL written but not yet applied to production), in order
-  if (opts.pending) for (const f of pendingFiles()) await db.exec(readFileSync(join(PENDING, f), "utf8"));
+  // `pending: true` also applies supabase/pending (SQL written but not yet applied to production). Files from both folders run in
+  // ONE order by file name, as the real runner does, so a pending file that predates later migrations runs before them.
+  const all = [
+    ...migrationFiles().filter((n) => !opts.before || n < opts.before).map((n) => ({ n, dir: MIGRATIONS })),
+    ...(opts.pending ? pendingFiles().map((n) => ({ n, dir: PENDING })) : []),
+  ].sort((a, b) => (a.n < b.n ? -1 : a.n > b.n ? 1 : 0));
+  for (const f of all) await db.exec(readFileSync(join(f.dir, f.n), "utf8"));
   return db;
 }
 

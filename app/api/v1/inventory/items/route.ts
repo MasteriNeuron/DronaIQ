@@ -9,7 +9,7 @@ export const GET = tenantRoute("campus_ops:read", "core.campus_ops", async ({ re
   const svc = createInventoryService(createAdminClient());
 
   if (url.searchParams.get("format") === "csv") {
-    const csv = await svc.exportItemsCsv(ctx.tenantId);
+    const csv = await svc.exportItemsCsv(ctx);
     return new Response(csv, {
       status: 200,
       headers: {
@@ -21,7 +21,7 @@ export const GET = tenantRoute("campus_ops:read", "core.campus_ops", async ({ re
   }
 
   const activeParam = url.searchParams.get("is_active");
-  const items = await svc.listItems(ctx.tenantId, {
+  const items = await svc.listItems(ctx, {
     category: url.searchParams.get("category") ?? undefined,
     is_active: activeParam === "true" ? true : activeParam === "false" ? false : undefined,
   });

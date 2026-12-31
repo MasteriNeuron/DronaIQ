@@ -17,9 +17,9 @@ export const json = (body: unknown, status = 200, headers: Record<string, string
 const RPC_STATUS: Record<string, [number, string]> = {
   P0404: [404, "not_found"], P0403: [403, "forbidden"], P0409: [409, "conflict"], P0410: [410, "gone"], P0411: [410, "gone"],
   P0413: [409, "section_full"], P0414: [409, "session_locked"], P0415: [422, "student_not_enrolled"], P0416: [409, "period_closed"], P0417: [409, "budget_shortfall"], P0418: [503, "billing_not_configured"],
-  P0430: [503, "communications_channel_unconfigured"],
+  P0430: [503, "communications_channel_unconfigured"], P0451: [409, "guardian_consent_required"], P0503: [503, "module_adapter_unavailable"],
   "23505": [409, "conflict"], "23503": [409, "conflict"], "23514": [422, "invalid_value"], "22023": [422, "invalid_value"],
-  "22P02": [422, "invalid_value"], "22007": [422, "invalid_value"], "22008": [422, "invalid_value"], "42501": [403, "forbidden"],
+  "22P02": [422, "invalid_value"], "23502": [422, "invalid_value"], "22007": [422, "invalid_value"], "22008": [422, "invalid_value"], "42501": [403, "forbidden"], "55000": [409, "invalid_state"],
 };
 
 /** Maps any thrown value to a safe response. Database messages and stack traces never reach the client. */
@@ -32,6 +32,8 @@ export function errorResponse(e: unknown): Response {
     const hit = e.code ? RPC_STATUS[e.code] : undefined;
     if (hit) return json({ error: hit[1] }, hit[0]);
   }
+  // Server log only (never sent to the client): without this an unexpected failure leaves no trace to debug from.
+  console.error("[api] unhandled error", e instanceof RpcError ? { rpc: e.fn, code: e.code, message: e.message } : e instanceof Error ? { name: e.name, message: e.message } : "non-error thrown");
   return json({ error: "server_error" }, 500);
 }
 

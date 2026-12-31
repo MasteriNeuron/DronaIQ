@@ -65,7 +65,25 @@ export const createAssetSchema = z.object({
   custodian_staff_id: z.string().uuid().nullable().optional(),
   condition: z.enum(["new", "good", "fair", "needs_repair", "damaged"]).default("good"),
   status: z.enum(["active", "under_maintenance", "missing"]).default("active"),
+  /** Optional provenance (Module 17): where the asset came from. The database checks they agree with each other. */
+  vendor_id: z.string().uuid().nullable().optional(),
+  purchase_order_id: z.string().uuid().nullable().optional(),
+  goods_receipt_line_id: z.string().uuid().nullable().optional(),
+  vendor_invoice_id: z.string().uuid().nullable().optional(),
+  /** Campus the asset belongs to (Module 28). Taken from the purchase order when there is one; people who work at several campuses name it. */
+  campus_id: z.string().uuid().nullable().optional(),
 });
+
+export const capitalizeGrnLineSchema = z.object({
+  goods_receipt_line_id: z.string().uuid(),
+  category: z.enum(ASSET_CATEGORIES),
+  location_label: z.string().trim().min(1).max(160),
+  name: z.string().trim().min(1).max(200).optional(),
+  depreciation_rate_bps: z.number().int().min(0).max(10_000).optional(),
+  condition: z.enum(["new", "good", "fair", "needs_repair", "damaged"]).optional(),
+  custodian_staff_id: z.string().uuid().optional(),
+  vendor_invoice_id: z.string().uuid().optional(),
+}).strict();
 
 export const patchAssetSchema = z.object({
   name: z.string().trim().min(1).max(200).optional(),

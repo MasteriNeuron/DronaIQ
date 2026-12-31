@@ -28,5 +28,5 @@ export async function requireCardOffice(returnTo: string) {
   const brandConfig = tenant.brandConfig as Record<string, unknown>;
   const logoKey = logoKeyFor(tenant.id, brandConfig);
   const logoUrl = logoKey ? await photo(logoKey) : null;
-  return { session, db: createAdminClient(), tenant: { id: tenant.id, name: tenant.name, brandConfig, themeId: tenant.themeId, logoUrl }, origin: canonicalOrigin(tenant), photo };
+  return { session, db: createAdminClient(), tenant: { id: tenant.id, name: tenant.name, brandConfig, themeId: tenant.themeId, logoUrl, viewerUserId: session.userId }, origin: canonicalOrigin(tenant), photo };
 }

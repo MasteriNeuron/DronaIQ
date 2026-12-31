@@ -49,10 +49,13 @@ export function createBusAlertsService(db: SupabaseClient, deps: { notify: Notif
       const studentIds = waiting.map((w) => w.student_id!).filter((id) => !skip.has(id));
       if (!studentIds.length) return { alerts: alerts.length, notified: 0, skipped: waiting.length };
 
-      const [{ data: students }, { data: links }] = await Promise.all([
+      const [{ data: students }, allowed] = await Promise.all([
         db.from("students").select("id, full_name").eq("tenant_id", tenantId).in("id", studentIds),
-        db.from("student_guardians").select("student_id, guardian_id").eq("tenant_id", tenantId).eq("receives_alerts", true).in("student_id", studentIds),
+        // Only guardians Module 4 lets the school contact about this child's transport
+        db.rpc("transport_alert_links_v1", { p_tenant_id: tenantId, p_student_ids: studentIds }),
       ]);
+      if (allowed.error) throw new Error("guardian contact check failed");   // send nothing rather than to everyone linked
+      const links = (allowed.data ?? []) as { student_id: string; guardian_id: string }[];
       const guardianIds = [...new Set((links ?? []).map((l) => l.guardian_id as string))];
       const { data: guardians } = guardianIds.length ? await db.from("guardians").select("id, phone, user_id").eq("tenant_id", tenantId).in("id", guardianIds) : { data: [] };
       const phoneOf = new Map((guardians ?? []).map((g) => [g.id as string, g.phone as string | null]));

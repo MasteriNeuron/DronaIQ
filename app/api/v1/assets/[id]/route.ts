@@ -7,7 +7,7 @@ import { createAssetsService } from "@/lib/modules/assets/service";
 export const GET = tenantRoute<{ id: string }>("campus_ops:read", "core.campus_ops", async ({ ctx, params }) => {
   const { id } = params;
   const svc = createAssetsService(createAdminClient());
-  return json(await svc.getAssetById(ctx.tenantId, id));
+  return json(await svc.getAssetById(ctx, id));
   
 });
 

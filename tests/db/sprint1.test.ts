@@ -393,12 +393,12 @@ describe("bulk CSV import and export", () => {
   it("exports students and staff as CSV without medical notes or APAAR numbers, neutralising formulas", async () => {
     await sis.updateStudent(A, aarav, { medical_notes: "Asthma" });
     await db.query(`update public.students set full_name = '=HYPERLINK("http://evil")' where admission_no = 'B002'`);
-    const csv = await bulk.exportStudents(TA, {});
+    const csv = await bulk.exportStudents(TA, U.principalA, {});
     expect(csv.split("\r\n")[0]).toBe("admission_no,full_name,class,section,roll_no,dob,gender,category,rte_beneficiary,pen_number,apaar_status,status,admission_date");
     expect(csv).not.toContain("Asthma");
     expect(csv).not.toContain("123456789012");
     expect(csv).toContain(`"'=HYPERLINK(""http://evil"")"`);
-    expect(await bulk.exportStudents(TB, {})).toBe(csv.split("\r\n")[0] + "\r\n");
+    expect(await bulk.exportStudents(TB, U.principalB, {})).toBe(csv.split("\r\n")[0] + "\r\n");
     expect(await bulk.exportStaff(TA, {})).toContain("Meera Iyer");
   });
 });

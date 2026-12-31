@@ -1,0 +1,21 @@
+/** The documents API contract: one place for the paths the UI calls and the routes serve. A test keeps the two in step. */
+export const DOC_API = {
+  list: "/api/v1/documents",
+  detail: (id: string) => `/api/v1/documents/${id}`,
+  status: (id: string) => `/api/v1/documents/${id}/status`,
+  beginUpload: (id: string) => `/api/v1/documents/${id}/versions`,
+  confirmUpload: (id: string) => `/api/v1/documents/${id}/versions/confirm`,
+  file: (id: string) => `/api/v1/documents/${id}/file`,
+  shares: (id: string) => `/api/v1/documents/${id}/shares`,
+  share: (id: string, shareId: string) => `/api/v1/documents/${id}/shares/${shareId}`,
+  attachments: (id: string) => `/api/v1/documents/${id}/attachments`,
+  openAttachment: "/api/v1/documents/attachments/open",
+  resolve: "/api/v1/documents/resolve",
+  report: "/api/v1/documents/report",
+  missing: "/api/v1/documents/missing",
+  requirements: "/api/v1/documents/requirements",
+  audit: "/api/v1/documents/audit",
+  sync: "/api/v1/documents/sync-certificate",
+  bulkRequests: "/api/v1/certificates/bulk/requests",
+  bulkIssue: "/api/v1/certificates/bulk/issue",
+} as const;

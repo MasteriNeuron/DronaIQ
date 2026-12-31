@@ -53,6 +53,8 @@ export async function portalFetchJson<T>(
     body?: unknown;
     signal?: AbortSignal;
     tenantId?: string;
+    /** Extra request headers, such as Idempotency-Key. Content-Type and x-tenant-id are set from the other options. */
+    headers?: Record<string, string>;
   } = {},
 ): Promise<T> {
   const method = opts.method ?? "GET";
@@ -65,6 +67,7 @@ export async function portalFetchJson<T>(
       cache: "no-store",
       signal: opts.signal,
       headers: {
+        ...(opts.headers ?? {}),
         ...(opts.body !== undefined ? { "Content-Type": "application/json" } : {}),
         ...(opts.tenantId ? { "x-tenant-id": opts.tenantId } : {}),
       },

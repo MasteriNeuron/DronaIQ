@@ -8,6 +8,6 @@ export const GET = tenantRoute("campus_ops:read", "core.campus_ops", async ({ re
   const daysParam = Number(url.searchParams.get("window_days") ?? "30");
   const windowDays = Number.isFinite(daysParam) && daysParam > 0 ? Math.floor(daysParam) : 30;
   const svc = createAssetsService(createAdminClient());
-  return json(await svc.getAlerts(ctx.tenantId, windowDays));
+  return json(await svc.getAlerts(ctx, windowDays));
   
 });

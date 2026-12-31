@@ -28,7 +28,7 @@ export function createPaymentsService(db: Rpc, opts: { gateway?: GatewayClient }
   const gateway = opts.gateway ?? createGatewayClient();
 
   async function childIds(c: Ctx): Promise<string[]> {
-    const kids = await call<Row[]>(db, "sis_children_for_user", { p_tenant_id: c.tenantId, p_user_id: c.userId });
+    const kids = await call<Row[]>(db, "sis_children_for_user", { p_tenant_id: c.tenantId, p_user_id: c.userId, p_category: "fees" });
     return kids.map((k) => String(k.id));
   }
 

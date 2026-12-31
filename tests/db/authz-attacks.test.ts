@@ -26,7 +26,7 @@ const SETUP = () => `
     ('${STAFF_T}', '${TA}', '${TEACHER}', 'T1', 'Teacher One'), ('${STAFF_A}', '${TA}', '${ACCOUNTANT}', 'A1', 'Accountant One'), ('${STAFF_P}', '${TA}', '${PRINCIPAL}', 'P1', 'Principal One');`;
 
 beforeAll(async () => {
-  db = await createDb();
+  db = await createDb({ before: "20261217000061" }); // the schema before 061; 061 and 062 are applied below, as in production
   await db.exec(SETUP());
   for (const f of pendingFiles()) await db.exec(readFileSync(join(process.cwd(), "supabase", "pending", f), "utf8"));
 });
@@ -163,9 +163,9 @@ describe("AUD-ROLL rollback script returns the catalog to its pre-061 shape", ()
     };
   };
   it("AUD-ROLL-1 061 then rollback == never applied", async () => {
-    const before = await createDb();
+    const before = await createDb({ before: "20261217000061" });
     await before.exec(SETUP());
-    const after = await createDb();
+    const after = await createDb({ before: "20261217000061" });
     await after.exec(SETUP());
     for (const f of pendingFiles()) await after.exec(readFileSync(join(process.cwd(), "supabase", "pending", f), "utf8"));
     await after.exec(readFileSync(join(process.cwd(), "supabase", "rollback", "20261217000061_062_authz_rollback.sql"), "utf8"));

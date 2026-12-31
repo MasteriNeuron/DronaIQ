@@ -81,6 +81,36 @@ export function fakeDb(seed: Record<string, Row[]> = {}, unique: Record<string, 
     void selected;
     return b;
   }
-  const db = { from: (n: string) => builder(n) } as unknown as SupabaseClient;
+  /**
+   * The family access rule lives in the database (public.family_student_ids_v1 / family_authorize_v1). This stand-in applies the same rule
+   * WITHOUT Module 4: a student sees themself, a guardian sees the children linked to their guardian record. Real behaviour is tested on PostgreSQL.
+   */
+  const familyIds = (tenant: unknown, user: unknown): string[] => {
+    const own = t("students").filter((s) => s.tenant_id === tenant && s.user_id === user).map((s) => s.id as string);
+    const gids = t("guardians").filter((g) => g.tenant_id === tenant && g.user_id === user).map((g) => g.id);
+    const kids = t("student_guardians").filter((l) => l.tenant_id === tenant && gids.includes(l.guardian_id)).map((l) => l.student_id as string);
+    return [...new Set([...own, ...kids])];
+  };
+  const rpc = async (fn: string, a: Record<string, unknown> = {}) => {
+    if (fn === "family_student_ids_v1") return { data: familyIds(a.p_tenant_id, a.p_actor_id), error: null };
+    if (fn === "family_authorize_v1") return { data: { allowed: familyIds(a.p_tenant_id, a.p_actor_id).includes(a.p_student_id as string) }, error: null };
+    // Module 20: nobody is blocked in unit tests unless a test seeds `teacher_blocked` student ids
+    if (fn === "teacher_blocked_students_v1") return { data: ((t("teacher_blocked")[0]?.ids as string[] | undefined) ?? []).filter((x) => ((a.p_student_ids as string[]) ?? []).includes(x)), error: null };
+    // S13 stand-ins for the campus rules that live in the database (school-wide caller, no campus filtering): real behaviour is tested on PostgreSQL in platform-http-student-remaining.test.ts
+    if (fn === "sis_student_in_scope_v1") return { data: t("students").some((s) => s.tenant_id === a.p_tenant_id && s.id === a.p_student_id), error: null };
+    if (fn === "sis_students_in_scope_v1") { const have = new Set(t("students").filter((s) => s.tenant_id === a.p_tenant_id).map((s) => s.id as string)); return { data: ((a.p_student_ids as string[]) ?? []).filter((x) => have.has(x)), error: null }; }
+    if (fn === "sis_guardian_in_scope_v1") return { data: t("guardians").some((g) => g.tenant_id === a.p_tenant_id && g.id === a.p_guardian_id), error: null };
+    if (fn === "credentials_in_scope_v1") return { data: (a.p_credential_ids as string[]) ?? [], error: null };
+    if (fn === "sis_campus_scope_v1") return { data: { mode: "school_wide", campus_ids: [] }, error: null };
+    if (fn === "chatbot_family_wards_v1") {
+      const gids = t("guardians").filter((g) => g.tenant_id === a.p_tenant_id && g.user_id === a.p_user_id).map((g) => g.id);
+      const sids = new Set(t("student_guardians").filter((l) => l.tenant_id === a.p_tenant_id && gids.includes(l.guardian_id)).map((l) => l.student_id as string));
+      return { data: t("students").filter((s) => sids.has(s.id as string)).map((s) => ({ id: s.id, full_name: s.full_name, admission_no: s.admission_no ?? null })), error: null };
+    }
+    // stand-in without the Module 4 rule; the real function is tested in platform-http-guardian-link-reads.test.ts
+    if (fn === "transport_alert_links_v1") { const ids = a.p_student_ids as string[]; return { data: t("student_guardians").filter((l) => l.tenant_id === a.p_tenant_id && ids.includes(l.student_id as string) && l.receives_alerts).map((l) => ({ student_id: l.student_id, guardian_id: l.guardian_id })), error: null }; }
+    return { data: null, error: { code: "42883", message: `unknown function ${fn}` } };
+  };
+  const db = { from: (n: string) => builder(n), rpc } as unknown as SupabaseClient;
   return { db, tables, t };
 }

@@ -1,4 +1,6 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import { call } from "@/lib/db/rpc";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createCommsService, verifyCommsWebhookSignature } from "@/lib/modules/comms/service";
 import { normalizeIndianMobile } from "@/lib/modules/common";
@@ -44,6 +46,12 @@ export async function POST(request: Request, context: { params: Promise<{ provid
   const signature = request.headers.get(provider === "meta_cloud" ? "x-hub-signature-256" : "x-comms-signature");
   if (!verifyCommsWebhookSignature(raw, signature, secret)) return new NextResponse("Unauthorized", { status: 401 });
 
+  // Replay protection: a body that was already processed is acknowledged but not processed again; a failed one may be retried by the provider.
+  const db = createAdminClient();
+  const claim = await call<{ event_id: string; state: "new" | "retry" | "replay" | "in_progress" }>(db, "comms_webhook_claim_v1", { p_tenant_id: tenantId, p_provider: provider, p_body_hash: createHash("sha256").update(raw).digest("hex") });
+  if (claim.state === "replay" || claim.state === "in_progress") return NextResponse.json({ processed: 0, replay: true }, { headers: { "Cache-Control": "no-store" } });
+  const outboxStatus = (id: string, status: string) => call(db, "comms_outbox_delivery_update_v1", { p_tenant_id: tenantId, p_provider: provider, p_provider_message_id: id, p_status: status });
+  try {
   let processed = 0;
   if (provider === "meta_cloud") {
     const meta = payload as MetaPayload;
@@ -54,13 +62,14 @@ export async function POST(request: Request, context: { params: Promise<{ provid
           ? status.status : null;
         if (mapped && status.id) {
           await service.updateWebhookStatus(tenantId, status.id, mapped);
+          if (mapped !== "sent") await outboxStatus(status.id, mapped);
           processed += 1;
         }
       }
       for (const message of value?.messages ?? []) {
         if (message.text?.body && /^\s*stop\s*$/i.test(message.text.body) && message.from) {
           const phone = normalizeIndianMobile(message.from);
-          if (phone) await service.stopOptOut(tenantId, "whatsapp", phone);
+          if (phone) { await service.stopOptOut(tenantId, "whatsapp", phone); await call(db, "comms_provider_stop_v1", { p_tenant_id: tenantId, p_channel: "whatsapp", p_phone: phone }); }
           processed += 1;
         }
       }
@@ -70,13 +79,19 @@ export async function POST(request: Request, context: { params: Promise<{ provid
     for (const event of dlt.events ?? []) {
       if (event.type?.toLowerCase() === "stop" && event.phone) {
         const phone = normalizeIndianMobile(event.phone);
-        if (phone) await service.stopOptOut(tenantId, "sms_dlt", phone);
+        if (phone) { await service.stopOptOut(tenantId, "sms_dlt", phone); await call(db, "comms_provider_stop_v1", { p_tenant_id: tenantId, p_channel: "sms", p_phone: phone }); }
         processed += 1;
       } else if (event.provider_message_id && ["sent", "delivered", "read", "failed"].includes(event.status ?? "")) {
         await service.updateWebhookStatus(tenantId, event.provider_message_id, event.status!);
+        if (event.status !== "sent") await outboxStatus(event.provider_message_id, event.status!);
         processed += 1;
       }
     }
   }
+  await call(db, "webhook_mark", { p_tenant_id: tenantId, p_event_id: claim.event_id, p_status: "processed", p_error: null });
   return NextResponse.json({ processed }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    await call(db, "webhook_mark", { p_tenant_id: tenantId, p_event_id: claim.event_id, p_status: "failed", p_error: "processing_failed" }).catch(() => undefined);
+    return new NextResponse("Retry", { status: 500 });
+  }
 }

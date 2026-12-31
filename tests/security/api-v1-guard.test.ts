@@ -19,6 +19,7 @@ const PUBLIC = new Set([
   "calendar/export.ics/route.ts", // signed-in members through tenantRoute, or a hashed feed token
   "payments/webhooks/[provider]/route.ts", // gateway callback: authenticated by HMAC signature, never by a cookie
   "comms/webhooks/[provider]/route.ts", // provider callback: raw-body HMAC verified before tenant-scoped updates
+  "recruitment/hiring/offers/respond/route.ts", // candidate offer response: no account; a single-use 256-bit token (stored hashed) is the credential, per-IP rate limited, tenant derived from the token
   "chatbot/public/ask/route.ts", // the public website assistant: no login by design, so it is rate limited and can only ever read public-audience material
   // Aira on school websites: no login by design. The school comes from the site slug (Parent AI add-on only), writes must
   // be same-origin, and every call is rate limited per IP, per visitor and per school; only public-audience material is read.
@@ -34,7 +35,11 @@ const PLATFORM = new Set([
   "hq/billing/trials/route.ts",
   "hq/seo/indexnow/route.ts",
   "hq/media/upload-url/route.ts", // the DronaIQ team uploading a school's website photos while setting it up
+  "hq/trusts/route.ts", "hq/trusts/[trustId]/owners/route.ts", // Module 28: DronaIQ staff create a trust and add owners
 ]);
+
+/** Trust (group) routes: the caller has no school membership. Each uses trustRoute, which needs a session; the database checks trust membership. */
+const TRUST = (rel: string) => rel === "trust/route.ts" || rel.startsWith("trust/[trustId]/");
 
 describe("every /api/v1 route is behind the canonical wrapper", () => {
   it("finds the routes", () => expect(routes.length).toBeGreaterThanOrEqual(80));
@@ -42,6 +47,12 @@ describe("every /api/v1 route is behind the canonical wrapper", () => {
   it("uses tenantRoute for every handler, except the documented public ones", () => {
     for (const r of routes) {
       if (PUBLIC.has(r.rel) || PLATFORM.has(r.rel)) continue;
+      if (TRUST(r.rel)) {
+        const hs = [...r.src.matchAll(/export const (GET|POST|PUT|PATCH|DELETE) = trustRoute/g)];
+        expect(hs.length, r.rel).toBeGreaterThan(0);
+        expect(r.src, r.rel).not.toMatch(/export async function|tenantRoute|createAdminClient/);
+        continue;
+      }
       const handlers = [...r.src.matchAll(/export (?:async function|const) (GET|POST|PUT|PATCH|DELETE)\b/g)].map((m) => m[1]);
       expect(handlers.length, r.rel).toBeGreaterThan(0);
       for (const h of handlers) expect(r.src, `${r.rel} ${h}`).toMatch(new RegExp(`export const ${h} = tenantRoute`));
@@ -83,12 +94,19 @@ describe("every /api/v1 route is behind the canonical wrapper", () => {
 
   it("keeps the public routes safe: rate limited, hashed token, no tenant input", () => {
     const verify = routes.find((r) => r.rel === "verify/certificate/[code]/route.ts")!.src;
-    expect(verify).toMatch(/createRateLimiter/);
+    expect(verify).toMatch(/create(?:CertificateVerify)?RateLimiter/);
     expect(verify).not.toMatch(/dronaiq-public-verify-fallback/);
     const ics = routes.find((r) => r.rel === "calendar/export.ics/route.ts")!.src;
     expect(ics).toMatch(/createRateLimiter/);
     expect(ics).toMatch(/tenantRoute\("calendar:read"/);
   });
+  it("keeps the candidate offer-response route safe: rate limited and token-only", () => {
+    const src = routes.find((r) => r.rel === "recruitment/hiring/offers/respond/route.ts")!.src;
+    expect(src).toMatch(/limiter\.hit/);
+    expect(src).toMatch(/respondByToken/);
+    expect(src).not.toMatch(/tenantId|x-tenant-id|tenant_id/);
+  });
+
   it("keeps the public school assistant locked to the public audience", () => {
     const route = routes.find((r) => r.rel === "chatbot/public/ask/route.ts")!.src;
     expect(route).toMatch(/createRateLimiter/);

@@ -9,6 +9,8 @@ import { forgetSite } from "@/lib/site/memo";
 import { LOOK_AXES } from "@/lib/site/look/parse";
 import { TEXT_SIZES } from "@/lib/site/sections/catalog";
 import type { FormState } from "@/components/admin/ActionForm";
+import { createRuntimeAssetService } from "@/lib/modules/site-assets/runtime";
+import { resolveAssetByKey } from "@/lib/modules/site-assets/legacy-upload";
 
 /**
  * The school edits its own website (migration 057). The school always comes from the signed-in session: the hidden
@@ -43,36 +45,46 @@ export async function saveSectionAction(_: FormState, f: FormData): Promise<Form
   }, "Saved. Your website shows it within a minute.");
 }
 
+/**
+ * Photos enter the website through the asset lifecycle (migrations 066/067): the upload is a PRIVATE asset, a principal approves it, the server
+ * copies it, and only then can a gallery item be public. `containsStudents` can only be declared as YES here (a principal confirms NO elsewhere);
+ * there is no consent checkbox because consent is owned by another module and a typed claim proves nothing.
+ */
 const MediaFields = z.object({
   album: z.string().trim().max(40).default(""), caption: z.string().trim().max(120).default(""), alt: z.string().trim().max(200).default(""),
-  containsStudents: z.enum(["true", "false"]), consent: z.enum(["true", "false"]), isPublic: z.enum(["true", "false"]),
+  isPublic: z.enum(["true", "false"]),
 });
-const mediaArgs = (f: FormData) => ({
-  album: f.get("album") ?? "", caption: f.get("caption") ?? "", alt: f.get("alt") ?? "",
-  containsStudents: f.get("containsStudents") ? "true" : "false", consent: f.get("consent") ? "true" : "false", isPublic: f.get("isPublic") ? "true" : "false",
-});
-const consentProblem = (m: z.infer<typeof MediaFields>) => m.isPublic === "true" && m.containsStudents === "true" && m.consent !== "true";
+const mediaArgs = (f: FormData) => ({ album: f.get("album") ?? "", caption: f.get("caption") ?? "", alt: f.get("alt") ?? "", isPublic: f.get("isPublic") ? "true" : "false" });
+const mediaDbError = (e: { message: string; code?: string } | null) => {
+  if (!e) return;
+  if (e.code === "55000" || /approved|consent|publish|withdraw|not allowed/i.test(e.message)) throw new UserError("A photo can be public only after the principal approves it, and photos showing students also need verified consent.");
+  dbError(e);
+};
 
 export async function addMediaAction(_: FormState, f: FormData): Promise<FormState> {
   const p = z.object({ key: z.string().max(300) }).and(MediaFields).safeParse({ key: f.get("key"), ...mediaArgs(f) });
   if (!p.success) return { ok: false, message: "Check the photo details." };
-  if (consentProblem(p.data)) return { ok: false, message: "A photo showing students needs parental consent before it can be public." };
+  const students = Boolean(f.get("containsStudents"));
   return run(async (ctx) => {
-    if (!p.data.key.startsWith(`tenants/${ctx.tenantId}/public/`) || /(^|\/)\.\.(\/|$)|\/\//.test(p.data.key)) throw new UserError("Upload the photo again.");
-    const { error } = await createAdminClient().rpc("school_add_media", { p_actor: ctx.userId, p_tenant_id: ctx.tenantId, p_key: p.data.key, p_album: p.data.album, p_caption: p.data.caption, p_alt: p.data.alt,
-      p_contains_students: p.data.containsStudents === "true", p_consent: p.data.consent === "true", p_public: p.data.isPublic === "true" });
-    dbError(error);
-  }, "Photo added.");
+    const asset = await resolveAssetByKey(ctx.tenantId, p.data.key);
+    if (!asset) throw new UserError("Upload the photo again.");
+    if (asset.processing_status === "uploading" || asset.processing_status === "failed") {
+      const out = await createRuntimeAssetService().completeUpload({ tenantId: ctx.tenantId, userId: ctx.userId }, asset.id);
+      if (out.status !== "verified") throw new UserError("That file could not be checked. Upload it again.");
+    }
+    const db = createAdminClient();
+    if (students) { const r = await db.rpc("site_asset_declare_students", { p_actor: ctx.userId, p_tenant: ctx.tenantId, p_asset: asset.id, p_contains: true }); mediaDbError(r.error); }
+    const { error } = await db.rpc("school_add_media", { p_actor: ctx.userId, p_tenant_id: ctx.tenantId, p_asset_id: asset.id, p_album: p.data.album, p_caption: p.data.caption, p_alt: p.data.alt, p_public: p.data.isPublic === "true" });
+    mediaDbError(error);
+  }, "Photo added. It shows publicly once the principal approves it.");
 }
 
 export async function updateMediaAction(_: FormState, f: FormData): Promise<FormState> {
   const p = z.object({ id: Id, sort: z.coerce.number().int().min(0).max(100000) }).and(MediaFields).safeParse({ id: f.get("id"), sort: f.get("sort") ?? 0, ...mediaArgs(f) });
   if (!p.success) return { ok: false, message: "Check the photo details." };
-  if (consentProblem(p.data)) return { ok: false, message: "A photo showing students needs parental consent before it can be public." };
   return run(async (ctx) => {
-    const { error } = await createAdminClient().rpc("school_update_media", { p_actor: ctx.userId, p_tenant_id: ctx.tenantId, p_id: p.data.id, p_album: p.data.album, p_caption: p.data.caption, p_alt: p.data.alt,
-      p_contains_students: p.data.containsStudents === "true", p_consent: p.data.consent === "true", p_public: p.data.isPublic === "true", p_sort: p.data.sort });
-    dbError(error);
+    const { error } = await createAdminClient().rpc("school_update_media", { p_actor: ctx.userId, p_tenant_id: ctx.tenantId, p_id: p.data.id, p_album: p.data.album, p_caption: p.data.caption, p_alt: p.data.alt, p_public: p.data.isPublic === "true", p_sort: p.data.sort });
+    mediaDbError(error);
   }, "Saved.");
 }
 
@@ -93,13 +105,21 @@ export async function saveFontsAction(_: FormState, f: FormData): Promise<FormSt
   }, "Fonts saved. Your website shows them within a minute.");
 }
 
-/** The school's logo: a file just uploaded to its own public folder, or "" to remove it. */
+/** The school's logo: an approved logo asset (its reviewed public copy), or "" to remove it. The database refuses any other key. */
 export async function setLogoAction(_: FormState, f: FormData): Promise<FormState> {
   const key = String(f.get("key") ?? "");
   if (key.length > 300) return { ok: false, message: "Upload the logo again." };
   return run(async (ctx) => {
-    if (key && (!key.startsWith(`tenants/${ctx.tenantId}/public/`) || /(^|\/)\.\.(\/|$)|\/\//.test(key))) throw new UserError("Upload the logo again.");
-    const { error } = await createAdminClient().rpc("school_set_logo", { p_actor: ctx.userId, p_tenant_id: ctx.tenantId, p_key: key || null });
-    dbError(error);
+    let publicKey: string | null = null;
+    if (key) {
+      const asset = await resolveAssetByKey(ctx.tenantId, key);
+      if (!asset) throw new UserError("Upload the logo again.");
+      const db = createAdminClient();
+      const { data } = await db.from("site_assets").select("public_key, visibility, public_ready_at").eq("id", asset.id).eq("tenant_id", ctx.tenantId).maybeSingle();
+      if (!data || data.visibility !== "approved_public" || !data.public_ready_at || !data.public_key) throw new UserError("The logo can be used once the principal has approved it.");
+      publicKey = data.public_key;
+    }
+    const { error } = await createAdminClient().rpc("school_set_logo", { p_actor: ctx.userId, p_tenant_id: ctx.tenantId, p_key: publicKey });
+    mediaDbError(error);
   }, key ? "Logo saved. It shows on your website and sign-in page within a minute." : "Logo removed.");
 }

@@ -33,12 +33,9 @@ export function createClassroomLinksService(db: SupabaseClient) {
       const { data } = await db.from("students").select("id").eq("tenant_id", a.tenantId).eq("user_id", a.userId);
       (data ?? []).forEach((s) => ids.add(s.id as string));
     } else {
-      const { data: g } = await db.from("guardians").select("id").eq("tenant_id", a.tenantId).eq("user_id", a.userId);
-      const gids = (g ?? []).map((x) => x.id as string);
-      if (gids.length) {
-        const { data } = await db.from("student_guardians").select("student_id").eq("tenant_id", a.tenantId).in("guardian_id", gids);
-        (data ?? []).forEach((s) => ids.add(s.student_id as string));
-      }
+      // The children the school lets this guardian see (verified link, no custody restriction): the family rule, one place.
+      const { data } = await db.rpc("family_student_ids_v1", { p_tenant_id: a.tenantId, p_actor_id: a.userId, p_category: "basic" });
+      ((data as string[] | null) ?? []).forEach((s) => ids.add(s));
     }
     const classes = new Set<string>(), sections = new Set<string>();
     if (ids.size) {

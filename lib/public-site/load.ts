@@ -6,7 +6,7 @@ import { isEntitlementActive } from "@/lib/tenant/resolver";
 import { supabaseTenantStore } from "@/lib/tenant/store";
 import { findServablePublicTenant } from "./tenant";
 import type { PublicHolidayItem, PublicNoticeItem } from "@/components/public-site/types";
-import { buildPublicSiteProps, selectPublicHolidays, selectPublicNotices, type AnnouncementRow, type CalendarRow, type PublicSiteProps } from "./data";
+import { buildPublicSiteProps, collectAttachmentKeys, selectPublicHolidays, selectPublicNotices, type AnnouncementRow, type CalendarRow, type PublicSiteProps } from "./data";
 
 export interface LoadedPublicSite extends PublicSiteProps { notices: PublicNoticeItem[]; holidays: PublicHolidayItem[] }
 
@@ -33,6 +33,14 @@ export async function loadPublicSiteOrNull(tenantSlug: string, now: Date = new D
     db.from("school_calendar_events").select("id, title, event_type, starts_on, ends_on, is_school_closed, audience").eq("tenant_id", tenant.id).gte("ends_on", today).order("starts_on", { ascending: true }).limit(30),
     db.from("academic_sessions").select("name").eq("tenant_id", tenant.id).eq("is_active", true).maybeSingle(),
   ]);
+  // attachment links come only from the asset registry; if it cannot be asked, there are no links (fail closed)
+  const annRows = (ann.data ?? []) as AnnouncementRow[];
+  const attachmentKeys = collectAttachmentKeys(annRows, tenant.id);
+  let allowedAttachmentKeys = new Set<string>();
+  if (attachmentKeys.length > 0) {
+    const reg = await db.rpc("site_public_attachments", { p_tenant: tenant.id, p_keys: attachmentKeys });
+    if (!reg.error) allowedAttachmentKeys = new Set(((reg.data ?? []) as Array<{ public_key: string }>).map((r) => r.public_key));
+  }
   const entitlement = ents.find((e) => e.pluginKey === "admission_crm");
   const base = buildPublicSiteProps({
     slug: tenant.slug, name: tenant.name, board: tenant.board, city: tenant.city, state: tenant.state, brandConfig: tenant.brandConfig,
@@ -41,9 +49,10 @@ export async function loadPublicSiteOrNull(tenantSlug: string, now: Date = new D
   return {
     ...base,
     // the selectors re-check status, time window and audience, so a bad query could still not publish a draft or a private notice
-    notices: selectPublicNotices((ann.data ?? []) as AnnouncementRow[], now, 6, {
+    notices: selectPublicNotices(annRows, now, 6, {
       tenantId: tenant.id,
       publicStorageBaseUrl: process.env.S3_PUBLIC_BASE_URL,
+      allowedAttachmentKeys,
     }),
     holidays: selectPublicHolidays((cal.data ?? []) as CalendarRow[], today),
   };

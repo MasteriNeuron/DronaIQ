@@ -23,7 +23,7 @@ const code = (p: Promise<unknown>) => denied(p);
 const member = (user: string, sql: string) => as(db, { role: "authenticated", userId: user }, () => q<{ ok: boolean }>(sql));
 
 beforeAll(async () => {
-  db = await createDb(); // today's production schema; 061 is applied below, over existing data, as it will be in production
+  db = await createDb({ before: "20261217000061" }); // the schema before 061; 061 is applied below, over existing data, as it will be in production
   await db.exec(`
     insert into auth.users (id) values ${[PRINCIPAL, TEACHER, ACCOUNTANT, OTHER_PRINCIPAL, STRANGER, GUARDIAN_USER, HQ, HQ2].map((u) => `('${u}')`).join(",")};
     insert into public.tenants (id, slug, board, name) values ('${TA}', 'school-a', 'CBSE', 'School A'), ('${TB}', 'school-b', 'CBSE', 'School B');

@@ -74,6 +74,7 @@ export const patchBookSchema = z
     total_copies: z.number().int().min(0).max(50_000).optional(),
     available_copies: z.number().int().min(0).max(50_000).optional(),
     is_reference_only: z.boolean().optional(),
+    replacement_cost_paise: z.number().int().min(0).max(10_000_000).nullable().optional(),
     digital_storage_key: storageKeyField,
   })
   .refine(
@@ -90,10 +91,15 @@ export const issueLoanSchema = z
     borrower_type: z.enum(BORROWER_TYPES),
     student_id: z.string().uuid().nullable().optional(),
     staff_id: z.string().uuid().nullable().optional(),
-    accession_no: z.string().trim().min(1).max(60),
+    accession_no: z.string().trim().min(1).max(60).nullable().optional(),
     due_on: dateYmd,
     max_active_loans: z.number().int().min(1).max(20).optional(),
+    /** Retrying with the same key returns the same loan instead of issuing a second copy. */
+    idempotency_key: z.string().trim().min(1).max(120).optional(),
+    /** Collect a copy held for this borrower (ready_for_pickup); then accession_no is not needed. */
+    reservation_id: z.string().uuid().nullable().optional(),
   })
+  .refine((v) => !!v.accession_no || !!v.reservation_id, { message: "Provide accession_no, or reservation_id for a held copy", path: ["accession_no"] })
   .refine(
     (v) =>
       (v.borrower_type === "student" && !!v.student_id && !v.staff_id) ||
@@ -104,9 +110,12 @@ export const issueLoanSchema = z
 export const returnLoanSchema = z.object({
   return_status: z.enum(["returned", "lost", "damaged"]).default("returned"),
   return_date: dateYmd.optional(),
-  fine_per_day_paise: z.number().int().min(0).max(100_000).default(500),
-  grace_days: z.number().int().min(0).max(30).default(0),
+  // absent = the school's borrowing policy; present = overrides it for this return (the legacy behaviour)
+  fine_per_day_paise: z.number().int().min(0).max(100_000).optional(),
+  grace_days: z.number().int().min(0).max(30).optional(),
   max_fine_paise: z.number().int().min(0).max(10_000_000).nullable().optional(),
+  /** Lost: defaults to the book's replacement cost. Damaged: no charge unless the office assesses one here. */
+  replacement_charge_paise: z.number().int().min(0).max(10_000_000).optional(),
 });
 
 export const waiveFineSchema = z.object({
@@ -120,6 +129,7 @@ export const createReservationSchema = z
     student_id: z.string().uuid().nullable().optional(),
     staff_id: z.string().uuid().nullable().optional(),
     expires_on: dateYmd.nullable().optional(),
+    idempotency_key: z.string().trim().min(1).max(120).optional(),
   })
   .refine(
     (v) =>

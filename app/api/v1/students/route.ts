@@ -2,9 +2,10 @@ import { tenantRoute } from "@/lib/api/v1";
 import { filtersFrom, json, pageFrom, readJson } from "@/lib/api/errors";
 
 export const GET = tenantRoute("sis:read", "core.sis", async ({ url, ctx, svc }) =>
-  json(await svc.sis.listStudents(
+  json(await svc.sis.listStudentsFor(
     ctx.tenantId,
-    filtersFrom(url, ["academic_session_id", "class_id", "section_id", "status", "apaar_status", "q"]),
+    ctx.userId,
+    filtersFrom(url, ["academic_session_id", "class_id", "section_id", "status", "apaar_status", "q", "campus_id"]),
     pageFrom(url),
     ctx.role === "teacher" ? { assignedToUser: ctx.userId } : {},
   )));

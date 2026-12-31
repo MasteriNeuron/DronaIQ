@@ -35,6 +35,8 @@ export const invitationCreate = z.object({
   target_entity_type: z.enum(["staff", "guardian", "student"]).nullable().default(null),
   target_entity_id: uuid.nullable().default(null),
   expires_in_days: z.number().int().min(1).max(30).default(7),
+  /** Campus-scoped invitations (staff only); empty = school-wide. The database checks the inviter may grant them. */
+  campus_ids: z.array(uuid).max(10).default([]),
 }).strict()
   .refine((i) => i.email || i.phone, { message: "an email or phone is required", path: ["email"] })
   .refine((i) => (i.target_entity_type === null) === (i.target_entity_id === null), { message: "target type and id go together", path: ["target_entity_id"] })

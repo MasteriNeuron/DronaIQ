@@ -107,8 +107,12 @@ export function formatOpacBook<T extends OpacBookRow>(book: T) {
   else if (book.available_copies > 0) availabilityStatus = "available";
   else availabilityStatus = "checked_out";
 
+  // The private storage key and the accession counter never leave the server: only whether a digital resource exists.
+  const { digital_storage_key, next_copy_seq: _seq, ...publicBook } = book as OpacBookRow & { next_copy_seq?: unknown };
+  void _seq;
   return {
-    ...book,
+    ...publicBook,
+    has_digital_resource: Boolean(digital_storage_key),
     can_borrow: canBorrow,
     availability_status: availabilityStatus,
   };

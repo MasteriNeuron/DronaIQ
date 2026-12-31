@@ -108,6 +108,9 @@ export function createBulkImportService(deps: { db: Rpc; academics: AcademicsSer
           const payload = studentPayload(data, st!);
           const id = existing.get(data.admission_no!.toLowerCase());
           if (id) {
+            // An existing admission number is an update, so the uploader must be allowed to act on that student's campus.
+            if ((await call<boolean>(db, "sis_student_in_scope_v1", { p_tenant_id: a.tenantId, p_actor_id: a.userId, p_student_id: id })) !== true)
+              throw new Error(`admission_no "${data.admission_no}" belongs to a record outside your campuses`);
             const patch = studentPatchFrom(data);
             const { studentPatch, enrollmentInput } = await import("../sis/schemas");
             studentPatch.parse(patch); enrollmentInput.parse({ ...payload.enrollment, roll_no: payload.enrollment.roll_no });
@@ -183,8 +186,8 @@ export function createBulkImportService(deps: { db: Rpc; academics: AcademicsSer
       entity === "students" ? [...REQUIRED.students, "dob", "gender", "category", "blood_group", "rte_beneficiary", "pen_number", "apaar_status", "roll_no", "academic_session", "guardian_email", "guardian_relationship", "admission_date"]
       : entity === "staff" ? [...REQUIRED.staff, "email", "phone", "designation", "department", "staff_category", "joining_date"]
       : [...REQUIRED.classes_sections, "wing", "section_name", "capacity", "sort_order"],
-    async exportStudents(tenantId: string, filters: unknown, scope: { assignedToUser?: string } = {}): Promise<string> {
-      const items = await exportAll((offset) => sis.listStudents(tenantId, filters, { limit: 200, offset }, scope));
+    async exportStudents(tenantId: string, actorUserId: string, filters: unknown, scope: { assignedToUser?: string } = {}): Promise<string> {
+      const items = await exportAll((offset) => sis.listStudentsFor(tenantId, actorUserId, filters, { limit: 200, offset }, scope));
       return toCsv(STUDENT_EXPORT, items.map((s) => {
         const e = (s.enrollment ?? {}) as Record<string, unknown>;
         return [s.admission_no, s.full_name, s.class_label, s.section, e.roll_no, s.dob, s.gender, s.category, s.rte_beneficiary ? "yes" : "no", s.pen_number, s.apaar_status, s.status, s.admission_date];

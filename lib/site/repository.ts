@@ -51,26 +51,29 @@ export const supabaseSiteRepository: SiteRepository = {
     if (error) throw new Error(error.message);
     return (data as BlockDbRow[]).map(mapBlock);
   },
+  /**
+   * Only disclosures a principal has approved, whose content still matches the approval, that are public and unexpired (database
+   * function site_public_disclosures). The old is_public flag alone never publishes anything. If the projection cannot be read the
+   * list is empty: the page shows nothing rather than unapproved information.
+   */
   async getPublicDisclosures(tenantId) {
-    const { data, error } = await createAdminClient().from("cbse_disclosures")
-      .select("id, section, item_key, label, value, document_url, self_attested, issued_on, expiry_date, display_order")
-      .eq("tenant_id", tenantId).eq("is_public", true).order("display_order");
-    if (error) throw new Error(error.message);
-    return (data ?? []).map((r) => ({
-      id: r.id, section: r.section, itemKey: r.item_key, label: r.label, value: r.value, documentUrl: r.document_url,
+    const { data, error } = await createAdminClient().rpc("site_public_disclosures", { p_tenant: tenantId });
+    if (error || !Array.isArray(data)) return [];
+    return (data as Array<{ section: string; item_key: string; label: string; value: string | null; document_url: string | null; self_attested: boolean; issued_on: string | null; expiry_date: string | null; display_order: number }>).map((r) => ({
+      id: r.item_key, section: r.section, itemKey: r.item_key, label: r.label, value: r.value, documentUrl: r.document_url,
       selfAttested: r.self_attested, issuedOn: r.issued_on, expiryDate: r.expiry_date, displayOrder: r.display_order,
     }));
   },
   async getPublicMedia(tenantId) {
-    const { data, error } = await createAdminClient().from("campus_media")
-      .select("id, storage_key, kind, album, caption, alt_text, contains_students, parental_consent_verified, is_public, sort_order")
-      .eq("tenant_id", tenantId).eq("is_public", true).order("sort_order");
-    if (error) throw new Error(error.message);
-    const rows: MediaRecord[] = (data ?? []).map((r) => ({
-      id: r.id, storageKey: r.storage_key, kind: r.kind, album: r.album, caption: r.caption, altText: r.alt_text,
-      containsStudents: r.contains_students, parentalConsentVerified: r.parental_consent_verified, isPublic: r.is_public, sortOrder: r.sort_order,
+    // One database function decides what is public: reviewed copies of approved assets (consent verified for student images) and legacy
+    // rows a principal has reviewed. Anything else is never returned, and if the read fails the gallery is empty.
+    const { data, error } = await createAdminClient().rpc("site_public_gallery", { p_tenant: tenantId });
+    if (error || !Array.isArray(data)) return [];
+    const rows: MediaRecord[] = (data as Array<{ id: string; public_key: string; kind: MediaRecord["kind"]; album: string | null; caption: string | null; alt_text: string | null; contains_students: boolean; consent_verified: boolean; sort_order: number }>).map((r) => ({
+      id: r.id, storageKey: r.public_key, kind: r.kind, album: r.album, caption: r.caption, altText: r.alt_text ?? "",
+      containsStudents: r.contains_students, parentalConsentVerified: r.consent_verified, isPublic: true, sortOrder: r.sort_order,
     }));
-    // Belt and braces: the DB CHECK already forbids this state, the renderer refuses it too.
+    // Belt and braces: the renderer refuses student images without verified consent too.
     return filterPublicGallery(rows);
   },
 };

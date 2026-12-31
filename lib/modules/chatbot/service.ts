@@ -172,15 +172,11 @@ export function createChatbotService(
       if (guardian.phone) pii.phones = [guardian.phone as string];
       if (guardian.email) pii.emails = [guardian.email as string];
 
-      const { data: links } = await db
-        .from("student_guardians")
-        .select("student_id, students!inner(id, full_name, admission_no)")
-        .eq("tenant_id", actor.tenantId)
-        .eq("guardian_id", guardian.id as string);
-
-      const wards = (links ?? []).map(
-        (l) => l.students as unknown as { id: string; full_name: string; admission_no: string | null },
-      );
+      // The children come from the database's guardian access rule (M4): a verified link that is not suspended or disputed and has no custody restriction on information.
+      // A revoked, pending, suspended or restricted link therefore gives the assistant no access to that child.
+      const { data: wardRows, error: wardErr } = await db.rpc("chatbot_family_wards_v1", { p_tenant_id: actor.tenantId, p_user_id: actor.userId });
+      if (wardErr) throw new ApiError(500, "server_error");
+      const wards = ((wardRows ?? []) as Array<{ id: string; full_name: string; admission_no: string | null }>);
       if (wards.length === 0) return { studentContext: null, pii };
 
       if (requestedStudentId && !wards.some((w) => w.id === requestedStudentId)) {

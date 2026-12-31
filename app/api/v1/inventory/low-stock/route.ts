@@ -5,6 +5,6 @@ import { createInventoryService } from "@/lib/modules/inventory/service";
 
 export const GET = tenantRoute("campus_ops:read", "core.campus_ops", async ({ ctx }) => {
   const svc = createInventoryService(createAdminClient());
-  return json(await svc.listLowStock(ctx.tenantId));
+  return json(await svc.listLowStock(ctx));
   
 });

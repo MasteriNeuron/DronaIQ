@@ -1,3 +1,5 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { assertCampusScope, rowsInCampus } from "../campus-scope";
 import { z } from "zod";
 import type { TenantContext } from "@/lib/auth/rbac";
 import { call, type Rpc } from "@/lib/db/rpc";
@@ -59,10 +61,12 @@ const noticeData = z.object({
 
 export function createTransportOperationsService(db: Rpc) {
   return {
-    snapshot(ctx: TenantContext) {
-      return call<TransportOperationsSnapshot>(db, "transport_principal_summary", {
+    /** Routes, trips and notices are the school's; the student picker and the assignments are narrowed to the caller's campuses. */
+    async snapshot(ctx: TenantContext) {
+      const s = await call<TransportOperationsSnapshot>(db, "transport_principal_summary", {
         p_tenant_id: ctx.tenantId, p_actor: ctx.userId,
       });
+      return { ...s, assignments: await rowsInCampus(db, ctx, s.assignments ?? [], "student_id"), students: await rowsInCampus(db, ctx, s.students ?? [], "id") };
     },
     parentSummary(ctx: TenantContext) {
       return call<ParentTransportSummary>(db, "transport_parent_summary", {
@@ -84,15 +88,16 @@ export function createTransportOperationsService(db: Rpc) {
         p_tenant_id: ctx.tenantId, p_actor: ctx.userId, p_route_id: uuid.parse(routeId), p_stops: stopData.parse(input),
       });
     },
-    createAssignment(ctx: TenantContext, input: unknown) {
-      return call(db, "transport_assignment_upsert", {
-        p_tenant_id: ctx.tenantId, p_actor: ctx.userId, p_data: assignmentData.parse(input),
-      });
+    async createAssignment(ctx: TenantContext, input: unknown) {
+      const data = assignmentData.parse(input);
+      await assertCampusScope(db as SupabaseClient, ctx, "student", data.student_id);
+      return call(db, "transport_assignment_upsert", { p_tenant_id: ctx.tenantId, p_actor: ctx.userId, p_data: data });
     },
-    updateAssignment(ctx: TenantContext, assignmentId: string, input: unknown) {
-      return call(db, "transport_assignment_upsert", {
-        p_tenant_id: ctx.tenantId, p_actor: ctx.userId, p_data: assignmentPatch.parse(input), p_assignment_id: uuid.parse(assignmentId),
-      });
+    async updateAssignment(ctx: TenantContext, assignmentId: string, input: unknown) {
+      const id = uuid.parse(assignmentId), data = assignmentPatch.parse(input);
+      const row = await (db as SupabaseClient).from("student_transport_assignments").select("student_id").eq("tenant_id", ctx.tenantId).eq("id", id).maybeSingle();
+      await assertCampusScope(db as SupabaseClient, ctx, "student", row.data?.student_id);
+      return call(db, "transport_assignment_upsert", { p_tenant_id: ctx.tenantId, p_actor: ctx.userId, p_data: data, p_assignment_id: id });
     },
     startTrip(ctx: TenantContext, input: unknown) {
       return call(db, "transport_trip_start", {
@@ -112,8 +117,9 @@ export function createTransportOperationsService(db: Rpc) {
         p_tenant_id: ctx.tenantId, p_actor: ctx.userId, p_trip_id: uuid.parse(tripId),
       });
     },
-    recordBoarding(ctx: TenantContext, tripId: string, input: unknown) {
+    async recordBoarding(ctx: TenantContext, tripId: string, input: unknown) {
       const value = boardingData.parse(input);
+      await assertCampusScope(db as SupabaseClient, ctx, "student", value.student_id);
       return call(db, "transport_boarding_record", {
         p_tenant_id: ctx.tenantId, p_actor: ctx.userId, p_trip_id: uuid.parse(tripId),
         p_student_id: value.student_id, p_stop_id: value.stop_id, p_event_type: value.event_type,
