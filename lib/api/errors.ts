@@ -32,6 +32,8 @@ export function errorResponse(e: unknown): Response {
     const hit = e.code ? RPC_STATUS[e.code] : undefined;
     if (hit) return json({ error: hit[1] }, hit[0]);
   }
+  // Server log only (never sent to the client): without this an unexpected failure leaves no trace to debug from.
+  console.error("[api] unhandled error", e instanceof RpcError ? { rpc: e.fn, code: e.code, message: e.message } : e instanceof Error ? { name: e.name, message: e.message } : "non-error thrown");
   return json({ error: "server_error" }, 500);
 }
 
