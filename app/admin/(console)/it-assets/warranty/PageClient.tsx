@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { CampusSelect } from "@/components/admin/CampusSelect";
+import { AssetSelect } from "@/components/admin/AssetSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   deriveItCapabilities,
@@ -169,8 +171,8 @@ export default function WarrantyAmcPage() {
         <GlassCard title="Register Warranty / AMC / Support Contract">
           <form onSubmit={handleSaveContract} className="itm-form-grid">
             <div className="itm-field">
-              <label className="itm-label" htmlFor="ct-campus">Campus UUID *</label>
-              <input id="ct-campus" className="itm-input" value={campusId} onChange={(e) => setCampusId(e.target.value)} required />
+              <label className="itm-label" htmlFor="ct-campus">Campus *</label>
+              <CampusSelect id="ct-campus" className="itm-input" value={campusId} onChange={setCampusId} required />
             </div>
             <div className="itm-field">
               <label className="itm-label" htmlFor="ct-kind">Contract Kind *</label>
@@ -189,8 +191,8 @@ export default function WarrantyAmcPage() {
               <input id="ct-prov" className="itm-input" value={providerName} onChange={(e) => setProviderName(e.target.value)} placeholder="e.g., CareTech AMC Services" />
             </div>
             <div className="itm-field">
-              <label className="itm-label" htmlFor="ct-asset">Specific Asset UUID (Optional)</label>
-              <input id="ct-asset" className="itm-input" value={assetId} onChange={(e) => setAssetId(e.target.value)} />
+              <label className="itm-label" htmlFor="ct-asset">Specific Device (Optional)</label>
+              <AssetSelect id="ct-asset" className="itm-input" value={assetId} onChange={setAssetId} />
             </div>
             <div className="itm-field">
               <label className="itm-label" htmlFor="ct-ref">Contract Reference</label>

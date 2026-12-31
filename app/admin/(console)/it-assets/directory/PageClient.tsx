@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   deriveItCapabilities,
@@ -22,7 +23,6 @@ import {
   PageHero,
   StatusPill,
 } from "../_components/ItAssetsUI";
-import { CampusSelect } from "@/components/admin/CampusSelect";
 
 export default function AssetDirectoryPage() {
   const [assets, setAssets] = useState<ItAsset[]>([]);
@@ -249,7 +249,7 @@ export default function AssetDirectoryPage() {
           ) : null}
           <form onSubmit={handleRegister} className="itm-form-grid">
             <div className="itm-field">
-              <label className="itm-label" htmlFor="reg-campus">Campus UUID *</label>
+              <label className="itm-label" htmlFor="reg-campus">Campus *</label>
               <CampusSelect id="reg-campus" className="itm-input" required value={campusId} onChange={setCampusId} />
             </div>
             <div className="itm-field">
@@ -334,7 +334,7 @@ export default function AssetDirectoryPage() {
         <GlassCard title="Register From M17 Finance Fixed Asset (Link Only)">
           <form onSubmit={handleFixedImport} className="itm-form-grid">
             <div className="itm-field">
-              <label className="itm-label" htmlFor="fa-id">M17 Fixed Asset UUID *</label>
+              <label className="itm-label" htmlFor="fa-id">M17 Fixed Device *</label>
               <input id="fa-id" className="itm-input" value={fixedAssetId} onChange={(e) => setFixedAssetId(e.target.value)} required placeholder="IT / AV fixed_assets UUID" />
             </div>
             <div className="itm-field">
@@ -352,8 +352,8 @@ export default function AssetDirectoryPage() {
               </div>
             ) : null}
             <div className="itm-field">
-              <label className="itm-label" htmlFor="fa-campus">Campus UUID (Optional)</label>
-              <input id="fa-campus" className="itm-input" value={fixedCampusId} onChange={(e) => setFixedCampusId(e.target.value)} />
+              <label className="itm-label" htmlFor="fa-campus">Campus (Optional)</label>
+              <CampusSelect id="fa-campus" className="itm-input" value={fixedCampusId} onChange={setFixedCampusId} />
             </div>
             <div className="itm-field">
               <label className="itm-label" htmlFor="fa-loc">M23 Room UUID (Optional)</label>
@@ -393,8 +393,8 @@ export default function AssetDirectoryPage() {
             </select>
           </div>
           <div className="itm-field">
-            <label className="itm-label" htmlFor="flt-campus">Campus UUID</label>
-            <input id="flt-campus" className="itm-input" value={campusFilter} onChange={(e) => setCampusFilter(e.target.value)} placeholder="Optional campus filter" />
+            <label className="itm-label" htmlFor="flt-campus">Campus</label>
+            <CampusSelect id="flt-campus" className="itm-input" value={campusFilter} onChange={setCampusFilter} />
           </div>
           <div className="itm-field">
             <label className="itm-label" htmlFor="flt-loc">Room / Location UUID</label>

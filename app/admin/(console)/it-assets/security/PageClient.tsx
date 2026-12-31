@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AssetSelect } from "@/components/admin/AssetSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   deriveItCapabilities,
@@ -205,7 +206,7 @@ export default function DeviceSecurityCompliancePage() {
 
       <GlassCard title="Inspect Device Posture (Manual vs Provider — Never Merged)">
         <form onSubmit={handleInspectPosture} className="itm-actions mb-4">
-          <input className="itm-input" value={assetId} onChange={(e) => setAssetId(e.target.value)} required placeholder="Enter Asset UUID to inspect posture..." />
+          <AssetSelect className="itm-input" value={assetId} onChange={setAssetId} required />
           <button type="submit" className="itm-btn itm-btn-gold" disabled={busy}>
             Load Posture
           </button>
@@ -332,8 +333,8 @@ export default function DeviceSecurityCompliancePage() {
           <form onSubmit={handleReportIncident} className="itm-stack">
             <div className="itm-form-grid">
               <div className="itm-field">
-                <label className="itm-label" htmlFor="inc-asset">Asset UUID *</label>
-                <input id="inc-asset" className="itm-input" value={incAssetId} onChange={(e) => setIncAssetId(e.target.value)} required />
+                <label className="itm-label" htmlFor="inc-asset">Device *</label>
+                <AssetSelect id="inc-asset" className="itm-input" value={incAssetId} onChange={setIncAssetId} required />
               </div>
               <div className="itm-field">
                 <label className="itm-label" htmlFor="inc-kind">Incident Kind *</label>
@@ -380,8 +381,8 @@ export default function DeviceSecurityCompliancePage() {
               className="itm-form-grid"
             >
               <div className="itm-field">
-                <label className="itm-label" htmlFor="rv-asset">Asset UUID</label>
-                <input id="rv-asset" className="itm-input" value={revAssetId} onChange={(e) => setRevAssetId(e.target.value)} required />
+                <label className="itm-label" htmlFor="rv-asset">Device</label>
+                <AssetSelect id="rv-asset" className="itm-input" value={revAssetId} onChange={setRevAssetId} required />
               </div>
               <div className="itm-field">
                 <label className="itm-label" htmlFor="rv-reason">Revocation Reason</label>

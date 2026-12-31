@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AssetSelect } from "@/components/admin/AssetSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   deriveItCapabilities,
@@ -177,8 +178,8 @@ export default function ClassroomLabTechnologyPage() {
                 </div>
               </div>
               <div className="itm-field">
-                <label className="itm-label" htmlFor="rm-net">Network Switch / Wi-Fi AP Asset UUID (Optional)</label>
-                <input id="rm-net" className="itm-input" value={netAssetId} onChange={(e) => setNetAssetId(e.target.value)} placeholder="Must be a network_switch or wifi_ap at same campus" />
+                <label className="itm-label" htmlFor="rm-net">Network Switch / Wi-Fi AP Device (Optional)</label>
+                <AssetSelect id="rm-net" className="itm-input" value={netAssetId} onChange={setNetAssetId} />
               </div>
               <div className="itm-field">
                 <label className="itm-label" htmlFor="rm-note">Configuration Note</label>
@@ -195,8 +196,8 @@ export default function ClassroomLabTechnologyPage() {
           <GlassCard title="Relocate Unassigned Device Between Rooms">
             <form onSubmit={handleRelocate} className="itm-stack">
               <div className="itm-field">
-                <label className="itm-label" htmlFor="rl-asset">Asset UUID *</label>
-                <input id="rl-asset" className="itm-input" value={relocAssetId} onChange={(e) => setRelocAssetId(e.target.value)} required />
+                <label className="itm-label" htmlFor="rl-asset">Device *</label>
+                <AssetSelect id="rl-asset" className="itm-input" value={relocAssetId} onChange={setRelocAssetId} required />
               </div>
               <div className="itm-field">
                 <label className="itm-label" htmlFor="rl-loc">Destination M23 Room UUID *</label>

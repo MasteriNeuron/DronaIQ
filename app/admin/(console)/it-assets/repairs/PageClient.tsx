@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { CampusSelect } from "@/components/admin/CampusSelect";
+import { AssetSelect } from "@/components/admin/AssetSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   deriveItCapabilities,
@@ -157,12 +159,12 @@ export default function RepairsServiceHistoryPage() {
             </select>
           </div>
           <div className="itm-field">
-            <label className="itm-label" htmlFor="tk-asset">Asset UUID {kind === "support_request" ? "(Optional)" : "*"}</label>
-            <input id="tk-asset" className="itm-input" value={assetId} onChange={(e) => setAssetId(e.target.value)} required={kind !== "support_request"} placeholder="Device UUID" />
+            <label className="itm-label" htmlFor="tk-asset">Device {kind === "support_request" ? "(Optional)" : "*"}</label>
+            <AssetSelect id="tk-asset" className="itm-input" value={assetId} onChange={setAssetId} required={kind !== "support_request"} />
           </div>
           <div className="itm-field">
-            <label className="itm-label" htmlFor="tk-campus">Campus UUID (Optional)</label>
-            <input id="tk-campus" className="itm-input" value={campusId} onChange={(e) => setCampusId(e.target.value)} />
+            <label className="itm-label" htmlFor="tk-campus">Campus (Optional)</label>
+            <CampusSelect id="tk-campus" className="itm-input" value={campusId} onChange={setCampusId} />
           </div>
           <div className="itm-field">
             <label className="itm-label" htmlFor="tk-title">Summary Title *</label>

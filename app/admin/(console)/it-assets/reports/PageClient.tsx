@@ -408,7 +408,7 @@ export default function ItReportsAndGovernancePage() {
                   className="itm-input"
                   value={trailAssetId}
                   onChange={(e) => setTrailAssetId(e.target.value)}
-                  placeholder="Asset UUID"
+                  placeholder="Device"
                 />
               </label>
               <label className="itm-field">

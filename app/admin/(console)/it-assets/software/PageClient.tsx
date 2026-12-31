@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { CampusSelect } from "@/components/admin/CampusSelect";
+import { AssetSelect } from "@/components/admin/AssetSelect";
 import {
   deriveItCapabilities,
   formatLabel,
@@ -245,8 +247,8 @@ export default function SoftwareLicencesPage() {
                   </div>
                 ) : null}
                 <div className="itm-field">
-                  <label className="itm-label" htmlFor="lc-campus">Campus UUID (Optional)</label>
-                  <input id="lc-campus" className="itm-input" value={licCampusId} onChange={(e) => setLicCampusId(e.target.value)} />
+                  <label className="itm-label" htmlFor="lc-campus">Campus (Optional)</label>
+                  <CampusSelect id="lc-campus" className="itm-input" value={licCampusId} onChange={setLicCampusId} />
                 </div>
                 <div className="itm-field">
                   <label className="itm-label" htmlFor="lc-from">Valid From</label>
@@ -289,8 +291,8 @@ export default function SoftwareLicencesPage() {
                 </select>
               </div>
               <div className="itm-field">
-                <label className="itm-label" htmlFor="in-asset">Asset UUID (Per-Device)</label>
-                <input id="in-asset" className="itm-input" value={instAssetId} onChange={(e) => setInstAssetId(e.target.value)} />
+                <label className="itm-label" htmlFor="in-asset">Device (Per-Device)</label>
+                <AssetSelect id="in-asset" className="itm-input" value={instAssetId} onChange={setInstAssetId} />
               </div>
               <div className="itm-field">
                 <label className="itm-label" htmlFor="in-user">Staff User UUID (Per-User)</label>

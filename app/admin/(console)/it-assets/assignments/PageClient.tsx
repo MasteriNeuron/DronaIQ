@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { CampusSelect } from "@/components/admin/CampusSelect";
+import { AssetSelect } from "@/components/admin/AssetSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   deriveItCapabilities,
@@ -195,8 +197,8 @@ export default function AssignmentsTransfersPage() {
         >
           <form onSubmit={handleAssignOrTransfer} className="itm-form-grid">
             <div className="itm-field">
-              <label className="itm-label" htmlFor="asg-asset">Asset UUID *</label>
-              <input id="asg-asset" className="itm-input" value={assetId} onChange={(e) => setAssetId(e.target.value)} required placeholder="Device UUID" />
+              <label className="itm-label" htmlFor="asg-asset">Device *</label>
+              <AssetSelect id="asg-asset" className="itm-input" value={assetId} onChange={setAssetId} required />
             </div>
             <div className="itm-field">
               <label className="itm-label" htmlFor="asg-kind">Recipient Kind *</label>
@@ -235,8 +237,8 @@ export default function AssignmentsTransfersPage() {
             {mode === "transfer" ? (
               <>
                 <div className="itm-field">
-                  <label className="itm-label" htmlFor="trf-campus">Target Campus UUID (Optional)</label>
-                  <input id="trf-campus" className="itm-input" value={toCampusId} onChange={(e) => setToCampusId(e.target.value)} placeholder="For cross-campus transfer" />
+                  <label className="itm-label" htmlFor="trf-campus">Target Campus (Optional)</label>
+                  <CampusSelect id="trf-campus" className="itm-input" value={toCampusId} onChange={setToCampusId} />
                 </div>
                 <div className="itm-field">
                   <label className="itm-label" htmlFor="trf-retcond">Previous Holder Return Condition</label>
