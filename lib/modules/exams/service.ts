@@ -44,6 +44,22 @@ export function createExamsService(db: SupabaseClient) {
     return (data?.id as string | undefined) ?? null;
   }
 
+  /**
+   * A term with its grading scale. The scale is read separately: the link is a composite (tenant, scale) key, which PostgREST
+   * cannot embed by a single column name, so the old embedded select failed for every term (marks entry, report cards, analytics).
+   */
+  async function loadTermWithScale(tenantId: string, termId: string, columns: string) {
+    const { data: term, error } = await db.from("exam_terms").select(columns).eq("tenant_id", tenantId).eq("id", termId).maybeSingle();
+    if (error || !term) return { term: null as Record<string, unknown> | null, error };
+    const row = term as unknown as Record<string, unknown>;
+    let scale: Record<string, unknown> | null = null;
+    if (row.grading_scale_id) {
+      const { data } = await db.from("grading_scales").select("*").eq("tenant_id", tenantId).eq("id", row.grading_scale_id as string).maybeSingle();
+      scale = (data as Record<string, unknown> | null) ?? null;
+    }
+    return { term: { ...row, grading_scales: scale }, error: null };
+  }
+
   /** Who a student or guardian may see, by kind of information: a custody restriction or a revoked link (Module 4) hides a child from the portals. */
   async function resolveAccessibleStudentIds(actor: ExamsActor, category: "results" | "report_cards"): Promise<string[]> {
     if (actor.role !== "student" && actor.role !== "parent") return [];
@@ -394,12 +410,7 @@ export function createExamsService(db: SupabaseClient) {
       if (schedErr) throw new ApiError(500, "server_error");
       if (!schedule) throw new ApiError(404, "not_found", "Exam schedule not found");
 
-      const { data: term, error: termErr } = await db
-        .from("exam_terms")
-        .select("status, academic_session_id, grading_scale_id, grading_scales:grading_scale_id(*)")
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", schedule.exam_term_id as string)
-        .maybeSingle();
+      const { term, error: termErr } = await loadTermWithScale(actor.tenantId, schedule.exam_term_id as string, "status, academic_session_id, grading_scale_id");
 
       if (termErr) throw new ApiError(500, "server_error");
       if (!term) throw new ApiError(404, "not_found");
@@ -526,12 +537,7 @@ export function createExamsService(db: SupabaseClient) {
     async publishReportCards(actor: ExamsActor, termId: string, input: unknown) {
       const parsed = publishReportCardsSchema.parse(input);
 
-      const { data: term, error: termErr } = await db
-        .from("exam_terms")
-        .select("*, grading_scales:grading_scale_id(*)")
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", termId)
-        .maybeSingle();
+      const { term, error: termErr } = await loadTermWithScale(actor.tenantId, termId, "*");
 
       if (termErr) throw new ApiError(500, "server_error");
       if (!term) throw new ApiError(404, "not_found", "Exam term not found");
@@ -692,12 +698,7 @@ export function createExamsService(db: SupabaseClient) {
     },
 
     async getTermAnalytics(actor: ExamsActor, termId: string) {
-      const { data: term, error: termErr } = await db
-        .from("exam_terms")
-        .select("*, grading_scales:grading_scale_id(*)")
-        .eq("tenant_id", actor.tenantId)
-        .eq("id", termId)
-        .maybeSingle();
+      const { term, error: termErr } = await loadTermWithScale(actor.tenantId, termId, "*");
 
       if (termErr) throw new ApiError(500, "server_error");
       if (!term) throw new ApiError(404, "not_found");
