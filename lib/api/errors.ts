@@ -19,6 +19,7 @@ const RPC_STATUS: Record<string, [number, string]> = {
   P0413: [409, "section_full"], P0414: [409, "session_locked"], P0415: [422, "student_not_enrolled"], P0416: [409, "period_closed"], P0417: [409, "budget_shortfall"], P0418: [503, "billing_not_configured"],
   P0430: [503, "communications_channel_unconfigured"], P0451: [409, "guardian_consent_required"], P0503: [503, "module_adapter_unavailable"],
   "23505": [409, "conflict"], "23503": [409, "conflict"], "23514": [422, "invalid_value"], "22023": [422, "invalid_value"],
+  "PGRST202": [503, "database_not_ready"], "PGRST205": [503, "database_not_ready"], "42883": [503, "database_not_ready"], "42P01": [503, "database_not_ready"],
   "22P02": [422, "invalid_value"], "23502": [422, "invalid_value"], "22007": [422, "invalid_value"], "22008": [422, "invalid_value"], "42501": [403, "forbidden"], "55000": [409, "invalid_state"],
 };
 
@@ -30,7 +31,10 @@ export function errorResponse(e: unknown): Response {
   if (e instanceof CsvError) return json({ error: "invalid_csv", message: e.message }, 400);
   if (e instanceof RpcError) {
     const hit = e.code ? RPC_STATUS[e.code] : undefined;
-    if (hit) return json({ error: hit[1] }, hit[0]);
+    if (hit) {
+      if (hit[1] === "database_not_ready") console.error("[api] database function or table missing (migration not applied, or API schema cache stale)", { rpc: e.fn, code: e.code });
+      return json({ error: hit[1] }, hit[0]);
+    }
   }
   // Server log only (never sent to the client): without this an unexpected failure leaves no trace to debug from.
   console.error("[api] unhandled error", e instanceof RpcError ? { rpc: e.fn, code: e.code, message: e.message } : e instanceof Error ? { name: e.name, message: e.message } : "non-error thrown");

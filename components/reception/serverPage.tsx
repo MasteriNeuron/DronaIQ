@@ -4,7 +4,8 @@ import { PortalShell } from "@/components/portal/PortalShell";
 import { PRINCIPAL_NAV } from "@/components/portal-nav/principalNav";
 import { TEACHER_NAV } from "@/components/portal-nav/teacherNav";
 import { getServerPortalSession, sessionCan } from "@/lib/portal/serverSession";
-import { ReceptionClient, canSee, isDeskRole, isReceptionSection } from "./ReceptionClient";
+import { ReceptionClient } from "./ReceptionClient";
+import { canSee, isDeskRole, isReceptionSection } from "./sections";
 
 const TITLE: Record<string, string> = {
   dashboard: "Reception desk", register: "Register a visitor", visitors: "Visitor history", appointments: "Appointments", approvals: "Approvals", pickup: "Student pickup",

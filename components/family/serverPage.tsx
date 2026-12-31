@@ -4,7 +4,8 @@ import { PortalShell } from "@/components/portal/PortalShell";
 import { PARENT_NAV } from "@/components/portal-nav/parentNav";
 import { STUDENT_NAV } from "@/components/portal-nav/studentNav";
 import { getServerPortalSession, sessionCan } from "@/lib/portal/serverSession";
-import { FamilyClient, StaffLeaveScreen, isFamilySection } from "./FamilyClient";
+import { FamilyClient, StaffLeaveScreen } from "./FamilyClient";
+import { isFamilySection } from "./sections";
 
 const TITLE: Record<string, string> = { overview: "Overview", timetable: "Timetable", attendance: "Attendance", exams: "Exams and results", homework: "Homework and resources", leave: "Leave", requests: "Requests and complaints", profile: "Profile" };
 

@@ -7,9 +7,9 @@ import { AttendanceScreen, ExamsScreen, HomeworkScreen, OverviewScreen, Timetabl
 import { LeaveScreen, ProfileScreen, RequestsScreen } from "./screens/Requests";
 import { StaffLeaveScreen } from "./screens/StaffLeave";
 
-export const FAMILY_SECTIONS = ["overview", "timetable", "attendance", "exams", "homework", "leave", "requests", "profile"] as const;
-export type FamilySection = (typeof FAMILY_SECTIONS)[number];
-export const isFamilySection = (s: string): s is FamilySection => (FAMILY_SECTIONS as readonly string[]).includes(s);
+import { FAMILY_SECTIONS, isFamilySection, type FamilySection } from "./sections";
+export { FAMILY_SECTIONS, isFamilySection };
+export type { FamilySection };
 
 /** One client for every parent and student section: the children come from the server's own list, never from this page. */
 export function FamilyClient({ role, section }: { role: "parent" | "student"; section: FamilySection }) {
