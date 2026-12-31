@@ -30,6 +30,12 @@ import {
   statusTone,
 } from "../_components/EventsUI";
 
+/** Today as YYYY-MM-DD in the browser's own time zone (the database compares end dates with the school's current date). */
+function localYmd(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export default function EventManageConsole() {
   const [events, setEvents] = useState<SchoolEvent[]>([]);
   const [selected, setSelected] = useState<SchoolEvent | null>(null);
@@ -240,6 +246,10 @@ export default function EventManageConsole() {
 
   const handleStatus = async (nextStatus: "registration_open" | "completed") => {
     if (!selected) return;
+    if (nextStatus === "completed" && selected.ends_on > localYmd()) {
+      setError(new Error(`An event can be marked completed only on or after its end date (${selected.ends_on}).`));
+      return;
+    }
     setSubmitting(true);
     setError(null);
     setNotice(null);
@@ -408,7 +418,13 @@ export default function EventManageConsole() {
                       </button>
                     ) : null}
                     {selected.status !== "completed" && selected.approval_status === "approved" ? (
-                      <button type="button" className="ev-btn ev-btn-secondary ev-btn-sm" disabled={submitting} onClick={() => void handleStatus("completed")}>
+                      <button
+                        type="button"
+                        className="ev-btn ev-btn-secondary ev-btn-sm"
+                        disabled={submitting || selected.ends_on > localYmd()}
+                        title={selected.ends_on > localYmd() ? `Available from ${selected.ends_on}, the event's end date` : undefined}
+                        onClick={() => void handleStatus("completed")}
+                      >
                         Mark Completed
                       </button>
                     ) : null}
