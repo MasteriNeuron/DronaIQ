@@ -1,7 +1,7 @@
 import { assertCampusScope, rowsInCampus } from "../campus-scope";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, dbFailure } from "@/lib/api/errors";
 import { writeAuditLog } from "@/lib/modules/audit";
 import {
   CBSE_8_POINT_SCALE,
@@ -515,7 +515,7 @@ export function createExamsService(db: SupabaseClient) {
 
       if (error) {
         if (error.code === "23503") throw new ApiError(422, "invalid_reference", "Invalid student or section reference");
-        throw new ApiError(500, "server_error");
+        throw dbFailure(error, "exams.marks");
       }
 
       await writeAuditLog(db, {

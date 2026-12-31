@@ -80,6 +80,9 @@ export const filtersFrom = (url: URL, keys: readonly string[]) =>
  */
 export function dbFailure(e: { code?: string; message?: string } | null | undefined, where: string): Error {
   // A rule the database enforces on purpose (maker-checker, duplicate, bad reference) is the caller's problem, not a server fault.
+  // Our own `raise exception ... using errcode = 'P04xx'` rules carry a message written for people (e.g. "marks are locked").
+  const own = e?.code && /^P0\d{3}$/.test(e.code) ? RPC_STATUS[e.code] : undefined;
+  if (own) return new ApiError(own[0], own[1], e?.message);
   if (e?.code === "42501") return new ApiError(403, "forbidden", e.message);
   if (e?.code === "23505" || e?.code === "23503") return new ApiError(409, "conflict", e.message);
   if (e?.code === "23514" || e?.code === "22023") return new ApiError(422, "invalid_value", e.message);

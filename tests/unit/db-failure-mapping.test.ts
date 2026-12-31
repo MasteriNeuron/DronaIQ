@@ -17,3 +17,12 @@ describe("dbFailure", () => {
     expect(e.message).not.toMatch(/secret/);
   });
 });
+
+describe("dbFailure with our own rule codes", () => {
+  it("turns a locked-marks rule (P0414) into a 409 carrying the readable message", () => {
+    const e = dbFailure({ code: "P0414", message: "marks are locked at level marks_submission" }, "exams.marks") as ApiError;
+    expect(e.status).toBe(409);
+    expect(e.code).toBe("session_locked");
+    expect(e.message).toMatch(/locked/);
+  });
+});
