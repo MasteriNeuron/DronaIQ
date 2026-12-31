@@ -16,7 +16,8 @@ export const POST = tenantRoute<{ id: string }>("transport:manage", "transport_c
   const sender = createPushSender(db, { vapid: vapidFromEnv() });
   const alerts = createBusAlertsService(db, {
     push: sender.enabled ? (tenantId, userIds, payload) => sender.sendToUsers(tenantId, userIds, payload) : undefined,
-    notify: getDispatcher().notify,
+    // Built per call and never fatal: a school without WhatsApp set up (or a server missing its key) still records the stop and falls back to app push.
+    notify: async (input) => { try { return await getDispatcher().notify(input); } catch { return []; } },
     schoolName: async (tenantId) => ((await db.from("tenants").select("name").eq("id", tenantId).maybeSingle()).data?.name as string | undefined) ?? "School",
   });
   return json(await alerts.onStopReached(ctx.tenantId, params.id, body));
