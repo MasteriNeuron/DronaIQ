@@ -3,6 +3,7 @@
  *   npm run db:migrate -- --status                  show what is applied / pending (applies nothing; only creates the empty tracking table)
  *   npm run db:migrate -- --dry-run                 same as --status plus the order it would run in
  *   npm run db:migrate -- --baseline-through 10     first run on a database that already has 001-010: record them as applied without running them
+ *   npm run db:migrate -- --baseline-through-version 20261217000060   same, but by FULL 14-digit version: every file up to and including that version. Use this when the numbers at the end of the versions are not in order (they are not, after 20261217).
  * DATABASE_URL comes from the environment or .env.local. Use the DIRECT connection (port 5432) or Supabase's session pooler, not the 6543 transaction pooler.
  * Applied files are recorded in dronaiq_ops.schema_migrations with a SHA-256 checksum; an applied file that was edited afterwards stops the run.
  */
@@ -72,7 +73,7 @@ const SETUP = `
  * client: { query(sql, params?) -> { rows }, exec(sql) }   (pg and PGlite both fit through a tiny adapter)
  * Returns { applied, baselined, pending, upToDate }. Throws on checksum drift, missing baseline, or a failing migration (that file is rolled back).
  */
-export async function applyMigrations(client, { dir, baselineThrough, dryRun = false, log = () => {} }) {
+export async function applyMigrations(client, { dir, baselineThrough, baselineThroughVersion, dryRun = false, log = () => {} }) {
   const files = loadMigrationFiles(dir);
   await client.query("select pg_advisory_lock($1)", [LOCK_KEY]);
   try {
@@ -87,14 +88,18 @@ export async function applyMigrations(client, { dir, baselineThrough, dryRun = f
     for (const v of have.keys()) if (!known.has(v)) throw new Error(`Database has migration ${v} that is not in supabase/migrations. Is this the right project and the right checkout?`);
 
     const result = { applied: [], baselined: [], pending: [], upToDate: false };
-    if (have.size === 0 && baselineThrough === undefined) {
+    if (have.size === 0 && baselineThrough === undefined && baselineThroughVersion === undefined) {
       const existing = (await client.query("select to_regclass('public.tenants') is not null as present")).rows[0]?.present;
       if (existing) throw new Error("This database already has DronaIQ tables but no migration history. Re-run with --baseline-through <N> where N is the last migration number already applied (for example 10).");
     }
-    if (baselineThrough !== undefined) {
+    if (baselineThrough !== undefined || baselineThroughVersion !== undefined) {
       if (have.size > 0) throw new Error("--baseline-through is only for a database with no recorded history.");
-      const upto = files.filter((f) => sequenceOf(f.version) <= baselineThrough);
-      if (upto.length === 0) throw new Error(`--baseline-through ${baselineThrough} matches no migration file.`);
+      if (baselineThrough !== undefined && baselineThroughVersion !== undefined) throw new Error("Use either --baseline-through or --baseline-through-version, not both.");
+      const upto = baselineThroughVersion !== undefined
+        ? files.filter((f) => BigInt(f.version) <= BigInt(baselineThroughVersion))
+        : files.filter((f) => sequenceOf(f.version) <= baselineThrough);
+      if (upto.length === 0) throw new Error(`--baseline-through ${baselineThroughVersion ?? baselineThrough} matches no migration file.`);
+      if (baselineThroughVersion !== undefined && !files.some((f) => f.version === baselineThroughVersion)) throw new Error(`--baseline-through-version ${baselineThroughVersion} is not the version of any migration file.`);
       for (const f of upto) {
         result.baselined.push(f.name);
         if (!dryRun) { await client.query("insert into dronaiq_ops.schema_migrations (version, name, checksum, baselined) values ($1,$2,$3,true)", [f.version, f.name, f.checksum]); have.set(f.version, f.checksum); }
@@ -129,7 +134,7 @@ export async function applyMigrations(client, { dir, baselineThrough, dryRun = f
 }
 
 export function parseArgs(argv) {
-  const o = { status: false, dryRun: false, baselineThrough: undefined };
+  const o = { status: false, dryRun: false, baselineThrough: undefined, baselineThroughVersion: undefined };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--status") o.status = true;
@@ -138,6 +143,10 @@ export function parseArgs(argv) {
       const n = Number(argv[++i]);
       if (!Number.isInteger(n) || n < 1) throw new Error("--baseline-through needs a whole number such as 10");
       o.baselineThrough = n;
+    } else if (a === "--baseline-through-version") {
+      const v = argv[++i];
+      if (!/^\d{14}$/.test(v ?? "")) throw new Error("--baseline-through-version needs a 14-digit version such as 20261217000060");
+      o.baselineThroughVersion = v;
     } else throw new Error(`Unknown option ${a}`);
   }
   return o;
@@ -168,7 +177,7 @@ async function main() {
   console.log(`Connected to ${target}`);
   const client = { query: (s, p) => c.query(s, p), exec: (s) => c.query(s) };
   try {
-    const r = await applyMigrations(client, { dir: join(process.cwd(), "supabase", "migrations"), baselineThrough: args.baselineThrough, dryRun: args.dryRun || args.status, log: (m) => console.log(m) });
+    const r = await applyMigrations(client, { dir: join(process.cwd(), "supabase", "migrations"), baselineThrough: args.baselineThrough, baselineThroughVersion: args.baselineThroughVersion, dryRun: args.dryRun || args.status, log: (m) => console.log(m) });
     if (args.status || args.dryRun) console.log(`${r.pending.length} pending${r.pending.length ? ": " + r.pending.join(", ") : ""}`);
   } finally { await c.end(); }
 }
