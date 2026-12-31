@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Banner, EmptyState, GlassCard, PageHero, StatusPill } from "../_components/HelpdeskUI";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
   HDK_REPORT_KINDS,
   HdkApiError,
@@ -163,8 +164,8 @@ export default function HelpdeskReportsAndAuditPage() {
             <input className="hdk-input" type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
           </label>
           <label className="hdk-field">
-            Campus ID (UUID)
-            <input className="hdk-input hdk-mono" placeholder="All authorised campuses" value={campusId} onChange={(e) => setCampusId(e.target.value)} />
+            Campus
+            <CampusSelect className="hdk-input" emptyLabel="All authorised campuses" value={campusId} onChange={setCampusId} />
           </label>
         </div>
       </GlassCard>

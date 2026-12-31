@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
   alumniApi,
   extractList,
@@ -117,14 +118,8 @@ export default function AlumniDashboardConsole() {
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label className="alu-label" htmlFor="dash-campus">Campus ID</label>
-            <input
-              id="dash-campus"
-              className="alu-input"
-              value={campusId}
-              onChange={(e) => setCampusId(e.target.value)}
-              placeholder="All campuses"
-            />
+            <label className="alu-label" htmlFor="dash-campus">Campus</label>
+            <CampusSelect id="dash-campus" className="alu-input" emptyLabel="All campuses" value={campusId} onChange={setCampusId} />
           </div>
           <div>
             <label className="alu-label" htmlFor="dash-year">Passing Year</label>

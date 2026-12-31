@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
   IT_DUTY_ROLES,
   ItApiError,
@@ -237,12 +238,12 @@ export default function ItReportsAndGovernancePage() {
         subtitle="Operational metrics across inventory, warranties, repairs, classroom readiness, immutable audit trail access, and explicit IT duty assignments."
         actions={
           <div className="itm-actions">
-            <input
+            <CampusSelect
               className="itm-input"
-              aria-label="Filter report by Campus ID"
-              placeholder="Campus UUID (optional)"
+              aria-label="Filter report by campus"
+              emptyLabel="All campuses"
               value={campusFilter}
-              onChange={(e) => setCampusFilter(e.target.value)}
+              onChange={setCampusFilter}
             />
             <button type="button" className="itm-btn itm-btn-primary" onClick={() => void loadAll()} disabled={loading}>
               {loading ? "Refreshing…" : "Refresh Report"}
@@ -496,13 +497,8 @@ export default function ItReportsAndGovernancePage() {
                     </select>
                   </label>
                   <label className="itm-field">
-                    <span>Campus ID (optional UUID)</span>
-                    <input
-                      className="itm-input"
-                      value={grantCampusId}
-                      onChange={(e) => setGrantCampusId(e.target.value)}
-                      placeholder="Scope duty to one campus"
-                    />
+                    <span>Campus (optional)</span>
+                    <CampusSelect className="itm-input" emptyLabel="All campuses" value={grantCampusId} onChange={setGrantCampusId} />
                   </label>
                   <label className="itm-field">
                     <span>

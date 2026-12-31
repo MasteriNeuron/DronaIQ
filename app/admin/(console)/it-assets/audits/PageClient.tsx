@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
   IT_ASSET_TYPES,
   IT_CONDITIONS,
@@ -113,7 +114,7 @@ export default function AssetAuditsPage() {
   async function handleCreateCampaign(e: React.FormEvent) {
     e.preventDefault();
     if (!campusId.trim() || !name.trim()) {
-      setError("Campus ID and campaign name are required.");
+      setError("Campus and campaign name are required.");
       return;
     }
     setBusy(true);
@@ -280,14 +281,8 @@ export default function AssetAuditsPage() {
           <form className="itm-stack" onSubmit={(e) => void handleCreateCampaign(e)}>
             <div className="itm-form-grid">
               <label className="itm-field">
-                <span>Campus ID (UUID) *</span>
-                <input
-                  className="itm-input"
-                  value={campusId}
-                  onChange={(e) => setCampusId(e.target.value)}
-                  placeholder="e.g. campus UUID"
-                  required
-                />
+                <span>Campus *</span>
+                <CampusSelect className="itm-input" value={campusId} onChange={setCampusId} required />
               </label>
               <label className="itm-field">
                 <span>Campaign Name *</span>

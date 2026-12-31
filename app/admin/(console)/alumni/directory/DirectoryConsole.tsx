@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
   alumniApi,
   extractList,
@@ -210,14 +211,8 @@ export default function DirectoryConsole() {
                 />
               </div>
               <div>
-                <label className="alu-label" htmlFor="dir-campus">Campus ID</label>
-                <input
-                  id="dir-campus"
-                  className="alu-input"
-                  value={campusId}
-                  onChange={(e) => setCampusId(e.target.value)}
-                  placeholder="All campuses"
-                />
+                <label className="alu-label" htmlFor="dir-campus">Campus</label>
+                <CampusSelect id="dir-campus" className="alu-input" emptyLabel="All campuses" value={campusId} onChange={setCampusId} />
               </div>
             </>
           ) : null}

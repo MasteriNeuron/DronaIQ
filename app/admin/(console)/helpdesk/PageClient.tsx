@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
   Banner,
   EmptyState,
@@ -138,13 +139,8 @@ export default function HelpdeskDashboardPage() {
       <GlassCard title="Scope Filters & Active Duties">
         <div className="hdk-form-grid">
           <label className="hdk-field">
-            Campus ID (UUID filter)
-            <input
-              className="hdk-input hdk-mono"
-              value={campusFilter}
-              onChange={(e) => setCampusFilter(e.target.value)}
-              placeholder="All authorised campuses"
-            />
+            Campus
+            <CampusSelect className="hdk-input" emptyLabel="All authorised campuses" value={campusFilter} onChange={setCampusFilter} />
           </label>
           <label className="hdk-field">
             Department filter (recent list)

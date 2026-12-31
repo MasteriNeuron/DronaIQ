@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
   CMP_OBLIGATION_ALL_STATUSES,
   CMP_OBLIGATION_MANUAL_STATUSES,
@@ -111,7 +112,7 @@ export default function ComplianceRegisterPage() {
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     if (level === "campus" && !campusId.trim()) {
-      setError("Campus-level obligations require a Campus ID.");
+      setError("Campus-level obligations need a campus.");
       return;
     }
     setBusy(true);
@@ -276,8 +277,8 @@ export default function ComplianceRegisterPage() {
               </label>
               {level === "campus" ? (
                 <label className="cmp-field">
-                  <span>Campus ID (UUID) *</span>
-                  <input className="cmp-input" value={campusId} onChange={(e) => setCampusId(e.target.value)} required />
+                  <span>Campus *</span>
+                  <CampusSelect className="cmp-input" value={campusId} onChange={setCampusId} required />
                 </label>
               ) : null}
               <label className="cmp-field">

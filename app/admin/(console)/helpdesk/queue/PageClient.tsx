@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
   Banner,
   EmptyState,
@@ -207,8 +208,8 @@ export default function HelpdeskQueuePage() {
         <GlassCard title="Raise Ticket (Staff Entered / Phone / Walk-In)">
           <form className="hdk-form-grid" onSubmit={handleCreateOnBehalf}>
             <label className="hdk-field">
-              Campus ID *
-              <input className="hdk-input hdk-mono" required value={newCampusId} onChange={(e) => setNewCampusId(e.target.value)} />
+              Campus *
+              <CampusSelect className="hdk-input" required value={newCampusId} onChange={setNewCampusId} />
             </label>
             <label className="hdk-field">
               Service (optional)
@@ -347,15 +348,15 @@ export default function HelpdeskQueuePage() {
             </select>
           </label>
           <label className="hdk-field">
-            Campus ID
-            <input
-              className="hdk-input hdk-mono"
+            Campus
+            <CampusSelect
+              className="hdk-input"
+              emptyLabel="All authorised campuses"
               value={campusFilter}
-              onChange={(e) => {
+              onChange={(v) => {
                 setOffset(0);
-                setCampusFilter(e.target.value);
+                setCampusFilter(v);
               }}
-              placeholder="UUID"
             />
           </label>
           <label className="hdk-field justify-end">

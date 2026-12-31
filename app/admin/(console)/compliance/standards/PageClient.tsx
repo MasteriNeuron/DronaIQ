@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
   CMP_CLASSIFICATIONS,
   CmpApiError,
@@ -343,8 +344,8 @@ export default function StandardsAndCriteriaPage() {
               <form className="cmp-stack" onSubmit={(e) => void handleCheckApplicability(e)}>
                 <div className="cmp-form-grid">
                   <label className="cmp-field">
-                    <span>Campus ID (optional UUID)</span>
-                    <input className="cmp-input" value={appCampusId} onChange={(e) => setAppCampusId(e.target.value)} />
+                    <span>Campus (optional)</span>
+                    <CampusSelect className="cmp-input" emptyLabel="School-wide" value={appCampusId} onChange={setAppCampusId} />
                   </label>
                   <label className="cmp-field">
                     <span>Programme (optional)</span>

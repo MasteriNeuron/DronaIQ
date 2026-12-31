@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
   AlumniApiError,
   alumniApi,
@@ -772,8 +773,8 @@ export default function ProfilesConsole() {
                 </select>
               </div>
               <div>
-                <label className="alu-label" htmlFor="st-campus">Campus ID (optional)</label>
-                <input id="st-campus" className="alu-input" value={staffCampusId} onChange={(e) => setStaffCampusId(e.target.value)} />
+                <label className="alu-label" htmlFor="st-campus">Campus (optional)</label>
+                <CampusSelect id="st-campus" className="alu-input" emptyLabel="All campuses" value={staffCampusId} onChange={setStaffCampusId} />
               </div>
               <button type="submit" className="alu-btn alu-btn-primary w-full">
                 Assign Duty

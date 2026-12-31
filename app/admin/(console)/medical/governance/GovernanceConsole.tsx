@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
   BarChart3,
   Download,
@@ -320,8 +321,8 @@ export function GovernanceConsole() {
               </select>
             </div>
             <div className="med-field">
-              <label className="med-label">Campus UUID (leave blank for all campuses)</label>
-              <input className="med-input med-tabular" value={desCampusId} onChange={(e) => setDesCampusId(e.target.value)} placeholder="Optional campus UUID" />
+              <label className="med-label">Campus (optional)</label>
+              <CampusSelect className="med-input" emptyLabel="School-wide" value={desCampusId} onChange={setDesCampusId} />
             </div>
             <div>
               <button type="submit" className="med-btn med-btn-primary" disabled={busy}>

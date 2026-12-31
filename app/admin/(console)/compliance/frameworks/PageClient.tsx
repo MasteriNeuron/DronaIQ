@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
   CmpApiError,
   cmpApi,
@@ -521,8 +522,8 @@ export default function FrameworksPage() {
                 <h3 className="cmp-subtitle">Adopt Published Version</h3>
                 <div className="cmp-form-grid">
                   <label className="cmp-field">
-                    <span>Campus ID (blank for school-wide)</span>
-                    <input className="cmp-input" value={adoptCampusId} onChange={(e) => setAdoptCampusId(e.target.value)} placeholder="Optional campus UUID" />
+                    <span>Campus (optional)</span>
+                    <CampusSelect className="cmp-input" emptyLabel="School-wide" value={adoptCampusId} onChange={setAdoptCampusId} />
                   </label>
                   <label className="cmp-field">
                     <span>Valid Until (optional)</span>

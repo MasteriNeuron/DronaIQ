@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
   buildCsv,
   describeHostelError,
@@ -999,14 +1000,14 @@ export function StructureConsole() {
           </div>
           <div className="hst-field hst-form-full">
             <label className="hst-label" htmlFor="new-h-campus">
-              Campus ID (optional UUID)
+              Campus (optional)
             </label>
-            <input
+            <CampusSelect
               id="new-h-campus"
-              className="hst-input hst-mono"
-              placeholder="Leave blank for school-wide"
+              className="hst-input"
+              emptyLabel="School-wide"
               value={hCampus}
-              onChange={(e) => setHCampus(e.target.value)}
+              onChange={setHCampus}
             />
           </div>
           <div className="hst-field">
