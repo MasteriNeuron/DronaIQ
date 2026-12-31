@@ -2,7 +2,7 @@ import { rowsInCampus } from "../campus-scope";
 import { createScope } from "@/lib/modules/scope";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, dbFailure } from "@/lib/api/errors";
 import { writeAuditLog } from "@/lib/modules/audit";
 import {
   applyApprovedModerations,
@@ -217,13 +217,17 @@ export function createResultsService(
       }
       const { data: existing } = await db
         .from("result_policy_versions")
-        .select("id, approval_status")
+        .select("id, approval_status, created_by, requires_maker_checker")
         .eq("tenant_id", actor.tenantId)
         .eq("id", policyId)
         .maybeSingle();
       if (!existing) throw new ApiError(404, "not_found");
       if (existing.approval_status === "archived") {
         throw new ApiError(409, "conflict", "Archived policy version cannot be approved.");
+      }
+      // A policy that asks for maker-checker must be approved by someone other than whoever wrote it.
+      if (existing.requires_maker_checker !== false && existing.created_by && existing.created_by === actor.userId) {
+        throw new ApiError(403, "self_approval_forbidden", "The person who created a result policy cannot approve it; ask another approver.");
       }
       const nowIso = new Date().toISOString();
       const { data, error } = await db
@@ -233,7 +237,7 @@ export function createResultsService(
         .eq("id", policyId)
         .select("*")
         .single();
-      if (error || !data) throw new ApiError(500, "server_error");
+      if (error || !data) throw error ? dbFailure(error, "results.policy") : new ApiError(500, "server_error");
       await writeAuditLog(db, {
         tenantId: actor.tenantId,
         actorUserId: actor.userId,
