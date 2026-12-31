@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { CampusSelect } from "@/components/admin/CampusSelect";
 import { AssetSelect } from "@/components/admin/AssetSelect";
 import { useCallback, useEffect, useState } from "react";
@@ -19,11 +20,25 @@ import { Banner, EmptyState, GlassCard, PageHero, StatusPill } from "../_compone
 export default function RepairsServiceHistoryPage() {
   const [caps, setCaps] = useState<ItCapabilities>(() => deriveItCapabilities([]));
   const [tickets, setTickets] = useState<ItTicket[]>([]);
+  const [tags, setTags] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<ItTicket | null>(null);
   const [statusFilter, setStatusFilter] = useState("");
   const [mineOnly, setMineOnly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  // Show a device by its tag. The ticket carries only the device id, so look the tags up once (falls back to the short id).
+  useEffect(() => {
+    let live = true;
+    fetch("/api/v1/it-assets/assets?limit=200", { credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((body: unknown) => {
+        const list = Array.isArray(body) ? body : [];
+        if (live) setTags(Object.fromEntries((list as { id: string; asset_tag?: string }[]).filter((a) => a.asset_tag).map((a) => [a.id, a.asset_tag as string])));
+      })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, []);
+
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -239,7 +254,7 @@ export default function RepairsServiceHistoryPage() {
                     <td>
                       {t.asset_id ? (
                         <Link href={`/admin/it-assets/directory/${t.asset_id}`} className="text-[var(--itm-navy)] underline">
-                          {formatShortId(t.asset_id)}
+                          {tags[t.asset_id] ?? formatShortId(t.asset_id)}
                         </Link>
                       ) : (
                         "—"
@@ -304,8 +319,8 @@ export default function RepairsServiceHistoryPage() {
                   className="itm-form-grid"
                 >
                   <div className="itm-field">
-                    <label className="itm-label" htmlFor="asg-tech">Assign Technician User UUID</label>
-                    <input id="asg-tech" className="itm-input" value={techUserId} onChange={(e) => setTechUserId(e.target.value)} required />
+                    <label className="itm-label" htmlFor="asg-tech">Assign technician</label>
+                    <PersonSelect kind="staff" idField="user" id="asg-tech" className="itm-input" value={techUserId} onChange={setTechUserId} required />
                   </div>
                   <div className="itm-field justify-end">
                     <button type="submit" className="itm-btn itm-btn-secondary" disabled={busy}>
