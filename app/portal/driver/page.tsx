@@ -5,7 +5,7 @@ import { getServerPortalSession, sessionCan } from "@/lib/portal/serverSession";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Driver | DronaIQ", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Driver", robots: { index: false, follow: false } };
 
 /** The driver's screen for the trip that is running now. Needs transport:manage; everyone else gets a 404. */
 export default async function DriverPage() {

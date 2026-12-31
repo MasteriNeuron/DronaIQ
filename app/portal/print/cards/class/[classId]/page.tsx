@@ -6,7 +6,7 @@ import { isUuid, requireCardOffice } from "@/lib/modules/credentials/printAccess
 import raw from "@/components/cards/cards.module.css";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Class ID cards | DronaIQ", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Class ID cards", robots: { index: false, follow: false } };
 const styles = raw as Record<string, string>;
 
 /** A whole class, or one section with ?section=<id>. */

@@ -10,7 +10,7 @@ import type { TeacherPortalIdentity } from "./types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Teacher Workspace | DronaIQ",
+  title: "Teacher Workspace",
   description: "Daily teaching schedule, classes, homework, and parent communication workspace.",
   robots: { index: false, follow: false },
 };

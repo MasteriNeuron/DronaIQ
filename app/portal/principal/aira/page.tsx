@@ -10,7 +10,7 @@ import { AIRA_PRICING, rupees } from "@/lib/plans/catalog";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Aira school assistant | DronaIQ",
+  title: "Aira school assistant",
   description: "Branding, school information, notices, safety and insights for the school assistant.",
   robots: { index: false, follow: false },
 };

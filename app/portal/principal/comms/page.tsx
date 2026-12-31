@@ -6,7 +6,7 @@ import { getServerPortalSession, sessionCan } from "@/lib/portal/serverSession";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Communications | DronaIQ",
+  title: "Communications",
   description: "Manage TRAI DLT SMS, WhatsApp templates, consent and school broadcasts.",
   robots: { index: false, follow: false },
 };

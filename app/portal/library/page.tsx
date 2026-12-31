@@ -5,7 +5,7 @@ import { MyLibrary } from "@/components/library/MyLibrary";
 import { getServerPortalSession, sessionCan } from "@/lib/portal/serverSession";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "My library | DronaIQ", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "My library", robots: { index: false, follow: false } };
 
 /** Students, parents and teachers: their own loans, reservations and the digital library. Guardians see only children the school has verified for them. */
 export default async function MyLibraryPage() {

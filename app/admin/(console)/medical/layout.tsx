@@ -6,7 +6,7 @@ import "./_styles/medical.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Medical & Student Welfare | DronaIQ",
+  title: "Medical & Student Welfare",
   description: "Clinical health records, infirmary care, emergency response, student counselling, and safeguarding governance.",
   robots: { index: false, follow: false },
 };

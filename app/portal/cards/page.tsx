@@ -7,7 +7,7 @@ import { logoKeyFor } from "@/lib/modules/credentials/cards";
 import { supabaseTenantStore } from "@/lib/tenant/store";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "ID and admit cards | DronaIQ", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "ID and admit cards", robots: { index: false, follow: false } };
 
 /** Office screen for issuing cards and adding photos. Only for credentials:manage; everyone else gets a 404. */
 export default async function CardsPage() {

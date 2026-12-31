@@ -7,7 +7,7 @@ import { TeacherMedicalClient } from "./TeacherMedicalClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Emergency Health & Referrals | Teacher Portal | DronaIQ",
+  title: "Emergency Health & Referrals | Teacher Portal",
   description: "Emergency student alert cards, incident reporting, and confidential welfare referrals.",
   robots: { index: false, follow: false },
 };

@@ -8,7 +8,7 @@ import { getServerPortalSession } from "@/lib/portal/serverSession";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Communication Preferences | DronaIQ",
+  title: "Communication Preferences",
   description: "Manage parent SMS and WhatsApp communication consent.",
   robots: { index: false, follow: false },
 };

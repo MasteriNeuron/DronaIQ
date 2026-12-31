@@ -5,7 +5,7 @@ import { requireCardOffice } from "@/lib/modules/credentials/printAccess";
 import raw from "@/components/cards/cards.module.css";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Staff ID cards | DronaIQ", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Staff ID cards", robots: { index: false, follow: false } };
 const styles = raw as Record<string, string>;
 
 export default async function StaffBatchPage() {

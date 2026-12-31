@@ -10,7 +10,7 @@ import type { ParentPortalIdentity } from "./types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Parent Portal | DronaIQ",
+  title: "Parent Portal",
   description: "Family portal for child attendance, academics, fees, homework, and school notices.",
   robots: { index: false, follow: false },
 };

@@ -7,7 +7,7 @@ import { ParentMedicalClient } from "./ParentMedicalClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Student Health & Medical | Parent Portal | DronaIQ",
+  title: "Student Health & Medical | Parent Portal",
   description: "View your child's school medical summary, acknowledge health notices, and manage guardian consents.",
   robots: { index: false, follow: false },
 };

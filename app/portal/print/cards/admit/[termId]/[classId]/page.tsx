@@ -6,7 +6,7 @@ import { isUuid, requireCardOffice } from "@/lib/modules/credentials/printAccess
 import raw from "@/components/cards/cards.module.css";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Admit cards | DronaIQ", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Admit cards", robots: { index: false, follow: false } };
 const styles = raw as Record<string, string>;
 
 /** Admit cards for one exam term and class (?section=<id> for one section, ?student=<id> for one student). Uses DronaIQ's own exam module. */

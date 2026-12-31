@@ -5,7 +5,7 @@ import { AttachmentOpener } from "@/components/documents-ui/AttachmentOpener";
 import { getServerPortalSession } from "@/lib/portal/serverSession";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Open document | DronaIQ", robots: { index: false, follow: false, nocache: true }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Open document", robots: { index: false, follow: false, nocache: true }, referrer: "no-referrer" };
 
 /** The page a message's attachment link points to. The token is the only thing in the URL; it opens nothing for anyone but its recipient. */
 export default async function OpenAttachmentPage({ params }: { params: Promise<{ token: string }> }) {

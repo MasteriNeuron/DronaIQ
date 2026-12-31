@@ -4,7 +4,7 @@ import { AlumniDesk } from "@/components/alumni/AlumniDesk";
 import { getServerPortalSession, sessionCan } from "@/lib/portal/serverSession";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Alumni | DronaIQ", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Alumni", robots: { index: false, follow: false } };
 
 /** Office screen to confirm alumni sign-ups. Only for alumni:manage; everyone else gets a 404. */
 export default async function AlumniPortalPage() {

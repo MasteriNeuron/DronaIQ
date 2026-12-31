@@ -6,7 +6,7 @@ import { loadPrintDocument } from "@/lib/print/load";
 import { getServerPortalSession } from "@/lib/portal/serverSession";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Print preview | DronaIQ", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Print preview", robots: { index: false, follow: false } };
 type Props = { params: Promise<{ type: string; id: string }> };
 
 /** Signed-in print preview. Unknown type, a document that is missing, not yours, not ready or in another school are all the same 404. */

@@ -7,7 +7,7 @@ import { RoleScopeNotice } from "./_components/StudentsUI";
 import "./_styles/students.css";
 
 export const metadata: Metadata = {
-  title: "Student Information Management | DronaIQ",
+  title: "Student Information Management",
   robots: { index: false, follow: false },
 };
 

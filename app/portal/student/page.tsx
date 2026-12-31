@@ -10,7 +10,7 @@ import type { StudentPortalIdentity } from "./types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Student Learning Workspace | DronaIQ",
+  title: "Student Learning Workspace",
   description: "Daily classes, homework, attendance, results, and school notices for students.",
   robots: { index: false, follow: false },
 };

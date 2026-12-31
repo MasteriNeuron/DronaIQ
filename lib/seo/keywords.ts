@@ -40,32 +40,32 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     keywords: ["school ERP support", "DronaIQ help", "school software customer support India"],
   },
   "/legal/privacy-policy": {
-    title: "Privacy Policy | DronaIQ",
+    title: "Privacy Policy",
     description: "How DronaIQ collects, uses, protects and shares personal data, including children's data, under India's Digital Personal Data Protection Act, 2023.",
     keywords: ["DronaIQ privacy policy", "school ERP data privacy", "DPDP school software"],
   },
   "/legal/terms": {
-    title: "Terms of Service | DronaIQ",
+    title: "Terms of Service",
     description: "The agreement between DronaIQ and the schools and people who use it: accounts, plans and billing, data ownership, acceptable use and liability.",
     keywords: ["DronaIQ terms of service", "school software terms"],
   },
   "/legal/refund-policy": {
-    title: "Refund & Cancellation Policy | DronaIQ",
+    title: "Refund & Cancellation Policy",
     description: "How cancelling a DronaIQ plan works, when payments are refunded in full or in part, how unused wallet credit is returned, and how long refunds take.",
     keywords: ["DronaIQ refund policy", "school software cancellation"],
   },
   "/legal/service-delivery": {
-    title: "Service Delivery Policy | DronaIQ",
+    title: "Service Delivery Policy",
     description: "How and when DronaIQ is delivered: an online school platform ready within minutes of sign-up, paid plans active within a day, and no physical shipping.",
     keywords: ["DronaIQ service delivery", "school software delivery"],
   },
   "/legal/grievance-redressal": {
-    title: "Grievance Redressal | DronaIQ",
+    title: "Grievance Redressal",
     description: "How to raise a complaint or a data-protection grievance with DronaIQ, who the grievance officer is, and how quickly we acknowledge and resolve it.",
     keywords: ["DronaIQ grievance officer", "DPDP grievance redressal school"],
   },
   "/legal/cookie-policy": {
-    title: "Cookie Policy | DronaIQ",
+    title: "Cookie Policy",
     description: "The few cookies and browser storage items DronaIQ uses, why we use them and how long they last. Essential only, with no advertising or tracking cookies.",
     keywords: ["DronaIQ cookie policy"],
   },

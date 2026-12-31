@@ -10,7 +10,7 @@ import { PrincipalDashboardClient } from "./PrincipalDashboardClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Principal Command Centre | DronaIQ",
+  title: "Principal Command Centre",
   description: "Executive institutional dashboard for Indian K-12 school leadership.",
   robots: { index: false, follow: false },
 };

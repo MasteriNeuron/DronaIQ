@@ -8,7 +8,7 @@ import { AccessDeniedState } from "@/components/portal/AccessDeniedState";
 import { ParentFeesClient } from "./ParentFeesClient";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Fees & Payments | DronaIQ", description: "Itemized fee dues, secure online payment and receipts.", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Fees & Payments", description: "Itemized fee dues, secure online payment and receipts.", robots: { index: false, follow: false } };
 
 type Child = { id: string; full_name?: string; admission_no?: string; class_label?: string };
 

@@ -4,7 +4,7 @@ import { GateScanner } from "@/components/gate/GateScanner";
 import { getServerPortalSession, sessionCan } from "@/lib/portal/serverSession";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Gate scan | DronaIQ", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Gate scan", robots: { index: false, follow: false } };
 
 /** Full-screen gate screen for whoever holds credentials:scan (office, principal, teachers on gate duty). Everyone else gets a 404. */
 export default async function GatePage() {

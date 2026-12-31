@@ -5,7 +5,7 @@ import { loadPrintDocument } from "@/lib/print/load";
 import { getServerPortalSession, sessionCan } from "@/lib/portal/serverSession";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Print certificates | DronaIQ", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Print certificates", robots: { index: false, follow: false } };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**

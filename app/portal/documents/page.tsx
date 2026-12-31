@@ -5,7 +5,7 @@ import { DocumentsWorkspace } from "@/components/documents-ui/DocumentsWorkspace
 import { getServerPortalSession, sessionCan } from "@/lib/portal/serverSession";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "My documents | DronaIQ", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "My documents", robots: { index: false, follow: false } };
 
 /** Guardians, students and staff: the documents the school has made available to them, and a way to send the office a document. */
 export default async function MyDocumentsPage() {

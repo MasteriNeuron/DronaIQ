@@ -6,7 +6,7 @@ import "./_styles/facilities.css";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Facilities & Maintenance | DronaIQ",
+  title: "Facilities & Maintenance",
   description: "Campus buildings, M17 asset maintenance, work orders, preventive inspections, emergencies, parts, and M12 cost governance.",
   robots: { index: false, follow: false },
 };
