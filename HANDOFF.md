@@ -623,3 +623,10 @@ Full details: DRONAIQ_ALL_38_QA_REPORT.md and DRONAIQ_MIGRATION_PLAN_FOR_APPROVA
 - Compliance dashboard no longer needs the CBSE or DPDP plugin, so duty-holding teachers are no longer bounced to `/dashboard?denied=1`.
 - Sweep: 235 write routes sent an empty body as principal: 217x400, 15x422, 2x403 (role-specific), 1x200 (`facilities/maintenance`, optional date by design), **0x500**.
 - Still open: applying the 107 pending migrations to the live DB (needs the owner's yes, a backup and the plan in `DRONAIQ_MIGRATION_PLAN_FOR_APPROVAL.md`); deploy; technician names in IT tickets; remaining raw id boxes with no search endpoint (documents, tickets, referrals, invoices, guardians, memberships, cases).
+
+### 2026-12-31 night: deep write-path tests (local QA stack, principal)
+- Passed with real data: transport (vehicles, drivers, routes, trips, stop alerts), events/activities, fees, finance (journals, reversal, period lock), HR/payroll (employee, structure, run generation, loans, reimbursements, adjustments, F&F, maker-checker), admissions (application to enrolment, repeat enrol is safe), medical (designation, condition, visit, supply receive/dispense, expired batch refused).
+- Fixes: `migrations/...000530` (vehicle and staff create RPCs), stop-reached no longer 500s without WhatsApp, report functions volatile (`...000510`), library missing copies (`...000520`), events "Mark Completed" disabled until the end date, malformed ids give 404/422.
+- New `dbFailure()` in `lib/api/errors.ts`: logs the real database error and maps 42501 to 403, 23505/23503 to 409, 23514/22023 to 422. Payroll approve by the preparer was a bare 500; it is now a 403 "whoever prepared a payroll cannot approve it" (maker-checker). Payroll slips stay editable while a run is `pending_approval` on purpose (the approver may correct them).
+- Not yet write-tested: exams, recruitment hiring pipeline, alumni, communications, certificates, documents, inventory/procurement, results, multicampus. Parent-portal consent flow needs the parent login.
+- Still needs the owner's yes: apply pending migrations to the live DB (backup and plan first), merge to main, deploy.
