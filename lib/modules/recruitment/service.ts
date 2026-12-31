@@ -133,6 +133,22 @@ export function createRecruitmentService(db: SupabaseClient) {
         throw new ApiError(409, "conflict", "Cannot apply to a closed job opening");
       }
 
+      // The same person applying twice to one opening is almost always a double click or a re-entry: refuse it.
+      if (parsed.email) {
+        const { data: existing, error: dupErr } = await db
+          .from("job_applications")
+          .select("id")
+          .eq("tenant_id", actor.tenantId)
+          .eq("job_opening_id", parsed.job_opening_id)
+          .eq("email", parsed.email)
+          .not("stage", "in", "(rejected,withdrawn)")
+          .limit(1);
+        if (dupErr) throw new ApiError(500, "server_error");
+        if (existing && existing.length > 0) {
+          throw new ApiError(409, "conflict", "This candidate has already applied to this opening");
+        }
+      }
+
       const { data, error } = await db
         .from("job_applications")
         .insert({
