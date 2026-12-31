@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import { extApi, formatLabel, makeIdempotencyKey, type ExtEnrolment, type ExtProgramme } from "../_lib/api";
 import { Banner, EmptyState, GlassCard, PageHero, StatusPill } from "./ExtDayUI";
@@ -138,7 +139,7 @@ export default function EnrolmentsClient() {
           </div>
           <div className="ext-field">
             <label htmlFor="enr-stu">Student UUID</label>
-            <input id="enr-stu" className="ext-input" value={newStudentId} onChange={(e) => setNewStudentId(e.target.value)} required placeholder="Student UUID" />
+            <PersonSelect kind="student" id="enr-stu" className="ext-input" required value={newStudentId} onChange={setNewStudentId} />
           </div>
           <div className="ext-field">
             <label className="ext-check-label-mt">

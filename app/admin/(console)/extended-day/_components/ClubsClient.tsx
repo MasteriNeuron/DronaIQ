@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import { extApi, formatLabel, type ExtClubItem, type ExtClubLink, type ExtProgramme } from "../_lib/api";
 import { Banner, EmptyState, GlassCard, PageHero, StatusPill } from "./ExtDayUI";
@@ -105,7 +106,7 @@ export default function ClubsClient() {
             </div>
             <div className="ext-field">
               <label htmlFor="club-lead">Lead Instructor User UUID (optional)</label>
-              <input id="club-lead" className="ext-input" value={leadInstructorId} onChange={(e) => setLeadInstructorId(e.target.value)} placeholder="Staff user UUID" />
+              <PersonSelect kind="staff" idField="user" id="club-lead" className="ext-input" value={leadInstructorId} onChange={setLeadInstructorId} />
             </div>
           </div>
           <div className="ext-actions">

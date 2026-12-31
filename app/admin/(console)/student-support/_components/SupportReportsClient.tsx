@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   deriveM34Capabilities,
@@ -159,13 +160,7 @@ export default function SupportReportsClient() {
         subtitle="Restricted to the support_auditor duty. Shows who accessed what and when without exposing profile or plan content."
         actions={
           caps.canViewSupportAudit ? (
-            <input
-              className="sup-input m34-u-1"
-             
-              placeholder="Filter by Student UUID"
-              value={studentFilter}
-              onChange={(e) => setStudentFilter(e.target.value)}
-            />
+            <PersonSelect kind="student" className="sup-input m34-u-1" value={studentFilter} onChange={setStudentFilter} />
           ) : null
         }
       >

@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import { Award, CheckCircle2, ClipboardCheck, Download, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import {
@@ -416,7 +417,7 @@ export default function RegistrationsConsole() {
                 <label className="ev-label" htmlFor="p-student">
                   Student UUID
                 </label>
-                <input id="p-student" className="ev-input" placeholder="Student UUID" value={studentId} onChange={(e) => setStudentId(e.target.value)} />
+                <PersonSelect kind="student" id="p-student" className="ev-input" value={studentId} onChange={setStudentId} />
               </div>
               <div className="ev-field">
                 <label className="ev-label" htmlFor="p-staff">
@@ -471,7 +472,7 @@ export default function RegistrationsConsole() {
                 <label className="ev-label" htmlFor="con-stu">
                   Student UUID *
                 </label>
-                <input id="con-stu" className="ev-input" required placeholder="Student UUID" value={consentStudentId} onChange={(e) => setConsentStudentId(e.target.value)} />
+                <PersonSelect kind="student" id="con-stu" className="ev-input" required value={consentStudentId} onChange={setConsentStudentId} />
               </div>
               <div className="ev-field">
                 <label className="ev-label" htmlFor="con-act">

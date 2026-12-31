@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import {
   deriveM34Capabilities,
@@ -228,7 +229,7 @@ export default function ReferralsClient() {
           <div className="sup-form-grid">
             <div className="sup-field">
               <label className="sup-label">Student UUID *</label>
-              <input required className="sup-input" value={studentId} onChange={(e) => setStudentId(e.target.value)} placeholder="Student UUID" />
+              <PersonSelect kind="student" className="sup-input" required value={studentId} onChange={setStudentId} />
             </div>
             <div className="sup-field">
               <label className="sup-label">Target Support Role</label>

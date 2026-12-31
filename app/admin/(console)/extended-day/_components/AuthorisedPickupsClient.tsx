@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import { extApi, formatLabel, type ExtPickupAuth, type ExtPickupEvent } from "../_lib/api";
 import { Banner, EmptyState, GlassCard, PageHero, StatusPill } from "./ExtDayUI";
@@ -103,7 +104,7 @@ export default function AuthorisedPickupsClient() {
           <div className="ext-form-grid">
             <div className="ext-field">
               <label htmlFor="pk-stu">Student UUID</label>
-              <input id="pk-stu" className="ext-input" value={studentId} onChange={(e) => setStudentId(e.target.value)} required placeholder="Student UUID" />
+              <PersonSelect kind="student" id="pk-stu" className="ext-input" required value={studentId} onChange={setStudentId} />
             </div>
             <div className="ext-field">
               <label htmlFor="pk-camp">Campus UUID</label>

@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   classifyCheckoutOutcome,
@@ -204,7 +205,7 @@ export default function CheckInOutClient() {
         <form onSubmit={handleCheckIn} className="ext-form-grid ext-form-end">
           <div className="ext-field">
             <label htmlFor="ci-stu">Enrolled Student UUID</label>
-            <input id="ci-stu" className="ext-input" value={ciStudentId} onChange={(e) => setCiStudentId(e.target.value)} required placeholder="Student UUID" />
+            <PersonSelect kind="student" id="ci-stu" className="ext-input" required value={ciStudentId} onChange={setCiStudentId} />
           </div>
           <div className="ext-field">
             <label htmlFor="ci-st">Arrival Status</label>

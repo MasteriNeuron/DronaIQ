@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import { BarChart3, Download, Printer, RefreshCw, Settings, ShieldCheck, Users } from "lucide-react";
 import {
@@ -507,7 +508,7 @@ export default function ReportsAndAuditConsole() {
                   <label className="fac-label" htmlFor="st-user">
                     User UUID *
                   </label>
-                  <input id="st-user" className="fac-input" required placeholder="Staff user UUID" value={staffUserId} onChange={(e) => setStaffUserId(e.target.value)} />
+                  <PersonSelect kind="staff" idField="user" id="st-user" className="fac-input" required value={staffUserId} onChange={setStaffUserId} />
                 </div>
                 <div className="fac-field">
                   <label className="fac-label" htmlFor="st-role">

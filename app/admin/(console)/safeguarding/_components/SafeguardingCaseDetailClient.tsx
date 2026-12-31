@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -1005,7 +1006,7 @@ export default function SafeguardingCaseDetailClient() {
               )}
               {detail.status !== "closed" ? (
                 <div className="sg-form-grid">
-                  <input className="sg-input" placeholder="Staff User UUID *" value={grantUser} onChange={(e) => setGrantUser(e.target.value)} />
+                  <PersonSelect kind="staff" idField="user" className="sg-input" value={grantUser} onChange={setGrantUser} />
                   <select className="sg-select" value={grantRole} onChange={(e) => setGrantRole(e.target.value as "investigator" | "reviewer")}>
                     <option value="reviewer">Reviewer (read-only)</option>
                     <option value="investigator">Investigator (write)</option>

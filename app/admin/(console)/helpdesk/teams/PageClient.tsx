@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import { Banner, EmptyState, GlassCard, PageHero, StatusPill } from "../_components/HelpdeskUI";
 import {
@@ -204,7 +205,7 @@ export default function TeamsAndQueuesPage() {
                       </option>
                     ))}
                   </select>
-                  <input className="hdk-input hdk-mono" required placeholder="M13 Staff User UUID" value={memberUserId} onChange={(e) => setMemberUserId(e.target.value)} />
+                  <PersonSelect kind="staff" idField="user" className="hdk-input hdk-mono" required value={memberUserId} onChange={setMemberUserId} />
                   <select className="hdk-select" value={memberRole} onChange={(e) => setMemberRole(e.target.value as "lead" | "member")}>
                     <option value="member">Member</option>
                     <option value="lead">Team Lead</option>
@@ -331,7 +332,7 @@ export default function TeamsAndQueuesPage() {
             });
           }}
         >
-          <input className="hdk-input hdk-mono" required placeholder="M13 Staff User UUID" value={dutyUserId} onChange={(e) => setDutyUserId(e.target.value)} />
+          <PersonSelect kind="staff" idField="user" className="hdk-input hdk-mono" required value={dutyUserId} onChange={setDutyUserId} />
           <select className="hdk-select" value={dutyRole} onChange={(e) => setDutyRole(e.target.value as HdkDutyRole)}>
             {HDK_DUTY_ROLES.map((r) => (
               <option key={r} value={r}>

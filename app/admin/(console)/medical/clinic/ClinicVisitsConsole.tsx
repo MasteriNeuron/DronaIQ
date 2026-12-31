@@ -1,5 +1,6 @@
 "use client";
 
+import { PersonSelect } from "@/components/admin/PersonSelect";
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -307,7 +308,7 @@ export function ClinicVisitsConsole() {
               >
                 <div className="med-field med-field-full">
                   <label className="med-label">Student UUID</label>
-                  <input className="med-input med-tabular" value={visitStudentId} onChange={(e) => setVisitStudentId(e.target.value)} required placeholder="Student UUID" />
+                  <PersonSelect kind="student" className="med-input med-tabular" required value={visitStudentId} onChange={setVisitStudentId} />
                 </div>
                 <div className="med-field med-field-full">
                   <label className="med-label">Presenting Complaint</label>
