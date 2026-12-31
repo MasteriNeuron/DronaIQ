@@ -590,7 +590,7 @@ export function splitQuarterly(
 ): Array<{ installment_no: number; label: string; due_date: string; rupees: string }> {
   const base = Math.floor(totalPaise / 4);
   const amounts = [base, base, base, totalPaise - base * 3];
-  const meta = [
+  const meta: Array<[string, string]> = [
     ["Q1 (Apr–Jun)", "2026-04-15"],
     ["Q2 (Jul–Sep)", "2026-07-15"],
     ["Q3 (Oct–Dec)", "2026-10-15"],
