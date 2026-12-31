@@ -88,8 +88,8 @@ export function RoutesConsole() {
     };
   }, [refreshTick]);
 
-  const drivers = snapshot ? snapshot.staff.filter((s) => s.role === "driver") : [];
-  const attendants = snapshot ? snapshot.staff.filter((s) => s.role === "attendant") : [];
+  const drivers = snapshot ? (snapshot.staff ?? []).filter((s) => s.role === "driver") : [];
+  const attendants = snapshot ? (snapshot.staff ?? []).filter((s) => s.role === "attendant") : [];
   const filteredRoutes = snapshot ? filterRoutes(snapshot.routes, search, statusFilter) : [];
   const summaryMap = new Map(
     (snapshot ? summarizeRoutes(snapshot) : []).map((s) => [s.route.id, s]),
