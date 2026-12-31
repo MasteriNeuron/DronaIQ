@@ -590,7 +590,7 @@ frontend owner to fix Devanagari glyphs in `fix/def-shared-001-local-fonts` and 
 - prod-build is now `9da95ad` (main `0eca4a9`: sign-in v2, school logo, Help from DronaIQ). Rollback point: `a30f87d`. Deployed by the owner 17 Dec 2026, 19:30 IST; checked live (school sign-in title, Help from DronaIQ page).
 
 
-## 31 Dec 2026: all-38 test pass (local branch `test/all-38-integration`, not pushed)
+## 31 Dec 2026: all-38 test pass (branch `integration/all-38-tested`, PR #50)
 Full details: DRONAIQ_ALL_38_QA_REPORT.md and DRONAIQ_MIGRATION_PLAN_FOR_APPROVAL.md (kept on the owner's machine). Summary: 165 migrations apply fresh and as an upgrade from the 58 in production; 061/062 rollback verified; 29 real-Postgres suites pass; build and lint clean; the campuses collision between M28 028001 and authz-v2 061 is fixed in the 028001 file (safe only while 028001 is unapplied). Nothing applied to the hosted database. Open: M35 school-delete guard, M13 concurrency script, signed-in click-through (needs local GoTrue/PostgREST or a test project).
 
 ### 31 Dec 2026: runtime pass on the school console (local stack, demo principal)
@@ -601,3 +601,7 @@ Full details: DRONAIQ_ALL_38_QA_REPORT.md and DRONAIQ_MIGRATION_PLAN_FOR_APPROVA
 - HR console list calls returned 405: added GET to `hr/employees`, `adjustments`, `fnf`, `loans`, `reimbursements` (staff see only their own loans and claims).
 - Checked clean at runtime (no failed calls, no overflow): 36 dashboard main pages. Extended-day, safeguarding and student-support show the "Authorised duty required" screen for the principal until a duty is assigned.
 - Still open: portal helpdesk raw UUID fields, integrations page restore decision, parent portal 404s (`/portal/parent/family`, `/preferences`), create/save checks beyond hostel, teacher/parent/student portals.
+- Fixed after the runtime pass (all with tests): Cafeteria list shape, category status and item category (422 not 500); unmapped API errors are logged server-side as `[api] unhandled error`; Fees installment planner splits the total into 4 equal rows; class dropdowns use `classes.sort_order`; session lists use `academic_sessions.is_active` (still exposed as `is_current`); Create Event and activity forms use `components/admin/SessionSelect.tsx` and CampusSelect; `/api/v1/site/assets` returns 503 `storage_unconfigured` when storage is not set up; Transport Routes snapshot now includes `vehicles` and `staff` (the page crashed without them); 16 more raw campus inputs replaced by CampusSelect.
+- Integrations page: keeps the new M30 catalogue, but again requires `integrations.view` and shows the locked-by-plan screen when the school has none of the four integration plugins. The old credential-bridge panel is not restored; the phase6 test no longer expects the WABA id on this page.
+- Date-dependent tests (phase4 age-18, comms analytics) now use today's date.
+- Still open: `/api/v1/trust` returns 500 locally (need the `[api] unhandled error` line); about 100 raw Student/Staff/Asset/Document UUID inputs need pickers; portal helpdesk raw UUIDs; parent portal 404s; M35 school-delete guard; M13 concurrency script; ~14 unverified wrong-column suspects (need a column list from the local DB); 107 migrations not applied to production (plan in DRONAIQ_MIGRATION_PLAN_FOR_APPROVAL.md; needs the owner's explicit yes).
