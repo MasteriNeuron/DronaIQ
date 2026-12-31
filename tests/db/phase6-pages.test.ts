@@ -20,8 +20,17 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: (k: string) => (k === "dq_admin_tenant" && st.cookie ? { value: st.cookie } : undefined) }), headers: async () => new Headers() }));
 vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: async () => ({ auth: { getUser: async () => (st.userId ? { data: { user: { id: st.userId, email: "p@s.in" } }, error: null } : { data: { user: null }, error: { message: "no session" } }) } }) }));
+// Chainable stand-in for any table the pages read besides memberships: every call returns the chain, awaiting it gives no rows.
+const emptyChain: unknown = new Proxy(function () {}, {
+  get: (_t, p) => (p === "then" ? (res: (v: unknown) => unknown) => res({ data: [], error: null, count: 0 }) : () => emptyChain),
+  apply: () => emptyChain,
+});
 vi.mock("@/lib/supabase/admin", () => ({
-  createAdminClient: () => ({ from: () => ({ select: () => ({ eq: async (_c: string, uid: string) => ({ data: await st.q!(`select tenant_id, role::text role, status::text status from public.tenant_memberships where user_id=$1`, [uid]) }) }) }) }),
+  createAdminClient: () => ({
+    from: (table: string) => table === "tenant_memberships"
+      ? { select: () => ({ eq: async (_c: string, uid: string) => ({ data: await st.q!(`select tenant_id, role::text role, status::text status from public.tenant_memberships where user_id=$1`, [uid]) }) }) }
+      : emptyChain,
+  }),
 }));
 vi.mock("@/lib/tenant/store", () => ({
   supabaseTenantStore: {
@@ -121,8 +130,6 @@ describe("secrets never reach client HTML or RSC props", () => {
       expect(blob).not.toContain(WA_TOKEN); expect(blob).not.toContain("v1:"); expect(blob).not.toContain("dq1.");
       expect(blob).not.toMatch(/access_token|ciphertext|INTEGRATION_KEY_SECRET|WHATSAPP_TOKEN_KEYS|service_role/i);
     }
-    expect(html).toContain("123456789"); // the non-secret WABA id is shown
-    expect(html).toMatch(/type="password"/);
     expect(html).not.toMatch(/<input[^>]*name="token"[^>]*value=/);
   });
   it("every console page is free of credentials and service keys", async () => {

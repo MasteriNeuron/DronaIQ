@@ -130,7 +130,7 @@ describe("contact verification", () => {
 
 describe("analytics, critical alerts and webhook replay", () => {
   it("analytics are aggregates for school staff only, bounded in time, and state their freshness", async () => {
-    const args = (actor: string, tenant = TA) => ({ p_tenant_id: tenant, p_actor_id: actor, p_from: "2026-12-01T00:00:00Z", p_to: "2026-12-31T00:00:00Z" });
+    const args = (actor: string, tenant = TA) => ({ p_tenant_id: tenant, p_actor_id: actor, p_from: new Date(Date.now() - 30 * 864e5).toISOString(), p_to: new Date(Date.now() + 864e5).toISOString() });
     const a = await k.R("comms_analytics_summary_v1", args(U.staff));
     expect(a).toHaveProperty("as_of"); expect(a).toHaveProperty("by_channel"); expect(a).toHaveProperty("failure_trend"); expect(a).toHaveProperty("critical_undelivered");
     expect(a.by_channel.in_app.total).toBeGreaterThan(0);
