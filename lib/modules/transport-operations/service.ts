@@ -25,6 +25,21 @@ const stopData = z.array(z.object({
   scheduled_pickup_time: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/).nullable().optional(),
   scheduled_drop_time: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/).nullable().optional(),
 })).max(200);
+const vehicleData = z.object({
+  reg_no: z.string().trim().transform((v) => v.toUpperCase().replace(/[\s-]/g, "")).pipe(z.string().regex(/^[A-Z0-9]{6,12}$/, "6 to 12 letters or digits")),
+  contractor_name: z.string().trim().max(120).nullable().optional(),
+  route_label: z.string().trim().max(120).nullable().optional(),
+  seats: z.number().int().min(1).max(200).nullable().optional(),
+}).strict();
+const transportStaffData = z.object({
+  role: z.enum(["driver", "attendant"]),
+  full_name: z.string().trim().min(2).max(120),
+  gender: z.enum(["female", "male", "other"]),
+  phone_last4: z.string().regex(/^[0-9]{4}$/, "the last 4 digits").nullable().optional(),
+  contractor_name: z.string().trim().max(120).nullable().optional(),
+  heavy_vehicle_since: z.string().date().nullable().optional(),
+  vehicle_id: uuid.nullable().optional(),
+}).strict();
 const assignmentData = z.object({
   student_id: uuid,
   route_id: uuid,
@@ -72,6 +87,12 @@ export function createTransportOperationsService(db: Rpc) {
       return call<ParentTransportSummary>(db, "transport_parent_summary", {
         p_tenant_id: ctx.tenantId, p_actor: ctx.userId,
       });
+    },
+    createVehicle(ctx: TenantContext, input: unknown) {
+      return call(db, "transport_vehicle_create", { p_tenant_id: ctx.tenantId, p_actor: ctx.userId, p_data: vehicleData.parse(input) });
+    },
+    createStaff(ctx: TenantContext, input: unknown) {
+      return call(db, "transport_staff_create", { p_tenant_id: ctx.tenantId, p_actor: ctx.userId, p_data: transportStaffData.parse(input) });
     },
     createRoute(ctx: TenantContext, input: unknown) {
       return call(db, "transport_route_upsert", {

@@ -140,6 +140,33 @@ export function TransportOperationsClient({
     await update(`/api/v1/transport/routes/${selectedRoute.id}/stops`, "PUT", payload, "Route stops saved.");
   };
 
+  const submitVehicle = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(event.currentTarget);
+    const seats = String(data.get("seats") ?? "").trim();
+    const ok = await update("/api/v1/transport/vehicles", "POST", {
+      reg_no: data.get("reg_no"),
+      seats: seats ? Number(seats) : null,
+      contractor_name: String(data.get("contractor_name") ?? "").trim() || null,
+    }, "Vehicle added.");
+    if (ok) form.reset();
+  };
+
+  const submitStaff = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(event.currentTarget);
+    const ok = await update("/api/v1/transport/staff", "POST", {
+      role: data.get("role"),
+      full_name: data.get("full_name"),
+      gender: data.get("gender"),
+      phone_last4: String(data.get("phone_last4") ?? "").trim() || null,
+      vehicle_id: data.get("vehicle_id") || null,
+    }, "Driver or attendant added.");
+    if (ok) form.reset();
+  };
+
   const submitRoute = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -244,6 +271,24 @@ export function TransportOperationsClient({
         <div className="grid gap-5 xl:grid-cols-2">
           <section className="space-y-4 rounded-3xl border border-[#E4E8F1] bg-white p-5">
             <h2 className="text-lg font-bold text-[#17243D]">Create route</h2>
+            <details className="rounded-2xl border border-[#E4E8F1] bg-[#F5F8FB] p-4" open={snapshot.staff.filter((s) => s.role === "driver").length === 0}>
+              <summary className="cursor-pointer text-sm font-bold text-[#17243D]">Add vehicle, driver or attendant</summary>
+              <p className="mt-2 text-sm text-[#64748B]">A route needs a driver. Add your vehicles and drivers here first, then create the route.</p>
+              <form onSubmit={submitVehicle} className="mt-3 grid gap-3 sm:grid-cols-3">
+                <Field label="Registration number"><input className={fieldClass} name="reg_no" required minLength={6} maxLength={14} placeholder="UP32AB1234" /></Field>
+                <Field label="Seats"><input className={fieldClass} type="number" name="seats" min={1} max={200} /></Field>
+                <Field label="Contractor (if any)"><input className={fieldClass} name="contractor_name" maxLength={120} /></Field>
+                <button disabled={busy} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#087F8C] px-4 text-sm font-semibold text-white disabled:opacity-60 sm:col-span-3"><Plus className="h-4 w-4" aria-hidden="true" />Add vehicle</button>
+              </form>
+              <form onSubmit={submitStaff} className="mt-4 grid gap-3 border-t border-[#E4E8F1] pt-4 sm:grid-cols-3">
+                <Field label="Role"><select className={fieldClass} name="role" defaultValue="driver"><option value="driver">Driver</option><option value="attendant">Attendant</option></select></Field>
+                <Field label="Full name"><input className={fieldClass} name="full_name" required minLength={2} maxLength={120} /></Field>
+                <Field label="Gender"><select className={fieldClass} name="gender" required defaultValue=""><option value="" disabled>Select</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></Field>
+                <Field label="Last 4 digits of phone"><input className={fieldClass} name="phone_last4" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} /></Field>
+                <Field label="Vehicle"><select className={fieldClass} name="vehicle_id" defaultValue=""><option value="">Not assigned</option>{snapshot.vehicles.map((v) => <option key={v.id} value={v.id}>{v.reg_no}</option>)}</select></Field>
+                <button disabled={busy} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#087F8C] px-4 text-sm font-semibold text-white disabled:opacity-60 sm:self-end"><Plus className="h-4 w-4" aria-hidden="true" />Add person</button>
+              </form>
+            </details>
             <form onSubmit={submitRoute} className="grid gap-3 sm:grid-cols-2">
               <Field label="Route code"><input className={fieldClass} name="route_code" required maxLength={32} /></Field>
               <Field label="Route name"><input className={fieldClass} name="name" required maxLength={120} /></Field>
