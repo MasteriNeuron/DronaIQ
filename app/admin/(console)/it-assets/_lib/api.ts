@@ -522,7 +522,7 @@ export function makeItIdempotencyKey(prefix: string): string {
 
 export function formatLabel(raw: string | null | undefined): string {
   if (!raw) return "—";
-  return raw.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return raw.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()).replace(/\bIt\b/g, "IT").replace(/\bAmc\b/g, "AMC").replace(/\bRma\b/g, "RMA");
 }
 
 export function formatShortId(id: string | null | undefined): string {

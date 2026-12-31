@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { PersonSelect } from "@/components/admin/PersonSelect";
+import { AssetSelect } from "@/components/admin/AssetSelect";
 import { CampusSelect } from "@/components/admin/CampusSelect";
 import {
   IT_DUTY_ROLES,
@@ -167,7 +169,7 @@ export default function ItReportsAndGovernancePage() {
   async function handleGrantDuty(e: React.FormEvent) {
     e.preventDefault();
     if (!grantUserId.trim()) {
-      setError("User ID (UUID) is required to grant an IT duty.");
+      setError("Choose the staff member to grant this duty to.");
       return;
     }
     if (grantRole === "external_technician" && !grantExpiresAt.trim()) {
@@ -403,13 +405,8 @@ export default function ItReportsAndGovernancePage() {
             />
             <form className="itm-form-grid" onSubmit={(e) => void handleLoadAuditTrail(e)}>
               <label className="itm-field">
-                <span>Filter by Asset ID (optional UUID)</span>
-                <input
-                  className="itm-input"
-                  value={trailAssetId}
-                  onChange={(e) => setTrailAssetId(e.target.value)}
-                  placeholder="Device"
-                />
+                <span>Filter by device (optional)</span>
+                <AssetSelect className="itm-input" value={trailAssetId} onChange={setTrailAssetId} />
               </label>
               <label className="itm-field">
                 <span>Row Limit</span>
@@ -473,14 +470,8 @@ export default function ItReportsAndGovernancePage() {
               <form className="itm-subpanel" onSubmit={(e) => void handleGrantDuty(e)}>
                 <div className="itm-form-grid">
                   <label className="itm-field">
-                    <span>User ID (UUID) *</span>
-                    <input
-                      className="itm-input"
-                      value={grantUserId}
-                      onChange={(e) => setGrantUserId(e.target.value)}
-                      placeholder="Target staff/technician UUID"
-                      required
-                    />
+                    <span>Staff member *</span>
+                    <PersonSelect kind="staff" idField="user" className="itm-input" value={grantUserId} onChange={setGrantUserId} required />
                   </label>
                   <label className="itm-field">
                     <span>IT Duty Role *</span>
