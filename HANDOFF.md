@@ -592,3 +592,12 @@ frontend owner to fix Devanagari glyphs in `fix/def-shared-001-local-fonts` and 
 
 ## 31 Dec 2026: all-38 test pass (local branch `test/all-38-integration`, not pushed)
 Full details: DRONAIQ_ALL_38_QA_REPORT.md and DRONAIQ_MIGRATION_PLAN_FOR_APPROVAL.md (kept on the owner's machine). Summary: 165 migrations apply fresh and as an upgrade from the 58 in production; 061/062 rollback verified; 29 real-Postgres suites pass; build and lint clean; the campuses collision between M28 028001 and authz-v2 061 is fixed in the 028001 file (safe only while 028001 is unapplied). Nothing applied to the hosted database. Open: M35 school-delete guard, M13 concurrency script, signed-in click-through (needs local GoTrue/PostgREST or a test project).
+
+### 31 Dec 2026: runtime pass on the school console (local stack, demo principal)
+- Local QA: run `qa-2026-12-31/run-local-qa.ps1` (clone `dronaiq-qa`, local Supabase stack, local-only `.env.local`; never the live project). Demo password has no `#`.
+- Raw "Campus ID (UUID)" inputs in 13 admin forms now use `components/admin/CampusSelect.tsx` (falls back to a text box when the campus list is unavailable).
+- Cafeteria dashboard: no more 404 banner on a school with no facility; shows the empty state.
+- Finance overview called `/api/v1/finance/revenue` (no route); now `/api/v1/finance/revenue/analytics`.
+- HR console list calls returned 405: added GET to `hr/employees`, `adjustments`, `fnf`, `loans`, `reimbursements` (staff see only their own loans and claims).
+- Checked clean at runtime (no failed calls, no overflow): 36 dashboard main pages. Extended-day, safeguarding and student-support show the "Authorised duty required" screen for the principal until a duty is assigned.
+- Still open: portal helpdesk raw UUID fields, integrations page restore decision, parent portal 404s (`/portal/parent/family`, `/preferences`), create/save checks beyond hostel, teacher/parent/student portals.
