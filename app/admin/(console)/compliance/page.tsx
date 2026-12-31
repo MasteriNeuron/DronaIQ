@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Locked } from "@/components/admin/ui";
 import { requireAdmin } from "@/lib/admin/server";
 import { ComplianceDashboardClient } from "./_components/ComplianceDashboardClient";
 
@@ -10,10 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CompliancePage() {
-  const ctx = await requireAdmin("/admin/compliance", "cbse.view");
-  const hasCbse = ctx.active.has("cbse_disclosure");
-  const hasDpdp = ctx.active.has("dpdp_vault");
-  if (!hasCbse && !hasDpdp) return <Locked plugin="cbse_disclosure" />;
-
+  // Like every duty-gated module, the door is "signed-in staff"; the compliance duty (checked by the API) decides what they can do.
+  await requireAdmin("/admin/compliance");
   return <ComplianceDashboardClient />;
 }
