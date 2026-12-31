@@ -12,6 +12,7 @@
     "seed:demo": "tsx --env-file=.env.local scripts/provision-tenant.ts --demo",
     "brand:assets": "node scripts/make-brand-assets.mjs --from-existing",
     "seed:demo:school": "tsx --env-file=.env.local scripts/seed-demo-school.ts",
+    "qa:second-principal": "tsx --env-file=.env.local scripts/qa-second-principal.ts --local",
     "seed:demo:admin": "tsx --env-file=.env.local scripts/seed-demo-admin.ts",
     "seed:platform-admin": "tsx --env-file=.env.local scripts/seed-platform-admin.ts",
     "db:migrate": "node scripts/apply-migrations.mjs",
