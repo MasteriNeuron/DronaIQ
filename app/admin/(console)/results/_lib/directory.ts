@@ -133,7 +133,7 @@ export async function loadResultsDirectory(
       .order("name"),
     db
       .from("students")
-      .select("id, full_name, admission_number, roll_number")
+      .select("id, full_name, admission_number:admission_no")
       .eq("tenant_id", tenantId)
       .order("full_name")
       .limit(500),
@@ -148,10 +148,10 @@ export async function loadResultsDirectory(
     db
       .from("result_moderation_proposals")
       .select(
-        "id, batch_id, student_id, subject_id, scope, proposal_type, proposed_delta, proposed_value, reason, status, created_at",
+        "id, batch_id, student_id, subject_id, scope, proposal_type, proposed_delta, proposed_value, reason, status, created_at:proposed_at",
       )
       .eq("tenant_id", tenantId)
-      .order("created_at", { ascending: false })
+      .order("proposed_at", { ascending: false })
       .limit(100),
   ]);
 
@@ -192,7 +192,7 @@ export async function loadResultsDirectory(
     id: String(s.id),
     full_name: String(s.full_name ?? "Student"),
     admission_number: s.admission_number ? String(s.admission_number) : null,
-    roll_number: s.roll_number ? String(s.roll_number) : null,
+    roll_number: null,
   }));
 
   const studentResults: StudentResultRow[] = (studentResultsRes.data ?? []).map((r) => ({

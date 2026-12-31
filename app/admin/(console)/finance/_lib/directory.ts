@@ -54,7 +54,7 @@ export async function loadFinanceDirectory(
       .limit(20),
     db
       .from("accounting_periods")
-      .select("id, financial_year_id, name, starts_on, ends_on, status")
+      .select("id, financial_year_id, name:period_name, starts_on, ends_on, status")
       .eq("tenant_id", tenantId)
       .order("starts_on", { ascending: false })
       .limit(60),

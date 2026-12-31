@@ -110,13 +110,13 @@ export async function loadFeesDirectory(
       .order("sort_order"),
     db
       .from("students")
-      .select("id, full_name, admission_number, class_id")
+      .select("id, full_name, admission_number:admission_no")
       .eq("tenant_id", tenantId)
       .order("full_name")
       .limit(500),
     db
       .from("student_invoices")
-      .select("id, student_id, invoice_no, period_label, due_date, total_paise, paid_paise, balance_paise, status")
+      .select("id, student_id, invoice_no, period_label, due_date, total_paise:gross_paise, paid_paise, balance_paise, status")
       .eq("tenant_id", tenantId)
       .order("due_date", { ascending: false })
       .limit(300),
@@ -155,7 +155,7 @@ export async function loadFeesDirectory(
     id: String(s.id),
     full_name: String(s.full_name ?? "Student"),
     admission_number: s.admission_number ? String(s.admission_number) : null,
-    class_id: s.class_id ? String(s.class_id) : null,
+    class_id: null,
   }));
 
   const invoices: InvoiceRow[] = (invoicesRes.data ?? []).map((i) => ({
