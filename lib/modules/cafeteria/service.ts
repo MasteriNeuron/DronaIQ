@@ -34,7 +34,12 @@ export function createCafeteriaService(db: Rpc) {
     categories: (x: CafeteriaActor) => rd("caf_categories_v1", a(x)),
     saveCategory: (x: CafeteriaActor, b: unknown) => rd("caf_category_save_v1", { ...a(x), p: parse(s.categorySave, b) }),
     items: (x: CafeteriaActor, q: unknown) => { const v = parse(s.itemQuery, q); return rd("caf_items_v1", { ...a(x), p_facility_id: n(v.facility_id), p_status: n(v.status), p_category_id: n(v.category_id) }); },
-    saveItem: (x: CafeteriaActor, b: unknown) => rd("caf_item_save_v1", { ...a(x), p: parse(s.itemSave, b) }),
+    saveItem: (x: CafeteriaActor, b: unknown) => {
+      const p = parse(s.itemSave, b);
+      // The catalogue needs a category on every new item; say so plainly instead of failing in the database.
+      if (!p.id && !p.category_id) throw new ApiError(422, "invalid_value", "Choose a category for a new item.");
+      return rd("caf_item_save_v1", { ...a(x), p });
+    },
     saveVariant: async (x: CafeteriaActor, itemId: string, b: unknown) => allowed(await rd("caf_variant_save_v1", { ...a(x), p_item_id: itemId, p: parse(s.variantSave, b) })),
     setItemStatus: (x: CafeteriaActor, itemId: string, b: unknown) => { const v = parse(s.itemStatus, b); return rd("caf_item_status_v1", { ...a(x), p_item_id: itemId, p_status: v.status, p_reason: n(v.reason) }); },
     itemVersions: (x: CafeteriaActor, itemId: string) => rd("caf_item_versions_v1", { ...a(x), p_item_id: itemId }),

@@ -19,7 +19,7 @@ const RPC_STATUS: Record<string, [number, string]> = {
   P0413: [409, "section_full"], P0414: [409, "session_locked"], P0415: [422, "student_not_enrolled"], P0416: [409, "period_closed"], P0417: [409, "budget_shortfall"], P0418: [503, "billing_not_configured"],
   P0430: [503, "communications_channel_unconfigured"], P0451: [409, "guardian_consent_required"], P0503: [503, "module_adapter_unavailable"],
   "23505": [409, "conflict"], "23503": [409, "conflict"], "23514": [422, "invalid_value"], "22023": [422, "invalid_value"],
-  "22P02": [422, "invalid_value"], "22007": [422, "invalid_value"], "22008": [422, "invalid_value"], "42501": [403, "forbidden"], "55000": [409, "invalid_state"],
+  "22P02": [422, "invalid_value"], "23502": [422, "invalid_value"], "22007": [422, "invalid_value"], "22008": [422, "invalid_value"], "42501": [403, "forbidden"], "55000": [409, "invalid_state"],
 };
 
 /** Maps any thrown value to a safe response. Database messages and stack traces never reach the client. */

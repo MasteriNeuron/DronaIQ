@@ -137,7 +137,7 @@ export function MenusConsole() {
     setSuccess(null);
     try {
       await cafeteriaApi.saveCategory({
-        code: catCode.trim(),
+        code: catCode.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_"),
         name: catName.trim(),
         sort_order: Number(catOrder || "0"),
         status: "active",
@@ -330,8 +330,8 @@ export function MenusConsole() {
                     </div>
                     <div className="caf-field">
                       <label className="caf-label">Category</label>
-                      <select className="caf-select" value={itemCategoryId} onChange={(e) => setItemCategoryId(e.target.value)}>
-                        <option value="">Uncategorized</option>
+                      <select className="caf-select" value={itemCategoryId} onChange={(e) => setItemCategoryId(e.target.value)} required>
+                        <option value="">Choose a category</option>
                         {categories.map((c) => (
                           <option key={c.id} value={c.id}>{c.name}</option>
                         ))}

@@ -27,7 +27,7 @@ export const closureSet = z.object({ on: date, reason }).strict();
 export const closureRemove = z.object({ on: date }).strict();
 export const staffAssign = z.object({ user_id: uuid, role: z.enum(["manager", "mess_manager", "kitchen", "cashier", "inventory", "auditor"]), valid_to: date.nullish() }).strict();
 
-export const categorySave = z.object({ id: uuid.optional(), code: code.optional(), name: text(2, 80).optional(), sort_order: z.number().int().min(0).max(1000).optional(), status: z.enum(["active", "disabled", "archived"]).optional() }).strict();
+export const categorySave = z.object({ id: uuid.optional(), code: z.string().regex(/^[a-z][a-z0-9_]{1,29}$/, "use lowercase letters, digits and underscores").optional(), name: text(2, 80).optional(), sort_order: z.number().int().min(0).max(1000).optional(), status: z.enum(["active", "retired"]).optional() }).strict();
 export const itemSave = z.object({
   id: uuid.optional(), code: code.optional(), name: text(2, 120).optional(), category_id: uuid.nullish(), facility_id: uuid.nullish(), recipe_id: uuid.nullish(),
   diet: z.enum(["veg", "non_veg", "egg", "vegan", "jain", "other"]).optional(), allergens: z.array(text(2, 40)).max(20).optional(), nutrition: z.record(z.string(), z.number().min(0).max(100000)).optional(),

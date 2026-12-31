@@ -693,6 +693,16 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 /**
+ * The cafeteria routes answer list reads with a bare array, while the pages read named keys
+ * ({ items }, { orders } ...). `asList` accepts either shape so a page never shows an empty list
+ * just because the server sent the array form.
+ */
+function asList<T>(raw: unknown, key: string, extra?: Record<string, unknown>): Record<string, unknown> {
+  if (Array.isArray(raw)) return { [key]: raw as T[], ...(extra ?? {}) };
+  return (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+}
+
+/**
  * Complete M32 API client covering all 63 backend route files under /api/v1/cafeteria/**
  * plus M31 hostel mess-roster integration.
  */
@@ -720,13 +730,19 @@ export const cafeteriaApi = {
   }) =>
     requestJson<{ entries?: CafeteriaAuditEntry[]; rows?: CafeteriaAuditEntry[] }>(
       `/api/v1/cafeteria/audit${buildQuery(params)}`,
-    ),
+    ).then((r) => asList(r, "entries") as { entries?: CafeteriaAuditEntry[]; rows?: CafeteriaAuditEntry[] }),
 
   // ---- Setup: Facilities, Counters, Windows, Closures, Staff, Documents, Notices (10 routes) ----
-  listFacilities: () =>
-    requestJson<{ facilities?: CafeteriaFacility[]; my_capabilities?: CafeteriaCapability[] }>(
-      "/api/v1/cafeteria/facilities",
-    ),
+  // The route returns a bare array; accept the wrapped shape too so either contract works.
+  listFacilities: async (): Promise<{
+    facilities?: CafeteriaFacility[];
+    my_capabilities?: CafeteriaCapability[];
+  }> => {
+    const raw = await requestJson<
+      CafeteriaFacility[] | { facilities?: CafeteriaFacility[]; my_capabilities?: CafeteriaCapability[] }
+    >("/api/v1/cafeteria/facilities");
+    return Array.isArray(raw) ? { facilities: raw } : raw;
+  },
 
   saveFacility: (payload: {
     id?: string;
@@ -804,7 +820,7 @@ export const cafeteriaApi = {
   listDocuments: (facilityId: string) =>
     requestJson<{ documents?: CafeteriaDocument[] }>(
       `/api/v1/cafeteria/facilities/${encodeURIComponent(facilityId)}/documents`,
-    ),
+    ).then((r) => asList(r, "documents") as { documents?: CafeteriaDocument[] }),
 
   linkDocument: (
     facilityId: string,
@@ -839,14 +855,14 @@ export const cafeteriaApi = {
 
   // ---- Catalogue & Menus (7 routes) ----
   listCategories: () =>
-    requestJson<{ categories?: CafeteriaCategory[] }>("/api/v1/cafeteria/categories"),
+    requestJson<{ categories?: CafeteriaCategory[] }>("/api/v1/cafeteria/categories").then((r) => asList(r, "categories") as { categories?: CafeteriaCategory[] }),
 
   saveCategory: (payload: {
     id?: string;
     code?: string;
     name?: string;
     sort_order?: number;
-    status?: ItemStatus;
+    status?: "active" | "retired";
   }) =>
     requestJson<CafeteriaCategory>("/api/v1/cafeteria/categories", {
       method: "POST",
@@ -856,7 +872,7 @@ export const cafeteriaApi = {
   listItems: (params?: { facility_id?: string; status?: ItemStatus; category_id?: string }) =>
     requestJson<{ items?: CafeteriaItem[]; allergen_notice?: string }>(
       `/api/v1/cafeteria/items${buildQuery(params ?? {})}`,
-    ),
+    ).then((r) => asList(r, "items") as { items?: CafeteriaItem[]; allergen_notice?: string }),
 
   saveItem: (payload: {
     id?: string;
@@ -897,12 +913,12 @@ export const cafeteriaApi = {
   getItemVersions: (itemId: string) =>
     requestJson<{ versions?: Array<Record<string, unknown>> }>(
       `/api/v1/cafeteria/items/${encodeURIComponent(itemId)}/versions`,
-    ),
+    ).then((r) => asList(r, "versions") as { versions?: Array<Record<string, unknown>> }),
 
   getMenu: (facilityId: string, params: { from: string; to?: string; window_id?: string }) =>
     requestJson<{ entries?: CafeteriaMenuEntry[]; allergen_notice?: string }>(
       `/api/v1/cafeteria/facilities/${encodeURIComponent(facilityId)}/menu${buildQuery(params)}`,
-    ),
+    ).then((r) => asList(r, "entries") as { entries?: CafeteriaMenuEntry[]; allergen_notice?: string }),
 
   setMenu: (
     facilityId: string,
@@ -930,7 +946,7 @@ export const cafeteriaApi = {
   listRecipes: (facilityId: string) =>
     requestJson<{ recipes?: CafeteriaRecipe[] }>(
       `/api/v1/cafeteria/facilities/${encodeURIComponent(facilityId)}/recipes`,
-    ),
+    ).then((r) => asList(r, "recipes") as { recipes?: CafeteriaRecipe[] }),
 
   saveRecipe: (payload: {
     id?: string;
@@ -986,7 +1002,7 @@ export const cafeteriaApi = {
   }) =>
     requestJson<{ productions?: CafeteriaProduction[] }>(
       `/api/v1/cafeteria/productions${buildQuery(params)}`,
-    ),
+    ).then((r) => asList(r, "productions") as { productions?: CafeteriaProduction[] }),
 
   getProduction: (productionId: string) =>
     requestJson<CafeteriaProduction>(
@@ -1049,7 +1065,7 @@ export const cafeteriaApi = {
   listPlans: (facilityId: string) =>
     requestJson<{ plans?: CafeteriaMealPlan[] }>(
       `/api/v1/cafeteria/facilities/${encodeURIComponent(facilityId)}/plans`,
-    ),
+    ).then((r) => asList(r, "plans") as { plans?: CafeteriaMealPlan[] }),
 
   savePlan: (
     facilityId: string,
@@ -1080,7 +1096,7 @@ export const cafeteriaApi = {
   }) =>
     requestJson<{ enrollments?: CafeteriaEnrollment[] }>(
       `/api/v1/cafeteria/enrollments${buildQuery(params)}`,
-    ),
+    ).then((r) => asList(r, "enrollments") as { enrollments?: CafeteriaEnrollment[] }),
 
   enroll: (
     facilityId: string,
@@ -1160,7 +1176,7 @@ export const cafeteriaApi = {
   listIssues: (params: { facility_id: string; date: string; window_id?: string }) =>
     requestJson<{ issues?: CafeteriaMealIssue[] }>(
       `/api/v1/cafeteria/issues${buildQuery(params)}`,
-    ),
+    ).then((r) => asList(r, "issues") as { issues?: CafeteriaMealIssue[] }),
 
   voidIssue: (issueId: string, reason: string) =>
     requestJson<Record<string, unknown>>(
@@ -1182,10 +1198,11 @@ export const cafeteriaApi = {
     ),
 
   // ---- M31 Hostel read-only integration for mess roster ----
-  listM31Hostels: () =>
-    requestJson<{ hostels?: Array<{ id: string; name: string; code?: string }> }>(
-      "/api/v1/hostel/hostels",
-    ),
+  listM31Hostels: async (): Promise<{ hostels?: Array<{ id: string; name: string; code?: string }> }> => {
+    type H = { id: string; name: string; code?: string };
+    const raw = await requestJson<H[] | { hostels?: H[] }>("/api/v1/hostel/hostels");
+    return Array.isArray(raw) ? { hostels: raw } : raw;
+  },
 
   getM31MessRoster: (hostelId: string, on?: string) =>
     requestJson<Record<string, unknown>>(
@@ -1210,7 +1227,7 @@ export const cafeteriaApi = {
   }) =>
     requestJson<{ shifts?: CafeteriaShift[] }>(
       `/api/v1/cafeteria/shifts${buildQuery(params)}`,
-    ),
+    ).then((r) => asList(r, "shifts") as { shifts?: CafeteriaShift[] }),
 
   getShift: (shiftId: string) =>
     requestJson<CafeteriaShift>(`/api/v1/cafeteria/shifts/${encodeURIComponent(shiftId)}`),
@@ -1258,7 +1275,7 @@ export const cafeteriaApi = {
   }) =>
     requestJson<{ orders?: CafeteriaOrder[] }>(
       `/api/v1/cafeteria/orders${buildQuery(params)}`,
-    ),
+    ).then((r) => asList(r, "orders") as { orders?: CafeteriaOrder[] }),
 
   getOrder: (orderId: string) =>
     requestJson<CafeteriaOrder>(`/api/v1/cafeteria/orders/${encodeURIComponent(orderId)}`),
@@ -1330,7 +1347,7 @@ export const cafeteriaApi = {
   }) =>
     requestJson<{ refunds?: CafeteriaRefund[] }>(
       `/api/v1/cafeteria/refunds${buildQuery(params)}`,
-    ),
+    ).then((r) => asList(r, "refunds") as { refunds?: CafeteriaRefund[] }),
 
   decideRefund: (refundId: string, payload: { approve: boolean; note?: string }) =>
     requestJson<CafeteriaRefund>(
@@ -1347,7 +1364,7 @@ export const cafeteriaApi = {
   listCharges: (facilityId: string) =>
     requestJson<{ charges?: CafeteriaStudentCharge[] }>(
       `/api/v1/cafeteria/charges${buildQuery({ facility_id: facilityId })}`,
-    ),
+    ).then((r) => asList(r, "charges") as { charges?: CafeteriaStudentCharge[] }),
 
   settleCharge: (facilityId: string, payload: { student_id: string; invoice_id: string }) =>
     requestJson<Record<string, unknown>>(
