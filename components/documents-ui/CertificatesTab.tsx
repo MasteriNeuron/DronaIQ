@@ -93,7 +93,7 @@ function IssuedList({ api, items, principal, printBase, reload }: { api: Documen
   const live = items.filter((i) => i.status === "issued");
   const revoke = async () => {
     if (!revoking) return; setBusy(true); setErr(null);
-    try { await api.revoke(revoking.id, reason.trim()); setRevoking(null); setReason(""); reload(); } catch (e) { setErr(msg(e)); } finally { setBusy(false); }
+    try { await api.revoke(revoking.id, reason.trim()); setRevoking(null); setReason(""); reload(); } catch (e) { setErr(e instanceof Error ? e.message : msg(e)); } finally { setBusy(false); }
   };
   return (
     <div className="overflow-x-auto rounded-3xl border border-[#E1EAE6] bg-white">
@@ -171,7 +171,19 @@ function BulkCreateDrawer({ api, onClose, onDone }: { api: DocumentsApi; onClose
   const [q, setQ] = useState(""); const [people, setPeople] = useState<{ id: string; full_name: string; admission_no: string }[]>([]);
   const [sel, setSel] = useState<Map<string, string>>(new Map());
   const [err, setErr] = useState<string | null>(null); const [busy, setBusy] = useState(false);
-  useEffect(() => { fetch("/api/v1/certificates/types", { credentials: "same-origin" }).then((r) => r.json()).then((j: { items?: { code: string; label: string; is_active?: boolean }[] }) => { const t = (j.items ?? []).filter((x) => x.is_active !== false); setTypes(t); if (t[0]) setF((p) => ({ ...p, type_code: p.type_code || t[0]!.code })); }).catch(() => setTypes([])); }, []);
+  const [typesLoaded, setTypesLoaded] = useState(false);
+  const loadTypes = useCallback(() => {
+    fetch("/api/v1/certificates/types", { credentials: "same-origin" }).then((r) => r.json()).then((j: { items?: { code: string; label: string; is_active?: boolean }[] }) => { const t = (j.items ?? []).filter((x) => x.is_active !== false); setTypes(t); if (t[0]) setF((p) => ({ ...p, type_code: p.type_code || t[0]!.code })); }).catch(() => setTypes([])).finally(() => setTypesLoaded(true));
+  }, []);
+  useEffect(() => { loadTypes(); }, [loadTypes]);
+  const addStandardTypes = async () => {
+    setBusy(true); setErr(null);
+    try {
+      const r = await fetch("/api/v1/certificates/types?seed=true", { method: "POST", credentials: "same-origin" });
+      if (!r.ok) throw new Error(r.status === 403 ? "Only a person who can approve certificates can add the standard types." : "The standard types could not be added. Try again.");
+      loadTypes();
+    } catch (e) { setErr(e instanceof Error ? e.message : msg(e)); } finally { setBusy(false); }
+  };
   useEffect(() => { const t = setTimeout(() => { fetch(`/api/v1/students?q=${encodeURIComponent(q)}&limit=30`, { credentials: "same-origin" }).then((r) => r.json()).then((j: { items?: { id: string; full_name: string; admission_no: string }[] }) => setPeople(j.items ?? [])).catch(() => setPeople([])); }, q ? 250 : 0); return () => clearTimeout(t); }, [q]);
   const submit = async () => {
     setBusy(true); setErr(null);
@@ -180,6 +192,13 @@ function BulkCreateDrawer({ api, onClose, onDone }: { api: DocumentsApi; onClose
   return (
     <Drawer title="Request certificates for several students" onClose={onClose}>
       {err ? <ErrorBanner message={err} /> : null}
+      {typesLoaded && types.length === 0 ? (
+        <div className="mb-4 rounded-xl border border-[#E1EAE6] bg-[#F7FAF9] p-4 text-sm text-[#334155]">
+          <p className="m-0 font-semibold">No certificate types are set up yet</p>
+          <p className="mb-3 mt-1 text-xs text-[#64748B]">Add the standard list (Transfer, Bonafide, Conduct, Fee Payment and others). You can change them later.</p>
+          <Button onClick={addStandardTypes} busy={busy}>Add standard certificate types</Button>
+        </div>
+      ) : null}
       <div className="space-y-4">
         <Field label="Certificate type">{(id) => <select id={id} value={f.type_code} onChange={(e) => setF({ ...f, type_code: e.target.value })} className={INPUT}>{types.map((t) => <option key={t.code} value={t.code}>{t.label}</option>)}</select>}</Field>
         <Field label="Academic year" hint="For example 2026-27">{(id) => <input id={id} value={f.year} onChange={(e) => setF({ ...f, year: e.target.value })} className={INPUT} maxLength={20} />}</Field>
