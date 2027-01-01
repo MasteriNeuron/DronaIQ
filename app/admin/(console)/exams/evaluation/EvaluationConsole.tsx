@@ -258,6 +258,8 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
   const decidable = review.items.filter((r) => r.verification_status === "entered" && !r.touched_by_me && r.author_known);
   const mineWaiting = review.items.filter((r) => r.verification_status === "entered" && r.touched_by_me);
   const sentBack = draftRows.filter((r) => r.verification_status === "rejected");
+  // Marks saved before authors were recorded cannot be checked by anyone until they are entered again through the ledger.
+  const noAuthor = review.items.filter((r) => r.verification_status === "entered" && !r.author_known);
 
   const parsedMetrics = useMemo(() => {
     const passMarks = selectedSchedule?.pass_marks ?? 0;
@@ -836,6 +838,7 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
             {decidable.length} waiting for your decision
             {mineWaiting.length > 0 ? `, ${mineWaiting.length} you entered or changed (another checker decides)` : ""}
             {sentBack.length > 0 ? `, ${sentBack.length} sent back for correction` : ""}
+            {noAuthor.length > 0 ? `, ${noAuthor.length} with no recorded author (enter them again so they can be checked)` : ""}
           </p>
           <div className="space-y-3">
             <div>

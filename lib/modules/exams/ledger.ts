@@ -31,7 +31,7 @@ const marksRow = z.object({
   correction_note: z.string().trim().min(5).max(500).optional(),
 });
 export const submitMarksSchema = z.object({ rows: z.array(marksRow).min(1).max(500) });
-export const verifySchema = z.object({ decision: z.enum(["verify", "reject"]), reason: z.string().trim().min(5).max(500).optional(), mark_ids: z.array(uuid).max(500).optional() });
+export const verifySchema = z.object({ decision: z.enum(["verify", "reject"]), reason: z.string().trim().max(500).optional(), mark_ids: z.array(uuid).max(500).optional() });
 export const proposeModerationSchema = z.object({
   adjustments: z.array(z.object({
     mark_id: uuid, theory_marks: z.number().min(0).max(999).optional(), internal_marks: z.number().min(0).max(999).optional(), reason: z.string().trim().min(5).max(500),
@@ -106,7 +106,7 @@ export function createExamLedgerService(db: LedgerDb) {
         throw new ApiError(403, "forbidden", "Only the principal or the exam controller can verify or reject marks");
       }
       const p = verifySchema.parse(input);
-      if (p.decision === "reject" && !p.reason) throw new ApiError(422, "invalid_value", "A rejection needs a reason of at least 5 characters");
+      if (p.decision === "reject" && (p.reason ?? "").length < 5) throw new ApiError(422, "invalid_value", "A rejection needs a reason of at least 5 characters");
       const allowed = await allowedSections(actor, scheduleId);
       try {
         return await run(() => call(db, "verify_exam_marks", {
@@ -132,7 +132,7 @@ export function createExamLedgerService(db: LedgerDb) {
       const allowed = await allowedSections(actor, scheduleId);
       let q = db.from("exam_marks_history")
         .select("exam_mark_id, student_id, version, theory_marks, internal_marks, total_marks, attendance_flag, verification_status, change_kind, change_reason, changed_by_user_id, recorded_at")
-        .eq("tenant_id", actor.tenantId).eq("exam_schedule_id", scheduleId).order("recorded_at", { ascending: true }).limit(2000);
+        .eq("tenant_id", actor.tenantId).eq("exam_schedule_id", scheduleId).order("recorded_at", { ascending: false }).limit(2000);
       if (studentId) q = q.eq("student_id", studentId);
       if (allowed !== null) {
         const { data: visible } = await db.from("exam_marks").select("student_id").eq("tenant_id", actor.tenantId).eq("exam_schedule_id", scheduleId).in("section_id", allowed);
@@ -142,7 +142,8 @@ export function createExamLedgerService(db: LedgerDb) {
       }
       const { data, error } = await q;
       if (error) throw new ApiError(500, "server_error");
-      const rows = (data ?? []) as { changed_by_user_id: string | null }[];
+      // Newest first was needed so the 2000-row cap keeps the latest entries; the trail is shown oldest first.
+      const rows = ((data ?? []) as { changed_by_user_id: string | null }[]).slice().reverse();
       const userIds = [...new Set(rows.map((r) => r.changed_by_user_id).filter((x): x is string => !!x))];
       const names = new Map<string, string>();
       if (userIds.length > 0) {

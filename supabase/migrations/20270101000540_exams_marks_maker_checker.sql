@@ -92,7 +92,8 @@ begin
     end if;
     -- Maker-checker, enforced where every writer has to pass: a mark becomes verified (or moderated) only through the
     -- verification or moderation workflow, by a recorded person who never entered or changed it.
-    if new.verification_status in ('verified', 'moderated') and old.verification_status is distinct from new.verification_status then
+    if new.verification_status in ('verified', 'moderated')
+       and (old.verification_status is distinct from new.verification_status or new.verified_by_user_id is distinct from old.verified_by_user_id) then
       if v_kind not in ('verification', 'moderation') then
         raise exception 'marks can only be verified through the verification workflow' using errcode = '42501';
       end if;
@@ -106,6 +107,10 @@ begin
     if new.verification_status = 'rejected' and old.verification_status is distinct from 'rejected'
        and length(btrim(coalesce(new.rejection_reason, ''))) < 5 then
       raise exception 'a rejection needs a reason' using errcode = '22023';
+    end if;
+    -- A mark that is back in the entered state carries no verifier from an earlier round.
+    if new.verification_status = 'entered' then
+      new.verified_by_user_id := null; new.verified_at := null;
     end if;
     if new.verification_status is distinct from old.verification_status and new.verification_status <> 'rejected' then
       new.rejection_reason := null; new.rejected_at := null; new.rejected_by_user_id := null;

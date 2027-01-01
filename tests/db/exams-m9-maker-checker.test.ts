@@ -143,6 +143,37 @@ describe("database: a direct write cannot skip the workflow", () => {
   });
 });
 
+describe("database: the verifier of a verified mark cannot be swapped", () => {
+  it("refuses to change who verified a mark, and a sent-back mark that is corrected carries no old verifier", async () => {
+    await enter(U.t2, f.stu[3]!, 19, "mc-swap-0001", {}, f.sched.sci);
+    const id = await markId(f.stu[3]!, f.sched.sci);
+    expect((await decide(U.principal, [id], "verify", null, f.sched.sci)).count).toBe(1);
+    const attempt = async (setting: string | null, verifier: string) => {
+      try {
+        await db.transaction(async (tx) => {
+          if (setting) await tx.query(`select set_config('exam.change_kind', $1, true)`, [setting]);
+          await tx.query(`update public.exam_marks set verified_by_user_id=$2 where id=$1`, [id, verifier]);
+        });
+      } catch (e) { return (e as { code?: string }).code ?? "error"; }
+      return "ok";
+    };
+    expect(await attempt(null, U.principal2)).toBe("42501"); // not through the verification workflow
+    expect(await attempt("verification", U.t2)).toBe("42501"); // the entrant named as the verifier
+    expect((await statusOf(id)).verified_by_user_id).toBe(U.principal);
+  });
+
+  it("a short note on a verify decision is accepted, a short reason on a rejection is not", async () => {
+    await enter(U.t2, f.stu[4]!, 14, "mc-note-0001", {}, f.sched.sci);
+    const id = await markId(f.stu[4]!, f.sched.sci);
+    const actor = { tenantId: TA, userId: U.principal, role: "principal", designation: null };
+    const svc = createExamLedgerService({ rpc: rpc().rpc, from: () => ({ insert: async () => ({ error: null }) }) } as unknown as LedgerDb);
+    await expect(svc.verifyMarks(actor, f.sched.sci, { decision: "reject", reason: "abc", mark_ids: [id] })).rejects.toThrow();
+    expect((await statusOf(id)).verification_status).toBe("entered");
+    await expect(svc.verifyMarks(actor, f.sched.sci, { decision: "verify", reason: "ok", mark_ids: [id] })).resolves.toBeDefined();
+    expect((await statusOf(id)).verification_status).toBe("verified");
+  });
+});
+
 describe("service: who may call verification through the API", () => {
   const audit: Record<string, unknown>[] = [];
   const actor = (role: string, userId: string, designation: string | null = null) => ({ tenantId: TA, userId, role, designation });
