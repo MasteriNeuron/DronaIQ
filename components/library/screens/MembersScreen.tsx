@@ -5,7 +5,8 @@ import { PortalErrorState } from "@/components/portal/PortalErrorState";
 import { rupees } from "@/lib/modules/library/ui-logic";
 import { api } from "../api";
 import { Banner, Btn, DataTable, EmptyNote, Modal, Panel, ScreenHeader, SearchBox, SelectField, Status, TextField, day, useAction, useNotice, useResource } from "@/components/inventory-procurement/kit";
-import { CampusFilter, ServerPager, classText, useCampuses, useDebounced } from "../shared";
+import { CampusFilter, ServerPager, useCampuses, useDebounced } from "../shared";
+import { classText } from "@/lib/text/classLabel";
 import type { Caps, Member, Policy } from "../types";
 
 const PAGE = 20;

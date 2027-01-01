@@ -7,6 +7,7 @@ import type { ReviewLeave } from "../types";
 import { leaveDays } from "@/lib/modules/family/ui-logic";
 import { Banner, Btn, EmptyNote, Modal, ScreenHeader, Status, TextAreaField, day, useAction, useNotice, useResource, when } from "@/components/inventory-procurement/kit";
 import { PortalErrorState } from "@/components/portal/PortalErrorState";
+import { classText } from "@/lib/text/classLabel";
 
 const TABS = [["pending", "Waiting"], ["approved", "Approved"], ["rejected", "Declined"]] as const;
 
@@ -45,7 +46,7 @@ export function StaffLeaveScreen() {
                   <p className="font-semibold text-[#0A2142]">
                     {l.student_name}{" "}
                     <span className="font-normal text-[#64748B]">
-                      · Class {l.class_label}
+                      · {classText(l.class_label)}
                       {l.section ? ` ${l.section}` : ""} · {l.admission_no}
                     </span>
                   </p>

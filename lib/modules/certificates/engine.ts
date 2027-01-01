@@ -73,7 +73,8 @@ export function renderCertificateTemplate(template: string, vars: TemplateVariab
     reason_for_leaving: escapeHtml(vars.reason_for_leaving ?? "N/A"),
   };
 
-  return template.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (_, key: string) => dict[key] ?? "");
+  // The templates say "Class {{class_label}}" and some schools store the label as "Class 8": never print "Class Class 8" on a certificate.
+  return template.replace(/\{\{\s*([a-z_]+)\s*\}\}/g, (_, key: string) => dict[key] ?? "").replace(/\bClass\s+(?=Class\b)/gi, "");
 }
 
 /** Recursively canonicalizes JSON values with sorted object keys for deterministic hashing. */

@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createCredentialsService } from "@/lib/modules/credentials/service";
 import { createRateLimiter, getClientIp } from "@/lib/security/rateLimiter";
 import raw from "./verify.module.css";
+import { classText } from "@/lib/text/classLabel";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Card check", robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -45,7 +46,7 @@ export default async function VerifyCardPage({ params }: { params: Promise<{ ten
           {who ? (
             <>
               <p className={styles.who}>{who.name}</p>
-              <p className={styles.role}>{[who.role_label, who.class_label ? `Class ${who.class_label}` : null].filter(Boolean).join(" · ")}</p>
+              <p className={styles.role}>{[who.role_label, who.class_label ? `${classText(who.class_label)}` : null].filter(Boolean).join(" · ")}</p>
             </>
           ) : (
             <p className={styles.note}>{out.verdict === "unknown" ? "This card cannot be confirmed." : "Do not accept this card."} Please check with the school office. / कृपया स्कूल कार्यालय से पूछें।</p>

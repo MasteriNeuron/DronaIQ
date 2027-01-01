@@ -3,6 +3,7 @@ import { useActionState, useDeferredValue, useMemo, useState, useTransition } fr
 import { moveLeadAction } from "@/app/admin/(console)/actions";
 import { Badge, inputCls } from "./ui";
 import type { FormState } from "./ActionForm";
+import { classText } from "@/lib/text/classLabel";
 
 export interface LeadCard { id: string; child: string; parent: string; cls: string; stage: string; ageLabel: string; wa: string | null; visit: string | null }
 const COLUMNS: [string, string][] = [["new_enquiry", "New Enquiry"], ["whatsapp_qualified", "WhatsApp Qualified"], ["campus_visit", "Campus Visit"], ["documents", "Documents"], ["enrolled", "Enrolled"]];
@@ -30,7 +31,7 @@ export function LeadBoard({ leads, canWrite, classes }: { leads: LeadCard[]; can
       <div className="mb-4 flex flex-wrap gap-2">
         <input aria-label="Search enquiries" placeholder="Search child or parent" className={`${inputCls} max-w-xs`} onChange={(e) => { const v = e.target.value; start(() => setQ(v)); }} />
         <select aria-label="Filter by class" className={`${inputCls} max-w-[10rem]`} onChange={(e) => { const v = e.target.value; start(() => setCls(v)); }}>
-          <option value="">All classes</option>{classes.map((c) => <option key={c} value={c}>Class {c}</option>)}
+          <option value="">All classes</option>{classes.map((c) => <option key={c} value={c}>{classText(c)}</option>)}
         </select>
         {pending ? <span className="self-center text-xs text-adm-mute">Filtering…</span> : null}
       </div>
@@ -43,7 +44,7 @@ export function LeadBoard({ leads, canWrite, classes }: { leads: LeadCard[]; can
               <ul className="space-y-2">
                 {col.map((l) => (
                   <li key={l.id} className="rounded-lg border border-adm-line bg-white p-3 text-sm shadow-sm">
-                    <div className="font-medium text-adm-ink">{l.child} <span className="font-normal text-adm-mute">· Class {l.cls}</span></div>
+                    <div className="font-medium text-adm-ink">{l.child} <span className="font-normal text-adm-mute">· {classText(l.cls)}</span></div>
                     <div className="text-xs text-adm-mute">{l.parent} · {l.ageLabel}</div>
                     {l.visit ? <div className="mt-1 text-xs text-adm-navy">Visit: {l.visit}</div> : null}
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">

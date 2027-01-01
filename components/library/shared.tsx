@@ -3,14 +3,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { api } from "./api";
+import { classText } from "@/lib/text/classLabel";
 import type { Book, CampusChoices, Id, Member } from "./types";
 import { Btn, Field, SelectField, SearchBox, inputCls, useResource } from "@/components/inventory-procurement/kit";
-
-/** Adds "Class" only when the label does not already start with it ("8" becomes "Class 8", "Class 8" stays). */
-export function classText(label: string): string {
-  const t = label.trim();
-  return /^class\b/i.test(t) ? t : `Class ${t}`;
-}
 
 /** Shared across the screens so a campus is named the same way everywhere. */
 export function useCampuses() {

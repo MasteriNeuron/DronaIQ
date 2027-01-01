@@ -9,6 +9,7 @@ import { isRecent } from "@/lib/admin/time";
 import { can } from "@/lib/admin/roles";
 import { requireAdmin } from "@/lib/admin/server";
 import { retryTallyAction } from "../actions";
+import { classText } from "@/lib/text/classLabel";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Fee Recovery", robots: { index: false, follow: false } };
@@ -40,7 +41,7 @@ export default async function FeesPage({ searchParams }: { searchParams: Promise
           <Table head={["Student", "Invoice", "Due", "Balance", "Status", ""]}>
             {fees.invoices.map((i) => (
               <tr key={i.id}>
-                <Td><div className="font-medium">{i.student_name}</div><div className="text-xs text-adm-mute">Class {i.class_label}{i.section ? `-${i.section}` : ""}</div></Td>
+                <Td><div className="font-medium">{i.student_name}</div><div className="text-xs text-adm-mute">{classText(i.class_label)}{i.section ? `-${i.section}` : ""}</div></Td>
                 <Td><div>{i.invoice_no}</div><div className="text-xs text-adm-mute">{i.period_label}</div></Td>
                 <Td>{formatDate(i.due_date)}</Td>
                 <Td className="tabular-nums font-medium">{formatRupees(i.balance_paise)}</Td>

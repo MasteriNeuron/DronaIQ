@@ -8,6 +8,7 @@ import { Backdrop, Bars, Chip, Glass, StatTile } from "../ui";
 import { CampusSelect, StudentPicker, useNow } from "./shared";
 import { KIND_LABEL, PICKUP_METHOD_LABEL, STATUS_LABEL, allowedMethods, checkPickupDraft, onCampusFor, pickupNextStep, todayIst, addDays } from "@/lib/modules/reception/ui-logic";
 import { Banner, Btn, EmptyNote, Modal, Panel, ScreenHeader, SelectField, TextAreaField, TextField, useAction, useNotice, useResource, when } from "@/components/inventory-procurement/kit";
+import { classText } from "@/lib/text/classLabel";
 
 const PICKUP_TONE: Record<string, "amber" | "teal" | "green" | "slate" | "red"> = { pending_approval: "amber", approved: "teal", exited: "green", cancelled: "slate", denied: "red" };
 
@@ -69,7 +70,7 @@ export function PickupScreen({ role }: { role: string }) {
           {list.error ? <Banner tone="error">{list.error}</Banner> : null}
           {!list.loading && (list.data?.rows ?? []).length === 0 ? <EmptyNote>No pickups yet today.</EmptyNote> : <ul className="space-y-2">{(list.data?.rows ?? []).map((p) => (
             <li key={p.id} className="rounded-xl border border-[#E2E8F0] bg-white/80 p-3 text-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-medium text-[#14283F]">{p.student?.name} <span className="font-normal text-[#64748B]">· Class {p.student?.class_label}{p.student?.section ? `-${p.student.section}` : ""}</span></span><Chip tone={PICKUP_TONE[p.status] ?? "slate"}>{STATUS_LABEL[p.status] ?? p.status}</Chip></div>
+              <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-medium text-[#14283F]">{p.student?.name} <span className="font-normal text-[#64748B]">· {classText(p.student?.class_label)}{p.student?.section ? `-${p.student.section}` : ""}</span></span><Chip tone={PICKUP_TONE[p.status] ?? "slate"}>{STATUS_LABEL[p.status] ?? p.status}</Chip></div>
               <p className="mt-0.5 text-xs text-[#64748B]">Collected by {p.person_name}{p.relationship ? ` (${p.relationship.replace(/_/g, " ")})` : ""} · {PICKUP_METHOD_LABEL[p.verification_method]} · {p.pass_no}</p>
               {p.handover ? <p className="mt-1 flex items-center gap-1 text-xs text-emerald-800"><CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />Handed over {when(p.handover.released_at)}{p.handover.id_checked ? " · photo ID checked" : ""}</p> : null}
               <div className="mt-2 flex flex-wrap gap-2">{step(p)}{p.status === "pending_approval" || p.status === "approved" ? <Btn small variant="ghost" onClick={() => void act.run(async () => { await api.cancelPickup(p.id); list.reload(); })}>Cancel</Btn> : null}</div></li>))}</ul>}

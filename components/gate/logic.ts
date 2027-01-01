@@ -1,5 +1,7 @@
 /** Pure helpers for the gate scan screen. No browser or server APIs, so they are unit tested. */
 
+import { classText } from "@/lib/text/classLabel";
+
 export type Tone = "good" | "warn" | "bad" | "none" | "info";
 export interface ScanReply {
   verdict: "valid" | "expired" | "revoked" | "lost" | "not_yet_valid" | "unknown";
@@ -31,7 +33,7 @@ export const DIRECTION = { in: { en: "IN", hi: "अंदर" }, out: { en: "OUT
 
 /** What the big result panel shows. A repeat scan is neutral blue-grey, never green, so a card cannot "pass" twice by accident. */
 export function viewFor(r: ScanReply, secondsAgo: number | null = null): ResultView {
-  const who = r.subject ? { name: r.subject.name, detail: [r.subject.role_label, r.subject.class_label ? `Class ${r.subject.class_label}` : null].filter(Boolean).join(" · ") || null } : { name: null, detail: null };
+  const who = r.subject ? { name: r.subject.name, detail: [r.subject.role_label, r.subject.class_label ? `${classText(r.subject.class_label)}` : null].filter(Boolean).join(" · ") || null } : { name: null, detail: null };
   if (r.verdict === "valid" && r.duplicate) {
     return { tone: "info", icon: "↺", en: "ALREADY SCANNED", hi: "पहले ही स्कैन हुआ", ...who, detail: secondsAgo !== null ? `${secondsAgo}s ago · ${secondsAgo} सेकंड पहले` : who.detail, direction: null };
   }

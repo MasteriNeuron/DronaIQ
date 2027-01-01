@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import raw from "./desk.module.css";
+import { classText } from "@/lib/text/classLabel";
 
 const s = raw as Record<string, string>;
 
@@ -58,7 +59,7 @@ export function AlumniDesk() {
             const links: [string, string | null][] = [["LinkedIn", r.linkedin_url], ["Instagram", r.instagram_url], ["Scholar", r.scholar_url], ["Website", r.website_url]];
             return (
               <li key={r.id} className={s.card}>
-                <h2 className={s.name}>{r.full_name} <span className={s.yr}>· {r.passing_year}{r.last_class ? ` · Class ${r.last_class}` : ""}</span></h2>
+                <h2 className={s.name}>{r.full_name} <span className={s.yr}>· {r.passing_year}{r.last_class ? ` · ${classText(r.last_class)}` : ""}</span></h2>
                 <p className={s.meta}>{[r.phone, r.email, [r.city, r.country].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}</p>
                 <p className={s.meta}>{[[r.designation, r.organisation].filter(Boolean).join(", "), [r.field_or_course, r.institution].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}</p>
                 <p className={s.meta}>{r.directory_consent ? "Agreed to be listed" : "Does not want to be listed"}{r.willing_to_mentor ? " · Can mentor students" : ""}</p>

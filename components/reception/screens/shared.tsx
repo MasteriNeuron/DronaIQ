@@ -7,6 +7,7 @@ import type { Campus, Host, StudentHit, Visit } from "../types";
 import { Chip, QrMark, StatusChip } from "../ui";
 import { DOC_KIND_OPTIONS, ID_PROOF_OPTIONS, KIND_LABEL, istClock, istDay, istInstant, todayIst } from "@/lib/modules/reception/ui-logic";
 import { Banner, Btn, EmptyNote, Modal, SelectField, TextField, useAction, useResource, when } from "@/components/inventory-procurement/kit";
+import { classText } from "@/lib/text/classLabel";
 
 export const useNow = (everyMs = 30_000) => {
   const [now, setNow] = useState(() => Date.now());
@@ -49,7 +50,7 @@ export function StudentPicker({ value, onChange, error, label = "Student" }: { v
   const r = useResource((s) => (enough ? api.students(q.trim(), { signal: s }) : Promise.resolve({ items: [] as StudentHit[] })), [q, enough]);
   if (value) return (
     <div className="flex items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-2">
-      <p className="text-sm"><span className="font-semibold text-[#14283F]">{value.full_name}</span><span className="ml-2 text-xs text-[#64748B]">Class {value.class_label}{value.section ? `-${value.section}` : ""} · {value.admission_no}</span></p>
+      <p className="text-sm"><span className="font-semibold text-[#14283F]">{value.full_name}</span><span className="ml-2 text-xs text-[#64748B]">{classText(value.class_label)}{value.section ? `-${value.section}` : ""} · {value.admission_no}</span></p>
       <Btn small variant="secondary" onClick={() => onChange(null)}>Change</Btn>
     </div>
   );
@@ -59,7 +60,7 @@ export function StudentPicker({ value, onChange, error, label = "Student" }: { v
       <ul className="max-h-44 space-y-1 overflow-auto" aria-label="Students">
         {(r.data?.items ?? []).map((s) => (
           <li key={s.id}><button type="button" onClick={() => onChange(s)} className="flex w-full items-center justify-between rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-left text-sm hover:border-[#167C80] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#167C80]">
-            <span className="font-medium text-[#14283F]">{s.full_name}</span><span className="text-xs text-[#64748B]">Class {s.class_label}{s.section ? `-${s.section}` : ""} · {s.admission_no}</span></button></li>
+            <span className="font-medium text-[#14283F]">{s.full_name}</span><span className="text-xs text-[#64748B]">{classText(s.class_label)}{s.section ? `-${s.section}` : ""} · {s.admission_no}</span></button></li>
         ))}
         {enough && !r.loading && (r.data?.items ?? []).length === 0 ? <li><EmptyNote>No student found at your campus.</EmptyNote></li> : null}
       </ul>
@@ -168,7 +169,7 @@ export function VisitDrawer({ id, role, onClose, onChanged }: { id: string; role
                 ["Expected", v.expected_start ? when(v.expected_start) : null], ["Valid until", v.valid_until], ["Checked in", v.checked_in_at ? when(v.checked_in_at) : null], ["Left", v.checked_out_at ? when(v.checked_out_at) : null],
                 ["Reason given", v.denial_reason ?? v.cancel_reason]] as [string, string | null][]).filter(([, x]) => x).map(([k, x]) => <div key={k}><dt className="text-xs uppercase tracking-wide text-[#64748B]">{k}</dt><dd className="text-[#14283F]">{x}</dd></div>)}
             </dl>
-            {v.student ? <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-3 text-sm"><p className="text-xs uppercase tracking-wide text-[#64748B]">Visiting about</p><p className="font-medium text-[#14283F]">{v.student.name} <span className="font-normal text-[#64748B]">· Class {v.student.class_label}{v.student.section ? `-${v.student.section}` : ""}</span></p><p className="mt-1 text-xs text-[#64748B]">The guardian&apos;s link to this child was verified from the school&apos;s family records.</p></div> : null}
+            {v.student ? <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-3 text-sm"><p className="text-xs uppercase tracking-wide text-[#64748B]">Visiting about</p><p className="font-medium text-[#14283F]">{v.student.name} <span className="font-normal text-[#64748B]">· {classText(v.student.class_label)}{v.student.section ? `-${v.student.section}` : ""}</span></p><p className="mt-1 text-xs text-[#64748B]">The guardian&apos;s link to this child was verified from the school&apos;s family records.</p></div> : null}
             <DocumentsBlock visitId={v.id} docs={d.documents} onChanged={() => { r.reload(); onChanged(); }} />
             <div><h3 className="text-sm font-semibold text-[#14283F]">History</h3>
               <ol className="mt-2 space-y-1 border-l-2 border-[#E2E8F0] pl-3 text-sm">{d.timeline.map((t, i) => <li key={`${t.at}-${i}`}><span className="text-[#14283F]">{t.action.replace(/^reception\.visit\./, "").replace(/_/g, " ")}</span><span className="ml-2 text-xs text-[#64748B]">{when(t.at)}{t.actor_role ? ` · ${t.actor_role.replace(/_/g, " ")}` : ""}</span></li>)}</ol></div>

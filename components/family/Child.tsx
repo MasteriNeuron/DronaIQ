@@ -6,6 +6,7 @@ import { api } from "./api";
 import { initialsFor } from "./FamilyVisuals";
 import { SelectField, useResource } from "@/components/inventory-procurement/kit";
 import type { Child, Children, FamilyCategory } from "./types";
+import { classText } from "@/lib/text/classLabel";
 
 const KEY = "dq_family_child";
 
@@ -54,7 +55,7 @@ export function ChildSwitcher({ state }: { state: ChildState }) {
             <p className="fam-hero-name truncate">{child.full_name}</p>
             <div className="fam-hero-meta">
               <span className="fam-hero-chip">
-                Class {child.class_label}
+                {classText(child.class_label)}
                 {child.section ? ` · Section ${child.section}` : ""}
               </span>
               <span className="fam-hero-chip">Adm. {child.admission_no}</span>
@@ -74,7 +75,7 @@ export function ChildSwitcher({ state }: { state: ChildState }) {
               onChange={state.choose}
               options={children.map((c) => ({
                 value: c.student_id,
-                label: `${c.full_name} (Class ${c.class_label}${c.section ? ` ${c.section}` : ""})`,
+                label: `${c.full_name} (${classText(c.class_label)}${c.section ? ` ${c.section}` : ""})`,
               }))}
             />
           </div>
@@ -95,7 +96,7 @@ export function ChildSwitcher({ state }: { state: ChildState }) {
               >
                 <span>{c.full_name}</span>
                 <span className="opacity-75">
-                  Class {c.class_label}
+                  {classText(c.class_label)}
                   {c.section ? ` ${c.section}` : ""}
                 </span>
               </button>
