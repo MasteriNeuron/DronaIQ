@@ -174,6 +174,35 @@ describe("database: the verifier of a verified mark cannot be swapped", () => {
   });
 });
 
+describe("database: people who shaped a mark without writing it are makers too", () => {
+  const uid = () => crypto.randomUUID();
+  // The evidence rows are written with triggers and foreign keys off: only the link between the person and the mark matters here.
+  const seed = async (sql: string, params: unknown[]) => {
+    await db.transaction(async (tx) => { await tx.query(`set local session_replication_role = replica`); await tx.query(sql, params); });
+  };
+
+  it("a rubric evaluator cannot verify the mark their evaluation produced", async () => {
+    await enter(U.t2, f.stu[1]!, 17, "mc-rubric-0001", {}, f.sched.sci);
+    const id = await markId(f.stu[1]!, f.sched.sci);
+    await seed(`insert into public.exam_rubric_evaluations (tenant_id, exam_schedule_id, student_id, rubric_version_id, scores, total, evaluator_id) values ($1,$2,$3,$4,'{}'::jsonb,17,$5)`,
+      [TA, f.sched.sci, f.stu[1]!, uid(), U.principal2]);
+    expect(await fc(decide(U.principal2, [id], "verify", null, f.sched.sci))).toBe("42501");
+    expect((await decide(U.principal, [id], "verify", null, f.sched.sci)).count).toBe(1);
+  });
+
+  it("whoever ingested or scored an OMR batch for the student cannot verify that student's mark", async () => {
+    await enter(U.t2, f.stu[2]!, 15, "mc-omr-0001", {}, f.sched.sci);
+    const id = await markId(f.stu[2]!, f.sched.sci);
+    const batch = uid();
+    await seed(`insert into public.exam_omr_batches (id, tenant_id, exam_schedule_id, paper_revision_id, template_id, idempotency_key, source_sha256, sheet_count, flagged_count, created_by, scored_by)
+                values ($1,$2,$3,$4,$5,$6,'x',1,0,$7,$8)`, [batch, TA, f.sched.sci, uid(), uid(), `mc-omr-${batch}`, U.principal2, U.admin2]);
+    await seed(`insert into public.exam_omr_sheets (tenant_id, batch_id, seq, student_id, responses) values ($1,$2,1,$3,'[]'::jsonb)`, [TA, batch, f.stu[2]!]);
+    expect(await fc(decide(U.principal2, [id], "verify", null, f.sched.sci))).toBe("42501"); // ingested the batch
+    expect(await fc(decide(U.admin2, [id], "verify", null, f.sched.sci))).toBe("42501"); // scored it
+    expect((await decide(U.principal, [id], "verify", null, f.sched.sci)).count).toBe(1);
+  });
+});
+
 describe("service: who may call verification through the API", () => {
   const audit: Record<string, unknown>[] = [];
   const actor = (role: string, userId: string, designation: string | null = null) => ({ tenantId: TA, userId, role, designation });
@@ -189,6 +218,7 @@ describe("service: who may call verification through the API", () => {
   };
   const status = async (p: Promise<unknown>) => { try { await p; } catch (e) { if (e instanceof ApiError) return `${e.status}:${e.code}`; throw e; } return "ok"; };
   const SCI = () => f.sched.sci;
+  const uuidv = () => crypto.randomUUID();
 
   it("only the principal and the exam controller hold the right; everyone else is refused and the refusal is logged", async () => {
     for (const a of [actor("teacher", U.t1), actor("teacher", U.t3), actor("admin_staff", U.admin), actor("admin_staff", U.admin, "librarian"), actor("super_admin", U.admin),
@@ -216,6 +246,12 @@ describe("service: who may call verification through the API", () => {
     await expect(svc().verifyMarks(actor("principal", U.principal), SCI(), { decision: "reject", reason: "abc", mark_ids: [id] })).rejects.toThrow(); // schema: 5+ characters
     expect(await status(svc().verifyMarks(actor("principal", U.principal), SCI(), { decision: "reject", reason: "Internal marks missing from the register", mark_ids: [id] }))).toBe("ok");
     expect((await statusOf(id)).verification_status).toBe("rejected");
+  });
+
+  it("approving or rejecting a moderation is refused for office staff, and a rejection needs a reason", async () => {
+    const modId = uuidv();
+    await expect(svc().decideModeration(actor("admin_staff", U.admin), modId, { decision: "approve" })).rejects.toMatchObject({ status: 403 });
+    await expect(svc().decideModeration(actor("principal", U.principal), modId, { decision: "reject", reason: "abc" })).rejects.toMatchObject({ status: 422 });
   });
 
   it("the exam controller (office staff with that designation) can verify marks entered by someone else", async () => {

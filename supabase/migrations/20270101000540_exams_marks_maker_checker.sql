@@ -25,6 +25,21 @@ as $$
     or exists (select 1 from public.exam_marks_history h
                 where h.tenant_id = p_tenant_id and h.exam_mark_id = p_mark_id and h.changed_by_user_id = p_user_id
                   and h.change_kind <> 'verification' and (p_count_moderation or h.change_kind <> 'moderation'))
+    -- People who shaped the mark without writing it: the one who proposed a moderation adjustment, who scored or ingested an OMR batch
+    -- or resolved a flagged sheet, who evaluated a re-evaluation request, and who evaluated against a rubric. They are makers too.
+    or (p_count_moderation and exists (select 1 from public.exam_mark_moderations mm
+                where mm.tenant_id = p_tenant_id and mm.exam_mark_id = p_mark_id and mm.proposed_by = p_user_id))
+    or exists (select 1 from public.exam_marks m
+                join public.exam_reevaluation_requests r on r.tenant_id = m.tenant_id and r.exam_schedule_id = m.exam_schedule_id and r.student_id = m.student_id
+               where m.tenant_id = p_tenant_id and m.id = p_mark_id and r.evaluated_by = p_user_id)
+    or exists (select 1 from public.exam_marks m
+                join public.exam_rubric_evaluations e on e.tenant_id = m.tenant_id and e.exam_schedule_id = m.exam_schedule_id and e.student_id = m.student_id
+               where m.tenant_id = p_tenant_id and m.id = p_mark_id and e.evaluator_id = p_user_id)
+    or exists (select 1 from public.exam_marks m
+                join public.exam_omr_batches b on b.tenant_id = m.tenant_id and b.exam_schedule_id = m.exam_schedule_id
+                join public.exam_omr_sheets sh on sh.tenant_id = b.tenant_id and sh.batch_id = b.id and sh.student_id = m.student_id
+               where m.tenant_id = p_tenant_id and m.id = p_mark_id
+                 and (b.created_by = p_user_id or b.scored_by = p_user_id or sh.resolved_by = p_user_id))
   )
 $$;
 revoke all on function private.exam_mark_touched_by(uuid, uuid, uuid, boolean) from public, anon, authenticated;
@@ -400,6 +415,10 @@ begin
   if not found then raise exception 'moderation not found' using errcode = 'P0404'; end if;
   if mod.status <> 'proposed' then raise exception 'moderation is already %', mod.status using errcode = 'P0409'; end if;
   if mod.proposed_by = p_actor_user_id then raise exception 'separation of duties: the proposer cannot decide their own adjustment' using errcode = '42501'; end if;
+  if p_decision = 'reject' and length(btrim(coalesce(p_reason, ''))) < 5 then raise exception 'a rejection needs a reason' using errcode = '22023'; end if;
+  if not private.exam_mark_author_known(p_tenant_id, mod.exam_mark_id) then
+    raise exception 'maker-checker: nobody is on record as having entered this mark, so it cannot be moderated until it is entered again' using errcode = '42501';
+  end if;
   if private.exam_mark_touched_by(p_tenant_id, mod.exam_mark_id, p_actor_user_id, false) then
     raise exception 'maker-checker: you entered or changed this mark, so a different person must decide its moderation' using errcode = '42501';
   end if;

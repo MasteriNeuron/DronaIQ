@@ -76,11 +76,11 @@ export function createExamLedgerService(db: LedgerDb) {
   }
 
   /** Best-effort audit entry for a refused attempt: the refusal itself must never be turned into a failure by a logging problem. */
-  async function recordDenied(actor: LedgerActor, action: string, scheduleId: string, metadata: Record<string, unknown>) {
+  async function recordDenied(actor: LedgerActor, action: string, resourceId: string, metadata: Record<string, unknown>, resourceType = "exam_schedule") {
     try {
       await db.from("dpdp_audit_logs").insert({
         tenant_id: actor.tenantId, actor_user_id: actor.userId, actor_role: actor.designation ? `${actor.role}:${actor.designation}` : actor.role,
-        action, resource_type: "exam_schedule", resource_id: scheduleId, metadata,
+        action, resource_type: resourceType, resource_id: resourceId, metadata,
       });
     } catch { /* the attempt is still refused */ }
   }
@@ -159,8 +159,19 @@ export function createExamLedgerService(db: LedgerDb) {
     },
     async decideModeration(actor: LedgerActor, moderationId: string, input: unknown) {
       need(actor, "exams:moderate");
+      // An approved moderation leaves the mark "moderated", which counts as verified: the same people may decide it as may verify marks.
+      if (!isMarksChecker(actor)) {
+        await recordDenied(actor, "exams.moderation.decide_denied", moderationId, { why: "not_a_checker" }, "exam_mark_moderation");
+        throw new ApiError(403, "forbidden", "Only the principal or the exam controller can approve or reject a moderation");
+      }
       const p = decideModerationSchema.parse(input);
-      return run(() => call(db, "decide_exam_moderation", { p_tenant_id: actor.tenantId, p_moderation_id: moderationId, p_actor_user_id: actor.userId, p_decision: p.decision, p_reason: p.reason ?? null }));
+      if (p.decision === "reject" && (p.reason ?? "").length < 5) throw new ApiError(422, "invalid_value", "A rejection needs a reason of at least 5 characters");
+      try {
+        return await run(() => call(db, "decide_exam_moderation", { p_tenant_id: actor.tenantId, p_moderation_id: moderationId, p_actor_user_id: actor.userId, p_decision: p.decision, p_reason: p.reason ?? null }));
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 403) await recordDenied(actor, "exams.moderation.decide_denied", moderationId, { why: "maker_checker", decision: p.decision }, "exam_mark_moderation");
+        throw e;
+      }
     },
     async lock(actor: LedgerActor, termId: string, input: unknown) {
       need(actor, "exams:lock");

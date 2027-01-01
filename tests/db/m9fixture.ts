@@ -81,5 +81,5 @@ export const markRow = (student: string, section: string, theory: number | null,
 
 export const submitMarks = (x: Exec, f: Fx, sched: string, key: string, rows: unknown[], actor = U.t1) =>
   x.R<{ status: string; errors?: { code: string }[] }>("submit_exam_marks", { p_tenant_id: TA, p_schedule_id: sched, p_actor_user_id: actor, p_actor_staff_id: f.staff, p_idempotency_key: key, p_rows: JSON.stringify(rows) });
-export const verifyMarks = (x: Exec, sched: string) => x.R("verify_exam_marks", { p_tenant_id: TA, p_schedule_id: sched, p_actor_user_id: U.t2, p_decision: "verify" });
+export const verifyMarks = (x: Exec, sched: string, actor: string = U.admin2) => x.R("verify_exam_marks", { p_tenant_id: TA, p_schedule_id: sched, p_actor_user_id: actor, p_decision: "verify" });
 export const lockFinal = (x: Exec, f: Fx, sched: string) => x.R<{ lock_id: string }>("lock_exam_scope", { p_tenant_id: TA, p_term_id: f.term, p_schedule_id: sched, p_level: "final", p_actor_user_id: U.principal, p_reason: "Controller sign-off" });
