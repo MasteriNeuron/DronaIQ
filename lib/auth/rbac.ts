@@ -39,7 +39,7 @@ export const PERMISSIONS = [
   "finance:coa_manage", "finance:journal_post", "finance:journal_reverse", "finance:period_close", "finance:statements_read", "finance:reconcile", "finance:revenue_read",
   "finance:budget_manage", "finance:budget_approve", "procurement:indent_create", "procurement:po_approve", "procurement:grn_record", "procurement:invoice_match", "procurement:payment_release", "finance:forecast_read", "finance:anomaly_review",
   "campus_ops:read", "campus_ops:write", "campus_ops:gate", "campus_ops:approve", "campus_ops:self_service", "hr:office", "hr:staff", "hr:approve", "payroll:manage",
-  "campus_life:read", "campus_life:record", "campus_life:manage", "campus_life:register", "campus_life:checkin", "campus_life:approve", "campus_life:register", "campus_life:checkin", "chatbot:ask", "ai:orchestrate", "ai:mis_query", "ai:brief", "ai:proposals_review", "ai:knowledge_sync", "ai:governance", "billing:read", "billing:manage", "ops:read", "ops:scan", "ops:alerts_manage", "ops:rules_manage", "transport:read", "transport:manage", "transport:parent_read", "chatbot:admin",
+  "campus_life:read", "campus_life:record", "campus_life:manage", "campus_life:register", "campus_life:checkin", "campus_life:approve", "chatbot:ask", "ai:orchestrate", "ai:mis_query", "ai:brief", "ai:proposals_review", "ai:knowledge_sync", "ai:governance", "billing:read", "billing:manage", "ops:read", "ops:scan", "ops:alerts_manage", "ops:rules_manage", "transport:read", "transport:manage", "transport:parent_read", "chatbot:admin",
   "desk:submit", "desk:manage", "lost_found:report", "lost_found:manage", "credentials:manage", "credentials:scan", "alumni:manage", "classroom:read", "classroom:manage", "push:subscribe",
   // The school admin console (/admin). These were a second list ("capabilities") in lib/admin/roles.ts; one engine now.
   "console:pulse.view", "console:attendance.view", "console:people.view", "console:fees.view", "console:fees.write", "console:crm.view", "console:crm.write",
@@ -89,7 +89,8 @@ const EXAM_TEACHER: readonly Permission[] = ["exams:marks_verify", "exams:questi
 /** Finance is for the principal and the accountant only; admin_staff, teachers, parents and students get none of it. */
 const FINANCE_DAILY: readonly Permission[] = ["fees:read", "fees:manage", "fees:collect", "fees:reconcile", "finance:coa_manage", "finance:journal_post", "finance:statements_read", "finance:reconcile", "finance:revenue_read",
   "finance:budget_manage", "procurement:invoice_match", "finance:forecast_read", "finance:anomaly_review", "procurement:indent_create", "procurement:grn_record", "payroll:manage"];
-const ALL_MANAGEMENT_P: readonly Permission[] = [...ALL_MANAGEMENT, ...EXAM_MANAGEMENT, ...FINANCE_DAILY, ...PRINCIPAL_ONLY, ...EXAM_PRINCIPAL];
+// A Set keeps a permission that two lists both grant from appearing twice (the IAM roles page keys its rows by permission).
+const ALL_MANAGEMENT_P: readonly Permission[] = [...new Set<Permission>([...ALL_MANAGEMENT, ...EXAM_MANAGEMENT, ...FINANCE_DAILY, ...PRINCIPAL_ONLY, ...EXAM_PRINCIPAL])];
 
 
 /** Console grants, exactly as lib/admin/roles.ts had them before the merge (tests/rbac-catalog.test.ts pins them). */
