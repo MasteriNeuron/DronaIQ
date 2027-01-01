@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { ExamDirectory } from "../_lib/directory";
-import { examsApi, type ExamTerm } from "../_lib/api";
-import { confirmable, describeAdmit, describeEvaluate, describePopulate } from "../_lib/registration";
+import { examsApi, type ExamSchedule, type ExamTerm } from "../_lib/api";
+import { confirmable, describeAdmit, describeAllocate, describeEvaluate, describePopulate } from "../_lib/registration";
 import {
   EmptyState,
   ExamCard,
@@ -225,8 +225,68 @@ export function ExamOperationsConsole({ directory }: { directory: ExamDirectory 
     }
   }
 
-  type RegRow = { id: string; student_id: string; student_name: string | null; roll_number: string | null; status: string; eligibility_status: string };
+  type RegRow = { id: string; student_id: string; class_id: string | null; student_name: string | null; roll_number: string | null; status: string; eligibility_status: string; subjects: { exam_schedule_id: string; is_mandatory: boolean }[] };
   const [regs, setRegs] = useState<RegRow[]>([]);
+
+  // Subject registration: which subject exams each student sits (step 2 of the exam lifecycle).
+  const [termSchedules, setTermSchedules] = useState<ExamSchedule[]>([]);
+  const [editRegId, setEditRegId] = useState<string | null>(null);
+  const [editSel, setEditSel] = useState<Set<string>>(new Set());
+  const [editReason, setEditReason] = useState("");
+  const subjectName = (sch: ExamSchedule) => directory.subjects.find((y) => y.id === sch.subject_id)?.name ?? "Subject";
+  const editReg = regs.find((r) => r.id === editRegId) ?? null;
+  const editOptions = editReg ? termSchedules.filter((x) => x.class_id === editReg.class_id) : [];
+
+  function openSubjects(r: RegRow) {
+    setEditRegId(r.id);
+    setEditSel(new Set(r.subjects.map((x) => x.exam_schedule_id)));
+    setEditReason("");
+    setError(null);
+    setNotice(null);
+  }
+
+  async function handleSaveSubjects() {
+    if (!editReg) return;
+    const mandatory = new Set(editReg.subjects.filter((x) => x.is_mandatory).map((x) => x.exam_schedule_id));
+    const chosen = [...new Set([...editSel, ...mandatory])];
+    if (chosen.length === 0) {
+      setError("Choose at least one subject.");
+      return;
+    }
+    if (editReason.trim().length < 5) {
+      setError("Give a reason of at least 5 characters for changing this student's subjects.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await examsApi.setRegistrationSubjects(editReg.id, chosen, editReason.trim());
+      const elig = typeof res.eligibility_status === "string" && res.eligibility_status !== "unevaluated" ? ` Eligibility is now: ${res.eligibility_status}.` : "";
+      setNotice(`Subjects saved for ${editReg.student_name ?? "the student"}.${elig}`);
+      setEditRegId(null);
+      await loadRegs(effectiveTermId);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save the subjects.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleAllocateCandidates() {
+    if (!selectedSessionId) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const out = describeAllocate(await examsApi.allocateSessionCandidates(selectedSessionId));
+      if (out.ok) setNotice(out.message);
+      else setError(out.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not add candidates to the session.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function loadRegs(termId: string) {
     try {
@@ -247,6 +307,14 @@ export function ExamOperationsConsole({ directory }: { directory: ExamDirectory 
       })
       .catch(() => {
         if (live) setRegs([]);
+      });
+    examsApi
+      .listSchedules(effectiveTermId)
+      .then((res) => {
+        if (live) setTermSchedules(res.items ?? []);
+      })
+      .catch(() => {
+        if (live) setTermSchedules([]);
       });
     return () => {
       live = false;
@@ -523,7 +591,18 @@ export function ExamOperationsConsole({ directory }: { directory: ExamDirectory 
                 </select>
               </label>
 
+              <p className="text-xs text-slate-500">
+                Order: add the registered candidates to the session, allocate a room, then generate the seating plan. Candidates must be registered for this subject, eligible and confirmed (Admit Cards tab).
+              </p>
               <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={busy || !selectedSessionId}
+                  onClick={() => void handleAllocateCandidates()}
+                  className="ex-btn ex-btn-secondary"
+                >
+                  Add Registered Candidates
+                </button>
                 <button
                   type="button"
                   disabled={busy || !selectedSessionId || !selectedVenueId}
@@ -666,6 +745,7 @@ export function ExamOperationsConsole({ directory }: { directory: ExamDirectory 
                   <tr>
                     <th>Roll no.</th>
                     <th>Student</th>
+                    <th>Subjects</th>
                     <th>Registration</th>
                     <th>Eligibility</th>
                   </tr>
@@ -675,6 +755,20 @@ export function ExamOperationsConsole({ directory }: { directory: ExamDirectory 
                     <tr key={r.id}>
                       <td className="text-xs">{r.roll_number ?? "-"}</td>
                       <td className="text-xs font-medium text-slate-800">{r.student_name ?? `Student ${r.student_id.slice(0, 8)}`}</td>
+                      <td className="text-xs">
+                        <span className="mr-2">{r.subjects.length}</span>
+                        {r.status === "registered" || r.status === "confirmed" ? (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => openSubjects(r)}
+                            aria-label={`Change subjects for ${r.student_name ?? r.student_id}`}
+                            className="ex-btn ex-btn-secondary !px-2 !py-1 text-xs"
+                          >
+                            Change subjects
+                          </button>
+                        ) : null}
+                      </td>
                       <td className="text-xs capitalize">{r.status}</td>
                       <td className="text-xs capitalize">{r.eligibility_status === "unevaluated" ? "not checked yet" : r.eligibility_status}</td>
                     </tr>
@@ -683,6 +777,49 @@ export function ExamOperationsConsole({ directory }: { directory: ExamDirectory 
               </table>
             </div>
           ) : null}
+          {editReg ? (
+            <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4" role="group" aria-label="Subject registration">
+              <h3 className="text-sm font-bold text-[#0f1e3c]">Subjects for {editReg.student_name ?? "this student"}</h3>
+              <p className="mt-1 text-xs text-slate-600">
+                Compulsory subjects stay ticked. {editReg.status === "confirmed" ? "This registration is confirmed, so subjects can be removed but not added." : "Tick the optional subjects this student sits."}
+              </p>
+              {editOptions.length === 0 ? (
+                <p className="mt-2 text-xs text-slate-500">This examination has no subject exams for the student&apos;s class yet.</p>
+              ) : (
+                <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+                  {editOptions.map((sch) => {
+                    const mandatory = editReg.subjects.some((x) => x.exam_schedule_id === sch.id && x.is_mandatory);
+                    const was = editReg.subjects.some((x) => x.exam_schedule_id === sch.id);
+                    const lockedAdd = editReg.status === "confirmed" && !was;
+                    return (
+                      <li key={sch.id}>
+                        <label className="flex items-center gap-2 text-xs text-slate-800">
+                          <input
+                            type="checkbox"
+                            checked={mandatory || editSel.has(sch.id)}
+                            disabled={mandatory || lockedAdd || busy}
+                            onChange={(e) => setEditSel((prev) => { const n = new Set(prev); if (e.target.checked) n.add(sch.id); else n.delete(sch.id); return n; })}
+                          />
+                          {subjectName(sch)}{sch.exam_date ? ` · ${sch.exam_date}` : ""}{mandatory ? " (compulsory)" : ""}
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              <label htmlFor="subj-reason" className="mt-3 flex flex-col gap-1 text-xs font-semibold text-slate-700">
+                Reason for the change
+                <input id="subj-reason" className="ex-input" maxLength={500} value={editReason} onChange={(e) => setEditReason(e.target.value)} placeholder="For example: opted for Hindi instead of French" />
+              </label>
+              <div className="mt-3 flex gap-2">
+                <button type="button" disabled={busy || editOptions.length === 0} onClick={() => void handleSaveSubjects()} className="ex-btn ex-btn-primary">Save subjects</button>
+                <button type="button" disabled={busy} onClick={() => setEditRegId(null)} className="ex-btn ex-btn-secondary">Cancel</button>
+              </div>
+            </div>
+          ) : null}
+          <p className="mt-3 text-xs text-slate-500">
+            Step 1 registers every enrolled student for their class&apos;s compulsory subjects. Use Change subjects for optional subjects or a withdrawal; the reason is recorded and eligibility is checked again.
+          </p>
         </ExamCard>
       ) : null}
     </div>

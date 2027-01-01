@@ -386,8 +386,22 @@ export const examsApi = {
     ),
 
   listRegistrations: (termId: string) =>
-    apiFetch<{ items: { id: string; student_id: string; student_name: string | null; roll_number: string | null; status: string; eligibility_status: string }[] }>(
+    apiFetch<{ items: { id: string; student_id: string; class_id: string | null; student_name: string | null; roll_number: string | null; status: string; eligibility_status: string; subjects: { exam_schedule_id: string; is_mandatory: boolean }[] }[] }>(
       `/api/v1/exams/terms/${encodeURIComponent(termId)}/registrations`,
+    ),
+
+  /** Sets the subjects one student sits (compulsory ones stay). A reason is recorded, and eligibility is checked again. */
+  setRegistrationSubjects: (registrationId: string, examScheduleIds: string[], reason: string) =>
+    apiFetch<Record<string, unknown>>(
+      `/api/v1/exams/registrations/${encodeURIComponent(registrationId)}/subjects`,
+      { method: "POST", body: JSON.stringify({ subjects: examScheduleIds.map((id) => ({ exam_schedule_id: id })), reason }) },
+    ),
+
+  /** Puts the confirmed, eligible students registered for this subject into the session (the roster seating and invigilation work from). */
+  allocateSessionCandidates: (sessionId: string) =>
+    apiFetch<Record<string, unknown>>(
+      `/api/v1/exams/sessions/${encodeURIComponent(sessionId)}/candidates`,
+      { method: "POST", body: JSON.stringify({}) },
     ),
 
   confirmRegistration: (registrationId: string) =>
