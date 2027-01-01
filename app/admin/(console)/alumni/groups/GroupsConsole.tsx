@@ -29,9 +29,9 @@ export default function GroupsConsole() {
 
   // Create group form
   const [name, setName] = useState("");
-  const [category, setCategory] = useState("batch");
+  const [category, setCategory] = useState<"batch" | "campus" | "programme" | "region" | "interest">("batch");
   const [description, setDescription] = useState("");
-  const [joinPolicy, setJoinPolicy] = useState("approval_required");
+  const [joinPolicy, setJoinPolicy] = useState<"open" | "approval">("approval");
 
   // Members modal
   const [selectedGroup, setSelectedGroup] = useState<AlumniGroup | null>(null);
@@ -129,12 +129,12 @@ export default function GroupsConsole() {
     }
   }
 
-  async function handleRoleChange(memberId: string, role: string) {
+  async function handleRoleChange(profileId: string, role: string) {
     if (!selectedGroup) return;
     setError(null);
     setSuccess(null);
     try {
-      await alumniApi.updateGroupMemberRole(selectedGroup.id, { member_id: memberId, role });
+      await alumniApi.updateGroupMemberRole(selectedGroup.id, { profile_id: profileId, role });
       setSuccess(`Member role updated to ${role}.`);
       await openMembers(selectedGroup);
     } catch (err) {
@@ -167,7 +167,7 @@ export default function GroupsConsole() {
             </div>
             <div>
               <label className="alu-label" htmlFor="grp-cat">Category</label>
-              <select id="grp-cat" className="alu-select" value={category} onChange={(e) => setCategory(e.target.value)}>
+              <select id="grp-cat" className="alu-select" value={category} onChange={(e) => setCategory(e.target.value as typeof category)}>
                 <option value="batch">Batch / Class</option>
                 <option value="campus">Campus</option>
                 <option value="programme">Programme</option>
@@ -177,8 +177,8 @@ export default function GroupsConsole() {
             </div>
             <div>
               <label className="alu-label" htmlFor="grp-pol">Join Policy</label>
-              <select id="grp-pol" className="alu-select" value={joinPolicy} onChange={(e) => setJoinPolicy(e.target.value)}>
-                <option value="approval_required">Approval Required</option>
+              <select id="grp-pol" className="alu-select" value={joinPolicy} onChange={(e) => setJoinPolicy(e.target.value as typeof joinPolicy)}>
+                <option value="approval">Approval required</option>
                 <option value="open">Open to Verified Alumni</option>
               </select>
             </div>
@@ -238,7 +238,7 @@ export default function GroupsConsole() {
                       <td>
                         <StatusBadge status={g.category ?? "batch"} />
                       </td>
-                      <td className="text-xs text-[#52647C]">{(g.join_policy ?? "approval_required").replace(/_/g, " ")}</td>
+                      <td className="text-xs text-[#52647C]">{(g.join_policy === "open" ? "open" : "approval required")}</td>
                       <td className="alu-num">{g.member_count ?? 0}</td>
                       <td>
                         <div className="flex flex-wrap gap-1.5">
@@ -306,7 +306,7 @@ export default function GroupsConsole() {
                         aria-label={`Role for ${m.full_name ?? m.id}`}
                         className="alu-select w-36"
                         value={m.role}
-                        onChange={(e) => void handleRoleChange(m.id, e.target.value)}
+                        onChange={(e) => void handleRoleChange(m.profile_id ?? m.id, e.target.value)}
                       >
                         <option value="member">member</option>
                         <option value="coordinator">coordinator</option>

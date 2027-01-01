@@ -30,7 +30,8 @@ export default function CampaignsConsole() {
 
   // Create campaign form
   const [title, setTitle] = useState("");
-  const [purpose, setPurpose] = useState("");
+  const [category, setCategory] = useState<"scholarship" | "infrastructure" | "library_lab" | "student_support" | "institutional" | "community">("scholarship");
+  const [restriction, setRestriction] = useState<"restricted" | "unrestricted">("restricted");
   const [goalRupees, setGoalRupees] = useState("500000");
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
@@ -62,6 +63,14 @@ export default function CampaignsConsole() {
   async function handleCreateCampaign(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
+    if (!startsAt || !endsAt) {
+      setError("Choose when the campaign starts and ends.");
+      return;
+    }
+    if (endsAt < startsAt) {
+      setError("The campaign cannot end before it starts.");
+      return;
+    }
     const goalPaise = rupeesToPaise(goalRupees);
     if (goalPaise < 100 || goalPaise > 10_000_000_000) {
       setError("Campaign goal must be between ₹1.00 and ₹10,00,00,000.");
@@ -72,15 +81,15 @@ export default function CampaignsConsole() {
     try {
       await alumniApi.createCampaign({
         title: title.trim(),
-        purpose: purpose.trim() || undefined,
+        category,
+        restriction,
         goal_paise: goalPaise,
-        starts_at: startsAt ? new Date(startsAt).toISOString() : undefined,
-        ends_at: endsAt ? new Date(endsAt).toISOString() : undefined,
+        starts_on: startsAt,
+        ends_on: endsAt,
         description: description.trim() || undefined,
       });
       setSuccess("Campaign created in draft status. Submit it for dual-control approval.");
       setTitle("");
-      setPurpose("");
       setDescription("");
       await loadCampaigns();
     } catch (err) {
@@ -156,9 +165,25 @@ export default function CampaignsConsole() {
               <label className="alu-label" htmlFor="cmp-title">Campaign Title *</label>
               <input id="cmp-title" className="alu-input" required value={title} onChange={(e) => setTitle(e.target.value)} />
             </div>
-            <div>
-              <label className="alu-label" htmlFor="cmp-purpose">Purpose / Endowment Fund</label>
-              <input id="cmp-purpose" className="alu-input" value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="Scholarship Fund, Science Lab..." />
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="alu-label" htmlFor="cmp-cat">Purpose</label>
+                <select id="cmp-cat" className="alu-select" value={category} onChange={(e) => setCategory(e.target.value as typeof category)}>
+                  <option value="scholarship">Scholarship</option>
+                  <option value="infrastructure">Infrastructure</option>
+                  <option value="library_lab">Library or lab</option>
+                  <option value="student_support">Student support</option>
+                  <option value="institutional">Institutional</option>
+                  <option value="community">Community</option>
+                </select>
+              </div>
+              <div>
+                <label className="alu-label" htmlFor="cmp-res">Use of funds</label>
+                <select id="cmp-res" className="alu-select" value={restriction} onChange={(e) => setRestriction(e.target.value as typeof restriction)}>
+                  <option value="restricted">Restricted to this purpose</option>
+                  <option value="unrestricted">Unrestricted</option>
+                </select>
+              </div>
             </div>
             <div>
               <label className="alu-label" htmlFor="cmp-goal">Goal Amount (INR ₹) *</label>
@@ -166,12 +191,12 @@ export default function CampaignsConsole() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="alu-label" htmlFor="cmp-start">Starts</label>
-                <input id="cmp-start" className="alu-input" type="date" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
+                <label className="alu-label" htmlFor="cmp-start">Starts *</label>
+                <input id="cmp-start" className="alu-input" type="date" required value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
               </div>
               <div>
-                <label className="alu-label" htmlFor="cmp-end">Ends</label>
-                <input id="cmp-end" className="alu-input" type="date" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
+                <label className="alu-label" htmlFor="cmp-end">Ends *</label>
+                <input id="cmp-end" className="alu-input" type="date" required value={endsAt} onChange={(e) => setEndsAt(e.target.value)} />
               </div>
             </div>
             <div>

@@ -96,15 +96,13 @@ export default function ProfilesConsole() {
   const [reqKind, setReqKind] = useState<RequestKind>("career_update");
   const [reqTitle, setReqTitle] = useState("");
   const [reqSummary, setReqSummary] = useState("");
-  const [meBio, setMeBio] = useState("");
 
   // Privacy switches
   const [privDirectory, setPrivDirectory] = useState(false);
   const [privGraduation, setPrivGraduation] = useState(true);
   const [privEmployment, setPrivEmployment] = useState(false);
   const [privCity, setPrivCity] = useState(false);
-  const [privEmail, setPrivEmail] = useState(false);
-  const [privPhone, setPrivPhone] = useState(false);
+  const [privContact, setPrivContact] = useState(false);
 
   const loadSection = useCallback(async () => {
     setLoading(true);
@@ -127,13 +125,13 @@ export default function ProfilesConsole() {
         setMe(meRes);
         setMyHistory(extractList<unknown>(histRes, ["history", "requests", "items", "rows"]));
         if (meRes) {
-          setMeBio(meRes.bio ?? "");
-          setPrivDirectory(Boolean(meRes.directory_consent));
-          setPrivGraduation(Boolean(meRes.show_graduation));
-          setPrivEmployment(Boolean(meRes.show_employment));
-          setPrivCity(Boolean(meRes.show_city));
-          setPrivEmail(Boolean(meRes.show_email));
-          setPrivPhone(Boolean(meRes.show_phone));
+          // The server nests the privacy choices under `privacy`.
+          const priv = (meRes as { privacy?: Record<string, unknown> }).privacy ?? {};
+          setPrivDirectory(Boolean(priv.directory_consent ?? meRes.directory_consent));
+          setPrivGraduation(Boolean(priv.show_graduation ?? meRes.show_graduation));
+          setPrivEmployment(Boolean(priv.show_employment ?? meRes.show_employment));
+          setPrivCity(Boolean(priv.show_city ?? meRes.show_city));
+          setPrivContact(Boolean(priv.comms_consent));
         }
       }
     } catch (err) {
@@ -161,7 +159,7 @@ export default function ProfilesConsole() {
     try {
       await alumniApi.createProfile({
         full_name: newName.trim(),
-        passing_year: newYear ? Number(newYear) : undefined,
+        passing_year: Number(newYear),
         programme: newProgramme.trim() || undefined,
         email: newEmail.trim() || undefined,
         phone: newPhone.trim() || undefined,
@@ -379,14 +377,12 @@ export default function ProfilesConsole() {
     e.preventDefault();
     setError(null);
     try {
-      await alumniApi.updateMe({ bio: meBio.trim() });
       await alumniApi.updateMyPrivacy({
         directory_consent: privDirectory,
         show_graduation: privGraduation,
         show_employment: privEmployment,
         show_city: privCity,
-        show_email: privEmail,
-        show_phone: privPhone,
+        comms_consent: privContact,
       });
       setSuccess("Your alumni profile and privacy controls have been updated.");
       await loadSection();
@@ -461,8 +457,8 @@ export default function ProfilesConsole() {
                   <input id="p-name" className="alu-input" required value={newName} onChange={(e) => setNewName(e.target.value)} />
                 </div>
                 <div>
-                  <label className="alu-label" htmlFor="p-year">Passing Year</label>
-                  <input id="p-year" className="alu-input" type="number" value={newYear} onChange={(e) => setNewYear(e.target.value)} />
+                  <label className="alu-label" htmlFor="p-year">Passing Year *</label>
+                  <input id="p-year" className="alu-input" type="number" required min={1950} max={2100} value={newYear} onChange={(e) => setNewYear(e.target.value)} />
                 </div>
                 <div>
                   <label className="alu-label" htmlFor="p-prog">Programme</label>
@@ -660,10 +656,6 @@ export default function ProfilesConsole() {
               <div className="text-xs text-[#52647C]">
                 Signed-in alumni profile: <strong>{me?.full_name ?? "No linked alumni profile on this account"}</strong>
               </div>
-              <div>
-                <label className="alu-label" htmlFor="me-bio">Short Bio</label>
-                <textarea id="me-bio" className="alu-textarea" value={meBio} onChange={(e) => setMeBio(e.target.value)} />
-              </div>
               <div className="space-y-2 text-xs text-[#10243D]">
                 <label className="flex items-center gap-2">
                   <input type="checkbox" checked={privDirectory} onChange={(e) => setPrivDirectory(e.target.checked)} />
@@ -682,12 +674,8 @@ export default function ProfilesConsole() {
                   Show city
                 </label>
                 <label className="flex items-center gap-2">
-                  <input type="checkbox" checked={privEmail} onChange={(e) => setPrivEmail(e.target.checked)} />
-                  Show email (only to authorized/consented contexts)
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" checked={privPhone} onChange={(e) => setPrivPhone(e.target.checked)} />
-                  Show phone (only to authorized/consented contexts)
+                  <input type="checkbox" checked={privContact} onChange={(e) => setPrivContact(e.target.checked)} />
+                  The school may contact me with alumni news and invitations
                 </label>
               </div>
               <button type="submit" className="alu-btn alu-btn-primary">

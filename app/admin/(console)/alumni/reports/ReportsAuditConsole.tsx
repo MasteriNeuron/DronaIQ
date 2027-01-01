@@ -48,7 +48,6 @@ export default function ReportsAuditConsole() {
   const [reportLoading, setReportLoading] = useState(true);
 
   const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([]);
-  const [auditEntityFilter, setAuditEntityFilter] = useState("");
   const [auditActionFilter, setAuditActionFilter] = useState("");
   const [auditLoading, setAuditLoading] = useState(true);
 
@@ -80,7 +79,6 @@ export default function ReportsAuditConsole() {
     setError(null);
     try {
       const res = await alumniApi.getAudit({
-        entity_type: auditEntityFilter || undefined,
         action: auditActionFilter || undefined,
         limit: 50,
       });
@@ -90,7 +88,7 @@ export default function ReportsAuditConsole() {
     } finally {
       setAuditLoading(false);
     }
-  }, [auditEntityFilter, auditActionFilter]);
+  }, [auditActionFilter]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -248,13 +246,6 @@ export default function ReportsAuditConsole() {
         subtitle="Profile views, verifications, merges, fundraising approvals, confirmations, reversals, and exports."
         actions={
           <div className="flex flex-wrap gap-2 alu-no-print">
-            <input
-              aria-label="Filter audit by entity type"
-              className="alu-input w-40"
-              value={auditEntityFilter}
-              onChange={(e) => setAuditEntityFilter(e.target.value)}
-              placeholder="Entity (e.g. profile)"
-            />
             <input
               aria-label="Filter audit by action"
               className="alu-input w-40"

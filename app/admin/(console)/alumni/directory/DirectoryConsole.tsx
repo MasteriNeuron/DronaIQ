@@ -30,7 +30,6 @@ export default function DirectoryConsole() {
   const [passingYear, setPassingYear] = useState("");
   const [programme, setProgramme] = useState("");
   const [campusId, setCampusId] = useState("");
-  const [sort, setSort] = useState("full_name");
   const [offset, setOffset] = useState(0);
   const limit = 25;
 
@@ -55,7 +54,6 @@ export default function DirectoryConsole() {
           passing_year: passingYear || undefined,
           programme: programme || undefined,
           campus_id: campusId || undefined,
-          sort,
           limit,
           offset,
         });
@@ -82,7 +80,7 @@ export default function DirectoryConsole() {
     } finally {
       setLoading(false);
     }
-  }, [tab, q, status, passingYear, programme, campusId, sort, offset]);
+  }, [tab, q, status, passingYear, programme, campusId, offset]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -218,7 +216,7 @@ export default function DirectoryConsole() {
           ) : null}
           {tab === "staff" ? (
             <div>
-              <label className="alu-label" htmlFor="dir-status">Status & Sort</label>
+              <label className="alu-label" htmlFor="dir-status">Status</label>
               <div className="flex gap-2">
                 <select
                   id="dir-status"
@@ -231,16 +229,6 @@ export default function DirectoryConsole() {
                   <option value="pending">Pending</option>
                   <option value="rejected">Rejected</option>
                   <option value="archived">Archived</option>
-                </select>
-                <select
-                  aria-label="Sort order"
-                  className="alu-select"
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value)}
-                >
-                  <option value="full_name">Name</option>
-                  <option value="passing_year">Batch</option>
-                  <option value="created_at">Newest</option>
                 </select>
               </div>
             </div>

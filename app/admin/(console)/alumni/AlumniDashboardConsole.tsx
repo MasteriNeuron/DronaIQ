@@ -25,7 +25,6 @@ import {
 
 export default function AlumniDashboardConsole() {
   const [campusId, setCampusId] = useState("");
-  const [passingYear, setPassingYear] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
 
@@ -42,12 +41,11 @@ export default function AlumniDashboardConsole() {
       const [dashRes, campRes, evRes] = await Promise.all([
         alumniApi.getDashboard({
           campus_id: campusId || undefined,
-          passing_year: passingYear || undefined,
           from: fromDate || undefined,
           to: toDate || undefined,
         }),
         alumniApi.listCampaigns({ campus_id: campusId || undefined }),
-        alumniApi.listEvents({ campus_id: campusId || undefined }),
+        alumniApi.listEvents(),
       ]);
       setDashboard(dashRes);
       setCampaigns(extractList<FundraisingCampaign>(campRes, ["campaigns", "items", "rows"]));
@@ -57,7 +55,7 @@ export default function AlumniDashboardConsole() {
     } finally {
       setLoading(false);
     }
-  }, [campusId, passingYear, fromDate, toDate]);
+  }, [campusId, fromDate, toDate]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -120,17 +118,6 @@ export default function AlumniDashboardConsole() {
           <div>
             <label className="alu-label" htmlFor="dash-campus">Campus</label>
             <CampusSelect id="dash-campus" className="alu-input" emptyLabel="All campuses" value={campusId} onChange={setCampusId} />
-          </div>
-          <div>
-            <label className="alu-label" htmlFor="dash-year">Passing Year</label>
-            <input
-              id="dash-year"
-              className="alu-input"
-              type="number"
-              value={passingYear}
-              onChange={(e) => setPassingYear(e.target.value)}
-              placeholder="e.g. 2018"
-            />
           </div>
           <div>
             <label className="alu-label" htmlFor="dash-from">From Date</label>

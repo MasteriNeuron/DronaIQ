@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   alumniApi,
-  extractList,
   mapAlumniApiError,
   type MentoringCandidate,
   type MentorshipRecord,
@@ -30,7 +29,6 @@ export default function MentorshipConsole() {
   const [willingToMentor, setWillingToMentor] = useState(false);
   const [seekingMentor, setSeekingMentor] = useState(false);
   const [topicsInput, setTopicsInput] = useState("");
-  const [availabilityNote, setAvailabilityNote] = useState("");
 
   // Request mentorship modal
   const [requestTarget, setRequestTarget] = useState<MentoringCandidate | null>(null);
@@ -43,6 +41,7 @@ export default function MentorshipConsole() {
   const [sessMinutes, setSessMinutes] = useState("45");
   const [sessNotes, setSessNotes] = useState("");
 
+  const [candidateNote, setCandidateNote] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -51,12 +50,28 @@ export default function MentorshipConsole() {
     setLoading(true);
     setError(null);
     try {
-      const [candRes, mentRes] = await Promise.all([
-        alumniApi.listMentoringCandidates({ q: q || undefined, topic: topicFilter || undefined }),
+      // Matching needs the signed-in person to be an alumnus who has turned matching on, so a school user without
+      // a profile still sees the mentorship list, with a plain note in place of the candidates.
+      const [candRes, mentRes] = await Promise.allSettled([
+        alumniApi.listMentoringCandidates({ role: "mentor", topic: topicFilter || undefined }),
         alumniApi.listMentorships(),
       ]);
-      setCandidates(extractList<MentoringCandidate>(candRes, ["candidates", "items", "rows"]));
-      setMentorships(extractList<MentorshipRecord>(mentRes, ["mentorships", "items", "rows"]));
+      if (mentRes.status === "rejected") throw mentRes.reason;
+      const needle = q.trim().toLowerCase();
+      const found = candRes.status === "fulfilled" ? candRes.value : [];
+      setCandidates(
+        needle
+          ? found.filter((c) => [c.full_name, c.employer, c.job_title, c.programme].some((v) => (v ?? "").toLowerCase().includes(needle)))
+          : found,
+      );
+      setMentorships(mentRes.value);
+      if (candRes.status === "rejected") {
+        setCandidateNote(
+          "Mentor matching is available to verified alumni who have turned it on in their mentoring settings. Your mentorship list is shown below.",
+        );
+      } else {
+        setCandidateNote(null);
+      }
     } catch (err) {
       setError(mapAlumniApiError(err));
     } finally {
@@ -84,7 +99,6 @@ export default function MentorshipConsole() {
         willing_to_mentor: willingToMentor,
         seeking_mentor: seekingMentor,
         topics,
-        availability_note: availabilityNote.trim() || null,
       });
       setSuccess("Mentoring preferences saved.");
       await loadData();
@@ -143,7 +157,7 @@ export default function MentorshipConsole() {
     setError(null);
     setSuccess(null);
     try {
-      await alumniApi.endMentorship(id, { reason: "Completed mentorship cycle" });
+      await alumniApi.endMentorship(id, { outcome: "achieved" });
       setSuccess("Mentorship ended. Contact visibility has been revoked.");
       setActiveMentorship(null);
       await loadData();
@@ -209,16 +223,6 @@ export default function MentorshipConsole() {
                 placeholder="Product Management, Higher Studies, Medicine"
               />
             </div>
-            <div>
-              <label className="alu-label" htmlFor="ment-note">Availability Note</label>
-              <textarea
-                id="ment-note"
-                className="alu-textarea"
-                value={availabilityNote}
-                onChange={(e) => setAvailabilityNote(e.target.value)}
-                placeholder="Weekends IST, 1 session per month"
-              />
-            </div>
             <button type="submit" className="alu-btn alu-btn-primary w-full">
               Save Mentoring Settings
             </button>
@@ -254,7 +258,10 @@ export default function MentorshipConsole() {
           {loading ? (
             <LoadingBlock label="Loading mentor candidates..." />
           ) : candidates.length === 0 ? (
-            <EmptyState title="No mentor candidates found" description="Alumni who opt in as mentors will appear here." />
+            <EmptyState
+              title="No mentor candidates found"
+              description={candidateNote ?? "Alumni who opt in as mentors will appear here."}
+            />
           ) : (
             <div className="alu-table-wrap">
               <table className="alu-table">

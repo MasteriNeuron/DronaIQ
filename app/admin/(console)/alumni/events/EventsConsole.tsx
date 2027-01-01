@@ -153,11 +153,11 @@ export default function EventsConsole() {
     }
   }
 
-  async function handleAttendance(rsvpId: string, attended: boolean) {
+  async function handleAttendance(profileId: string, attended: boolean) {
     if (!selectedEvent) return;
     setError(null);
     try {
-      await alumniApi.markEventAttendance(selectedEvent.id, { rsvp_id: rsvpId, attended });
+      await alumniApi.markEventAttendance(selectedEvent.id, { profile_id: profileId, attended });
       setSuccess(`Attendance updated (${attended ? "Present" : "Absent"}).`);
       await openRsvpRoster(selectedEvent);
     } catch (err) {
@@ -377,7 +377,7 @@ export default function EventsConsole() {
                         <button
                           type="button"
                           className="alu-btn alu-btn-sm alu-btn-primary"
-                          onClick={() => void handleAttendance(r.id, !r.attended)}
+                          onClick={() => void handleAttendance(r.profile_id ?? r.id, !r.attended)}
                         >
                           {r.attended ? "Mark Absent" : "Check In"}
                         </button>

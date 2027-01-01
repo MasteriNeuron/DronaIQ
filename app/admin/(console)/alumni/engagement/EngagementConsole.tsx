@@ -86,7 +86,7 @@ export default function EngagementConsole() {
       await alumniApi.createOpportunity({
         title: title.trim(),
         description: description.trim() || undefined,
-        event_date: eventDate || undefined,
+        event_date: eventDate,
         slots: slots ? Number(slots) : undefined,
       });
       setSuccess("Volunteer opportunity published.");
@@ -199,8 +199,8 @@ export default function EngagementConsole() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="alu-label" htmlFor="vol-date">Event Date</label>
-                <input id="vol-date" className="alu-input" type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
+                <label className="alu-label" htmlFor="vol-date">Date *</label>
+                <input id="vol-date" className="alu-input" type="date" required value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
               </div>
               <div>
                 <label className="alu-label" htmlFor="vol-slots">Slots</label>

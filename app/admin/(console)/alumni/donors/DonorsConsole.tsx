@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
   alumniApi,
-  extractList,
   formatDonorDisplay,
   formatPaise,
   isValidContributionReference,
@@ -45,7 +44,7 @@ export default function DonorsConsole() {
   const [contribDonorId, setContribDonorId] = useState("");
   const [contribPledgeId, setContribPledgeId] = useState("");
   const [contribRupees, setContribRupees] = useState("");
-  const [contribChannel, setContribChannel] = useState("bank_transfer");
+  const [contribChannel, setContribChannel] = useState<"cash" | "bank_transfer" | "cheque" | "upi_manual" | "other">("bank_transfer");
   const [contribRef, setContribRef] = useState("");
   const [contribDate, setContribDate] = useState("");
 
@@ -53,13 +52,11 @@ export default function DonorsConsole() {
   const [pledgeCampaignId, setPledgeCampaignId] = useState("");
   const [pledgeDonorId, setPledgeDonorId] = useState("");
   const [pledgeRupees, setPledgeRupees] = useState("");
-  const [pledgeExpectedBy, setPledgeExpectedBy] = useState("");
-  const [pledgeNote, setPledgeNote] = useState("");
+  const [pledgeFrequency, setPledgeFrequency] = useState<"once" | "monthly" | "quarterly" | "yearly">("once");
+  const [pledgeInstallments, setPledgeInstallments] = useState("1");
 
   // Create donor & recognition preference
-  const [donorType, setDonorType] = useState<"individual" | "organisation">("individual");
   const [donorName, setDonorName] = useState("");
-  const [donorProfileId, setDonorProfileId] = useState("");
   const [donorPref, setDonorPref] = useState<RecognitionPreference>("named");
   const [myPref, setMyPref] = useState<RecognitionPreference>("named");
 
@@ -67,16 +64,13 @@ export default function DonorsConsole() {
     setLoading(true);
     setError(null);
     try {
-      const [campRes, donorRes, pledgeRes, contribRes] = await Promise.all([
-        alumniApi.listCampaigns(),
-        alumniApi.listDonors(),
-        alumniApi.listPledges(),
-        alumniApi.listContributions(),
-      ]);
-      setCampaigns(extractList<FundraisingCampaign>(campRes, ["campaigns", "items", "rows"]));
-      setDonors(extractList<DonorRecord>(donorRes, ["donors", "items", "rows"]));
-      setPledges(extractList<PledgeRecord>(pledgeRes, ["pledges", "items", "rows"]));
-      setContributions(extractList<ContributionRecord>(contribRes, ["contributions", "items", "rows"]));
+      // Pledges and contributions are listed per campaign, so the campaigns load first.
+      const [campaignRows, donorRows] = await Promise.all([alumniApi.listCampaigns(), alumniApi.listDonors()]);
+      const ledger = await alumniApi.loadLedger(campaignRows);
+      setCampaigns(campaignRows);
+      setDonors(donorRows);
+      setPledges(ledger.pledges);
+      setContributions(ledger.contributions);
     } catch (err) {
       setError(mapAlumniApiError(err));
     } finally {
@@ -112,7 +106,7 @@ export default function DonorsConsole() {
       await alumniApi.recordContribution({
         campaign_id: contribCampaignId,
         donor_id: contribDonorId || undefined,
-        pledge_id: contribPledgeId || null,
+        pledge_id: contribPledgeId || undefined,
         amount_paise: amountPaise,
         channel: contribChannel,
         reference: contribRef.trim(),
@@ -173,12 +167,11 @@ export default function DonorsConsole() {
         campaign_id: pledgeCampaignId,
         donor_id: pledgeDonorId || undefined,
         amount_paise: amountPaise,
-        expected_by: pledgeExpectedBy || undefined,
-        note: pledgeNote.trim() || undefined,
+        frequency: pledgeFrequency,
+        installments: pledgeFrequency === "once" ? undefined : Math.max(2, Math.min(60, Number(pledgeInstallments) || 2)),
       });
       setSuccess("Pledge recorded. Reminder: this is a pledge, not a payment, and is not counted as received money.");
       setPledgeRupees("");
-      setPledgeNote("");
       await loadAll();
     } catch (err) {
       setError(mapAlumniApiError(err));
@@ -203,16 +196,9 @@ export default function DonorsConsole() {
     setError(null);
     setSuccess(null);
     try {
-      await alumniApi.createDonor({
-        donor_type: donorType,
-        display_name: donorType === "individual" ? donorName.trim() : undefined,
-        organisation_name: donorType === "organisation" ? donorName.trim() : undefined,
-        profile_id: donorProfileId.trim() || undefined,
-        recognition_preference: donorPref,
-      });
-      setSuccess("Donor profile created.");
+      await alumniApi.createDonor({ organisation_name: donorName.trim(), recognition_preference: donorPref });
+      setSuccess("Organisation donor created.");
       setDonorName("");
-      setDonorProfileId("");
       await loadAll();
     } catch (err) {
       setError(mapAlumniApiError(err));
@@ -330,10 +316,11 @@ export default function DonorsConsole() {
                 </div>
                 <div>
                   <label className="alu-label" htmlFor="c-ch">Channel</label>
-                  <select id="c-ch" className="alu-select" value={contribChannel} onChange={(e) => setContribChannel(e.target.value)}>
+                  <select id="c-ch" className="alu-select" value={contribChannel} onChange={(e) => setContribChannel(e.target.value as typeof contribChannel)}>
                     <option value="bank_transfer">Bank Transfer (NEFT/RTGS/IMPS)</option>
                     <option value="cheque">Cheque / DD</option>
                     <option value="cash">Cash Office Receipt</option>
+                    <option value="other">Other (recorded by the office)</option>
                   </select>
                 </div>
               </div>
@@ -458,13 +445,20 @@ export default function DonorsConsole() {
                 <input id="pl-amt" className="alu-input" type="number" min={1} required value={pledgeRupees} onChange={(e) => setPledgeRupees(e.target.value)} />
               </div>
               <div>
-                <label className="alu-label" htmlFor="pl-exp">Expected By</label>
-                <input id="pl-exp" className="alu-input" type="date" value={pledgeExpectedBy} onChange={(e) => setPledgeExpectedBy(e.target.value)} />
+                <label className="alu-label" htmlFor="pl-freq">How often</label>
+                <select id="pl-freq" className="alu-select" value={pledgeFrequency} onChange={(e) => setPledgeFrequency(e.target.value as typeof pledgeFrequency)}>
+                  <option value="once">Once</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="quarterly">Quarterly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
               </div>
-              <div>
-                <label className="alu-label" htmlFor="pl-note">Note</label>
-                <textarea id="pl-note" className="alu-textarea" value={pledgeNote} onChange={(e) => setPledgeNote(e.target.value)} />
-              </div>
+              {pledgeFrequency !== "once" ? (
+                <div>
+                  <label className="alu-label" htmlFor="pl-inst">Number of instalments</label>
+                  <input id="pl-inst" className="alu-input" type="number" min={2} max={60} value={pledgeInstallments} onChange={(e) => setPledgeInstallments(e.target.value)} />
+                </div>
+              ) : null}
               <button type="submit" className="alu-btn alu-btn-gold w-full">
                 Save Pledge (Not a Payment)
               </button>
@@ -519,22 +513,11 @@ export default function DonorsConsole() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div className="space-y-5">
-            <Panel title="Add Donor / Organisation" subtitle="Individual alumnus or corporate/foundation donor.">
+            <Panel title="Add Organisation Donor" subtitle="A corporate or foundation donor. Alumni become donors by setting their own recognition preference.">
               <form className="space-y-3" onSubmit={(e) => void handleCreateDonor(e)}>
                 <div>
-                  <label className="alu-label" htmlFor="dn-type">Donor Type</label>
-                  <select id="dn-type" className="alu-select" value={donorType} onChange={(e) => setDonorType(e.target.value as "individual" | "organisation")}>
-                    <option value="individual">Individual</option>
-                    <option value="organisation">Organisation / Foundation</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="alu-label" htmlFor="dn-name">Display / Organisation Name *</label>
-                  <input id="dn-name" className="alu-input" required value={donorName} onChange={(e) => setDonorName(e.target.value)} />
-                </div>
-                <div>
-                  <label className="alu-label" htmlFor="dn-prof">Linked Alumni Profile ID (optional)</label>
-                  <input id="dn-prof" className="alu-input" value={donorProfileId} onChange={(e) => setDonorProfileId(e.target.value)} />
+                  <label className="alu-label" htmlFor="dn-name">Organisation name *</label>
+                  <input id="dn-name" className="alu-input" required minLength={2} value={donorName} onChange={(e) => setDonorName(e.target.value)} />
                 </div>
                 <div>
                   <label className="alu-label" htmlFor="dn-pref">Recognition Preference</label>
