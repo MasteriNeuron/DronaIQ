@@ -116,9 +116,17 @@ export function MealPlansConsole() {
   const handleSavePlan = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedId) return;
-    setBusy(true);
     setError(null);
     setSuccess(null);
+    if (planWindowIds.length === 0) {
+      setError(
+        (facilityDetail?.windows ?? []).length === 0
+          ? "This facility has no service windows yet. Add one under Setup, then come back to create the meal plan."
+          : "Choose at least one service window for this meal plan.",
+      );
+      return;
+    }
+    setBusy(true);
     try {
       await cafeteriaApi.savePlan(selectedId, {
         code: lowerCode(planCode),
@@ -225,7 +233,7 @@ export function MealPlansConsole() {
         title="Meal Plans & Member Enrollments"
         subtitle="Configure hostel, day-scholar, staff, guest, sponsored, and subsidised meal plans, enroll members with optimistic-locking updates, retry M11 billing, and inspect student meal history."
         actions={
-          <FacilitySelector facilities={facilities} selectedId={selectedId} onChange={setSelectedId} />
+          <FacilitySelector facilities={facilities} selectedId={selectedId} onChange={(id) => { setSelectedId(id); setPlanWindowIds([]); }} />
         }
       />
 
@@ -268,6 +276,10 @@ export function MealPlansConsole() {
                     <RecordSelect kind="feeStructure" className="caf-input font-mono" value={planFeeStructureId} onChange={setPlanFeeStructureId} />
                   </div>
                 </div>
+                <p className="caf-label m-0">Service windows for this plan</p>
+                {(facilityDetail?.windows ?? []).length === 0 ? (
+                  <p className="text-xs text-[#52647C] m-0">No service windows at this facility yet. Add them under Setup first.</p>
+                ) : null}
                 <div className="flex flex-wrap gap-1.5">
                   {(facilityDetail?.windows ?? []).map((w) => {
                     const active = planWindowIds.includes(w.id);
@@ -275,6 +287,7 @@ export function MealPlansConsole() {
                       <button
                         key={w.id}
                         type="button"
+                        aria-pressed={active}
                         className={`caf-btn caf-btn-sm ${active ? "caf-btn-primary" : "caf-btn-secondary"}`}
                         onClick={() =>
                           setPlanWindowIds((prev) =>
