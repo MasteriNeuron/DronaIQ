@@ -23,4 +23,10 @@ describe("marks submission outcome", () => {
   it("accepts an applied submission", () => {
     expect(describeMarksSubmission({ status: "applied", applied: 3, errors: [] }, name)).toEqual({ ok: true, applied: 3 });
   });
+
+  it("tells the teacher to add a correction note when marks that were sent back or verified are changed", () => {
+    const r = describeMarksSubmission({ status: "rejected", errors: [{ row: 1, code: "correction_note_required", message: "these marks are already verified: say why" }] }, () => "A");
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.message).toMatch(/correction note/i);
+  });
 });

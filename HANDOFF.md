@@ -4,7 +4,7 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 1 Jan 2027 (alumni client contract fix, screen sweep; branch `audit/senior-review`)._
+_Last updated: 1 Jan 2027 (marks maker-checker; branch `audit/senior-review`)._
 
 ## Branch `integration/dronaiq-backend-trial-candidate-1-1`: Candidate 1.1 (24 Dec 2026, NO PR, NOT merged, migrations NOT applied anywhere real)
 
@@ -715,3 +715,16 @@ Commits `a24525e` and the one after it. The running QA app shows them only after
 - **Phone width (375px):** 31 more pages measured (academics, admissions, fees, finance, hr, students, attendance reports, all exam pages, cafeteria, comms, certificates, transport operations): no horizontal overflow. About 220 other pages were not measured at phone width (an iframe scan is blocked by the app's frame policy; pages must be loaded one by one).
 - Still open: cafeteria setup labels not linked to inputs; cafeteria `items` 404 without a facility; analytics UUID; `hr/me` 404 message; duty-gated 403 wording; maker-checker for marks verification (same person can verify own marks).
 - **CI note (2027-01-01):** the first completed `Verify branch` run (`004e47b`) failed on one test, `tests/db/multicampus-contract.test.ts > leaves every pre-existing grant exactly as it was`. Cause: the duplicate-permission cleanup (`737c7df`) lowered the principal and super_admin counts from 246 to 242. The permission sets were compared before re-pinning (identical for all 8 roles; only duplicates removed). Fixed in `aece30f`. Typecheck, lint, build and the smoke audit were already green on that run.
+
+## 2027-01-01 (night): marks maker-checker (branch `audit/senior-review`, nothing deployed, migration NOT applied anywhere real)
+
+Owner decision: a person who enters or changes marks must never verify them; only the principal or the exam controller verify; every step is audit-logged; a rejection needs a reason and returns to correction; API bypass attempts are tested.
+
+- **Migration `20270101000540_exams_marks_maker_checker.sql`: PENDING APPROVAL. Not applied to the live project or any other database.** Apply later only with `npm run db:migrate` after the owner says yes. Existing live marks that were entered through the older endpoint have no recorded author: they cannot be verified until re-entered through the marks ledger (fail closed, on purpose).
+- Rule in the database: verification is decided only on marks the caller never entered or changed (the history is checked, not only the last entrant, so "A enters, B edits, A verifies" fails). Rejecting needs a reason of 5+ characters and stores who, when and why. A rejected mark cannot be verified until it is corrected, and the correction needs a note (5+ characters); changing an already verified mark needs one too. A direct write that skips the workflow is refused by the trigger. The per-term `marks_dual_control` flag no longer switches the rule off. Moderation deciders may not have entered the mark.
+- Who may verify: principal, or office staff with the `exam_controller` designation. Teachers lost `exams:marks_verify` (teacher grant 54 to 53, re-pinned on purpose in `multicampus-contract.test.ts`). **Decision for the owner to confirm:** super_admin is deliberately not a checker (the instruction said only Principal or Exam Controller).
+- API: `POST .../marks/verification` (checks the designation, audit-logs denied attempts as `exams.marks.verify_denied`), new `GET .../marks/verification` (review queue with `touched_by_me`, rejection reasons, `can_verify`) and `GET .../marks/history` (append-only trail with names). The older `POST .../marks` endpoint now records the author and refuses to overwrite verified or sent-back marks. Workflow functions that change marks (malpractice penalty, re-evaluation, OMR apply) pass a correction note.
+- Screen (Exams > Evaluation): the verification panel shows how many marks wait for the signed-in person, how many they entered themselves, sends only the marks they may decide, asks for a reason when sending back, shows each rejection reason in the marks table, asks the teacher for a correction note when saving sent-back marks, and has an audit trail table. Not yet checked in the browser (the QA app must pull this branch first).
+- Tests: new `tests/db/exams-m9-maker-checker.test.ts` (14: entrant blocked, laundering, mixed batch, unknown author, direct-write bypass, role matrix through the service, audit rows, review queue, older endpoint), ledger tests updated, helper message test. Exam/RBAC/security subset: 1163 passed locally on PGlite.
+- Still to do before asking for merge approval: CI green on the latest commit, pull into QA and browser-test the whole exam lifecycle, subject-registration step in the UI, phone-width audit of the remaining pages, independent review.
+

@@ -11,6 +11,8 @@ import {
   examsApi,
   generateIdempotencyKey,
   type ExamMarkRecord,
+  type MarksReviewItem,
+  type MarksTrailItem,
   type ExamSchedule,
   type ExamTerm,
 } from "../_lib/api";
@@ -54,6 +56,10 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
   const [newStudentId, setNewStudentId] = useState("");
   const [newSectionId, setNewSectionId] = useState(directory.sections[0]?.id ?? "");
   const [verifyReason, setVerifyReason] = useState("");
+  // Maker-checker: who may decide which mark, taken from the server, plus the note a corrected mark needs and the audit trail.
+  const [review, setReview] = useState<{ items: MarksReviewItem[]; canVerify: boolean }>({ items: [], canVerify: false });
+  const [correctionNote, setCorrectionNote] = useState("");
+  const [trail, setTrail] = useState<MarksTrailItem[] | null>(null);
 
   // Student names for the marks ledger (the ledger itself only carries ids).
   const [studentNames, setStudentNames] = useState<Map<string, string>>(new Map());
@@ -169,10 +175,17 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
       if (!scheduleId) return;
       setLoading(true);
       try {
-        const [marksRes, readinessRes] = await Promise.allSettled([
+        const [marksRes, readinessRes, reviewRes] = await Promise.allSettled([
           examsApi.getMarks(scheduleId),
           examsApi.getResultsReadiness(scheduleId),
+          examsApi.getMarksReview(scheduleId),
         ]);
+        setReview(
+          reviewRes.status === "fulfilled"
+            ? { items: reviewRes.value.items ?? [], canVerify: Boolean(reviewRes.value.can_verify) }
+            : { items: [], canVerify: false },
+        );
+        setTrail(null);
         if (marksRes.status === "fulfilled") {
           const items = marksRes.value.items ?? [];
           setMarks(items);
@@ -205,8 +218,15 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
     Promise.allSettled([
       examsApi.getMarks(selectedScheduleId),
       examsApi.getResultsReadiness(selectedScheduleId),
-    ]).then(([marksRes, readinessRes]) => {
+      examsApi.getMarksReview(selectedScheduleId),
+    ]).then(([marksRes, readinessRes, reviewRes]) => {
       if (!active) return;
+      setReview(
+        reviewRes.status === "fulfilled"
+          ? { items: reviewRes.value.items ?? [], canVerify: Boolean(reviewRes.value.can_verify) }
+          : { items: [], canVerify: false },
+      );
+      setTrail(null);
       if (marksRes.status === "fulfilled") {
         const items = marksRes.value.items ?? [];
         setMarks(items);
@@ -232,6 +252,12 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
       active = false;
     };
   }, [selectedScheduleId, hydrateDrafts]);
+
+  const reviewByStudent = useMemo(() => new Map(review.items.map((r) => [r.student_id, r])), [review.items]);
+  // A mark is in the checker's queue while it is "entered"; the ones this person entered or changed can only be decided by someone else.
+  const decidable = review.items.filter((r) => r.verification_status === "entered" && !r.touched_by_me && r.author_known);
+  const mineWaiting = review.items.filter((r) => r.verification_status === "entered" && r.touched_by_me);
+  const sentBack = draftRows.filter((r) => r.verification_status === "rejected");
 
   const parsedMetrics = useMemo(() => {
     const passMarks = selectedSchedule?.pass_marks ?? 0;
@@ -306,6 +332,11 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
       }
     }
 
+    const note = correctionNote.trim();
+    if (sentBack.length > 0 && note.length < 5) {
+      setBanner({ tone: "warning", message: "Some marks were sent back for correction. Add a correction note (at least 5 characters) saying what you fixed." });
+      return;
+    }
     setBusyAction("submit");
     setBanner(null);
     try {
@@ -323,6 +354,7 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
             : null,
         attendance_flag: r.attendance_flag,
         remarks: r.remarks.trim() || null,
+        ...(r.verification_status === "rejected" ? { correction_note: note } : {}),
       }));
       const res = await examsApi.submitMarksLedger(selectedScheduleId, idempotencyKey, payloadRows);
       const outcome = describeMarksSubmission(res, nameOfStudent);
@@ -332,8 +364,9 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
       }
       setBanner({
         tone: "success",
-        message: `Saved marks for ${payloadRows.length} student${payloadRows.length === 1 ? "" : "s"}.`,
+        message: `Saved marks for ${payloadRows.length} student${payloadRows.length === 1 ? "" : "s"}.${sentBack.length > 0 ? " Corrected marks are back with the checker." : ""}`,
       });
+      setCorrectionNote("");
       await refreshMarksAndReadiness(selectedScheduleId);
     } catch (err: unknown) {
       setBanner({
@@ -347,23 +380,30 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
 
   const handleVerification = async (decision: "verify" | "reject") => {
     if (!selectedScheduleId) return;
-    if (decision === "reject" && !verifyReason.trim()) {
-      setBanner({ tone: "warning", message: "Please provide a reason before rejecting submitted marks." });
+    if (decidable.length === 0) {
+      setBanner({ tone: "warning", message: "There are no marks waiting for your decision. Marks you entered or changed must be checked by someone else." });
+      return;
+    }
+    if (decision === "reject" && verifyReason.trim().length < 5) {
+      setBanner({ tone: "warning", message: "Give a reason of at least 5 characters before sending marks back for correction." });
       return;
     }
     setBusyAction(decision);
     setBanner(null);
     try {
+      // Only the marks this person did not touch are sent, so a batch never fails because of someone else's row.
       await examsApi.verifyMarks(selectedScheduleId, {
         decision,
         reason: verifyReason.trim() || undefined,
+        mark_ids: decidable.map((r) => r.id),
       });
+      const skipped = mineWaiting.length > 0 ? ` ${mineWaiting.length} mark${mineWaiting.length === 1 ? "" : "s"} you entered or changed still need${mineWaiting.length === 1 ? "s" : ""} another checker.` : "";
       setBanner({
         tone: "success",
         message:
           decision === "verify"
-            ? "Marks verified and locked for moderation/results handoff."
-            : "Marks rejected and returned to teacher for revision.",
+            ? `Verified ${decidable.length} mark${decidable.length === 1 ? "" : "s"}.${skipped}`
+            : `Sent ${decidable.length} mark${decidable.length === 1 ? "" : "s"} back to the teacher for correction.${skipped}`,
       });
       setVerifyReason("");
       await refreshMarksAndReadiness(selectedScheduleId);
@@ -372,6 +412,18 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
         tone: "error",
         message: err instanceof Error ? err.message : `Failed to ${decision} marks.`,
       });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const loadTrail = async () => {
+    if (!selectedScheduleId) return;
+    setBusyAction("trail");
+    try {
+      setTrail((await examsApi.getMarksTrail(selectedScheduleId)).items);
+    } catch (err: unknown) {
+      setBanner({ tone: "error", message: err instanceof Error ? err.message : "Failed to load the audit trail." });
     } finally {
       setBusyAction(null);
     }
@@ -729,8 +781,16 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
                                 : "slate"
                           }
                         >
-                          {row.is_locked ? "Verified" : (row.verification_status ?? "Draft")}
+                          {row.is_locked ? "Verified" : row.verification_status === "rejected" ? "Sent back" : (row.verification_status ?? "Draft")}
                         </StatusBadge>
+                        {reviewByStudent.get(row.student_id)?.verification_status === "rejected" && reviewByStudent.get(row.student_id)?.rejection_reason ? (
+                          <p className="mt-1 max-w-[220px] text-[11px] text-rose-700">
+                            Reason: {reviewByStudent.get(row.student_id)?.rejection_reason}
+                          </p>
+                        ) : null}
+                        {reviewByStudent.get(row.student_id)?.touched_by_me && reviewByStudent.get(row.student_id)?.verification_status === "entered" ? (
+                          <p className="mt-1 text-[11px] text-slate-500">You entered this: another checker verifies it</p>
+                        ) : null}
                       </td>
                     </tr>
                   );
@@ -741,49 +801,72 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
         )}
       </ExamCard>
 
+      {sentBack.length > 0 ? (
+        <ExamCard className="p-5">
+          <h3 className="text-base font-bold text-[#0f1e3c]">Correction note</h3>
+          <p className="mb-3 text-xs text-slate-600">
+            {sentBack.length} mark{sentBack.length === 1 ? " was" : "s were"} sent back. Fix the values above, say what you changed, then save. The checker sees your note.
+          </p>
+          <label htmlFor="correction-note" className="mb-1 block text-xs font-semibold text-slate-600">What did you correct?</label>
+          <input
+            id="correction-note"
+            className="ex-input"
+            placeholder="For example: total re-added against the answer script"
+            value={correctionNote}
+            onChange={(e) => setCorrectionNote(e.target.value)}
+          />
+        </ExamCard>
+      ) : null}
+
       {/* Moderation / Verification & M10 Handoff */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <ExamCard className="p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-base font-bold text-[#0f1e3c]">Principal / Exam Cell Verification</h3>
-            <StatusBadge tone={directory.canManage ? "gold" : "slate"}>
-              {directory.canManage ? "Approver Access" : "Teacher View"}
+            <h3 className="text-base font-bold text-[#0f1e3c]">Principal / Exam Controller Verification</h3>
+            <StatusBadge tone={review.canVerify ? "gold" : "slate"}>
+              {review.canVerify ? "Checker access" : "View only"}
             </StatusBadge>
           </div>
           <p className="mb-4 text-xs text-slate-600">
-            Verify submitted marks to lock the ledger before handing off to Results, or reject with a reason to
-            reopen teacher entry.
+            {review.canVerify
+              ? "A mark is checked by someone other than the person who entered or changed it. Verify to lock it, or send it back with a reason so it goes to correction."
+              : "Only the principal or the exam controller can verify marks. Marks you enter are checked by one of them."}
+          </p>
+          <p className="mb-3 text-xs font-semibold text-slate-700" data-testid="verification-queue">
+            {decidable.length} waiting for your decision
+            {mineWaiting.length > 0 ? `, ${mineWaiting.length} you entered or changed (another checker decides)` : ""}
+            {sentBack.length > 0 ? `, ${sentBack.length} sent back for correction` : ""}
           </p>
           <div className="space-y-3">
             <div>
               <label htmlFor="verify-reason" className="mb-1 block text-xs font-semibold text-slate-600">
-                Verification / Rejection Note
+                Reason (required, 5+ characters, to send marks back)
               </label>
               <input
                 id="verify-reason"
                 className="ex-input"
-                placeholder="Required when rejecting; optional note when verifying"
+                placeholder="What is wrong, so the teacher can fix it"
                 value={verifyReason}
                 onChange={(e) => setVerifyReason(e.target.value)}
-                disabled={!directory.canManage}
+                disabled={!review.canVerify}
               />
             </div>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                disabled={!directory.canManage || !selectedScheduleId || busyAction !== null}
+                disabled={!review.canVerify || !selectedScheduleId || busyAction !== null || decidable.length === 0}
                 onClick={() => handleVerification("verify")}
                 className="ex-btn ex-btn-primary"
               >
-                {busyAction === "verify" ? "Verifying..." : "Verify & Lock Marks"}
+                {busyAction === "verify" ? "Verifying..." : `Verify ${decidable.length} mark${decidable.length === 1 ? "" : "s"}`}
               </button>
               <button
                 type="button"
-                disabled={!directory.canManage || !selectedScheduleId || busyAction !== null}
+                disabled={!review.canVerify || !selectedScheduleId || busyAction !== null || decidable.length === 0}
                 onClick={() => handleVerification("reject")}
                 className="ex-btn ex-btn-secondary text-rose-700"
               >
-                {busyAction === "reject" ? "Rejecting..." : "Reject to Teacher"}
+                {busyAction === "reject" ? "Sending back..." : "Send back for correction"}
               </button>
             </div>
           </div>
@@ -825,6 +908,39 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
           </div>
         </ExamCard>
       </div>
+
+      <ExamCard className="p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="text-base font-bold text-[#0f1e3c]">Audit trail</h3>
+          <button type="button" className="ex-btn ex-btn-secondary" disabled={!selectedScheduleId || busyAction !== null} onClick={loadTrail}>
+            {busyAction === "trail" ? "Loading..." : trail ? "Refresh" : "Show audit trail"}
+          </button>
+        </div>
+        <p className="mb-3 text-xs text-slate-600">Every entry, correction, verification and rejection of these marks: who did it, when and why.</p>
+        {trail === null ? null : trail.length === 0 ? (
+          <p className="text-xs text-slate-500">Nothing has been recorded for these marks yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="ex-table w-full text-left text-xs">
+              <thead>
+                <tr><th>When</th><th>Student</th><th>Step</th><th>By</th><th>Result</th><th>Reason</th></tr>
+              </thead>
+              <tbody>
+                {trail.map((t, i) => (
+                  <tr key={`${t.exam_mark_id}-${t.version}-${i}`}>
+                    <td className="whitespace-nowrap">{new Date(t.recorded_at).toLocaleString()}</td>
+                    <td>{nameOfStudent(t.student_id)}</td>
+                    <td>{t.change_kind === "verification" ? (t.verification_status === "rejected" ? "Sent back" : "Verified") : t.change_kind === "entry" ? "Entered or corrected" : t.change_kind}</td>
+                    <td>{t.changed_by_name ?? (t.changed_by_user_id ? `User ${t.changed_by_user_id.slice(0, 8)}` : "System")}</td>
+                    <td>{t.total_marks ?? "—"}</td>
+                    <td className="max-w-[260px]">{t.change_reason ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </ExamCard>
     </div>
   );
 }

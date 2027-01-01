@@ -45,6 +45,34 @@ export interface ExamMarkRecord {
   verification_status?: string | null;
 }
 
+/** One mark as the review queue shows it: who may decide it and why a mark was sent back. */
+export interface MarksReviewItem {
+  id: string;
+  student_id: string;
+  section_id: string;
+  verification_status: string;
+  rejection_reason: string | null;
+  rejected_at: string | null;
+  entered_by_user_id: string | null;
+  verified_by_user_id: string | null;
+  /** True when the signed-in person entered, changed or corrected this mark: they can never verify or reject it. */
+  touched_by_me: boolean;
+  author_known: boolean;
+}
+
+export interface MarksTrailItem {
+  exam_mark_id: string;
+  student_id: string;
+  version: number;
+  change_kind: string;
+  change_reason: string | null;
+  changed_by_user_id: string | null;
+  changed_by_name: string | null;
+  verification_status: string;
+  total_marks: number | null;
+  recorded_at: string;
+}
+
 export interface QuestionBankItem {
   question_id?: string;
   id?: string;
@@ -500,6 +528,8 @@ export const examsApi = {
       internal_marks: number | null;
       attendance_flag: "present" | "absent" | "medical_exempt";
       remarks?: string | null;
+      /** Required (5+ characters) when a mark that was sent back or already verified is changed. */
+      correction_note?: string;
     }>,
   ) =>
     apiFetch<Record<string, unknown>>(
@@ -513,11 +543,21 @@ export const examsApi = {
 
   verifyMarks: (
     scheduleId: string,
-    payload: { decision: "verify" | "reject"; reason?: string },
+    payload: { decision: "verify" | "reject"; reason?: string; mark_ids?: string[] },
   ) =>
     apiFetch<Record<string, unknown>>(
       `/api/v1/exams/schedules/${encodeURIComponent(scheduleId)}/marks/verification`,
       { method: "POST", body: JSON.stringify(payload) },
+    ),
+
+  getMarksReview: (scheduleId: string) =>
+    apiFetch<{ items: MarksReviewItem[]; can_verify: boolean; viewer_user_id: string }>(
+      `/api/v1/exams/schedules/${encodeURIComponent(scheduleId)}/marks/verification`,
+    ),
+
+  getMarksTrail: (scheduleId: string, studentId?: string) =>
+    apiFetch<{ items: MarksTrailItem[]; viewer_user_id: string }>(
+      `/api/v1/exams/schedules/${encodeURIComponent(scheduleId)}/marks/history${studentId ? `?student_id=${encodeURIComponent(studentId)}` : ""}`,
     ),
 
   getResultsReadiness: (scheduleId: string) =>
