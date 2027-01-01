@@ -29,3 +29,6 @@ demo
 __pycache__/
 *.pyc
 .qa-second-principal.txt
+
+# Playwright QA artifacts
+qa-artifacts/
