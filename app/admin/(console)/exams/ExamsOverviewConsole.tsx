@@ -256,7 +256,7 @@ export function ExamsOverviewConsole({ directory }: { directory: ExamDirectory }
             </h1>
             <p className="mt-1 max-w-2xl text-sm text-slate-200">
               Configure academic exam terms, class and subject timetables, venues, question papers,
-              and verified marks handoff to M10 Results for {directory.tenantName}.
+              and verified marks handoff to Results for {directory.tenantName}.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 ex-no-print">

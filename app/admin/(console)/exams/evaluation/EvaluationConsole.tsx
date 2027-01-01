@@ -386,13 +386,13 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
       setBanner({
         tone: "success",
         message:
-          "Verified marks handed off to M10 Results & Report Cards. Report card compilation continues in M10.",
+          "Verified marks handed off to Results & Report Cards. Report card compilation continues in Results.",
       });
       await refreshMarksAndReadiness(selectedScheduleId);
     } catch (err: unknown) {
       setBanner({
         tone: "error",
-        message: err instanceof Error ? err.message : "Failed to hand off marks to M10 Results.",
+        message: err instanceof Error ? err.message : "Failed to hand off marks to Results.",
       });
     } finally {
       setBusyAction(null);
@@ -751,7 +751,7 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
             </StatusBadge>
           </div>
           <p className="mb-4 text-xs text-slate-600">
-            Verify submitted marks to lock the ledger before M10 handoff, or reject with a reason to
+            Verify submitted marks to lock the ledger before handing off to Results, or reject with a reason to
             reopen teacher entry.
           </p>
           <div className="space-y-3">
@@ -791,14 +791,14 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
 
         <ExamCard className="p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-base font-bold text-[#0f1e3c]">M10 Results & Report Card Handoff</h3>
+            <h3 className="text-base font-bold text-[#0f1e3c]">Results & Report Card Handoff</h3>
             <StatusBadge tone={isReadyForHandoff ? "emerald" : "amber"}>
-              {isReadyForHandoff ? "Ready for M10" : "Pending Checks"}
+              {isReadyForHandoff ? "Ready for Results" : "Pending Checks"}
             </StatusBadge>
           </div>
           <p className="mb-3 text-xs text-slate-600">
             M9 owns examination evaluation and marks verification. Report cards, GPA calculation,
-            and published result transcripts live in M10 Results.
+            and published result transcripts live in Results.
           </p>
           {readinessBlockers.length > 0 ? (
             <ul className="mb-4 list-disc space-y-1 pl-5 text-xs text-amber-800">
@@ -814,13 +814,13 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
               onClick={handleResultsHandoff}
               className="ex-btn ex-btn-gold"
             >
-              {busyAction === "handoff" ? "Handing Off..." : "Hand Off to M10 Results"}
+              {busyAction === "handoff" ? "Handing Off..." : "Hand Off to Results"}
             </button>
             <Link
               href="/admin/results"
               className="text-xs font-semibold text-[#0f1e3c] underline underline-offset-4 hover:text-[#9c7216]"
             >
-              Open M10 Results & Report Cards →
+              Open Results & Report Cards →
             </Link>
           </div>
         </ExamCard>

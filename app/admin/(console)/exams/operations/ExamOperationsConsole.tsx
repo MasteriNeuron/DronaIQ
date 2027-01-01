@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ExamDirectory } from "../_lib/directory";
 import { examsApi, type ExamTerm } from "../_lib/api";
+import { confirmable, describeAdmit, describeEvaluate, describePopulate } from "../_lib/registration";
 import {
   EmptyState,
   ExamCard,
@@ -53,6 +54,83 @@ export function ExamOperationsConsole({ directory }: { directory: ExamDirectory 
   }, [directory.defaultSessionId]);
 
   const effectiveTermId = selectedTermId || terms[0]?.id || "";
+
+  // Exam sessions (sittings): the list from the server plus any created on this screen.
+  const [extraSessions, setExtraSessions] = useState<ExamDirectory["examSessions"]>([]);
+  const allSessions = [...directory.examSessions, ...extraSessions];
+  const [schedOptions, setSchedOptions] = useState<{ id: string; label: string }[]>([]);
+  const [newSchedId, setNewSchedId] = useState("");
+  const [newStart, setNewStart] = useState("");
+  const [newEnd, setNewEnd] = useState("");
+  const [newBatch, setNewBatch] = useState("Batch 1");
+  const [newType, setNewType] = useState<"written" | "practical" | "oral" | "online">("written");
+
+  useEffect(() => {
+    if (terms.length === 0) return;
+    let live = true;
+    (async () => {
+      try {
+        const out: { id: string; label: string }[] = [];
+        for (const t of terms) {
+          const res = await examsApi.listSchedules(t.id);
+          for (const x of res.items) {
+            const subj = directory.subjects.find((y) => y.id === x.subject_id)?.name ?? "Subject";
+            const cls = directory.classes.find((y) => y.id === x.class_id)?.name ?? "Class";
+            out.push({ id: x.id, label: `${t.name} · ${cls} · ${subj}${x.exam_date ? ` · ${x.exam_date}` : ""}` });
+          }
+        }
+        if (live) setSchedOptions(out);
+      } catch {
+        if (live) setSchedOptions([]);
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [terms, directory.subjects, directory.classes]);
+
+  async function handleCreateSession(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    if (!newSchedId) {
+      setError("Choose the subject exam this session is for. Add subject exams on the Overview tab first.");
+      return;
+    }
+    const start = new Date(newStart);
+    const end = new Date(newEnd);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+      setError("Enter a start and an end time.");
+      return;
+    }
+    if (end.getTime() <= start.getTime()) {
+      setError("The end time must be after the start time.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await examsApi.createSession({
+        exam_schedule_id: newSchedId,
+        starts_at: start.toISOString(),
+        ends_at: end.toISOString(),
+        batch_label: newBatch.trim() || "Batch 1",
+        session_type: newType,
+      });
+      const id = typeof res.session_id === "string" ? res.session_id : "";
+      if (id) {
+        setExtraSessions((prev) => [
+          ...prev,
+          { id, exam_schedule_id: newSchedId, starts_at: start.toISOString(), ends_at: end.toISOString(), batch_label: newBatch.trim() || "Batch 1", session_type: newType, status: "draft" },
+        ]);
+        setSelectedSessionId(id);
+      }
+      setNotice("Exam session created. You can now allocate a hall and generate the seating plan.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create the exam session.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function handleUpsertVenue(e: React.FormEvent) {
     e.preventDefault();
@@ -147,22 +225,64 @@ export function ExamOperationsConsole({ directory }: { directory: ExamDirectory 
     }
   }
 
-  async function handleTermAction(action: "populate" | "evaluate" | "admit") {
+  type RegRow = { id: string; student_id: string; student_name: string | null; roll_number: string | null; status: string; eligibility_status: string };
+  const [regs, setRegs] = useState<RegRow[]>([]);
+
+  async function loadRegs(termId: string) {
+    try {
+      const res = await examsApi.listRegistrations(termId);
+      setRegs(res.items ?? []);
+    } catch {
+      setRegs([]);
+    }
+  }
+
+  useEffect(() => {
+    if (!effectiveTermId || tab !== "admit") return;
+    let live = true;
+    examsApi
+      .listRegistrations(effectiveTermId)
+      .then((res) => {
+        if (live) setRegs(res.items ?? []);
+      })
+      .catch(() => {
+        if (live) setRegs([]);
+      });
+    return () => {
+      live = false;
+    };
+  }, [effectiveTermId, tab]);
+
+  async function handleTermAction(action: "populate" | "evaluate" | "confirm" | "admit") {
     if (!effectiveTermId) return;
     setBusy(true);
     setError(null);
     setNotice(null);
     try {
       if (action === "populate") {
-        await examsApi.populateRegistrations(effectiveTermId);
-        setNotice("Candidate registrations populated for all active enrolled sections.");
+        setNotice(describePopulate(await examsApi.populateRegistrations(effectiveTermId)));
       } else if (action === "evaluate") {
-        await examsApi.evaluateTermRegistrations(effectiveTermId);
-        setNotice("Eligibility rules evaluated across all term candidates.");
+        setNotice(describeEvaluate(await examsApi.evaluateTermRegistrations(effectiveTermId)));
+      } else if (action === "confirm") {
+        const todo = confirmable(regs);
+        if (todo.length === 0) {
+          setError("No candidates are waiting to be confirmed. Populate candidates and evaluate eligibility first.");
+          return;
+        }
+        let done = 0;
+        let blocked = 0;
+        for (const r of todo) {
+          const res = await examsApi.confirmRegistration(r.id);
+          if (res.status === "confirmed") done += 1;
+          else blocked += 1;
+        }
+        setNotice(`${done} candidate${done === 1 ? "" : "s"} confirmed${blocked > 0 ? `, ${blocked} could not be confirmed` : ""}. You can generate admit cards now.`);
       } else {
-        await examsApi.generateAdmitCards(effectiveTermId);
-        setNotice("Admit card versions generated for eligible candidates.");
+        const out = describeAdmit(await examsApi.generateAdmitCards(effectiveTermId));
+        if (out.ok) setNotice(out.message);
+        else setError(out.message);
       }
+      await loadRegs(effectiveTermId);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Action failed.");
     } finally {
@@ -309,6 +429,47 @@ export function ExamOperationsConsole({ directory }: { directory: ExamDirectory 
 
       {tab === "seating" ? (
         <div className="grid gap-6 lg:grid-cols-2">
+          <ExamCard className="p-5 lg:col-span-2">
+            <h2 className="text-base font-bold text-[#0f1e3c]">Schedule an Exam Session</h2>
+            <p className="mt-1 text-xs text-slate-600">
+              A session is one sitting of a subject exam: the date, time and batch that halls, seating and invigilators are assigned to.
+            </p>
+            <form onSubmit={handleCreateSession} className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <label htmlFor="new-sess-sched" className="flex flex-col gap-1 text-xs font-semibold text-slate-700 lg:col-span-3">
+                Subject exam
+                <select id="new-sess-sched" value={newSchedId} onChange={(e) => setNewSchedId(e.target.value)} className="ex-select">
+                  <option value="">{schedOptions.length === 0 ? "No subject exams yet" : "Choose a subject exam"}</option>
+                  {schedOptions.map((o) => (
+                    <option key={o.id} value={o.id}>{o.label}</option>
+                  ))}
+                </select>
+              </label>
+              <label htmlFor="new-sess-start" className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+                Starts
+                <input id="new-sess-start" type="datetime-local" required value={newStart} onChange={(e) => setNewStart(e.target.value)} className="ex-input" />
+              </label>
+              <label htmlFor="new-sess-end" className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+                Ends
+                <input id="new-sess-end" type="datetime-local" required value={newEnd} onChange={(e) => setNewEnd(e.target.value)} className="ex-input" />
+              </label>
+              <label htmlFor="new-sess-batch" className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+                Batch name
+                <input id="new-sess-batch" type="text" maxLength={40} value={newBatch} onChange={(e) => setNewBatch(e.target.value)} className="ex-input" />
+              </label>
+              <label htmlFor="new-sess-type" className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+                Type
+                <select id="new-sess-type" value={newType} onChange={(e) => setNewType(e.target.value as typeof newType)} className="ex-select">
+                  <option value="written">Written</option>
+                  <option value="practical">Practical</option>
+                  <option value="oral">Oral</option>
+                  <option value="online">Online</option>
+                </select>
+              </label>
+              <div className="flex items-end">
+                <button type="submit" disabled={busy} className="ex-btn ex-btn-primary">Create Exam Session</button>
+              </div>
+            </form>
+          </ExamCard>
           <ExamCard className="p-5">
             <h2 className="text-base font-bold text-[#0f1e3c]">
               Room Allocation &amp; Deterministic Seating Plan
@@ -321,10 +482,10 @@ export function ExamOperationsConsole({ directory }: { directory: ExamDirectory 
                   onChange={(e) => setSelectedSessionId(e.target.value)}
                   className="ex-select"
                 >
-                  {directory.examSessions.length === 0 ? (
+                  {allSessions.length === 0 ? (
                     <option value="">No exam sessions created</option>
                   ) : (
-                    directory.examSessions.map((s) => (
+                    allSessions.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.starts_at.slice(0, 16).replace("T", " ")} · {s.batch_label} ({s.session_type})
                       </option>
@@ -484,12 +645,44 @@ export function ExamOperationsConsole({ directory }: { directory: ExamDirectory 
             <button
               type="button"
               disabled={busy || !effectiveTermId}
+              onClick={() => void handleTermAction("confirm")}
+              className="ex-btn ex-btn-primary"
+            >
+              3. Confirm Eligible Candidates
+            </button>
+            <button
+              type="button"
+              disabled={busy || !effectiveTermId}
               onClick={() => void handleTermAction("admit")}
               className="ex-btn ex-btn-gold"
             >
-              3. Generate Admit Cards
+              4. Generate Admit Cards
             </button>
           </div>
+          {regs.length > 0 ? (
+            <div className="mt-4 overflow-x-auto">
+              <table className="ex-table">
+                <thead>
+                  <tr>
+                    <th>Roll no.</th>
+                    <th>Student</th>
+                    <th>Registration</th>
+                    <th>Eligibility</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {regs.map((r) => (
+                    <tr key={r.id}>
+                      <td className="text-xs">{r.roll_number ?? "-"}</td>
+                      <td className="text-xs font-medium text-slate-800">{r.student_name ?? `Student ${r.student_id.slice(0, 8)}`}</td>
+                      <td className="text-xs capitalize">{r.status}</td>
+                      <td className="text-xs capitalize">{r.eligibility_status === "unevaluated" ? "not checked yet" : r.eligibility_status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
         </ExamCard>
       ) : null}
     </div>

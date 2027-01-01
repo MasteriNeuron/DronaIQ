@@ -181,7 +181,7 @@ export function ExamPortalPreviewConsole({ directory }: { directory: ExamDirecto
               Print Timetable
             </button>
             <Link href="/admin/results" className="ex-btn ex-btn-gold">
-              View Published Results (M10) →
+              View Published Results →
             </Link>
           </div>
         </div>
@@ -364,7 +364,7 @@ export function ExamPortalPreviewConsole({ directory }: { directory: ExamDirecto
             <li>• Report to the allotted examination hall 20 minutes prior to the paper start time.</li>
             <li>• Carry the released Admit Card and school ID card for room and seat verification.</li>
             <li>• Electronic devices, smartwatches, and unauthorized notes are prohibited inside the hall.</li>
-            <li>• Published marks, grades, and downloadable report cards are available exclusively in M10 Results once verified and handed off.</li>
+            <li>• Published marks, grades, and downloadable report cards are available exclusively in Results once verified and handed off.</li>
           </ul>
           <div className="mt-4 rounded-xl border border-[#c8a24a]/30 bg-[#c8a24a]/10 px-3.5 py-2.5 text-xs text-[#6f4f0f]">
             <strong>Note on Parent & Student Self-Service Portal:</strong> Dedicated read-only

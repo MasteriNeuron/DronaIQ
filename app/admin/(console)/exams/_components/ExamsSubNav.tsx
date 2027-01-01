@@ -7,7 +7,7 @@ const TABS = [
   { href: "/admin/exams", label: "Overview & Schedule", icon: "◈" },
   { href: "/admin/exams/operations", label: "Venues, Seating & Admit Cards", icon: "▦" },
   { href: "/admin/exams/question-bank", label: "Question Bank & Papers", icon: "✎" },
-  { href: "/admin/exams/evaluation", label: "Marks & M10 Handoff", icon: "✓" },
+  { href: "/admin/exams/evaluation", label: "Marks & Results Handoff", icon: "✓" },
   { href: "/admin/exams/portal", label: "Published Timetable & Duties", icon: "▤" },
 ] as const;
 

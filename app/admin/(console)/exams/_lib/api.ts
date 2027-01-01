@@ -357,6 +357,17 @@ export const examsApi = {
       },
     ),
 
+  listRegistrations: (termId: string) =>
+    apiFetch<{ items: { id: string; student_id: string; student_name: string | null; roll_number: string | null; status: string; eligibility_status: string }[] }>(
+      `/api/v1/exams/terms/${encodeURIComponent(termId)}/registrations`,
+    ),
+
+  confirmRegistration: (registrationId: string) =>
+    apiFetch<{ status?: string }>(
+      `/api/v1/exams/registrations/${encodeURIComponent(registrationId)}/confirm`,
+      { method: "POST" },
+    ),
+
   evaluateTermRegistrations: (termId: string) =>
     apiFetch<Record<string, unknown>>(
       `/api/v1/exams/terms/${encodeURIComponent(termId)}/registrations/evaluate`,
