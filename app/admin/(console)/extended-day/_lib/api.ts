@@ -225,6 +225,23 @@ export class ExtApiError extends Error {
   }
 }
 
+/** Accepts the server list ({ authorisations }) or a bare array, and maps person_phone to phone. */
+export function normalizePickups(raw: unknown): ExtPickupAuth[] {
+  const list = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === "object" && Array.isArray((raw as { authorisations?: unknown }).authorisations)
+      ? (raw as { authorisations: unknown[] }).authorisations
+      : [];
+  return list.map((r) => {
+    const row = (r ?? {}) as Record<string, unknown>;
+    return {
+      ...row,
+      phone: (row.phone ?? row.person_phone ?? null) as string | null,
+      id_document_ref: (row.id_document_ref ?? null) as string | null,
+    } as unknown as ExtPickupAuth;
+  });
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api/v1/extended-day${path}`, {
     ...init,
@@ -417,8 +434,9 @@ export const extApi = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
-  listPickups: (filters?: { student_id?: string }) =>
-    request<ExtPickupAuth[]>(`/pickups${qs(filters)}`),
+  // The server answers { authorisations: [...], m4_guardians: [...] } (and uses person_phone).
+  listPickups: async (filters?: { student_id?: string }): Promise<ExtPickupAuth[]> =>
+    normalizePickups(await request<unknown>(`/pickups${qs(filters)}`)),
   savePickup: (payload: Record<string, unknown>) =>
     request<ExtPickupAuth>("/pickups", { method: "POST", body: JSON.stringify(payload) }),
   revokePickup: (id: string) =>
