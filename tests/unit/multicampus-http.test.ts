@@ -89,7 +89,7 @@ describe("school routes: permission, tenant and body handling", () => {
   it("maps database failures to safe status codes without leaking messages", async () => {
     as(U.pA);
     const dup = await json(await campuses.POST(mk("/api/v1/multicampus/campuses", "POST", { code: "main", name: "Duplicate" })));
-    expect(dup).toEqual({ status: 409, body: { error: "conflict" } });
+    expect(dup).toEqual({ status: 409, body: { error: "conflict", message: "That already exists. Change the code or name and try again." } });
     const close = await json(await campusStatus.POST(mk("/x", "POST", { to: "closed" }), param({ id: C.south })));
     expect(close).toEqual({ status: 409, body: { error: "closing_needs_a_request" } });
     const suspend = await json(await campusStatus.POST(mk("/x", "POST", { to: "suspended" }), param({ id: C.main })));

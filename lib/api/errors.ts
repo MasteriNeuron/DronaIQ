@@ -23,6 +23,12 @@ const RPC_STATUS: Record<string, [number, string]> = {
   "22P02": [422, "invalid_value"], "23502": [422, "invalid_value"], "22007": [422, "invalid_value"], "22008": [422, "invalid_value"], "42501": [403, "forbidden"], "55000": [409, "invalid_state"],
 };
 
+/** Fixed, plain sentences for the two most common database rules. Never built from the database message, so nothing internal leaks. */
+const PLAIN_MESSAGE: Record<string, string> = {
+  "23505": "That already exists. Change the code or name and try again.",
+  "23503": "This is linked to other records (or points to something that no longer exists), so it cannot be saved or removed as it is.",
+};
+
 /** Maps any thrown value to a safe response. Database messages and stack traces never reach the client. */
 export function errorResponse(e: unknown): Response {
   if (e instanceof ApiError) return json({ error: e.code, ...(e.message !== e.code ? { message: e.message } : {}) }, e.status);
@@ -33,7 +39,8 @@ export function errorResponse(e: unknown): Response {
     const hit = e.code ? RPC_STATUS[e.code] : undefined;
     if (hit) {
       if (hit[1] === "database_not_ready") console.error("[api] database function or table missing (migration not applied, or API schema cache stale)", { rpc: e.fn, code: e.code });
-      return json({ error: hit[1] }, hit[0]);
+      const plain = e.code ? PLAIN_MESSAGE[e.code] : undefined;
+      return json(plain ? { error: hit[1], message: plain } : { error: hit[1] }, hit[0]);
     }
   }
   // Server log only (never sent to the client): without this an unexpected failure leaves no trace to debug from.
