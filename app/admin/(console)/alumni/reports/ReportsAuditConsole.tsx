@@ -132,7 +132,11 @@ export default function ReportsAuditConsole() {
     }
   }
 
-  const columns = reportRows[0] ? Object.keys(reportRows[0]) : [];
+  // A column of record ids means nothing to a reader: keep it out when the row has readable columns beside it.
+  const isRecordId = (v: unknown) => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+  const allColumns = reportRows[0] ? Object.keys(reportRows[0]) : [];
+  const readable = allColumns.filter((col) => !reportRows.every((row) => row[col] == null || isRecordId(row[col])));
+  const columns = readable.length > 0 ? readable : allColumns;
 
   return (
     <div className="space-y-5">
@@ -284,9 +288,9 @@ export default function ReportsAuditConsole() {
                       <StatusBadge status={entry.action} />
                     </td>
                     <td className="text-xs text-[#10243D]">
-                      {entry.entity_type ?? "—"} {entry.entity_id ? `· ${entry.entity_id}` : ""}
+                      {(entry.entity_type ?? "—").replace(/_/g, " ")} {entry.entity_id ? `· ref ${entry.entity_id.slice(0, 8)}` : ""}
                     </td>
-                    <td className="text-xs text-[#52647C]">{entry.actor_name ?? entry.actor_user_id ?? "System"}</td>
+                    <td className="text-xs text-[#52647C]">{entry.actor_name ?? (entry.actor_user_id ? "Staff member" : "System")}</td>
                   </tr>
                 ))}
               </tbody>

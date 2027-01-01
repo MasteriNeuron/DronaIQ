@@ -41,10 +41,12 @@ export function PersonalAttendanceConsole({ tenantName }: { tenantName: string }
       .catch((e) => {
         if (!active) return;
         setChildren([]);
+        // The server refuses this view unless the account is a linked guardian (Parent) or a student (Student).
+        void e;
         setInfoMessage(
-          e instanceof Error
-            ? e.message
-            : "This view requires a verified guardian or student account.",
+          scope === "parent"
+            ? "No children are linked to your account as a guardian. Switch to Student to see your own record, if you have one."
+            : "Your account is not linked to a student record, so there is no personal calendar to show.",
         );
       })
       .finally(() => {
