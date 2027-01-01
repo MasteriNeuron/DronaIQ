@@ -26,6 +26,7 @@ const RPC_STATUS: Record<string, [number, string]> = {
 /** Fixed, plain sentences for the two most common database rules. Never built from the database message, so nothing internal leaks. */
 const PLAIN_MESSAGE: Record<string, string> = {
   "23505": "That already exists. Change the code or name and try again.",
+  "23514": "One of the values is not allowed. Check the fields (for example, codes use lowercase letters, digits and underscores) and try again.",
   "23503": "This is linked to other records (or points to something that no longer exists), so it cannot be saved or removed as it is.",
 };
 

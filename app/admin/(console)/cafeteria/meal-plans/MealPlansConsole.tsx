@@ -31,6 +31,7 @@ import {
   StatusBadge,
   SuccessBanner,
 } from "../_components/CafeteriaUI";
+import { ALL_DAYS, lowerCode } from "../_lib/codes";
 
 export function MealPlansConsole() {
   const [facilities, setFacilities] = useState<CafeteriaFacility[]>([]);
@@ -120,11 +121,11 @@ export function MealPlansConsole() {
     setSuccess(null);
     try {
       await cafeteriaApi.savePlan(selectedId, {
-        code: planCode.trim(),
+        code: lowerCode(planCode),
         name: planName.trim(),
         kind: planKind,
         window_ids: planWindowIds,
-        days: [0, 1, 2, 3, 4, 5, 6],
+        days: ALL_DAYS,
         fee_structure_id: planFeeStructureId.trim() || null,
         allow_charge: planAllowCharge,
         status: "active",
@@ -245,7 +246,7 @@ export function MealPlansConsole() {
                 <div className="caf-form-grid">
                   <div className="caf-field">
                     <label className="caf-label">Plan Code</label>
-                    <input className="caf-input" placeholder="HOSTEL-FULL" value={planCode} onChange={(e) => setPlanCode(e.target.value)} required />
+                    <input className="caf-input" placeholder="hostel_full" value={planCode} onChange={(e) => setPlanCode(e.target.value)} required />
                   </div>
                   <div className="caf-field">
                     <label className="caf-label">Plan Name</label>

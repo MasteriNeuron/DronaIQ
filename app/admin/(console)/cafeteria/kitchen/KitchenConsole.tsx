@@ -30,6 +30,7 @@ import {
   StatusBadge,
   SuccessBanner,
 } from "../_components/CafeteriaUI";
+import { lowerCode } from "../_lib/codes";
 
 type KitchenTab = "productions" | "recipes" | "waste";
 
@@ -267,7 +268,7 @@ export function KitchenConsole() {
     setSuccess(null);
     try {
       await cafeteriaApi.saveRecipe({
-        code: recCode.trim(),
+        code: lowerCode(recCode),
         name: recName.trim(),
         facility_id: selectedId,
         yield_servings: Number(recYield || "1"),
@@ -512,7 +513,7 @@ export function KitchenConsole() {
                   <div className="caf-form-grid">
                     <div className="caf-field">
                       <label className="caf-label">Recipe Code</label>
-                      <input className="caf-input" placeholder="REC-DAL" value={recCode} onChange={(e) => setRecCode(e.target.value)} required />
+                      <input className="caf-input" placeholder="rec_dal" value={recCode} onChange={(e) => setRecCode(e.target.value)} required />
                     </div>
                     <div className="caf-field">
                       <label className="caf-label">Recipe Name</label>

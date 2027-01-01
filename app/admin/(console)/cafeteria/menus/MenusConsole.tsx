@@ -30,6 +30,7 @@ import {
   StatusBadge,
   SuccessBanner,
 } from "../_components/CafeteriaUI";
+import { lowerCode } from "../_lib/codes";
 
 type MenusTab = "items" | "categories" | "schedule";
 
@@ -137,7 +138,7 @@ export function MenusConsole() {
     setSuccess(null);
     try {
       await cafeteriaApi.saveCategory({
-        code: catCode.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_"),
+        code: lowerCode(catCode),
         name: catName.trim(),
         sort_order: Number(catOrder || "0"),
         status: "active",
@@ -194,7 +195,7 @@ export function MenusConsole() {
     setSuccess(null);
     try {
       await cafeteriaApi.saveVariant(variantItem.id, {
-        code: varCode.trim(),
+        code: lowerCode(varCode),
         label: varLabel.trim(),
         price_paise: parseRupeesToPaise(varPriceRupees),
         status: "active",

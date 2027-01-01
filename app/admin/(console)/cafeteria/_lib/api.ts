@@ -510,8 +510,14 @@ export function mapCafeteriaError(raw: unknown): string {
     if (token.includes("hostel_unavailable")) {
       return ELIGIBILITY_MESSAGES.hostel_unavailable ?? "Hostel module unavailable.";
     }
-    if (token.includes("version_conflict") || token.includes("expected_version") || raw.status === 409) {
+    if (token.includes("version_conflict") || token.includes("expected_version")) {
       return "This record was modified by another user. Refresh to load the latest version and try again.";
+    }
+    if (raw.status === 409) {
+      // The server gives a plain reason for duplicates and linked records; without one it is a stale version.
+      return raw.message && !/^Request failed \(\d+\)$/.test(raw.message)
+        ? raw.message
+        : "This record was modified by another user. Refresh to load the latest version and try again.";
     }
     const eligMatch = token.match(/not_eligible:([a-z_]+)/);
     if (eligMatch && eligMatch[1]) {

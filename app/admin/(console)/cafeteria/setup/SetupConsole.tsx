@@ -31,10 +31,15 @@ import {
   StatusBadge,
   SuccessBanner,
 } from "../_components/CafeteriaUI";
+import { lowerCode } from "../_lib/codes";
 
 type SetupTab = "facility" | "counters_windows" | "closures" | "staff" | "documents" | "notices";
 
-const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+// Day numbers follow the database (1 = Monday ... 7 = Sunday).
+const DAYS: { label: string; n: number }[] = [
+  { label: "Mon", n: 1 }, { label: "Tue", n: 2 }, { label: "Wed", n: 3 }, { label: "Thu", n: 4 },
+  { label: "Fri", n: 5 }, { label: "Sat", n: 6 }, { label: "Sun", n: 7 },
+];
 
 export function SetupConsole() {
   const [tab, setTab] = useState<SetupTab>("facility");
@@ -208,7 +213,7 @@ export function SetupConsole() {
     setSuccess(null);
     try {
       await cafeteriaApi.saveWindow(selectedId, {
-        code: winCode.trim(),
+        code: lowerCode(winCode),
         name: winName.trim(),
         starts_at: winStart,
         ends_at: winEnd,
@@ -585,7 +590,7 @@ export function SetupConsole() {
                   <div className="caf-form-grid">
                     <div className="caf-field">
                       <label className="caf-label">Code</label>
-                      <input className="caf-input" placeholder="LUNCH" value={winCode} onChange={(e) => setWinCode(e.target.value)} required />
+                      <input className="caf-input" placeholder="lunch" value={winCode} onChange={(e) => setWinCode(e.target.value)} required />
                     </div>
                     <div className="caf-field">
                       <label className="caf-label">Name</label>
@@ -601,12 +606,13 @@ export function SetupConsole() {
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {DAY_LABELS.map((lbl, idx) => (
+                    {DAYS.map(({ label: lbl, n }) => (
                       <button
                         key={lbl}
                         type="button"
-                        className={`caf-btn caf-btn-sm ${winDays.includes(idx) ? "caf-btn-primary" : "caf-btn-secondary"}`}
-                        onClick={() => toggleDay(idx)}
+                        aria-pressed={winDays.includes(n)}
+                        className={`caf-btn caf-btn-sm ${winDays.includes(n) ? "caf-btn-primary" : "caf-btn-secondary"}`}
+                        onClick={() => toggleDay(n)}
                       >
                         {lbl}
                       </button>
