@@ -5,7 +5,7 @@ import { PortalErrorState } from "@/components/portal/PortalErrorState";
 import { rupees } from "@/lib/modules/library/ui-logic";
 import { api } from "../api";
 import { Banner, Btn, DataTable, EmptyNote, Modal, Panel, ScreenHeader, SearchBox, SelectField, Status, TextField, day, useAction, useNotice, useResource } from "@/components/inventory-procurement/kit";
-import { CampusFilter, ServerPager, useCampuses, useDebounced } from "../shared";
+import { CampusFilter, ServerPager, classText, useCampuses, useDebounced } from "../shared";
 import type { Caps, Member, Policy } from "../types";
 
 const PAGE = 20;
@@ -32,7 +32,7 @@ export function MembersScreen({ caps }: { caps: Caps }) {
       </div>
       <DataTable caption="Members" loading={r.loading} rows={rows} rowKey={(m) => m.id} onRowClick={setOpen} empty={<EmptyNote>{dq ? "No member matches." : "No members found for the campuses you work at."}</EmptyNote>}
         columns={[
-          { key: "n", header: "Name", render: (m) => <span>{m.full_name}<span className="block text-xs font-normal text-[#64748B]">{m.admission_no ?? m.employee_code ?? ""}{m.class_label ? ` · Class ${m.class_label}${m.section ? `-${m.section}` : ""}` : ""}</span></span> },
+          { key: "n", header: "Name", render: (m) => <span>{m.full_name}<span className="block text-xs font-normal text-[#64748B]">{m.admission_no ?? m.employee_code ?? ""}{m.class_label ? ` · ${classText(m.class_label)}${m.section ? `-${m.section}` : ""}` : ""}</span></span> },
           { key: "c", header: "Campus", hideOnMobile: true, render: (m) => campuses.name(m.campus_id) },
           { key: "l", header: "On loan", align: "right", render: (m) => <span className={m.active_loans >= m.loan_limit ? "font-semibold text-[#b45309]" : ""}>{m.active_loans} / {m.loan_limit}</span> },
           { key: "o", header: "Overdue", align: "right", render: (m) => (m.overdue_loans ? <span className="font-semibold text-[#DC2626]">{m.overdue_loans}</span> : "—") },
@@ -50,7 +50,7 @@ function MemberDrawer({ m, type, caps, onClose }: { m: Member; type: "student" |
   const dues = useResource((signal) => (type === "student" && caps.record ? api.noDues(m.id, { signal }) : Promise.resolve(null)), [type, m.id, caps.record]);
   const d = r.data;
   return (
-    <Modal title={m.full_name} description={type === "student" ? `${m.admission_no ?? ""}${m.class_label ? ` · Class ${m.class_label}` : ""}` : "Staff member"} size="lg" onClose={onClose}>
+    <Modal title={m.full_name} description={type === "student" ? `${m.admission_no ?? ""}${m.class_label ? ` · ${classText(m.class_label)}` : ""}` : "Staff member"} size="lg" onClose={onClose}>
       {r.error ? <Banner tone="error">{r.error}</Banner> : null}
       {dues.data ? (
         <div className="mb-4"><Banner tone={dues.data.library_cleared ? "success" : "warning"}>

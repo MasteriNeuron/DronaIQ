@@ -6,6 +6,12 @@ import { api } from "./api";
 import type { Book, CampusChoices, Id, Member } from "./types";
 import { Btn, Field, SelectField, SearchBox, inputCls, useResource } from "@/components/inventory-procurement/kit";
 
+/** Adds "Class" only when the label does not already start with it ("8" becomes "Class 8", "Class 8" stays). */
+export function classText(label: string): string {
+  const t = label.trim();
+  return /^class\b/i.test(t) ? t : `Class ${t}`;
+}
+
 /** Shared across the screens so a campus is named the same way everywhere. */
 export function useCampuses() {
   const r = useResource((signal) => api.campuses({ signal }), []);
@@ -119,7 +125,7 @@ export function BorrowerPicker({ value, onChange, label = "Borrower", campusId }
       <ResultList empty={dq.trim().length < 2 ? "Type at least two letters." : r.loading ? "Searching…" : "No one matches among the campuses you work at."}>
         {r.data?.items.map((m) => (
           <li key={m.id}><button type="button" onClick={() => onChange({ type, id: m.id, name: m.full_name })} className="flex w-full items-baseline justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-slate-50">
-            <span className="min-w-0 truncate"><span className="font-medium text-[#14283F]">{m.full_name}</span> <span className="text-[#64748B]">{m.admission_no ? `· ${m.admission_no}` : ""}{m.class_label ? ` · Class ${m.class_label}` : ""}</span></span>
+            <span className="min-w-0 truncate"><span className="font-medium text-[#14283F]">{m.full_name}</span> <span className="text-[#64748B]">{m.admission_no ? `· ${m.admission_no}` : ""}{m.class_label ? ` · ${classText(m.class_label)}` : ""}</span></span>
             <span className="shrink-0 text-xs text-[#64748B]">{m.active_loans}/{m.loan_limit} out{m.overdue_loans ? ` · ${m.overdue_loans} overdue` : ""}</span>
           </button></li>
         ))}
