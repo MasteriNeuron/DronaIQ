@@ -240,7 +240,7 @@ export function QuestionBankConsole({ directory }: { directory: ExamDirectory })
           return;
         }
         setBpStage("submitted");
-        setNotice("Blueprint submitted for approval.");
+        setNotice("Blueprint submitted. A different approver must approve it: the person who wrote a blueprint cannot approve it.");
       } else {
         await examsApi.decideBlueprintVersion(paperBlueprintVersionId, { decision: "approve", note: "Approved from the question bank" });
         setBpStage("approved");
@@ -530,7 +530,7 @@ export function QuestionBankConsole({ directory }: { directory: ExamDirectory })
             {bpStage !== "none" ? (
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3 text-xs text-slate-700">
                 <span className="font-semibold">Latest blueprint:</span>
-                <span>{bpStage === "draft" ? "draft" : bpStage === "submitted" ? "waiting for approval" : "approved"}</span>
+                <span>{bpStage === "draft" ? "draft" : bpStage === "submitted" ? "waiting for a different approver" : "approved"}</span>
                 {bpStage === "draft" ? (
                   <button type="button" disabled={saving} onClick={() => advanceBlueprint("submit")} className="ex-btn ex-btn-primary">
                     Submit for approval

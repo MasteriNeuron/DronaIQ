@@ -688,3 +688,16 @@ Forms driven in the browser pane on the local stack (principal). Found and fixed
 - **Verified working:** facility create, counter create, template draft, broadcast composer through preflight (not dispatched), fleet spec save.
 - **Not tested:** final broadcast dispatch (would call a provider), certificate approve/generate/issue (needs document storage, not set up locally), maker-checker rule for a creator approving their own certificate.
 - Local-only test rows: facility QABTN1, counter CTR1, window qa_lunch, plan qa_plan, template qa_fee_reminder, 17 certificate types seeded.
+
+## 2027-01-01 (later still): exams sub-flows (branch `audit/senior-review`, nothing deployed)
+
+Driven in the browser pane on the local stack (principal). Commits `1216982`, `e9ff685`, `3abfbe6`; the running QA app shows them only after it pulls the branch.
+
+- **Exams, question bank (serious):** "+ Add Question" could not save any question. The form sent `answer: {key}` for single choice, but the database needs `answer: {keys: [...]}` (and `{accepted}`, `{model_answer}`, `{value}` for the other types; short, long and numerical answers were sent as `{text}`). New `exams/_lib/answer.ts` builds the right shape and refuses an empty numerical, short or long answer instead of saving a made-up "Model answer". Server side re-checked for mcq, numerical, short answer and long answer: all save (Q-000001 to Q-000004).
+- **Exams, blueprints (serious):** the "Create Blueprint" form always sent a fixed stub (section code "SEC-A", no slots, no total marks, no duration). It saved, but could never be submitted. The form now asks for class, subject, question type, number of questions, marks each and duration (`exams/_lib/blueprint.ts`), and after saving it shows Submit for approval and Approve steps (new `examsApi` calls). Server checks: valid config validates and submits; approving your own blueprint is refused ("an author cannot approve their own blueprint"), which is the intended maker-checker rule, so a second approver is needed.
+- **Exams, paper generator:** the raw Schedule UUID box is now a picker of real exam schedules; the blueprint box is no longer a UUID field (it follows the blueprint saved above). There is still no list of older approved blueprints (no list API), so generating from an older blueprint needs the same session.
+- **All modules:** Zod 400 responses now carry a readable `message` (first three problems), so screens stop showing a bare `invalid_request` (`validationMessage` in `lib/api/errors.ts`).
+- Verified working: exam term create (weightage over 100 and end-before-start are refused with clear text), subject schedule create (pass marks above max refused), venue create.
+- **Not tested yet:** a second-principal approval of the blueprint, paper generation end to end (needs approved blueprint and questions that match the slots), evaluation, exam portal, registrations and admit cards, seating plans.
+- Small open items: Option A to D inputs in the add-question dialog have no labels (accessibility); cafeteria setup labels are not linked to inputs.
+- Local-only test rows: exam term QABT1, a subject schedule, venue QAHALL1, questions Q-000001 to Q-000004, blueprints QABP1 and QABP2.
