@@ -30,11 +30,21 @@ const PLAIN_MESSAGE: Record<string, string> = {
   "23503": "This is linked to other records (or points to something that no longer exists), so it cannot be saved or removed as it is.",
 };
 
+/** One readable sentence from validation issues, so screens can show what to fix instead of a bare code. Only our own schema messages, never database text. */
+export function validationMessage(issues: { path: string; message: string }[]): string {
+  const first = issues.slice(0, 3).map((i) => (!i.path || i.message.startsWith(i.path) ? i.message : `${i.path}: ${i.message}`));
+  const more = issues.length > 3 ? ` (and ${issues.length - 3} more)` : "";
+  return `Please check the details: ${first.join("; ")}${more}.`;
+}
+
 /** Maps any thrown value to a safe response. Database messages and stack traces never reach the client. */
 export function errorResponse(e: unknown): Response {
   if (e instanceof ApiError) return json({ error: e.code, ...(e.message !== e.code ? { message: e.message } : {}) }, e.status);
   if (e instanceof PermissionError || e instanceof PluginDisabledError) return json({ error: "forbidden" }, 403);
-  if (e instanceof ZodError) return json({ error: "invalid_request", issues: e.issues.map((i) => ({ path: i.path.join("."), message: i.message })) }, 400);
+  if (e instanceof ZodError) {
+    const issues = e.issues.map((i) => ({ path: i.path.join("."), message: i.message }));
+    return json({ error: "invalid_request", message: validationMessage(issues), issues }, 400);
+  }
   if (e instanceof CsvError) return json({ error: "invalid_csv", message: e.message }, 400);
   if (e instanceof RpcError) {
     const hit = e.code ? RPC_STATUS[e.code] : undefined;
