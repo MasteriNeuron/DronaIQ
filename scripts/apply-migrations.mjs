@@ -77,8 +77,11 @@ export async function applyMigrations(client, { dir, baselineThrough, baselineTh
   const files = loadMigrationFiles(dir);
   await client.query("select pg_advisory_lock($1)", [LOCK_KEY]);
   try {
-    await client.exec(SETUP);
-    const have = new Map((await client.query("select version, checksum from dronaiq_ops.schema_migrations")).rows.map((r) => [r.version, r.checksum]));
+    // A dry run or status check must not write anything, not even the tracking table: if it does not exist yet, read it as empty.
+    let trackingExists = true;
+    if (dryRun) trackingExists = Boolean((await client.query("select to_regclass('dronaiq_ops.schema_migrations') is not null as present")).rows[0]?.present);
+    else await client.exec(SETUP);
+    const have = new Map(trackingExists ? (await client.query("select version, checksum from dronaiq_ops.schema_migrations")).rows.map((r) => [r.version, r.checksum]) : []);
     for (const f of files) {
       if (have.has(f.version) && have.get(f.version) !== f.checksum) {
         throw new Error(`${f.name} was already applied but its contents have changed. Never edit an applied migration: add a new one instead.`);

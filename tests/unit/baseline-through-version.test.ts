@@ -35,3 +35,17 @@ describe("--baseline-through-version", () => {
     await expect(applyMigrations(client(), { dir: dir(), baselineThrough: 1, baselineThroughVersion: "20261217000060", dryRun: true })).rejects.toThrow(/not both/);
   });
 });
+
+describe("dry run writes nothing", () => {
+  it("does not create the tracking table and issues no write statements", async () => {
+    const seen: string[] = [];
+    const c = {
+      async query(sql: string) { seen.push(sql); if (/to_regclass\('dronaiq_ops/.test(sql)) return { rows: [{ present: false }] }; if (/to_regclass\('public\.tenants/.test(sql)) return { rows: [{ present: true }] }; return { rows: [] }; },
+      async exec(sql: string) { seen.push("EXEC " + sql); return {}; },
+    };
+    const r = await applyMigrations(c, { dir: dir(), baselineThroughVersion: "20261217000060", dryRun: true });
+    expect(r.pending.length).toBe(3);
+    const writes = seen.filter((q) => /^EXEC|create |insert |alter |drop |revoke /i.test(q.trim()));
+    expect(writes).toEqual([]);
+  });
+});
