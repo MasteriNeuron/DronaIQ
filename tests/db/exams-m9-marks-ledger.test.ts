@@ -83,7 +83,9 @@ describe("RBAC for Module 9", () => {
       expect(can("super_admin", p), p).toBe(true);
       for (const r of ["admin_staff", "teacher", "accountant", "trustee", "parent", "student", "nobody"]) expect(can(r, p), `${r} ${p}`).toBe(false);
     }
-    expect(can("teacher", "exams:marks_verify")).toBe(true);
+    // Maker-checker: teachers enter marks but hold no verification right at all.
+    expect(can("teacher", "exams:marks_verify")).toBe(false);
+    expect(can("teacher", "exams:marks_enter")).toBe(true);
     expect(can("teacher", "exams:invigilate")).toBe(true);
     expect(can("admin_staff", "exams:invigilation_manage")).toBe(true);
     expect(can("teacher", "exams:invigilation_manage")).toBe(false);
@@ -190,7 +192,10 @@ describe("dual-control verification", () => {
     expect((await q(`select 1 from public.exam_marks where exam_schedule_id=$1 and verification_status='entered'`, [A.sched])).length).toBe(0);
   });
   it("re-entry after verification resets the mark to 'entered' as a new version", async () => {
-    await submit(A, "batch-reent-1", [row(A.students[0]!, A.secA, 73, 18)]);
+    const bare = await submit(A, "batch-reent-0", [row(A.students[0]!, A.secA, 73, 18)]);
+    expect(bare).toMatchObject({ status: "rejected", applied: 0 });
+    expect(bare.errors[0]!.code).toBe("correction_note_required");
+    await submit(A, "batch-reent-1", [row(A.students[0]!, A.secA, 73, 18, { correction_note: "script re-checked, totalling error" })]);
     const m = await one<{ verification_status: string; verified_by_user_id: string | null }>(`select verification_status, verified_by_user_id from public.exam_marks where student_id=$1 and exam_schedule_id=$2`, [A.students[0], A.sched]);
     expect(m).toEqual({ verification_status: "entered", verified_by_user_id: null });
     await call(rpc(), "verify_exam_marks", { p_tenant_id: A.t, p_schedule_id: A.sched, p_actor_user_id: U.teacher2, p_decision: "verify" });
@@ -227,7 +232,7 @@ describe("moderation", () => {
   });
   it("a stale proposal (mark changed meanwhile) cannot be approved", async () => {
     const r = await call<{ moderation_ids: string[] }>(rpc(), "propose_exam_moderation", { p_tenant_id: A.t, p_schedule_id: A.sched, p_actor_user_id: U.teacher1, p_adjustments: [{ mark_id: markId, theory_marks: 80, reason: "Second look at the paper" }] });
-    await submit(A, "batch-stale-01", [row(A.students[0]!, A.secA, 74, 18)]);
+    await submit(A, "batch-stale-01", [row(A.students[0]!, A.secA, 74, 18, { correction_note: "marks re-checked against the script" })]);
     expect(await failCode(call(rpc(), "decide_exam_moderation", { p_tenant_id: A.t, p_moderation_id: r.moderation_ids[0]!, p_actor_user_id: U.principalA, p_decision: "approve" }))).toBe("P0409");
     await call(rpc(), "decide_exam_moderation", { p_tenant_id: A.t, p_moderation_id: r.moderation_ids[0]!, p_actor_user_id: U.principalA, p_decision: "reject", p_reason: "stale" });
     await call(rpc(), "verify_exam_marks", { p_tenant_id: A.t, p_schedule_id: A.sched, p_actor_user_id: U.teacher2, p_decision: "verify" });
@@ -237,7 +242,7 @@ describe("moderation", () => {
 describe("locks, reopening and the Results handoff", () => {
   let lockId: string;
   it("refuses a final lock while marks are unverified", async () => {
-    await submit(A, "batch-unver-1", [row(A.students[1]!, A.secA, 62, 10)]);
+    await submit(A, "batch-unver-1", [row(A.students[1]!, A.secA, 62, 10, { correction_note: "marks re-checked against the script" })]);
     expect(await failCode(call(rpc(), "lock_exam_scope", { p_tenant_id: A.t, p_term_id: A.term, p_schedule_id: A.sched, p_level: "final", p_actor_user_id: U.principalA }))).toBe("P0422");
     await call(rpc(), "verify_exam_marks", { p_tenant_id: A.t, p_schedule_id: A.sched, p_actor_user_id: U.teacher2, p_decision: "verify" });
   });
@@ -271,7 +276,7 @@ describe("locks, reopening and the Results handoff", () => {
     expect(await failCode(call(rpc(), "reopen_exam_lock", { p_tenant_id: A.t, p_lock_id: lockId, p_actor_user_id: U.principalA, p_reason: "oops" }))).toBe("22023");
     await call(rpc(), "reopen_exam_lock", { p_tenant_id: A.t, p_lock_id: lockId, p_actor_user_id: U.principalA, p_reason: "Re-evaluation outcome approved" });
     expect((await one<{ status: string; reopen_reason: string }>(`select status, reopen_reason from public.exam_locks where id=$1`, [lockId])).status).toBe("reopened");
-    await submit(A, "batch-after-reopen", [row(A.students[0]!, A.secA, 75, 18)]);
+    await submit(A, "batch-after-reopen", [row(A.students[0]!, A.secA, 75, 18, { correction_note: "marks re-checked against the script" })]);
     expect((await q(`select 1 from public.exam_marks_history where exam_mark_id=(select id from public.exam_marks where student_id=$1 and exam_schedule_id=$2)`, [A.students[0], A.sched])).length).toBeGreaterThanOrEqual(5);
     await call(rpc(), "verify_exam_marks", { p_tenant_id: A.t, p_schedule_id: A.sched, p_actor_user_id: U.teacher2, p_decision: "verify" });
     await call(rpc(), "lock_exam_scope", { p_tenant_id: A.t, p_term_id: A.term, p_schedule_id: A.sched, p_level: "final", p_actor_user_id: U.principalA });
@@ -314,7 +319,7 @@ describe("RLS and tenant isolation on the new tables", () => {
 
 describe("ledger service: server-side authorisation", () => {
   let freshSched: string;
-  const actor = (role: string, userId: string) => ({ tenantId: A.t, userId, role });
+  const actor = (role: string, userId: string, designation: string | null = null) => ({ tenantId: A.t, userId, role, designation });
   const svc = () => {
     const lookups = fakeDb({
       exam_schedules: [{ id: A.sched, tenant_id: A.t, exam_term_id: A.term }, { id: freshSched, tenant_id: A.t, exam_term_id: A.term }],
@@ -369,13 +374,23 @@ describe("ledger service: server-side authorisation", () => {
     expect(await status(svc().submitMarks(actor("teacher", U.teacher1), A.sched, "locked-batch-1", { rows: [row(A.students[0]!, A.secA, 1, 1)] }))).toBe("409:locked");
     expect(await status(svc().requestHandoff(p, "00000000-0000-4000-8000-00000000dead"))).toBe("404:not_found");
   });
-  it("dual control reaches the API: a teacher cannot verify their own entries, a second teacher can", async () => {
-    expect(await status(svc().verifyMarks(actor("teacher", U.teacher1), freshSched, { decision: "verify" }))).toBe("403:forbidden");
-    expect((await one<{ n: number }>(`select count(*)::int n from public.exam_marks where exam_schedule_id=$1 and verification_status='verified'`, [freshSched])).n).toBe(0);
-    // a teacher with no staff profile / section assignment fails closed instead of verifying everything
-    expect(await status(svc().verifyMarks(actor("teacher", U.teacher2), freshSched, { decision: "verify" }))).toBe("403:forbidden");
-    // management (a different user from every entrant) can verify
-    const admin = (await svc().verifyMarks(actor("admin_staff", U.stranger), freshSched, { decision: "verify" })) as { count: number };
-    expect(admin.count).toBeGreaterThan(0);
+  it("maker-checker reaches the API: teachers, plain office staff and the entrant cannot verify; the principal or exam controller can", async () => {
+    const verify = (a: ReturnType<typeof actor>) => svc().verifyMarks(a, freshSched, { decision: "verify" });
+    const verified = async () => (await one<{ n: number }>(`select count(*)::int n from public.exam_marks where exam_schedule_id=$1 and verification_status='verified'`, [freshSched])).n;
+    // a teacher (entrant or not) holds no verification right
+    expect(await status(verify(actor("teacher", U.teacher1)))).toBe("403:forbidden");
+    expect(await status(verify(actor("teacher", U.teacher2)))).toBe("403:forbidden");
+    // office staff without the exam controller designation cannot verify, whatever their user id
+    expect(await status(verify(actor("admin_staff", U.stranger)))).toBe("403:forbidden");
+    expect(await status(verify(actor("admin_staff", U.stranger, "accounts_officer")))).toBe("403:forbidden");
+    // the super admin is deliberately not a checker
+    expect(await status(verify(actor("super_admin", U.stranger)))).toBe("403:forbidden");
+    // a principal who entered one of these marks (the absent-candidate exception) cannot verify the batch
+    expect(await status(verify(actor("principal", U.principalA)))).toBe("403:forbidden");
+    expect(await verified()).toBe(0);
+    // a different principal or an exam controller can
+    const ok = (await verify(actor("admin_staff", U.stranger, "exam_controller"))) as { count: number };
+    expect(ok.count).toBeGreaterThan(0);
+    expect(await verified()).toBe(ok.count);
   });
 });

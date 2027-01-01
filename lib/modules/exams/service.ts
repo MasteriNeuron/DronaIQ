@@ -485,6 +485,18 @@ export function createExamsService(db: SupabaseClient) {
         throw new ApiError(422, "invalid_marks", allErrors.join("; "));
       }
 
+      // Marks already under review, rejected or verified are corrected through the marks ledger, which asks for a reason and keeps the trail.
+      const { data: existingMarks } = await db
+        .from("exam_marks")
+        .select("student_id, verification_status")
+        .eq("tenant_id", actor.tenantId)
+        .eq("exam_schedule_id", scheduleId)
+        .in("student_id", studentIds);
+      const reviewed = ((existingMarks ?? []) as { student_id: string; verification_status: string }[]).filter((x) => ["rejected", "verified", "moderated"].includes(x.verification_status));
+      if (reviewed.length > 0) {
+        throw new ApiError(409, "conflict", `${reviewed.length} mark(s) are already verified or were sent back for correction. Correct them in the marks ledger, which records the reason.`);
+      }
+
       const rows = parsed.marks.map((m) => {
         const isAbsent = m.attendance_flag === "absent" || m.attendance_flag === "medical_exempt";
         const theory = isAbsent ? null : (m.theory_marks ?? 0);
@@ -502,6 +514,7 @@ export function createExamsService(db: SupabaseClient) {
           attendance_flag: m.attendance_flag,
           remarks: m.remarks ?? null,
           entered_by_staff_id: staffId,
+          entered_by_user_id: actor.userId,
         };
       });
 

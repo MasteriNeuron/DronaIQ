@@ -77,7 +77,7 @@ export async function registerAndPublish(x: Exec, f: Fx, count: number) {
 }
 
 export const markRow = (student: string, section: string, theory: number | null, internal: number | null, extra: Record<string, unknown> = {}) =>
-  ({ student_id: student, section_id: section, theory_marks: theory, internal_marks: internal, attendance_flag: "present", ...extra });
+  ({ student_id: student, section_id: section, theory_marks: theory, internal_marks: internal, attendance_flag: "present", correction_note: "fixture: marks corrected", ...extra });
 
 export const submitMarks = (x: Exec, f: Fx, sched: string, key: string, rows: unknown[], actor = U.t1) =>
   x.R<{ status: string; errors?: { code: string }[] }>("submit_exam_marks", { p_tenant_id: TA, p_schedule_id: sched, p_actor_user_id: actor, p_actor_staff_id: f.staff, p_idempotency_key: key, p_rows: JSON.stringify(rows) });

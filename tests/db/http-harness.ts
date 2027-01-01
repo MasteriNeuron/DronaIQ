@@ -35,7 +35,7 @@ class Builder implements PromiseLike<{ data: unknown; error: { message: string; 
   neq(col: string, v: unknown) { this.filters.push({ sql: (n) => `${col} <> $${n}`, val: v }); return this; }
   in(col: string, vs: unknown[]) { this.filters.push({ sql: (n) => `${col} = any($${n})`, val: vs }); return this; }
   is(col: string, v: null | boolean) { this.filters.push({ sql: () => `${col} is ${v === null ? "null" : v ? "true" : "false"}` }); return this; }
-  not(col: string, op: string, v: unknown) { if (op === "is" && v === null) this.filters.push({ sql: () => `${col} is not null` }); else throw new Error(`unsupported not(${op})`); return this; }
+  not(col: string, op: string, v: unknown) { if (op === "is" && v === null) this.filters.push({ sql: () => `${col} is not null` }); else if (op === "in" && typeof v === "string") this.filters.push({ sql: (n) => `${col} <> all($${n})`, val: v.replace(/^\(|\)$/g, "").split(",").map((x) => x.trim().replace(/^"|"$/g, "")) }); else throw new Error(`unsupported not(${op})`); return this; }
   order(col: string, o: { ascending?: boolean } = {}) { this.ord = `${col} ${o.ascending === false ? "desc" : "asc"}`; return this; }
   limit(n: number) { this.lim = n; return this; }
   range(from: number, to: number) { this.off = from; this.lim = to - from + 1; return this; }

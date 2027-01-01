@@ -10,7 +10,11 @@ import { z } from "zod";
  * adds role/section scoping that needs the session, and maps database error codes to API errors.
  * `db` is the service-role client; it is never exposed to callers.
  */
-export interface LedgerActor { tenantId: string; userId: string; role: string }
+export interface LedgerActor { tenantId: string; userId: string; role: string; designation?: string | null }
+/** Who may verify or reject marks: the principal, or an admin-staff member holding the exam controller designation. */
+export function isMarksChecker(actor: LedgerActor): boolean {
+  return actor.role === "principal" || (actor.role === "admin_staff" && actor.designation === "exam_controller");
+}
 export interface LedgerDb extends Rpc {
   from(table: string): any; // eslint-disable-line @typescript-eslint/no-explicit-any -- supabase query builder; only select used
 }
@@ -23,6 +27,8 @@ const marksRow = z.object({
   attendance_flag: z.enum(["present", "absent", "medical_exempt"]).default("present"),
   remarks: z.string().trim().max(500).nullable().optional(),
   absent_exception_reason: z.string().trim().min(5).max(500).optional(),
+  /** Required (5+ characters) when a rejected mark is corrected or an already verified mark is changed. */
+  correction_note: z.string().trim().min(5).max(500).optional(),
 });
 export const submitMarksSchema = z.object({ rows: z.array(marksRow).min(1).max(500) });
 export const verifySchema = z.object({ decision: z.enum(["verify", "reject"]), reason: z.string().trim().min(5).max(500).optional(), mark_ids: z.array(uuid).max(500).optional() });
@@ -69,6 +75,16 @@ export function createExamLedgerService(db: LedgerDb) {
     return (data?.id as string | undefined) ?? null;
   }
 
+  /** Best-effort audit entry for a refused attempt: the refusal itself must never be turned into a failure by a logging problem. */
+  async function recordDenied(actor: LedgerActor, action: string, scheduleId: string, metadata: Record<string, unknown>) {
+    try {
+      await db.from("dpdp_audit_logs").insert({
+        tenant_id: actor.tenantId, actor_user_id: actor.userId, actor_role: actor.designation ? `${actor.role}:${actor.designation}` : actor.role,
+        action, resource_type: "exam_schedule", resource_id: scheduleId, metadata,
+      });
+    } catch { /* the attempt is still refused */ }
+  }
+
   return {
     async submitMarks(actor: LedgerActor, scheduleId: string, idempotencyKey: string | null, input: unknown) {
       need(actor, "exams:marks_enter");
@@ -85,12 +101,55 @@ export function createExamLedgerService(db: LedgerDb) {
     },
     async verifyMarks(actor: LedgerActor, scheduleId: string, input: unknown) {
       need(actor, "exams:marks_verify");
+      if (!isMarksChecker(actor)) {
+        await recordDenied(actor, "exams.marks.verify_denied", scheduleId, { why: "not_a_checker" });
+        throw new ApiError(403, "forbidden", "Only the principal or the exam controller can verify or reject marks");
+      }
       const p = verifySchema.parse(input);
+      if (p.decision === "reject" && !p.reason) throw new ApiError(422, "invalid_value", "A rejection needs a reason of at least 5 characters");
       const allowed = await allowedSections(actor, scheduleId);
-      return run(() => call(db, "verify_exam_marks", {
-        p_tenant_id: actor.tenantId, p_schedule_id: scheduleId, p_actor_user_id: actor.userId, p_decision: p.decision, p_reason: p.reason ?? null,
-        p_mark_ids: p.mark_ids ?? null, p_allowed_section_ids: allowed,
-      }));
+      try {
+        return await run(() => call(db, "verify_exam_marks", {
+          p_tenant_id: actor.tenantId, p_schedule_id: scheduleId, p_actor_user_id: actor.userId, p_decision: p.decision, p_reason: p.reason ?? null,
+          p_mark_ids: p.mark_ids ?? null, p_allowed_section_ids: allowed,
+        }));
+      } catch (e) {
+        // A blocked attempt (for example verifying marks the caller entered) does not roll back with the failed call: it is recorded here.
+        if (e instanceof ApiError && e.status === 403) await recordDenied(actor, "exams.marks.verify_denied", scheduleId, { why: "maker_checker", decision: p.decision, mark_ids: p.mark_ids ?? null });
+        throw e;
+      }
+    },
+    /** What a reviewer (or the person whose marks were sent back) sees: status, rejection reasons and whether the caller may decide each row. */
+    async reviewMarks(actor: LedgerActor, scheduleId: string) {
+      need(actor, "exams:marks_read");
+      const allowed = await allowedSections(actor, scheduleId);
+      const items = await run(() => call<unknown[]>(db, "exam_marks_review", { p_tenant_id: actor.tenantId, p_schedule_id: scheduleId, p_actor_user_id: actor.userId, p_allowed_section_ids: allowed }));
+      return { items, can_verify: can(actor.role, "exams:marks_verify") && isMarksChecker(actor), viewer_user_id: actor.userId };
+    },
+    /** The append-only trail of a schedule's marks: every entry, correction, verification and rejection with who did it and why. */
+    async marksTrail(actor: LedgerActor, scheduleId: string, studentId?: string | null) {
+      need(actor, "exams:marks_read");
+      const allowed = await allowedSections(actor, scheduleId);
+      let q = db.from("exam_marks_history")
+        .select("exam_mark_id, student_id, version, theory_marks, internal_marks, total_marks, attendance_flag, verification_status, change_kind, change_reason, changed_by_user_id, recorded_at")
+        .eq("tenant_id", actor.tenantId).eq("exam_schedule_id", scheduleId).order("recorded_at", { ascending: true }).limit(2000);
+      if (studentId) q = q.eq("student_id", studentId);
+      if (allowed !== null) {
+        const { data: visible } = await db.from("exam_marks").select("student_id").eq("tenant_id", actor.tenantId).eq("exam_schedule_id", scheduleId).in("section_id", allowed);
+        const ids = ((visible ?? []) as { student_id: string }[]).map((r) => r.student_id);
+        if (ids.length === 0) return { items: [], viewer_user_id: actor.userId };
+        q = q.in("student_id", ids);
+      }
+      const { data, error } = await q;
+      if (error) throw new ApiError(500, "server_error");
+      const rows = (data ?? []) as { changed_by_user_id: string | null }[];
+      const userIds = [...new Set(rows.map((r) => r.changed_by_user_id).filter((x): x is string => !!x))];
+      const names = new Map<string, string>();
+      if (userIds.length > 0) {
+        const { data: staff } = await db.from("staff_profiles").select("user_id, full_name").eq("tenant_id", actor.tenantId).in("user_id", userIds);
+        for (const st of (staff ?? []) as { user_id: string; full_name: string }[]) names.set(st.user_id, st.full_name);
+      }
+      return { items: rows.map((r) => ({ ...r, changed_by_name: r.changed_by_user_id ? (names.get(r.changed_by_user_id) ?? null) : null })), viewer_user_id: actor.userId };
     },
     async proposeModeration(actor: LedgerActor, scheduleId: string, input: unknown) {
       need(actor, "exams:moderate");
