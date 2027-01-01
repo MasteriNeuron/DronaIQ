@@ -19,7 +19,7 @@ export function Card({ title, action, children, tone = "default", className = ""
   return (
     <section className={`rounded-xl border bg-white p-4 shadow-sm sm:p-5 ${tone === "alert" ? "border-amber-300" : "border-adm-line"} ${className}`}>
       {title || action ? (
-        <header className="mb-3 flex items-center justify-between gap-2">
+        <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title ? <h2 className="font-sans text-sm font-semibold uppercase tracking-wide text-adm-mute">{title}</h2> : <span />}
           {action}
         </header>
