@@ -17,6 +17,7 @@ import {
   ModalDialog,
   StatusBadge,
 } from "../_components/ExamsUI";
+import { buildQuestionAnswer } from "../_lib/answer";
 
 export function QuestionBankConsole({ directory }: { directory: ExamDirectory }) {
   const [subjectFilter, setSubjectFilter] = useState("");
@@ -107,14 +108,12 @@ export function QuestionBankConsole({ directory }: { directory: ExamDirectory })
               { key: "D", text: qOptionD.trim() || "Option D" },
             ]
           : null;
-      const answer =
-        qType === "mcq"
-          ? { key: qCorrectKey }
-          : qType === "msq"
-            ? { keys: [qCorrectKey] }
-            : qType === "true_false"
-              ? { value: qCorrectKey === "A" }
-              : { text: qAnswerText.trim() || "Model answer" };
+      const built = buildQuestionAnswer(qType, qCorrectKey, qAnswerText);
+      if (!built.ok) {
+        setError(built.error);
+        return;
+      }
+      const answer = built.answer;
 
       await examsApi.createQuestion({
         subject_id: qSubjectId,
@@ -628,7 +627,7 @@ export function QuestionBankConsole({ directory }: { directory: ExamDirectory })
               Model Answer / Key
               <input
                 type="text"
-                placeholder="Expected answer…"
+                placeholder={qType === "numerical" ? "A number, for example 56" : qType === "short_answer" ? "Accepted answer (use | between several)" : "Model answer for the marker"}
                 value={qAnswerText}
                 onChange={(e) => setQAnswerText(e.target.value)}
                 className="ex-input"
