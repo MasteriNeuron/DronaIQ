@@ -113,8 +113,11 @@ describe("RBAC regression", () => {
     // so any later change to a grant has to be made here on purpose.
     // Re-pinned again when origin/main (authz-v2: workflow, approvals, guardian-verify, transfer and promotion grants) was merged in. The merged
     // matrix was checked to equal the integration matrix plus main's grants exactly: nothing removed, nothing new that neither side had.
+    // Re-pinned once more when repeated entries were removed from the permission lists (737c7df): the principal and super_admin lists named four
+    // permissions twice (246 entries, 242 distinct). Checked against the previous lists: the set of permissions is identical for every role, only
+    // the duplicates are gone, and the six other roles did not change.
     const BASELINE: Record<string, [number, string]> = {
-      super_admin: [246, "58406b5dae4fa4d1"], principal: [246, "58406b5dae4fa4d1"], admin_staff: [166, "b67c7169f128b8da"],
+      super_admin: [242, "e10e0e9a51d19fdf"], principal: [242, "e10e0e9a51d19fdf"], admin_staff: [166, "b67c7169f128b8da"],
       trustee: [25, "00c023923c65f390"], accountant: [48, "a4b3dbc5afbd3f22"], teacher: [54, "06b68909d982d284"],
       parent: [34, "4d883c0562c49251"], student: [25, "d8f9d7a1468633af"],
     };
