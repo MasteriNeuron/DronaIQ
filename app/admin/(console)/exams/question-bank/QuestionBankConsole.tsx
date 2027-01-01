@@ -133,13 +133,17 @@ export function QuestionBankConsole({ directory }: { directory: ExamDirectory })
     setError(null);
     setNotice(null);
     try {
+      if ((qType === "mcq" || qType === "msq") && [qOptionA, qOptionB, qOptionC, qOptionD].some((o) => o.trim() === "")) {
+        setError("Fill in all four answer options (A to D).");
+        return;
+      }
       const options =
         qType === "mcq" || qType === "msq"
           ? [
-              { key: "A", text: qOptionA.trim() || "Option A" },
-              { key: "B", text: qOptionB.trim() || "Option B" },
-              { key: "C", text: qOptionC.trim() || "Option C" },
-              { key: "D", text: qOptionD.trim() || "Option D" },
+              { key: "A", text: qOptionA.trim() },
+              { key: "B", text: qOptionB.trim() },
+              { key: "C", text: qOptionC.trim() },
+              { key: "D", text: qOptionD.trim() },
             ]
           : null;
       const built = buildQuestionAnswer(qType, qCorrectKey, qAnswerText);
@@ -704,6 +708,7 @@ export function QuestionBankConsole({ directory }: { directory: ExamDirectory })
               <input
                 type="text"
                 placeholder="Option A"
+                aria-label="Option A"
                 value={qOptionA}
                 onChange={(e) => setQOptionA(e.target.value)}
                 className="ex-input"
@@ -711,6 +716,7 @@ export function QuestionBankConsole({ directory }: { directory: ExamDirectory })
               <input
                 type="text"
                 placeholder="Option B"
+                aria-label="Option B"
                 value={qOptionB}
                 onChange={(e) => setQOptionB(e.target.value)}
                 className="ex-input"
@@ -718,6 +724,7 @@ export function QuestionBankConsole({ directory }: { directory: ExamDirectory })
               <input
                 type="text"
                 placeholder="Option C"
+                aria-label="Option C"
                 value={qOptionC}
                 onChange={(e) => setQOptionC(e.target.value)}
                 className="ex-input"
@@ -725,6 +732,7 @@ export function QuestionBankConsole({ directory }: { directory: ExamDirectory })
               <input
                 type="text"
                 placeholder="Option D"
+                aria-label="Option D"
                 value={qOptionD}
                 onChange={(e) => setQOptionD(e.target.value)}
                 className="ex-input"
