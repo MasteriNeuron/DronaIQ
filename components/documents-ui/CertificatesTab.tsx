@@ -81,7 +81,7 @@ function BulkSummary({ result }: { result: BulkResult }) {
   return (
     <div role="status" className="rounded-2xl border border-[#E1EAE6] bg-white p-4 text-xs">
       <p className="font-semibold">{result.items.filter((i) => i.ok).length} done, {result.failed} could not be processed.</p>
-      {result.failed ? <ul className="mt-2 list-disc pl-5 text-[#B91C1C]">{result.items.filter((i) => !i.ok).map((i) => <li key={i.id}>{i.id.slice(0, 8)}…: {friendlyError(i.reason, i.reason ?? "failed")}</li>)}</ul> : null}
+      {result.failed ? <ul className="mt-2 list-disc pl-5 text-[#B91C1C]">{result.items.filter((i) => !i.ok).map((i) => <li key={i.id}>{i.label ?? `${i.id.slice(0, 8)}…`}: {friendlyError(i.reason, i.reason ?? "failed")}</li>)}</ul> : null}
     </div>
   );
 }
@@ -187,7 +187,7 @@ function BulkCreateDrawer({ api, onClose, onDone }: { api: DocumentsApi; onClose
   useEffect(() => { const t = setTimeout(() => { fetch(`/api/v1/students?q=${encodeURIComponent(q)}&limit=30`, { credentials: "same-origin" }).then((r) => r.json()).then((j: { items?: { id: string; full_name: string; admission_no: string }[] }) => setPeople(j.items ?? [])).catch(() => setPeople([])); }, q ? 250 : 0); return () => clearTimeout(t); }, [q]);
   const submit = async () => {
     setBusy(true); setErr(null);
-    try { onDone(await api.bulkRequests({ type_code: f.type_code, academic_year_label: f.year, student_ids: [...sel.keys()], reason: f.reason || undefined, idempotency_prefix: `bulk-${f.type_code}-${f.year}` })); } catch (e) { setErr(msg(e)); } finally { setBusy(false); }
+    try { const res = await api.bulkRequests({ type_code: f.type_code, academic_year_label: f.year, student_ids: [...sel.keys()], reason: f.reason || undefined, idempotency_prefix: `bulk-${f.type_code}-${f.year}` }); onDone({ ...res, items: res.items.map((i) => ({ ...i, label: sel.get(i.id) })) }); } catch (e) { setErr(msg(e)); } finally { setBusy(false); }
   };
   return (
     <Drawer title="Request certificates for several students" onClose={onClose}>
@@ -208,7 +208,7 @@ function BulkCreateDrawer({ api, onClose, onDone }: { api: DocumentsApi; onClose
           <li key={p.id}><label className="flex items-center gap-2 px-3 py-2"><input type="checkbox" checked={sel.has(p.id)} onChange={() => setSel((m) => { const n = new Map(m); if (n.has(p.id)) n.delete(p.id); else n.set(p.id, p.full_name); return n; })} />{p.full_name} <span className="text-[#64748B]">{p.admission_no}</span></label></li>))}
           {people.length === 0 ? <li className="px-3 py-3 text-[#64748B]">No students found.</li> : null}</ul>
         <p className="text-xs text-[#64748B]">{sel.size} selected (up to 200). Requests are submitted for review; running this again will not create duplicates.</p>
-        <div className="flex gap-2"><Button onClick={submit} busy={busy} disabled={sel.size === 0 || !f.type_code || f.year.trim().length < 4}>Create {sel.size || ""} requests</Button><Button variant="ghost" onClick={onClose}>Cancel</Button></div>
+        <div className="flex gap-2"><Button onClick={submit} busy={busy} disabled={sel.size === 0 || !f.type_code || f.year.trim().length < 4}>{sel.size === 1 ? "Create 1 request" : `Create ${sel.size || ""} requests`.replace("  ", " ")}</Button><Button variant="ghost" onClick={onClose}>Cancel</Button></div>
       </div>
     </Drawer>
   );

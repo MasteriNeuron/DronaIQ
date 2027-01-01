@@ -1,3 +1,4 @@
+import { ApiError } from "@/lib/api/errors";
 import { createScope } from "@/lib/modules/scope";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -33,13 +34,16 @@ export async function loadCanonicalStudentData(
   studentId: string,
   academicSessionId?: string | null,
 ): Promise<CanonicalCertificateData | null> {
-  const { data: student } = await db
+  // The students table keeps the birth date in `dob`.
+  const { data: student, error: studentError } = await db
     .from("students")
-    .select("id, full_name, admission_no, class_label, date_of_birth")
+    .select("id, full_name, admission_no, class_label, dob")
     .eq("tenant_id", tenantId)
     .eq("id", studentId)
     .maybeSingle();
 
+  // A database failure must not look like a missing student.
+  if (studentError) throw new ApiError(500, "server_error");
   if (!student) return null;
 
   const result: CanonicalCertificateData = {
@@ -47,7 +51,7 @@ export async function loadCanonicalStudentData(
     fullName: String(student.full_name ?? ""),
     admissionNo: student.admission_no ? String(student.admission_no) : undefined,
     classLabel: student.class_label ? String(student.class_label) : undefined,
-    dateOfBirth: student.date_of_birth ? String(student.date_of_birth) : undefined,
+    dateOfBirth: student.dob ? String(student.dob) : undefined,
   };
 
   // Module 4: Guardian relationships
