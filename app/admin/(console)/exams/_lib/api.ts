@@ -430,6 +430,24 @@ export const examsApi = {
       body: JSON.stringify(payload),
     }),
 
+  validateBlueprintVersion: (versionId: string) =>
+    apiFetch<{ valid?: boolean; errors?: { message: string }[] }>(
+      `/api/v1/exams/blueprint-versions/${encodeURIComponent(versionId)}/validate`,
+      { method: "POST" },
+    ),
+
+  submitBlueprintVersion: (versionId: string) =>
+    apiFetch<{ errors?: { message: string }[]; status?: string }>(
+      `/api/v1/exams/blueprint-versions/${encodeURIComponent(versionId)}/submit`,
+      { method: "POST" },
+    ),
+
+  decideBlueprintVersion: (versionId: string, payload: { decision: "approve" | "reject"; note: string }) =>
+    apiFetch<Record<string, unknown>>(
+      `/api/v1/exams/blueprint-versions/${encodeURIComponent(versionId)}/decision`,
+      { method: "POST", body: JSON.stringify(payload) },
+    ),
+
   generatePaper: (payload: {
     schedule_id: string;
     blueprint_version_id: string;

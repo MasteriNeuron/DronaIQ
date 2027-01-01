@@ -18,6 +18,7 @@ import {
   StatusBadge,
 } from "../_components/ExamsUI";
 import { buildQuestionAnswer } from "../_lib/answer";
+import { buildBlueprintConfig } from "../_lib/blueprint";
 
 export function QuestionBankConsole({ directory }: { directory: ExamDirectory }) {
   const [subjectFilter, setSubjectFilter] = useState("");
@@ -52,6 +53,39 @@ export function QuestionBankConsole({ directory }: { directory: ExamDirectory })
   const [paperScheduleId, setPaperScheduleId] = useState("");
   const [paperBlueprintVersionId, setPaperBlueprintVersionId] = useState("");
   const [paperSets, setPaperSets] = useState(2);
+  const [bpType, setBpType] = useState<QuestionType>("mcq");
+  const [bpCount, setBpCount] = useState(10);
+  const [bpMarks, setBpMarks] = useState(1);
+  const [bpDuration, setBpDuration] = useState(60);
+  const [bpClassId, setBpClassId] = useState(directory.classes[0]?.id ?? "");
+  const [bpSubjectId, setBpSubjectId] = useState(directory.subjects[0]?.id ?? "");
+  const [bpStage, setBpStage] = useState<"none" | "draft" | "submitted" | "approved">("none");
+  const [scheduleOptions, setScheduleOptions] = useState<{ id: string; label: string }[]>([]);
+
+  useEffect(() => {
+    if (!directory.canManage) return;
+    let live = true;
+    (async () => {
+      try {
+        const terms = await examsApi.listTerms();
+        const out: { id: string; label: string }[] = [];
+        for (const t of terms.items) {
+          const sch = await examsApi.listSchedules(t.id);
+          for (const x of sch.items) {
+            const subj = directory.subjects.find((y) => y.id === x.subject_id)?.name ?? "Subject";
+            const cls = directory.classes.find((y) => y.id === x.class_id)?.name ?? "Class";
+            out.push({ id: x.id, label: `${t.name} · ${cls} · ${subj}${x.exam_date ? ` · ${x.exam_date}` : ""}` });
+          }
+        }
+        if (live) setScheduleOptions(out);
+      } catch {
+        if (live) setScheduleOptions([]);
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [directory.canManage, directory.subjects, directory.classes]);
 
   const subjectMap = useMemo(
     () => new Map(directory.subjects.map((s) => [s.id, s.name])),
@@ -168,30 +202,52 @@ export function QuestionBankConsole({ directory }: { directory: ExamDirectory })
     setError(null);
     setNotice(null);
     try {
+      const built = buildBlueprintConfig({ questionType: bpType, count: bpCount, marksEach: bpMarks, durationMinutes: bpDuration });
+      if (!built.ok) {
+        setError(built.error);
+        return;
+      }
       const res = await examsApi.createBlueprint({
         code: bpCode.trim(),
         name: bpName.trim(),
-        subject_id: qSubjectId,
-        class_id: qClassId,
-        config: {
-          sections: [
-            {
-              code: "SEC-A",
-              title: "Section A",
-              count: 5,
-              marks_each: 2,
-              question_types: ["mcq", "short_answer"],
-            },
-          ],
-        },
+        subject_id: bpSubjectId,
+        class_id: bpClassId,
+        config: built.config,
       });
       const verId = typeof res.version_id === "string" ? res.version_id : "";
-      if (verId) setPaperBlueprintVersionId(verId);
+      setPaperBlueprintVersionId(verId);
+      setBpStage(verId ? "draft" : "none");
       setBpCode("");
       setBpName("");
-      setNotice("Blueprint created. Submit and approve it before generating deterministic papers.");
+      setNotice(`Blueprint saved as a draft (${built.totalMarks} marks). Submit it for approval below, then approve it to generate papers.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create blueprint.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function advanceBlueprint(step: "submit" | "approve") {
+    if (!paperBlueprintVersionId) return;
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      if (step === "submit") {
+        const res = await examsApi.submitBlueprintVersion(paperBlueprintVersionId);
+        if (res.errors && res.errors.length > 0) {
+          setError(`The blueprint needs fixing: ${res.errors.map((x) => x.message).join("; ")}`);
+          return;
+        }
+        setBpStage("submitted");
+        setNotice("Blueprint submitted for approval.");
+      } else {
+        await examsApi.decideBlueprintVersion(paperBlueprintVersionId, { decision: "approve", note: "Approved from the question bank" });
+        setBpStage("approved");
+        setNotice("Blueprint approved. You can generate papers from it now.");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update the blueprint.");
     } finally {
       setSaving(false);
     }
@@ -200,6 +256,10 @@ export function QuestionBankConsole({ directory }: { directory: ExamDirectory })
   async function handleGeneratePaper(e: React.FormEvent) {
     e.preventDefault();
     if (!paperScheduleId.trim() || !paperBlueprintVersionId.trim()) return;
+    if (bpStage !== "approved") {
+      setError("Approve the blueprint first, then generate the papers.");
+      return;
+    }
     setSaving(true);
     setError(null);
     setNotice(null);
@@ -419,36 +479,97 @@ export function QuestionBankConsole({ directory }: { directory: ExamDirectory })
                   className="ex-input"
                 />
               </label>
+              <label htmlFor="bp-class" className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+                Class
+                <select id="bp-class" value={bpClassId} onChange={(e) => setBpClassId(e.target.value)} className="ex-input">
+                  {directory.classes.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </label>
+              <label htmlFor="bp-subject" className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+                Subject
+                <select id="bp-subject" value={bpSubjectId} onChange={(e) => setBpSubjectId(e.target.value)} className="ex-input">
+                  {directory.subjects.map((x) => (
+                    <option key={x.id} value={x.id}>{x.name}</option>
+                  ))}
+                </select>
+              </label>
+              <label htmlFor="bp-type" className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+                Question type
+                <select id="bp-type" value={bpType} onChange={(e) => setBpType(e.target.value as QuestionType)} className="ex-input">
+                  <option value="mcq">Multiple choice</option>
+                  <option value="msq">Multiple select</option>
+                  <option value="true_false">True / False</option>
+                  <option value="numerical">Numerical</option>
+                  <option value="short_answer">Short answer</option>
+                  <option value="long_answer">Long answer</option>
+                </select>
+              </label>
+              <label htmlFor="bp-count" className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+                Number of questions
+                <input id="bp-count" type="number" min={1} max={100} step={1} value={bpCount} onChange={(e) => setBpCount(Number(e.target.value))} className="ex-input" />
+              </label>
+              <label htmlFor="bp-marks" className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+                Marks for each question
+                <input id="bp-marks" type="number" min={0.5} max={100} step={0.5} value={bpMarks} onChange={(e) => setBpMarks(Number(e.target.value))} className="ex-input" />
+              </label>
+              <label htmlFor="bp-duration" className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
+                Duration (minutes)
+                <input id="bp-duration" type="number" min={1} max={480} step={1} value={bpDuration} onChange={(e) => setBpDuration(Number(e.target.value))} className="ex-input" />
+              </label>
+              <div className="sm:col-span-2 text-xs text-slate-600">
+                Paper total: {Math.round(bpCount * bpMarks * 100) / 100} marks
+              </div>
               <div className="sm:col-span-2">
                 <button type="submit" disabled={saving} className="ex-btn ex-btn-primary">
-                  Create Blueprint
+                  Save Blueprint Draft
                 </button>
               </div>
             </form>
+            {bpStage !== "none" ? (
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3 text-xs text-slate-700">
+                <span className="font-semibold">Latest blueprint:</span>
+                <span>{bpStage === "draft" ? "draft" : bpStage === "submitted" ? "waiting for approval" : "approved"}</span>
+                {bpStage === "draft" ? (
+                  <button type="button" disabled={saving} onClick={() => advanceBlueprint("submit")} className="ex-btn ex-btn-primary">
+                    Submit for approval
+                  </button>
+                ) : null}
+                {bpStage === "submitted" ? (
+                  <button type="button" disabled={saving} onClick={() => advanceBlueprint("approve")} className="ex-btn ex-btn-gold">
+                    Approve blueprint
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
           </ExamCard>
 
           <ExamCard className="p-5">
             <h2 className="text-base font-bold text-[#0f1e3c]">Deterministic Paper Generator</h2>
             <form onSubmit={handleGeneratePaper} className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
-                Exam Schedule ID
-                <input
-                  type="text"
+                Exam schedule
+                <select
                   required
-                  placeholder="Schedule UUID"
                   value={paperScheduleId}
                   onChange={(e) => setPaperScheduleId(e.target.value)}
                   className="ex-input"
-                />
+                >
+                  <option value="">{scheduleOptions.length === 0 ? "No exam schedules yet" : "Choose a schedule"}</option>
+                  {scheduleOptions.map((o) => (
+                    <option key={o.id} value={o.id}>{o.label}</option>
+                  ))}
+                </select>
               </label>
               <label className="flex flex-col gap-1 text-xs font-semibold text-slate-700">
-                Approved Blueprint Version ID
+                Blueprint
                 <input
                   type="text"
+                  readOnly
                   required
-                  placeholder="Blueprint Version UUID"
-                  value={paperBlueprintVersionId}
-                  onChange={(e) => setPaperBlueprintVersionId(e.target.value)}
+                  placeholder="Save and approve a blueprint first"
+                  value={bpStage === "approved" ? "Approved blueprint ready" : paperBlueprintVersionId ? "Approve the blueprint to use it" : ""}
                   className="ex-input"
                 />
               </label>
