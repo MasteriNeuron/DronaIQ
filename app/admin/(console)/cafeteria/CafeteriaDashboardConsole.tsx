@@ -21,16 +21,7 @@ import {
   Panel,
   StatusBadge,
 } from "./_components/CafeteriaUI";
-
-function numFrom(obj: Record<string, unknown> | null | undefined, ...keys: string[]): number {
-  if (!obj) return 0;
-  for (const k of keys) {
-    const v = obj[k];
-    if (typeof v === "number" && Number.isFinite(v)) return v;
-    if (typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v))) return Number(v);
-  }
-  return 0;
-}
+import { summariseDashboard } from "./_lib/dashboard";
 
 export function CafeteriaDashboardConsole() {
   const [facilities, setFacilities] = useState<CafeteriaFacility[]>([]);
@@ -53,7 +44,10 @@ export function CafeteriaDashboardConsole() {
         setDashboard(null);
         return;
       }
-      const dashRes = await cafeteriaApi.getDashboard(facilityId || undefined);
+      // The dashboard reads one facility at a time: use the chosen one, else the first.
+      const target = facList.find((f) => f.id === facilityId)?.id ?? facList[0]!.id;
+      if (!facilityId) setSelectedFacilityId(target);
+      const dashRes = await cafeteriaApi.getDashboard(target);
       const caps =
         (dashRes.my_capabilities as CafeteriaCapability[] | undefined) ??
         facRes.my_capabilities ??
@@ -74,22 +68,10 @@ export function CafeteriaDashboardConsole() {
     return () => window.clearTimeout(timer);
   }, [selectedFacilityId, loadFacilitiesAndDashboard]);
 
-  const todayObj = (dashboard?.today as Record<string, unknown> | undefined) ?? dashboard;
-  const salesPaise = numFrom(todayObj, "sales_paise", "paid_sales_paise", "net_sales_paise");
-  const ordersCount = numFrom(todayObj, "orders_count", "paid_orders", "order_count");
-  const mealsIssued = numFrom(todayObj, "meals_issued", "issues_count", "entitlement_issues");
-  const openShifts = numFrom(todayObj, "open_shifts", "active_shifts");
-  const pendingRefunds = numFrom(todayObj, "pending_refunds", "requested_refunds");
-  const wasteQty = numFrom(todayObj, "waste_qty", "wasted_servings");
-  const openChargesPaise = numFrom(todayObj, "open_charges_paise", "unsettled_charges_paise");
-  const productionsCount = numFrom(todayObj, "productions_today", "active_productions");
-
-  const activeAlerts = Array.isArray(dashboard?.alerts)
-    ? (dashboard.alerts as Array<Record<string, unknown>>)
-    : [];
-  const facilitySummaries = Array.isArray(dashboard?.facilities)
-    ? (dashboard.facilities as Array<Record<string, unknown>>)
-    : [];
+  const summary = summariseDashboard(dashboard);
+  const { salesPaise, mealsIssued, openShifts, pendingRefunds, productions: productionsCount } = summary;
+  const ordersCount = summary.orders;
+  const activeAlerts = summary.alerts;
 
   return (
     <div className="flex flex-col gap-5">
@@ -103,7 +85,6 @@ export function CafeteriaDashboardConsole() {
               facilities={facilities}
               selectedId={selectedFacilityId}
               onChange={setSelectedFacilityId}
-              includeAll
             />
             <button
               type="button"
@@ -152,13 +133,13 @@ export function CafeteriaDashboardConsole() {
             <MetricCard
               label="Kitchen Productions"
               value={productionsCount}
-              hint={`Waste logged: ${wasteQty} units`}
+              hint={summary.stockShort.length > 0 ? `${summary.stockShort.length} item(s) short on stock` : "Planned, running and ready batches"}
             />
             <MetricCard
-              label="Open Student Charges"
-              value={formatPaise(openChargesPaise)}
-              hint="Receivables pending M11 settlement"
-              tone={openChargesPaise > 0 ? "warning" : "default"}
+              label="Shifts To Review"
+              value={summary.shiftsToReview}
+              hint="Closed shifts awaiting a manager"
+              tone={summary.shiftsToReview > 0 ? "warning" : "default"}
             />
           </section>
 
@@ -196,7 +177,7 @@ export function CafeteriaDashboardConsole() {
                   },
                   {
                     href: "/admin/cafeteria/reports",
-                    title: "12 Reports & Audit Trail",
+                    title: "Reports & Audit Trail",
                     desc: "Sales, food cost margin, hostel mess, waste, and formula-safe CSV exports.",
                   },
                 ].map((card) => (
@@ -233,8 +214,8 @@ export function CafeteriaDashboardConsole() {
                   {activeAlerts.map((alert, idx) => (
                     <div key={idx} className="caf-alert caf-alert-warning">
                       <div>
-                        <strong>{String(alert.kind ?? alert.title ?? "Operational Alert")}:</strong>{" "}
-                        {String(alert.message ?? alert.detail ?? JSON.stringify(alert))}
+                        <strong>{alert.kind}:</strong>{" "}
+                        {alert.message}
                       </div>
                     </div>
                   ))}
@@ -257,7 +238,7 @@ export function CafeteriaDashboardConsole() {
               </Link>
             }
           >
-            {facilities.length === 0 && facilitySummaries.length === 0 ? (
+            {facilities.length === 0 ? (
               <EmptyState
                 title="No cafeteria facilities configured"
                 description="Create your first cafeteria, mess, or snack counter in Cafeteria Setup to begin operations."
