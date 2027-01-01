@@ -4,7 +4,7 @@ Update this file at the end of every session that changes anything: what is live
 can do. Keep history short (the last few changes); detail belongs in the PR. This file replaces one-off handover notes
 such as `claude2.md`.
 
-_Last updated: 24 Dec 2026 (master cross-module integration and security hardening)._
+_Last updated: 1 Jan 2027 (alumni client contract fix, screen sweep; branch `audit/senior-review`)._
 
 ## Branch `integration/dronaiq-backend-trial-candidate-1-1`: Candidate 1.1 (24 Dec 2026, NO PR, NOT merged, migrations NOT applied anywhere real)
 
@@ -658,4 +658,12 @@ Full details: DRONAIQ_ALL_38_QA_REPORT.md and DRONAIQ_MIGRATION_PLAN_FOR_APPROVA
 - The 403s are by design: helpdesk, compliance, IT assets, safeguarding and student support grant capability through an assigned duty (`hdk_duties` and the like), and the database comment says being a principal adds nothing by itself. A principal must assign duties first. The parent, student and teacher routes 403 for a principal account.
 - 404s: `cafeteria/dashboard` and `cafeteria/items` return 404 when no `facility_id` is sent (the other cafeteria routes return 400). Small inconsistency, not fixed. `push/key` 404 means no push keys locally. `alumni/me` and `hr/me` 404 because the principal has no alumni or staff record.
 - New tool: `npm run qa:ui-sweep` (`scripts/qa/ui-sweep.mjs`). Opens every screen a principal can reach at desktop and phone width, with no clicks, and reports crashes, console and CSP errors, failing API calls, raw `undefined` or `NaN`, raw ids, sideways scroll and stuck "Loading". It refuses any address that is not localhost. Needs `QA_EMAIL` and `QA_PASSWORD` for the local principal. Output goes to `qa-artifacts/ui-sweep/`.
+
+## 2027-01-01: screen sweep (desktop) and the alumni contract fix (branch `audit/senior-review`, nothing deployed)
+- Walked every `/admin` and `/dashboard` page a principal can reach in the built-in browser (local stack). Clean pages: no crash, overflow, `undefined`/`NaN`, or stuck loading. The remaining 403s are duty-gated modules (IT assets incidents and software, helpdesk, compliance) and by design.
+- **Alumni (M33) was broken from the browser**: the page code and the strict server schemas had drifted apart. Directory sent `sort` (400); pledges, contributions and documents lists sent no campaign or record id (400); campaign create sent `purpose`; group create lacked `code`; volunteer create sent `event_date`/`slots`; privacy sent `show_email`/`show_phone`; mentorship, donors and audit read rows under names the server does not use. Fixed in one place: `app/admin/(console)/alumni/_lib/api.ts` now translates each call to the server contract and reshapes each row (`normalize*` exports). Controls with no server field were removed (directory sort, profile bio, mentoring availability note, audit entity filter, dashboard passing-year filter). The campaign form now asks for purpose, use of funds and both dates (all required by the server).
+- New `tests/unit/alumni-client-contract.test.ts` runs every client call against the same Zod schemas the routes use, so the drift cannot return unnoticed. Not re-checked in the browser yet (the local app needs the new commits: pull `audit/senior-review` and restart).
+- Raw ids removed: alumni reports and audit trail; multicampus campus list, change requests; multicampus reports no longer print JSON (tables with rupees and percentages).
+- Personal attendance calendar shows a clear message when the account is neither a guardian nor a student.
+- Still open: curriculum planner silently shows nothing for lesson plans and timetable when the account lacks the teacher permission (by design, could use a notice); cafeteria `dashboard`/`items` 404 without `facility_id`; remaining sweep (public pages, `/portal/*`), phone-width pass, button-level tests in the UI; CI has not run on the recent commits (run it before any merge to `main`).
 
