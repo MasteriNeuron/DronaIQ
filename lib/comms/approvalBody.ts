@@ -10,7 +10,7 @@ export interface ApprovalTemplate {
   whatsappTemplateName?: string | null;
   language: string;
   body: string;
-  variables?: { key: string }[] | null;
+  variables?: readonly { key: string }[] | null;
 }
 
 export function approvalBody(template: ApprovalTemplate, approval_status: string): Record<string, unknown> {
