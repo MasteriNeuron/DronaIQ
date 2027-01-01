@@ -34,6 +34,16 @@ interface ChangeReqRow {
   created_at?: string;
 }
 
+/** The change a request asks for, as "field: value" pairs; record ids are left out because they mean nothing to a reader. */
+function summarisePayload(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object") return null;
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const parts = Object.entries(payload as Record<string, unknown>)
+    .filter(([, v]) => v !== null && v !== undefined && v !== "" && !(typeof v === "string" && uuid.test(v)) && typeof v !== "object")
+    .map(([k, v]) => `${k.replace(/_/g, " ")}: ${String(v)}`);
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
+
 export default async function MulticampusGovernancePage() {
   const ctx = await requireAdmin("/admin/multicampus/governance");
   const db = createAdminClient();
@@ -203,7 +213,7 @@ export default async function MulticampusGovernancePage() {
                           {isMine ? <span className="mc-pill mc-pill-gold">Yours</span> : null}
                         </div>
                         <div className="mc-muted mc-mono">
-                          {r.payload ? JSON.stringify(r.payload) : r.id.slice(0, 8)}
+                          {summarisePayload(r.payload) ?? `Request ${r.id.slice(0, 8)}`}
                         </div>
                       </td>
                       <td>{r.reason ?? "—"}</td>

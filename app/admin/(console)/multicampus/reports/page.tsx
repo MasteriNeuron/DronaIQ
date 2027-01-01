@@ -20,11 +20,100 @@ interface AuditRow {
   meta?: Record<string, unknown>;
 }
 
+type Row = Record<string, unknown>;
+const rupees = (paise: unknown) =>
+  typeof paise === "number" ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(paise / 100) : "—";
+const count = (n: unknown) => (typeof n === "number" ? new Intl.NumberFormat("en-IN").format(n) : "—");
+const pct = (n: unknown) => (typeof n === "number" ? `${n}%` : "—");
+
+const asRows = (v: unknown): Row[] => {
+  const list = (v as { campuses?: unknown } | null)?.campuses;
+  return Array.isArray(list) ? (list as Row[]) : [];
+};
+
+/** One row per campus with the same measures the server reports, shown as words and rupees. */
+function CampusTable({ rows, withStatus }: { rows: Row[]; withStatus: boolean }) {
+  if (rows.length === 0) return <div className="mc-empty">No campuses to show.</div>;
+  return (
+    <div className="mc-table-wrap">
+      <table className="mc-table">
+        <thead>
+          <tr>
+            <th>Campus</th>
+            {withStatus ? <th>Status</th> : null}
+            <th>Students</th>
+            <th>Staff</th>
+            <th>Billed</th>
+            <th>Collected</th>
+            <th>Outstanding</th>
+            <th>Collection</th>
+            <th>Attendance</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((c, idx) => (
+            <tr key={String(c.campus_id ?? idx)}>
+              <td>
+                <div>{String(c.name ?? "—")}</div>
+                <div className="mc-muted mc-mono">{String(c.code ?? "")}</div>
+              </td>
+              {withStatus ? (
+                <td>
+                  <span className={`mc-pill mc-pill-${campusStatusTone(String(c.status ?? ""))}`}>{String(c.status ?? "—")}</span>
+                </td>
+              ) : null}
+              <td>{count(c.students)}</td>
+              <td>{count(c.staff)}</td>
+              <td>{rupees(c.billed_paise)}</td>
+              <td>{rupees(c.collected_paise)}</td>
+              <td>{rupees(c.outstanding_paise)}</td>
+              <td>{pct(c.collection_rate_pct)}</td>
+              <td>{pct(c.attendance_rate_pct)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function TotalsStrip({ totals }: { totals: Row }) {
+  const items: Array<[string, string]> = [
+    ["Students", count(totals.students)],
+    ["Not yet placed in a campus", count(totals.unplaced_students)],
+    ["Billed", rupees(totals.billed_paise)],
+    ["Collected", rupees(totals.collected_paise)],
+    ["Outstanding", rupees(totals.outstanding_paise)],
+    ["Fees collected", pct(totals.collection_rate_pct)],
+  ];
+  return (
+    <div className="mc-row">
+      {items.map(([label, value]) => (
+        <div key={label} className="mc-kpi mc-kpi-navy">
+          <div className="mc-muted">{label}</div>
+          <div className="mc-card-title">{value}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 interface AlertRow {
   code?: string;
   severity?: string;
   message?: string;
   campus_id?: string | null;
+}
+
+function describeBenchmark(b: unknown): string {
+  const o = (b && typeof b === "object" ? b : {}) as Record<string, unknown>;
+  const n = typeof o.peers_considered === "number" ? o.peers_considered : 0;
+  if (o.suppressed === true) {
+    return `hidden until at least five peer schools qualify (${n} so far)`;
+  }
+  const own = typeof o.own === "number" ? `${o.own}%` : "—";
+  const median = typeof o.peer_median === "number" ? `${Math.round(o.peer_median * 10) / 10}%` : "—";
+  return `your school ${own}, peer median ${median} across ${n} schools`;
 }
 
 export default async function MulticampusReportsPage() {
@@ -61,7 +150,10 @@ export default async function MulticampusReportsPage() {
             Scoped strictly to your authorized campuses via <span className="mc-mono">campus_report_v1</span>.
           </p>
           {report ? (
-            <pre className="mc-mono">{JSON.stringify(report, null, 2)}</pre>
+            <>
+              <TotalsStrip totals={((report as { totals?: Row }).totals ?? {}) as Row} />
+              <CampusTable rows={asRows(report)} withStatus />
+            </>
           ) : (
             <div className="mc-empty">Campus report unavailable for your current scope.</div>
           )}
@@ -74,13 +166,19 @@ export default async function MulticampusReportsPage() {
             benchmark (<span className="mc-mono">attendance_rate_pct</span>).
           </p>
           {comparison ? (
-            <pre className="mc-mono">{JSON.stringify(comparison, null, 2)}</pre>
+            <>
+              <p className="mc-card-sub">
+                {count((comparison as { active_campuses_compared?: unknown }).active_campuses_compared)} active campus
+                {(comparison as { active_campuses_compared?: unknown }).active_campuses_compared === 1 ? "" : "es"} compared.
+              </p>
+              <CampusTable rows={asRows(comparison)} withStatus={false} />
+            </>
           ) : (
             <div className="mc-empty">Campus comparison requires access to active campuses.</div>
           )}
           {benchmark ? (
             <div className="mc-banner mc-banner-info" role="status">
-              <span className="mc-mono">Peer Benchmark: {JSON.stringify(benchmark)}</span>
+              <span>Peer benchmark (attendance rate): {describeBenchmark(benchmark)}</span>
             </div>
           ) : null}
         </section>

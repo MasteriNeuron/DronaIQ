@@ -101,7 +101,6 @@ export default async function MulticampusCampusesPage() {
                   <tr key={c.id}>
                     <td>
                       <div className="mc-mono"><strong>{c.code}</strong></div>
-                      <div className="mc-muted mc-mono">{c.id}</div>
                     </td>
                     <td>
                       <div>
