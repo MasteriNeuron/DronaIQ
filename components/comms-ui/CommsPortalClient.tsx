@@ -1,5 +1,6 @@
 "use client";
 
+import { approvalBody } from "@/lib/comms/approvalBody";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AlertCircle, CheckCircle2, RefreshCw, Save } from "lucide-react";
 import { CommsWorkspace } from "@/components/comms-ui/CommsWorkspace";
@@ -53,8 +54,11 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
     headers: { "Content-Type": "application/json", ...init?.headers },
     cache: "no-store",
   });
-  const body = await response.json() as { error?: string; message?: string } & T;
-  if (!response.ok) throw new Error(body.message ?? body.error ?? "Request failed.");
+  const body = await response.json().catch(() => ({})) as { error?: string; message?: string; issues?: { path: string; message: string }[] } & T;
+  if (!response.ok) {
+    const detail = body.issues?.length ? body.issues.map((i) => (i.path ? `${i.path}: ${i.message}` : i.message)).join("; ") : undefined;
+    throw new Error(body.message ?? detail ?? (body.error === "invalid_request" ? "Some details are missing or not in the expected format." : body.error) ?? "Request failed.");
+  }
   return body;
 }
 
@@ -186,20 +190,10 @@ export function CommsPortalClient({ schoolName, canManage, canConfigure }: { sch
   }
 
   async function setApproval(template: CommsTemplateItem, approval_status: string) {
+    setError(null);
+    setNotice(null);
     try {
-      const body = {
-        channel: template.channel === "sms" ? "sms_dlt" : "whatsapp",
-        template_key: template.templateKey ?? "",
-        name: template.name,
-        category: template.category,
-        dlt_template_id: template.dltTemplateId,
-        sender_id: template.dltSenderId,
-        whatsapp_template_name: template.whatsappTemplateName,
-        language_code: template.language,
-        body_template: template.body,
-        variable_keys: template.variables?.map((v) => v.key) ?? [],
-        approval_status,
-      };
+      const body = approvalBody(template, approval_status);
       const result = await request<{ templates: CommsTemplateItem[] }>(`/api/v1/comms/templates/${template.id}`, { method: "PATCH", body: JSON.stringify(body) });
       setTemplates(result.templates);
       setNotice(`Approval status updated for ${template.name}.`);
