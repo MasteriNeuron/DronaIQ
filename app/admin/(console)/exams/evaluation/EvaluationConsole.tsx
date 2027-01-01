@@ -14,6 +14,7 @@ import {
   type ExamSchedule,
   type ExamTerm,
 } from "../_lib/api";
+import { describeMarksSubmission } from "../_lib/submission";
 import {
   EmptyState,
   ExamCard,
@@ -56,6 +57,8 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
 
   // Student names for the marks ledger (the ledger itself only carries ids).
   const [studentNames, setStudentNames] = useState<Map<string, string>>(new Map());
+
+  const nameOfStudent = (id: string) => studentNames.get(id) ?? `Student ${id.slice(0, 8)}`;
 
   const classMap = useMemo(
     () => new Map(directory.classes.map((c) => [c.id, c.name])),
@@ -285,7 +288,7 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
         if (Number.isNaN(theory) || theory < 0 || theory > selectedSchedule.max_theory_marks) {
           setBanner({
             tone: "error",
-            message: `Invalid theory marks for ${row.student_id}. Must be between 0 and ${selectedSchedule.max_theory_marks}.`,
+            message: `Theory marks for ${nameOfStudent(row.student_id)} must be between 0 and ${selectedSchedule.max_theory_marks}.`,
           });
           return;
         }
@@ -296,7 +299,7 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
         ) {
           setBanner({
             tone: "error",
-            message: `Invalid internal marks for ${row.student_id}. Must be between 0 and ${selectedSchedule.max_internal_marks}.`,
+            message: `Internal marks for ${nameOfStudent(row.student_id)} must be between 0 and ${selectedSchedule.max_internal_marks}.`,
           });
           return;
         }
@@ -321,10 +324,15 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
         attendance_flag: r.attendance_flag,
         remarks: r.remarks.trim() || null,
       }));
-      await examsApi.submitMarksLedger(selectedScheduleId, idempotencyKey, payloadRows);
+      const res = await examsApi.submitMarksLedger(selectedScheduleId, idempotencyKey, payloadRows);
+      const outcome = describeMarksSubmission(res, nameOfStudent);
+      if (!outcome.ok) {
+        setBanner({ tone: "error", message: outcome.message });
+        return;
+      }
       setBanner({
         tone: "success",
-        message: `Submitted ${payloadRows.length} mark row(s) idempotently to the evaluation ledger.`,
+        message: `Saved marks for ${payloadRows.length} student${payloadRows.length === 1 ? "" : "s"}.`,
       });
       await refreshMarksAndReadiness(selectedScheduleId);
     } catch (err: unknown) {
@@ -646,7 +654,7 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
                   return (
                     <tr key={row.student_id}>
                       <td className="text-xs font-medium text-slate-800">
-                        {studentNames.get(row.student_id) ?? `Student ${row.student_id.slice(0, 8)}`}
+                        {nameOfStudent(row.student_id)}
                       </td>
                       <td className="text-xs text-slate-600">
                         {sectionMap.get(row.section_id) ?? row.section_id.slice(0, 8)}
