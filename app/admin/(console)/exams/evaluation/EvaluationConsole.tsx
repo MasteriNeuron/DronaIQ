@@ -54,6 +54,9 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
   const [newSectionId, setNewSectionId] = useState(directory.sections[0]?.id ?? "");
   const [verifyReason, setVerifyReason] = useState("");
 
+  // Student names for the marks ledger (the ledger itself only carries ids).
+  const [studentNames, setStudentNames] = useState<Map<string, string>>(new Map());
+
   const classMap = useMemo(
     () => new Map(directory.classes.map((c) => [c.id, c.name])),
     [directory.classes],
@@ -73,6 +76,26 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
   );
 
   // Load terms for selected academic session
+  const scheduleClassId = selectedSchedule?.class_id ?? "";
+  useEffect(() => {
+    if (!scheduleClassId) return;
+    let live = true;
+    fetch(`/api/v1/students?class_id=${encodeURIComponent(scheduleClassId)}&limit=200`, { credentials: "same-origin" })
+      .then(async (r) => (r.ok ? ((await r.json()) as { items?: { id: string; full_name: string; admission_no?: string }[] }) : { items: [] }))
+      .then((body) => {
+        if (!live) return;
+        const m = new Map<string, string>();
+        for (const x of body.items ?? []) m.set(x.id, `${x.full_name}${x.admission_no ? ` (${x.admission_no})` : ""}`);
+        setStudentNames(m);
+      })
+      .catch(() => {
+        if (live) setStudentNames(new Map());
+      });
+    return () => {
+      live = false;
+    };
+  }, [scheduleClassId]);
+
   useEffect(() => {
     let active = true;
     examsApi
@@ -482,7 +505,7 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
               type="button"
               onClick={handleExportCsv}
               disabled={draftRows.length === 0}
-              className="ex-btn-ghost"
+              className="ex-btn ex-btn-secondary"
             >
               Export Marks CSV
             </button>
@@ -490,7 +513,7 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
               type="button"
               onClick={() => refreshMarksAndReadiness(selectedScheduleId)}
               disabled={!selectedScheduleId || loading}
-              className="ex-btn-ghost"
+              className="ex-btn ex-btn-secondary"
             >
               {loading ? "Refreshing..." : "Refresh"}
             </button>
@@ -555,7 +578,7 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
               type="button"
               onClick={handleSubmitLedger}
               disabled={!selectedScheduleId || busyAction !== null || draftRows.length === 0}
-              className="ex-btn-primary"
+              className="ex-btn ex-btn-primary"
             >
               {busyAction === "submit" ? "Submitting..." : "Submit Marks Ledger"}
             </button>
@@ -587,7 +610,7 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
               ))}
             </select>
           </div>
-          <button type="button" onClick={handleAddRow} className="ex-btn-ghost">
+          <button type="button" onClick={handleAddRow} className="ex-btn ex-btn-secondary">
             + Add Row
           </button>
         </div>
@@ -622,7 +645,9 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
                     total != null && selectedSchedule ? total >= selectedSchedule.pass_marks : null;
                   return (
                     <tr key={row.student_id}>
-                      <td className="font-mono text-xs text-slate-700">{row.student_id.slice(0, 12)}…</td>
+                      <td className="text-xs font-medium text-slate-800">
+                        {studentNames.get(row.student_id) ?? `Student ${row.student_id.slice(0, 8)}`}
+                      </td>
                       <td className="text-xs text-slate-600">
                         {sectionMap.get(row.section_id) ?? row.section_id.slice(0, 8)}
                       </td>
@@ -740,7 +765,7 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
                 type="button"
                 disabled={!directory.canManage || !selectedScheduleId || busyAction !== null}
                 onClick={() => handleVerification("verify")}
-                className="ex-btn-primary"
+                className="ex-btn ex-btn-primary"
               >
                 {busyAction === "verify" ? "Verifying..." : "Verify & Lock Marks"}
               </button>
@@ -748,7 +773,7 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
                 type="button"
                 disabled={!directory.canManage || !selectedScheduleId || busyAction !== null}
                 onClick={() => handleVerification("reject")}
-                className="ex-btn-ghost text-rose-700"
+                className="ex-btn ex-btn-secondary text-rose-700"
               >
                 {busyAction === "reject" ? "Rejecting..." : "Reject to Teacher"}
               </button>
@@ -779,7 +804,7 @@ export function EvaluationConsole({ directory }: { directory: ExamDirectory }) {
               type="button"
               disabled={!directory.canManage || !selectedScheduleId || busyAction !== null}
               onClick={handleResultsHandoff}
-              className="ex-btn-gold"
+              className="ex-btn ex-btn-gold"
             >
               {busyAction === "handoff" ? "Handing Off..." : "Hand Off to M10 Results"}
             </button>

@@ -290,3 +290,32 @@
     color: #8c6514 !important;
   }
 }
+
+/* Marks ledger table */
+.ex-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  color: var(--ex-navy);
+}
+
+.ex-table th {
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #475569;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--ex-border-strong);
+  white-space: nowrap;
+}
+
+.ex-table td {
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1px solid #e8ecf3;
+  vertical-align: middle;
+}
+
+.ex-table tbody tr:hover {
+  background: #f8fafc;
+}

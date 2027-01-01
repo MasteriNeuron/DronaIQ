@@ -176,11 +176,11 @@ export function ExamPortalPreviewConsole({ directory }: { directory: ExamDirecto
             <button
               type="button"
               onClick={() => window.print()}
-              className="ex-btn-ghost"
+              className="ex-btn ex-btn-secondary"
             >
               Print Timetable
             </button>
-            <Link href="/admin/results" className="ex-btn-gold">
+            <Link href="/admin/results" className="ex-btn ex-btn-gold">
               View Published Results (M10) →
             </Link>
           </div>
@@ -349,7 +349,7 @@ export function ExamPortalPreviewConsole({ directory }: { directory: ExamDirecto
             <button
               type="submit"
               disabled={submittingDuty}
-              className="ex-btn-primary"
+              className="ex-btn ex-btn-primary"
             >
               {submittingDuty ? "Submitting..." : "Submit Duty Response"}
             </button>
